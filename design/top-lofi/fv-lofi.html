@@ -1,0 +1,275 @@
+<meta charset="utf-8">
+<title>First View Lo-fi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;800;900&family=IBM+Plex+Mono:wght@400&family=Oswald:wght@500;700&family=Shippori+Mincho:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;900&display=swap">
+<style>
+/* First-view proposals. Each stage is one screen with explicit colors; bar and brief are tool chrome. */
+:root {
+  --chrome-bg: #f2f1ed; --chrome-ink: #2a2c2c; --chrome-soft: #74787a; --chrome-line: #d8d9d5;
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --gk: "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
+  --mn: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  --it: "Inter Tight", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --os: "Oswald", "Zen Kaku Gothic New", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --chrome-bg: #222423; --chrome-ink: #e8e9e5; --chrome-soft: #9fa3a4; --chrome-line: #393c3b; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --chrome-bg: #222423; --chrome-ink: #e8e9e5; --chrome-soft: #9fa3a4; --chrome-line: #393c3b; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--chrome-bg); color: var(--chrome-ink); font-family: var(--gk); }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid #c2552b; outline-offset: 3px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 100; background: var(--chrome-bg); border-bottom: 1px solid var(--chrome-line); padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.bar button { font: inherit; background: transparent; color: var(--chrome-ink); cursor: pointer; border: 1px solid var(--chrome-line); border-radius: 999px; padding: 2px 9px; }
+.bar button[aria-pressed="true"] { background: var(--chrome-ink); color: var(--chrome-bg); border-color: var(--chrome-ink); }
+.bar .fine { color: var(--chrome-soft); margin-left: 8px; }
+.brief { padding: 18px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--chrome-line); display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 8px 32px; max-width: 1100px; }
+.brief h2 { font-family: var(--mn); font-weight: 500; font-size: 22px; margin: 0; }
+.brief .one { font-family: var(--mn); font-size: 16px; margin: 0; line-height: 1.7; }
+.brief dl { margin: 8px 0 0; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 6px 12px; font-size: 13px; line-height: 1.8; }
+.brief dt { color: var(--chrome-soft); }
+.brief dd { margin: 0; }
+.brief .dev { color: #b4441f; }
+.hide-brief .brief { display: none; }
+
+/* ---------- stage ---------- */
+.fv { position: relative; height: calc(100svh - 40px); min-height: 480px; overflow: hidden; isolation: isolate; }
+.fv::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 30; background-image: var(--noise); opacity: var(--grain, .14); mix-blend-mode: var(--blend, multiply); }
+.c { position: absolute; z-index: 20; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; }
+.c.tl { top: 20px; left: max(20px, env(safe-area-inset-left, 0px)); }
+.c.tr { top: 20px; right: max(20px, env(safe-area-inset-right, 0px)); text-align: right; display: grid; gap: 4px; }
+.c.bl { bottom: 20px; left: max(20px, env(safe-area-inset-left, 0px)); }
+.c.br { bottom: 20px; right: max(20px, env(safe-area-inset-right, 0px)); text-align: right; }
+canvas.full { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* 影 */
+.f-shadow { background: #bdbcb7; color: #141414; --grain: .2; }
+.f-shadow .mass { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); font-family: var(--gk); font-weight: 900; font-size: min(34vh, 30vw); line-height: .92; letter-spacing: -.04em; color: #0d0d0d; filter: blur(var(--b, 26px)); text-align: center; white-space: nowrap; }
+.f-shadow .tag { position: absolute; left: max(20px, env(safe-area-inset-left, 0px)); bottom: 20px; z-index: 20; display: flex; gap: 10px; align-items: flex-end; }
+.f-shadow .tag b { writing-mode: vertical-rl; font-family: var(--it); font-weight: 900; font-size: 13px; letter-spacing: .02em; background: #141414; color: #bdbcb7; padding: 6px 2px; }
+.f-shadow .tag span { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; line-height: 1.6; }
+
+/* 粒 */
+.f-grain { background: #ebe5da; color: #161514; --grain: .1; }
+
+/* 擦り出す */
+.f-rub { background: #e2dfd7; color: #1c1c1b; --grain: .24; }
+.f-rub .hint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; font-family: var(--mono); font-size: 9px; letter-spacing: .14em; color: #77746d; }
+
+/* 沈む */
+.f-sink { background: #3c4850; color: #c7cfd3; --grain: .18; --blend: soft-light; }
+.f-sink .deep { position: absolute; left: 50%; bottom: -.34em; transform: translateX(-50%); font-family: var(--os); font-weight: 700; font-size: 33vw; line-height: 1; letter-spacing: -.02em; color: #2c363d; white-space: nowrap; text-transform: uppercase; }
+.f-sink .jp { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-family: var(--mn); font-weight: 800; font-size: 15px; letter-spacing: .6em; color: #d4dbde; }
+
+/* 帯 */
+.f-band { background: #0b0b0b; color: #f1f1ee; --grain: 0; }
+.f-band .strip { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; overflow: hidden; font-family: var(--os); font-weight: 700; font-size: min(17vh, 13vw); line-height: 1; letter-spacing: -.01em; color: #f1f1ee; text-transform: uppercase; }
+.f-band .strip span { display: inline-block; transform: translateX(var(--sx, -12%)); }
+
+/* 曇りガラス */
+.f-glass { background: #d5d9d7; color: #121415; --grain: .12; }
+.f-glass .under { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--it); font-weight: 900; font-size: 16.5vw; line-height: .82; letter-spacing: -.06em; text-transform: uppercase; white-space: nowrap; text-align: center; color: #121415; }
+.f-glass .pane { position: absolute; z-index: 6; left: var(--gx, 50%); top: var(--gy, 50%); width: min(62vw, 760px); height: min(56vh, 460px); transform: translate(-50%, -50%); border-radius: 18px; background: rgba(236, 240, 238, .28); border: 1px solid rgba(255, 255, 255, .65); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 30px 60px -30px rgba(0,0,0,.35); backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1); }
+.f-glass .pane .jp { position: absolute; left: 22px; bottom: 18px; font-family: var(--gk); font-weight: 900; font-size: 15px; letter-spacing: .3em; }
+
+/* 一文 */
+.f-line { background: #090909; color: #ecebe6; --grain: .16; --blend: screen; }
+.f-line .sent { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88vw, 760px); text-align: center; font-family: var(--mn); font-weight: 500; font-size: clamp(22px, 3.6vw, 40px); line-height: 1.6; letter-spacing: .04em; filter: blur(var(--b, 9px)); }
+.f-line .sent small { display: block; margin-top: 22px; font-family: var(--mono); font-size: 10px; letter-spacing: .16em; }
+
+@media (max-width: 640px) {
+  .brief { grid-template-columns: minmax(0, 1fr); }
+  .fv { height: calc(100svh - 120px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .f-band .strip span { transform: translateX(-12%); }
+}
+</style>
+
+<div class="bar" role="toolbar" aria-label="案の切り替え">
+  <button data-p="shadow">影</button><button data-p="grain">粒</button><button data-p="rub">擦り出す</button><button data-p="sink">沈む</button><button data-p="band">帯</button><button data-p="glass">曇りガラス</button><button data-p="line">一文</button>
+  <button id="btn-brief" aria-pressed="true" style="margin-left:8px">説明</button>
+  <span class="fine">ファーストビューのみ・サイト名は未定</span>
+</div>
+<section class="brief" id="brief" aria-live="polite"></section>
+<div id="view"></div>
+
+<script>
+(function () {
+  var corners = function (o) {
+    o = o || {};
+    return '<span class="c tl">' + (o.tl || 'Shunsuke Kobashi') + '</span>' +
+      '<nav class="c tr"><a href="#">Contact</a><a href="#">Activity</a></nav>' +
+      (o.bl === false ? '' : '<span class="c bl">' + (o.bl || 'site name — tbd') + '</span>') +
+      (o.br ? '<span class="c br">' + o.br + '</span>' : '');
+  };
+  var B = {
+    shadow: { n: '影', one: '名前は、焦点の合わない黒い影としてそこにある。',
+      borrow: 'グラフィック 09（佐藤晃一「Life」1994）の、ぼけて溶ける一つの黒い形と、隅だけにある小さな文字',
+      mine: '影にするのは物ではなく名前そのもの。「小橋俊介」を極太で 2 字 2 行に組み、大きくぼかして一つの塊にする。ポインタが近づくと輪郭が少し戻るが、完全には合わない（視えないとも、視えているとも言える）。名前は左下に小さくはっきり置く',
+      dev: '名前の主表示が読めない。読めるのは左下の小さな名前だけ。' },
+    grain: { n: '粒', one: '名前は粒の雲。見ようとして近づいたところだけ、粒が集まって字になる。',
+      borrow: 'Web 01（softlabor.biz）の、点の粒で描いたぼけた文字',
+      mine: '粒の散らばりを「焦点」として扱う。ポインタ（指）の近くだけ粒が字の形に集まり、離れると散る。ポインタを止めると、粒も止まる。散った粒は、ぼやけた視界のざらつきとして残す',
+      dev: 'ポインタを動かさないと名前が読めない。スマートフォンでは指でなぞる必要がある。' },
+    rub: { n: '擦り出す', one: '紙の下に名前がある。鉛筆でこすると、浮かび上がる。',
+      borrow: 'Web 02（threezerofive.studio）の斜線の重なりで描いた文字、グラフィック 08（Schraivogel「Shakespeare\'s Cinema」1998）の押し当てた跡、3b 拓本',
+      mine: '見る人の手で擦り出させる。ポインタが通ったところに斜めの線が重なり、紙の下の文字の部分だけ濃く残る。擦った跡は消えない。はじめはうっすら跡があるだけ',
+      dev: '擦らないと名前が読めない。左上の小さな名前で補う。' },
+    sink: { n: '沈む', one: '巨大な名前が、地とほとんど同じ色で、画面の下へ沈んでいる。',
+      borrow: 'グラフィック 12（Uwe Loesch「Dresden, …」1995）の地に沈む低いコントラスト、Web 04（maximalestudio.com）の下端で切れる巨大なロゴ',
+      mine: '重さを色の近さで出す。太いコンデンスの名前を地より一段暗い灰青にし、下半分を画面の外に落とす。明るく小さな和名だけが浮いている。動きはない',
+      dev: '大きな名前はほとんど見えない。見えないことが前提の案。' },
+    band: { n: '帯', one: 'ざらついた暗闇を、名前の帯が一本だけ横切る。',
+      borrow: 'グラフィック 13（Gunter Rambow「Eine Nacht in Venedig」1998）の、白い粒の黒一面と、左右で断ち切った白い帯',
+      mine: '粒の暗闇を「ぼやけた世界」、帯を「ピントの合った一本」として置く。帯は画面に収まらず左右で切れる。スクロールすると帯だけが横に少しずれる',
+      dev: '黒い面が大きく、「余白 over 密度」が黒の強さに引っ張られる。' },
+    glass: { n: '曇りガラス', one: '曇りガラスの向こうに名前。ガラスの外にはみ出した部分だけ、はっきり見える。',
+      borrow: 'グラフィック 08（Schraivogel）の曇ったガラス、オーナーの挙げたリキッドグラスの曇り、4b 霧の向こう',
+      mine: '一つの名前の中に、ぼけた部分とはっきりした部分を同時に置く。極太の名前の上に曇りガラスの板を重ね、板の外にはみ出た文字の端だけがくっきりする。板はポインタに少しだけついてくる',
+      dev: 'ガラスの質感は装飾に寄りうる。PRINCIPLES の「息づき over 装飾」とぶつかりうる。' },
+    line: { n: '一文', one: '暗闇の中央に、ぼやけた一文だけ。近づくと読める。',
+      borrow: 'Web 12（ok-rm.co.uk）の、黒い画面の中央に一文だけ置く構成',
+      mine: '置く一文は VISION の見出し。ぼやけて読めないところから、ポインタが近づくほどピントが合う。「まだ言葉にならないものを、一緒に形にする」をそのまま体験にする',
+      dev: '名前は隅にしかない。VISION の見出しを画面に出すことは、VISION の文言の使い方としてオーナーの判断が要る。' }
+  };
+  var R = {
+    shadow: function () { return '<div class="fv f-shadow" id="st">' + corners({ tl: '&nbsp;', bl: false }) + '<div class="mass" id="mass">小橋<br>俊介</div><div class="tag"><b>KOBASHI</b><span>Shunsuke Kobashi<br>小橋 俊介<br>site name — tbd</span></div></div>'; },
+    grain: function () { return '<div class="fv f-grain" id="st">' + corners() + '<canvas class="full" id="cv"></canvas></div>'; },
+    rub: function () { return '<div class="fv f-rub" id="st">' + corners() + '<canvas class="full" id="cv"></canvas><span class="hint">rub</span></div>'; },
+    sink: function () { return '<div class="fv f-sink" id="st">' + corners() + '<div class="deep">Kobashi</div><div class="jp">小橋俊介</div></div>'; },
+    band: function () { return '<div class="fv f-band" id="st">' + corners() + '<canvas class="full" id="cv"></canvas><div class="strip"><span id="strip">Shunsuke Kobashi 小橋俊介 Shunsuke Kobashi 小橋俊介 Shunsuke Kobashi</span></div></div>'; },
+    glass: function () { return '<div class="fv f-glass" id="st">' + corners() + '<div class="under">Shunsuke<br>Kobashi</div><div class="pane" id="pane"><span class="jp">小橋俊介</span></div></div>'; },
+    line: function () { return '<div class="fv f-line" id="st">' + corners() + '<p class="sent" id="sent">一緒に奏でて、<br>あなたの中にあるものを形にする<small>Shunsuke Kobashi ・ 小橋 俊介</small></p></div>'; }
+  };
+
+  var view = document.getElementById('view'), brief = document.getElementById('brief');
+  var cur = 'shadow', cleanup = [];
+  function on(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); cleanup.push(function () { el.removeEventListener(ev, fn, opt); }); }
+  function renderBrief(k) {
+    var b = B[k];
+    brief.innerHTML = '<div><h2>' + b.n + '</h2></div><div><p class="one">' + b.one + '</p><dl><dt>借りた性質</dt><dd>' + b.borrow + '</dd><dt>自分の解釈</dt><dd>' + b.mine + '</dd><dt>外れる点</dt><dd class="dev">' + b.dev + '</dd><dt>共通</dt><dd>番号は #362 のインプットの報告の番号。動くのはポインタかスクロールを動かしている間だけ。書体と色は design/foundations.pen から外れる。</dd></dl></div>';
+  }
+  function pt(e) { var t = e.touches ? e.touches[0] : e; return t ? [t.clientX, t.clientY] : null; }
+  function sizeCanvas(cv) { var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); return { w: r.width, h: r.height, d: d, r: r }; }
+  function textMask(w, h, draw) { var m = document.createElement('canvas'); m.width = w; m.height = h; var x = m.getContext('2d'); draw(x, w, h); return x.getImageData(0, 0, w, h).data; }
+  var seed = 1; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function gauss() { var u = rnd() || 1e-9, v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283 * v); }
+
+  var setup = {
+    shadow: function (st) {
+      var m = document.getElementById('mass');
+      on(st, 'pointermove', function (e) {
+        var r = m.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var d = Math.hypot(e.clientX - cx, e.clientY - cy), f = Math.min(1, d / 420);
+        m.style.setProperty('--b', (9 + f * 17).toFixed(1) + 'px');
+      });
+      on(st, 'pointerleave', function () { m.style.setProperty('--b', '26px'); });
+    },
+    grain: function (st) {
+      var cv = document.getElementById('cv'), s = sizeCanvas(cv), x = cv.getContext('2d');
+      var w = Math.round(s.w), h = Math.round(s.h);
+      var data = textMask(w, h, function (c, W, H) {
+        var fs = Math.min(H * .34, W * .2);
+        c.fillStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = '900 ' + fs + 'px "Zen Kaku Gothic New", sans-serif';
+        c.fillText('小橋俊介', W / 2, H * .5);
+      });
+      var pts = []; seed = 7;
+      for (var yy = 0; yy < h; yy += 3) for (var xx = 0; xx < w; xx += 3) { if (data[(yy * w + xx) * 4 + 3] > 128) pts.push([xx, yy, gauss(), gauss()]); }
+      var px = -9999, py = -9999, raf = 0;
+      function draw() {
+        raf = 0; x.setTransform(s.d, 0, 0, s.d, 0, 0); x.clearRect(0, 0, w, h); x.fillStyle = '#161514';
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i], d = Math.hypot(p[0] - px, p[1] - py), f = Math.min(1, Math.max(0, (d - 60) / 360));
+          var sp = 1.2 + f * f * 46;
+          x.fillRect(p[0] + p[2] * sp, p[1] + p[3] * sp, 1.6, 1.6);
+        }
+      }
+      on(st, 'pointermove', function (e) { var r = cv.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; if (!raf) raf = requestAnimationFrame(draw); });
+      on(st, 'touchmove', function (e) { var q = pt(e), r = cv.getBoundingClientRect(); if (q) { px = q[0] - r.left; py = q[1] - r.top; if (!raf) raf = requestAnimationFrame(draw); } }, { passive: true });
+      draw();
+    },
+    rub: function (st) {
+      var cv = document.getElementById('cv'), s = sizeCanvas(cv), x = cv.getContext('2d');
+      var w = Math.round(s.w), h = Math.round(s.h);
+      var data = textMask(w, h, function (c, W, H) {
+        var fs = Math.min(H * .3, W * .15);
+        c.fillStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = '900 ' + fs + 'px "Inter Tight", sans-serif';
+        c.fillText('SHUNSUKE', W / 2, H * .5 - fs * .46); c.fillText('KOBASHI', W / 2, H * .5 + fs * .46);
+      });
+      function inside(a, b) { a = a | 0; b = b | 0; if (a < 0 || b < 0 || a >= w || b >= h) return false; return data[(b * w + a) * 4 + 3] > 128; }
+      x.setTransform(s.d, 0, 0, s.d, 0, 0); x.lineCap = 'round';
+      function strokes(cx, cy, n, rad, hit, miss) {
+        for (var i = 0; i < n; i++) {
+          var a = cx + (Math.random() - .5) * rad * 2, b = cy + (Math.random() - .5) * rad * 2, L = 6 + Math.random() * 14;
+          var ins = inside(a, b);
+          x.strokeStyle = ins ? 'rgba(28,28,27,' + hit + ')' : 'rgba(60,58,54,' + miss + ')';
+          x.lineWidth = ins ? 1.3 : .6;
+          x.beginPath(); x.moveTo(a - L * .5, b + L * .28); x.lineTo(a + L * .5, b - L * .28); x.stroke();
+        }
+      }
+      for (var k = 0; k < 1400; k++) strokes(Math.random() * w, Math.random() * h, 1, 4, .1, .035);
+      for (var q = 0; q < 6000; q++) { var qa = Math.random() * w, qb = Math.random() * h; if (inside(qa, qb)) strokes(qa, qb, 1, 2, .07, 0); }
+      var last = null;
+      function rubAt(cx, cy) {
+        var r = cv.getBoundingClientRect(), a = cx - r.left, b = cy - r.top;
+        if (last) { var dx = a - last[0], dy = b - last[1], d = Math.hypot(dx, dy), n = Math.min(12, Math.ceil(d / 14)); for (var i = 1; i <= n; i++) strokes(last[0] + dx * i / n, last[1] + dy * i / n, 70, 50, .5, .04); }
+        else strokes(a, b, 70, 50, .5, .04);
+        last = [a, b];
+      }
+      on(st, 'pointermove', function (e) { rubAt(e.clientX, e.clientY); });
+      on(st, 'pointerleave', function () { last = null; });
+      on(st, 'touchmove', function (e) { var q = pt(e); if (q) rubAt(q[0], q[1]); }, { passive: true });
+      on(st, 'touchend', function () { last = null; });
+    },
+    sink: function () {},
+    band: function (st) {
+      var cv = document.getElementById('cv'), s = sizeCanvas(cv), x = cv.getContext('2d');
+      x.setTransform(s.d, 0, 0, s.d, 0, 0); seed = 11;
+      var n = Math.round(s.w * s.h / 260);
+      for (var i = 0; i < n; i++) { var a = rnd() * s.w, b = rnd() * s.h, z = rnd(); x.fillStyle = 'rgba(240,240,236,' + (z * z * .9).toFixed(2) + ')'; x.fillRect(a, b, z > .96 ? 2 : 1, z > .96 ? 2 : 1); }
+      var sp = document.getElementById('strip');
+      on(window, 'scroll', function () { sp.style.setProperty('--sx', (-12 - (window.scrollY || 0) * .02) + '%'); }, { passive: true });
+    },
+    glass: function (st) {
+      var pane = document.getElementById('pane');
+      on(st, 'pointermove', function (e) {
+        var r = st.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width - .5, fy = (e.clientY - r.top) / r.height - .5;
+        pane.style.setProperty('--gx', (50 + fx * 14).toFixed(2) + '%'); pane.style.setProperty('--gy', (50 + fy * 12).toFixed(2) + '%');
+      });
+    },
+    line: function (st) {
+      var se = document.getElementById('sent');
+      function at(cx, cy) { var r = se.getBoundingClientRect(), d = Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)), f = Math.min(1, Math.max(0, (d - 80) / 380)); se.style.setProperty('--b', (f * 9).toFixed(2) + 'px'); }
+      on(st, 'pointermove', function (e) { at(e.clientX, e.clientY); });
+      on(st, 'pointerleave', function () { se.style.setProperty('--b', '9px'); });
+      on(st, 'touchstart', function (e) { var q = pt(e); if (q) at(q[0], q[1]); }, { passive: true });
+    }
+  };
+
+  function show(k) {
+    if (!R[k]) k = 'shadow';
+    cleanup.forEach(function (f) { f(); }); cleanup = [];
+    cur = k; view.innerHTML = R[k](); renderBrief(k);
+    document.querySelectorAll('[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === k); });
+    if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
+    var st = document.getElementById('st');
+    var go = function () { setup[k](st); };
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('900 40px "Zen Kaku Gothic New"', '小橋俊介'), document.fonts.load('900 40px "Inter Tight"', 'KOBASHI')]).then(go, go); else go();
+  }
+  document.querySelectorAll('[data-p]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.p); }); });
+  var bb = document.getElementById('btn-brief');
+  bb.addEventListener('click', function () { var o = bb.getAttribute('aria-pressed') !== 'true'; bb.setAttribute('aria-pressed', o); document.body.classList.toggle('hide-brief', !o); show(cur); });
+  view.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') === '#') e.preventDefault(); });
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  show(location.hash.replace('#', '') || 'shadow');
+})();
+</script>

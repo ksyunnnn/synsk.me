@@ -1,0 +1,545 @@
+<meta charset="utf-8">
+<title>Unfocus Top Lo-fi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500&family=Inter+Tight:wght@200;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Mono:wght@400&family=Shippori+Mincho:wght@400;500&family=Zen+Kaku+Gothic+New:wght@300;400;700;900&display=swap">
+<style>
+/* Unfocus proposals. Each proposal is a self-contained look with explicit colors; the bar and brief are tool chrome. */
+:root {
+  --chrome-bg: #f2f1ed;
+  --chrome-ink: #2a2c2c;
+  --chrome-soft: #74787a;
+  --chrome-line: #d8d9d5;
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --serif-jp: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  --sans-jp: "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
+  --serif-en: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --chrome-bg: #222423; --chrome-ink: #e8e9e5; --chrome-soft: #9fa3a4; --chrome-line: #393c3b; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --chrome-bg: #222423; --chrome-ink: #e8e9e5; --chrome-soft: #9fa3a4; --chrome-line: #393c3b; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--chrome-bg); color: var(--chrome-ink); font-family: var(--sans-jp); font-weight: 300; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid #c2552b; outline-offset: 3px; }
+ul { list-style: none; margin: 0; padding: 0; }
+
+/* ---------- chrome ---------- */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 100;
+  background: var(--chrome-bg); border-bottom: 1px solid var(--chrome-line);
+  padding-block: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px;
+}
+.bar .grp { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.bar .lbl { color: var(--chrome-soft); margin-right: 2px; }
+.bar button { font: inherit; background: transparent; color: var(--chrome-ink); cursor: pointer; border: 1px solid var(--chrome-line); border-radius: 999px; padding: 2px 9px; }
+.bar button[aria-pressed="true"] { background: var(--chrome-ink); color: var(--chrome-bg); border-color: var(--chrome-ink); }
+.bar .sep { width: 1px; height: 16px; background: var(--chrome-line); }
+.bar .fine { color: var(--chrome-soft); }
+.brief {
+  padding-block: 20px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--chrome-line);
+  display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 8px 32px; max-width: 1100px;
+}
+.brief .concept { font-size: 12px; letter-spacing: .06em; color: var(--chrome-soft); line-height: 1.7; }
+.brief h2 { font-family: var(--serif-jp); font-weight: 500; font-size: 22px; margin: 4px 0 0; }
+.brief .one { font-family: var(--serif-jp); font-size: 16px; margin: 0; line-height: 1.7; }
+.brief dl { margin: 8px 0 0; display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 6px 12px; font-size: 13px; line-height: 1.8; }
+.brief dt { color: var(--chrome-soft); }
+.brief dd { margin: 0; }
+.brief .dev { color: #b4441f; }
+.hide-brief .brief { display: none; }
+
+/* ---------- shared ---------- */
+.stage { position: relative; overflow: clip; isolation: isolate; }
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 30; background-image: var(--noise); opacity: var(--grain, .12); mix-blend-mode: var(--blend, multiply); }
+.ph { position: relative; overflow: hidden; background: var(--ph, linear-gradient(160deg, #8b9a93, #50605c)); }
+.ph::after { content: ""; position: absolute; inset: 0; background-image: var(--noise); opacity: .35; mix-blend-mode: overlay; }
+.ph.sea { --ph: radial-gradient(120% 70% at 50% 100%, #5d6f6c 0%, transparent 60%), linear-gradient(180deg, #c9cdc8 0%, #a9b2ad 45%, #6f7f7b 55%, #4f5f5c 100%); }
+.ph.field { --ph: radial-gradient(80% 60% at 30% 30%, #9aa48a 0%, transparent 70%), linear-gradient(175deg, #b9bba6 0%, #7d876c 50%, #4e5a45 100%); }
+.rv { --p: 0; --s: 0; }
+.mono { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+.glass { background: rgba(255, 255, 255, .34); border: 1px solid rgba(255, 255, 255, .72); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); border-radius: 999px; }
+
+/* ================= ピントを合わせる ================= */
+.pf { background: #dcdfdd; color: #24282a; --grain: .14; }
+.pf .side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 44px); height: 0; z-index: 10; }
+.pf .side .l, .pf .side .r { position: absolute; top: 40vh; color: #4c5153; }
+.pf .side .l { left: max(20px, env(safe-area-inset-left, 0px)); }
+.pf .side .r { right: max(20px, env(safe-area-inset-right, 0px)); text-align: right; display: grid; gap: 8px; }
+.pf .side .r a:first-child { color: #111415; }
+.pf { --w: min(320px, 64vw); }
+.pf .col { display: grid; justify-items: center; gap: 34vh; padding-block: calc(50vh - 40px - var(--w) * 2 / 3) 26vh; }
+.pf .work { position: relative; width: var(--w); aspect-ratio: 3 / 4; }
+.pf .work .in { position: absolute; inset: 0; filter: blur(calc(var(--p) * 18px)); opacity: calc(1 - var(--p) * .35); }
+.pf .work .ph { position: absolute; inset: 0; }
+.pf .work.text .in { background: #eceeec; display: grid; place-items: center; padding: 30px; }
+.pf .work.text p { font-family: var(--serif-jp); font-size: 21px; line-height: 1.75; margin: 0; text-wrap: balance; }
+.pf .work.name .in { display: grid; place-items: center; text-align: center; }
+.pf .work.name h1 { font-family: var(--serif-en); font-weight: 300; font-size: 46px; line-height: 1.05; letter-spacing: .12em; margin: 0; }
+.pf .work.name .ja { font-family: var(--serif-jp); font-size: 12px; letter-spacing: .5em; margin-top: 16px; }
+.pf .cap { position: absolute; left: 0; top: calc(100% + 12px); font-size: 9px; color: #4c5153; display: grid; gap: 2px; }
+.pf .list { width: var(--w); margin: 0 auto; padding-bottom: 26vh; }
+.pf .list li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 10px; padding-block: 10px; filter: blur(calc(var(--p) * 4px)); }
+.pf .list li .y { color: #6c7173; }
+.pf .list li .t { font-size: 13px; line-height: 1.6; }
+.pf .list .all { display: block; margin-top: 28px; color: #111415; }
+.pf footer { padding-block: 0 80px; display: flex; justify-content: center; gap: 20px; color: #4c5153; }
+
+/* ================= 拭う ================= */
+.pw { background: #d6dad9; color: #23272a; --grain: .12; }
+.pw .lay { position: relative; }
+.pw .lay.blur { filter: blur(10px) saturate(.8); pointer-events: none; }
+.pw .lay.blur::after { content: ""; position: absolute; inset: -40px; background: rgba(240, 243, 242, .42); }
+.pw .lay.clear { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #d6dad9; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-image: linear-gradient(transparent, transparent); mask-image: linear-gradient(transparent, transparent); }
+.pw .inner { width: min(560px, 100%); margin: 0 auto; padding: 0 24px; }
+.pw .hero { min-height: 92vh; display: grid; place-content: center; text-align: center; }
+.pw .hero h1 { font-family: var(--serif-en); font-weight: 300; font-size: clamp(40px, 7vw, 76px); letter-spacing: .1em; line-height: 1.02; margin: 0; }
+.pw .hero .ja { font-family: var(--serif-jp); font-size: 13px; letter-spacing: .5em; margin-top: 18px; }
+.pw .hl { display: grid; gap: 22vh; padding-block: 8vh 24vh; }
+.pw .hl .ph { aspect-ratio: 4 / 3; margin-bottom: 18px; }
+.pw .hl .t { font-family: var(--serif-jp); font-size: clamp(20px, 3vw, 28px); line-height: 1.6; margin: 8px 0 0; }
+.pw .hl .k { color: #5a6062; }
+.pw .act li { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 12px; padding-block: 12px; border-top: 1px solid rgba(35, 39, 42, .18); }
+.pw .act li .t { font-size: 15px; line-height: 1.6; }
+.pw .act .all { display: block; margin-top: 28px; }
+.pw footer { padding-block: 20vh 90px; display: flex; justify-content: center; gap: 22px; }
+.pw .corner { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 92px); right: max(16px, env(safe-area-inset-right, 0px)); padding: 8px 18px; font-size: 13px; color: #1c2022; }
+
+/* ================= 近くは視える ================= */
+.pn { background: #d3d7d6; color: #202426; --grain: .13; }
+.pn .sec { position: relative; min-height: 96vh; display: grid; align-items: center; }
+.pn .far { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; pointer-events: none; transform: translateY(calc(var(--s) * -16vh)); }
+.pn .far .ph { width: min(78vw, 980px); aspect-ratio: 16 / 10; filter: blur(28px); opacity: .85; border-radius: 40px; }
+.pn .far .word { font-family: var(--serif-jp); font-size: clamp(60px, 12vw, 180px); line-height: 1.2; white-space: nowrap; color: rgba(32, 36, 38, .30); filter: blur(14px); }
+.pn .far .glow { width: min(70vw, 820px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(250, 251, 250, .9), rgba(250, 251, 250, 0) 66%); filter: blur(20px); }
+.pn .near { position: relative; z-index: 2; width: min(380px, calc(100% - 48px)); margin: 0 auto; }
+.pn .near .k { color: #4d5254; }
+.pn .near .t { font-family: var(--serif-jp); font-size: 17px; line-height: 1.75; margin: 10px 0 0; }
+.pn .hero .near { text-align: center; }
+.pn .hero h1 { font-family: var(--mono); font-weight: 400; font-size: 13px; letter-spacing: .4em; margin: 0; }
+.pn .hero .ja { font-family: var(--serif-jp); font-size: 12px; letter-spacing: .5em; margin-top: 12px; color: #4d5254; }
+.pn .act .near li { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 12px; padding-block: 10px; }
+.pn .act .near li .t { font-size: 14px; line-height: 1.6; }
+.pn .act .near .all { display: block; margin-top: 24px; }
+.pn footer { position: relative; z-index: 2; padding-block: 0 140px; display: flex; justify-content: center; gap: 22px; color: #4d5254; }
+.pn .pill { position: fixed; z-index: 40; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 20px; padding: 10px 22px; font-size: 13px; }
+
+/* ================= 拓本の霧 ================= */
+.pr { background: #e3e1db; color: #242423; --grain: .22; }
+.pr .rub { -webkit-mask-image: linear-gradient(180deg, #000 55%, rgba(0,0,0,.55) 85%, rgba(0,0,0,.12) 100%), var(--noise); mask-image: linear-gradient(180deg, #000 55%, rgba(0,0,0,.55) 85%, rgba(0,0,0,.12) 100%), var(--noise); -webkit-mask-composite: source-in; mask-composite: intersect; -webkit-mask-size: 100% 100%, 150px 150px; mask-size: 100% 100%, 150px 150px; filter: blur(.7px); opacity: calc(.72 + (1 - var(--p)) * .28); }
+.pr .top { position: absolute; top: 28px; right: max(24px, env(safe-area-inset-right, 0px)); z-index: 5; display: flex; gap: 18px; }
+.pr .inner { width: min(620px, 100%); margin: 0 auto; padding: 0 24px; }
+.pr .hero { min-height: 90vh; display: grid; align-content: center; }
+.pr .hero h1 { font-family: var(--serif-en); font-weight: 400; font-size: clamp(48px, 9vw, 104px); line-height: .95; letter-spacing: .04em; margin: 0; color: #2a2a28; }
+.pr .hero .ja { font-family: var(--serif-jp); font-size: 13px; letter-spacing: .5em; margin-top: 22px; }
+.pr .item { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 20px; padding-block: 12vh; }
+.pr .item .lab { color: #5b5b58; padding-top: 6px; display: grid; gap: 4px; align-content: start; }
+.pr .item .ph { aspect-ratio: 4 / 3; filter: grayscale(1) contrast(2.1) brightness(.72); margin-bottom: 18px; }
+.pr .item .t { font-family: var(--serif-jp); font-weight: 500; font-size: clamp(22px, 3.4vw, 34px); line-height: 1.55; margin: 0; }
+.pr .act { padding-block: 10vh 16vh; }
+.pr .act li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 20px; padding-block: 12px; }
+.pr .act li .y { color: #5b5b58; }
+.pr .act li .t { font-family: var(--serif-jp); font-size: 16px; line-height: 1.6; }
+.pr .act .all { display: block; margin: 26px 0 0 calc(7.5em + 20px); }
+.pr footer { padding-block: 0 90px; display: flex; justify-content: center; gap: 22px; color: #5b5b58; }
+
+/* ================= 裸眼 ================= */
+.pb { background: #e6e5e1; color: #222527; --grain: .12; }
+.pb .top { position: absolute; top: 28px; left: max(24px, env(safe-area-inset-left, 0px)); right: max(24px, env(safe-area-inset-right, 0px)); z-index: 5; display: flex; justify-content: space-between; color: #3d4143; }
+.pb .sec { position: relative; min-height: 100vh; display: grid; place-items: center; }
+.pb .orb { position: absolute; left: 50%; top: 50%; width: var(--w, min(72vw, 640px)); aspect-ratio: 1; border-radius: 50%; transform: translate(calc(-50% + var(--dx, 0px)), -50%); filter: blur(56px); opacity: .9; }
+.pb .orb.ph::after { display: none; }
+.pb .orb.pale { background: radial-gradient(circle, #c8cdcb, #d9dcda 60%, transparent 72%); }
+.pb .orb.warm { background: radial-gradient(circle, #d6c9b9, #dcd3c8 60%, transparent 72%); }
+.pb .orb.ink { background: radial-gradient(circle, #8f9597, #b8bdbe 55%, transparent 72%); }
+.pb .label { position: relative; z-index: 2; text-align: center; width: min(340px, calc(100% - 48px)); display: grid; gap: 10px; }
+.pb .label .t { font-family: var(--serif-jp); font-size: 15px; line-height: 1.8; margin: 0; }
+.pb .label .k { color: #4a4f51; }
+.pb .hero .label h1 { font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: .42em; margin: 0; }
+.pb .hero .label .ja { font-family: var(--serif-jp); font-size: 12px; letter-spacing: .5em; color: #4a4f51; }
+.pb .act { min-height: auto; padding-block: 12vh 18vh; }
+.pb .act ul { position: relative; z-index: 2; width: min(380px, calc(100% - 48px)); display: grid; gap: 4px; }
+.pb .act li { display: grid; grid-template-columns: 30px 5em minmax(0, 1fr); gap: 10px; align-items: center; padding-block: 8px; }
+.pb .act li i { width: 22px; height: 22px; border-radius: 50%; filter: blur(5px); background: var(--c, #a9afb0); }
+.pb .act li .t { font-size: 14px; line-height: 1.6; }
+.pb .act .all { position: relative; z-index: 2; display: block; margin-top: 26px; }
+.pb .act .wrapx { display: grid; justify-items: center; }
+.pb footer { padding-block: 0 90px; display: flex; justify-content: center; gap: 22px; color: #3d4143; }
+
+/* ================= メガネを外す ================= */
+.pg { background: #dadedc; color: #222628; --grain: .12; --b: 7px; }
+.pg.on { --b: 0px; }
+.pg .scene { filter: blur(var(--b)); transition: filter .45s ease; }
+.pg .inner { width: min(620px, 100%); margin: 0 auto; padding: 0 24px; }
+.pg .hero { min-height: 88vh; display: grid; align-content: center; }
+.pg .hero h1 { font-family: var(--sans-jp); font-weight: 300; font-size: clamp(30px, 5.4vw, 56px); letter-spacing: .26em; line-height: 1.3; margin: 0; }
+.pg .hero .ja { font-family: var(--serif-jp); font-size: 13px; letter-spacing: .5em; margin-top: 16px; color: #4e5355; }
+.pg .hl { display: grid; gap: 16vh; padding-block: 6vh 20vh; }
+.pg .hl article:nth-child(even) { width: 78%; justify-self: end; }
+.pg .hl .ph { aspect-ratio: 3 / 2; margin-bottom: 16px; }
+.pg .hl .k { color: #575c5e; }
+.pg .hl .t { font-family: var(--sans-jp); font-size: clamp(19px, 2.6vw, 25px); line-height: 1.6; margin: 6px 0 0; }
+.pg .act li { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 12px; padding-block: 11px; }
+.pg .act li .y { color: #575c5e; }
+.pg .act li .t { font-size: 15px; line-height: 1.6; }
+.pg .act .all { display: block; margin-top: 26px; }
+.pg footer { padding-block: 18vh 150px; display: flex; justify-content: center; gap: 22px; color: #4e5355; }
+.pg .pill { position: fixed; z-index: 40; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px; font-size: 13px; }
+.pg .pill button, .pg .pill a { font: inherit; color: #1c2022; background: transparent; border: 0; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.pg .pill button[aria-pressed="true"] { background: rgba(255, 255, 255, .7); }
+
+/* ================= 無骨さの見立て（ピントを合わせるの派生） ================= */
+.pf.rg { --sans-en: "Work Sans", "Zen Kaku Gothic New", system-ui, sans-serif; font-family: var(--sans-en); font-weight: 400; --w: min(440px, 76vw); }
+.pf.rg .mono { font-family: var(--sans-en); letter-spacing: 0; font-size: 13px; }
+.pf.rg .side .l, .pf.rg .side .r { font-size: 18px; }
+.pf.rg .side .r { gap: 6px; }
+.pf.rg .work.name .in { overflow: visible; display: block; }
+.pf.rg .work.name .in > div { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; text-align: center; }
+.pf.rg .work.name h1 { font-family: var(--sans-en); font-weight: 300; font-size: clamp(54px, 8.4vw, 112px); letter-spacing: -.045em; line-height: .92; white-space: nowrap; text-transform: uppercase; }
+.pf.rg .work.name .ja { font-family: var(--sans-jp); font-weight: 400; font-size: 15px; letter-spacing: .3em; margin-top: 22px; }
+.pf.rg .work.text p { font-family: var(--sans-jp); font-weight: 400; font-size: 26px; line-height: 1.55; letter-spacing: -.01em; }
+.pf.rg .cap { top: auto; bottom: 14px; left: 14px; z-index: 2; gap: 3px; font-size: 14px; color: inherit; }
+.pf.rg .cap span { width: fit-content; padding: 1px 5px; background: var(--capbg); color: var(--capfg); }
+.pf.rg .cap span + span { font-size: 12px; text-transform: none; }
+.pf.rg .work.name .cap { bottom: -40px; left: 50%; transform: translateX(-50%); }
+.pf.rg .work.name .cap span { background: none; color: inherit; }
+.pf.rg .list li { padding-block: 12px; }
+.pf.rg .list li .t { font-size: 16px; }
+.pf.rg .list .all { font-size: 16px; }
+.pf.rg footer .mono { font-size: 15px; }
+/* サンセリフ：霧の地のまま */
+.pf.rg1 { background: #d2d5d3; color: #121415; --capbg: #121415; --capfg: #e9e9e9; }
+.pf.rg1 .work.text .in { background: #e4e6e4; }
+.pf.rg1 .side .l, .pf.rg1 .side .r, .pf.rg1 .list li .y, .pf.rg1 footer { color: #121415; }
+/* 黒い地 */
+.pf.rg2 { background: #0e0f13; color: #e9e9e9; --grain: .2; --blend: soft-light; --capbg: #0e0f13; --capfg: #e9e9e9; }
+.pf.rg2 .work.text .in { background: #1b1c21; }
+.pf.rg2 .side .l, .pf.rg2 .side .r, .pf.rg2 .side .r a:first-child, .pf.rg2 .list li .y, .pf.rg2 .list .all, .pf.rg2 footer { color: #e9e9e9; }
+.pf.rg2 .side .r a:last-child, .pf.rg2 .list li .y, .pf.rg2 footer { color: #8d8f95; }
+.pf.rg2 .ph.field { --ph: radial-gradient(80% 60% at 30% 30%, #7f9a5e 0%, transparent 70%), linear-gradient(175deg, #9fb6c9 0%, #4f7a3c 48%, #2c4a22 100%); }
+.pf.rg2 .ph.sea { --ph: radial-gradient(120% 70% at 50% 100%, #2f5f6a 0%, transparent 60%), linear-gradient(180deg, #b8c6cc 0%, #7f9ca6 45%, #2f5866 55%, #1d3a44 100%); }
+/* 擦れ */
+.pf.rg3 { background: #d9d7d0; color: #191918; --grain: .3; --capbg: #191918; --capfg: #e2e0d9; }
+.pf.rg3 .side .l, .pf.rg3 .side .r, .pf.rg3 .list li .y, .pf.rg3 footer { color: #191918; }
+.pf.rg3 .work.text .in { background: #c9c6be; }
+.pf.rg3 .work .ph { filter: grayscale(1) contrast(1.9) brightness(.78); }
+.pf.rg3 .work:not(.name) .in, .pf.rg3 .work.name h1, .pf.rg3 .list li .t { -webkit-mask-image: var(--noise); mask-image: var(--noise); -webkit-mask-size: 140px 140px; mask-size: 140px 140px; }
+
+/* ================= 無骨さの見立て 2（塊・すり減る・裁ち落とし） ================= */
+.pf.rb { --w: min(360px, 72vw); background: #e8e7e2; color: #111; --grain: .22; }
+.pf.rb .side .l, .pf.rb .side .r, .pf.rb .cap, .pf.rb .list li .y, .pf.rb footer { color: #111; }
+.pf.rb .ph { filter: grayscale(1) contrast(1.7) brightness(.8); }
+.pf.rb .ph::after { opacity: .7; }
+.pf.rb .work .in { background: #e8e7e2; }
+.pf.rb .gk, .pf.rb .work.text p.gk, .pf.rb .work.name p.gk { font-family: var(--sans-jp); font-weight: 900; }
+.pf.rb .it8, .pf.rb .work.name h1.it8 { font-family: "Inter Tight", var(--sans-jp); font-weight: 800; }
+/* 塊 */
+.pf.rb1 .nm { position: absolute; inset: 0; display: grid; align-content: space-between; }
+.pf.rb1 .nm .jp { font-size: calc(var(--w) / 2.05); line-height: .9; letter-spacing: -.04em; margin: 0; }
+.pf.rb1 .nm .en { font-size: 11px; letter-spacing: .02em; line-height: 1.3; margin: 0; }
+.pf.rb1 .tx { position: absolute; inset: 0; display: grid; align-content: end; }
+.pf.rb1 .tx p { font-size: calc(var(--w) / 7.4); line-height: 1.02; letter-spacing: -.05em; margin: 0; }
+.pf.rb1 .work .in { filter: blur(calc(var(--p) * 22px)); opacity: 1; }
+/* すり減る */
+.pf.rb2 .work .in { filter: grayscale(1) blur(calc(var(--p) * 5px)) contrast(calc(1 + var(--p) * 14)); opacity: 1; }
+.pf.rb2 .nm { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; }
+.pf.rb2 .nm h1 { font-size: calc(var(--w) / 5.2); line-height: .86; letter-spacing: -.045em; margin: 0; text-transform: uppercase; }
+.pf.rb2 .nm .jp { font-size: 26px; letter-spacing: .02em; margin: 14px 0 0; }
+.pf.rb2 .tx { position: absolute; inset: 0; display: grid; align-content: center; padding: 6%; background: #111; color: #e8e7e2; }
+.pf.rb2 .tx p { font-size: 34px; line-height: 1.12; letter-spacing: -.04em; margin: 0; }
+.pf.rb2 .list li { filter: grayscale(1) blur(calc(var(--p) * 1.6px)) contrast(calc(1 + var(--p) * 6)); background: #e8e7e2; }
+/* 裁ち落とし */
+.pf.rb3 { --w: 136vw; }
+.pf.rb3 .side { z-index: 20; }
+.pf.rb3 .side .l, .pf.rb3 .side .r, .pf.rb3 .side .r a:first-child { color: #fff; mix-blend-mode: difference; }
+.pf.rb3 .col { gap: 22vh; padding-block: 14vh 22vh; justify-items: center; }
+.pf.rb3 .work { aspect-ratio: 16 / 9; justify-self: start; margin-left: calc(50% - var(--w) / 2); }
+.pf.rb3 .work.name { aspect-ratio: auto; height: 78vh; }
+.pf.rb3 .work .in { background: none; }
+.pf.rb3 .nm { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; }
+.pf.rb3 .nm h1 { font-size: 31vw; line-height: .8; letter-spacing: -.06em; margin: 0; white-space: nowrap; }
+.pf.rb3 .nm .jp { font-size: 12px; letter-spacing: .5em; margin-top: 3vh; }
+.pf.rb3 .tx { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; }
+.pf.rb3 .tx p { font-size: 15vw; line-height: .9; letter-spacing: -.06em; margin: 0; white-space: nowrap; }
+.pf.rb3 .cap { left: 50%; transform: translateX(-50%); top: auto; bottom: -36px; width: min(320px, 64vw); }
+.pf.rb3 .list { width: min(320px, 64vw); }
+
+@media (max-width: 640px) {
+  .brief { grid-template-columns: minmax(0, 1fr); }
+  .pf .side .l { display: none; }
+  .pf.rg .work.name h1 { font-size: 15vw; }
+  .pf .side .r { top: 4vh; }
+  .pr .item, .pr .act li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pr .act .all { margin-left: 0; }
+  .pg .hl article:nth-child(even) { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn .far { transform: none; }
+  .pg .scene { transition: none; }
+}
+</style>
+
+<div class="bar" role="toolbar" aria-label="案の切り替え">
+  <div class="grp"><span class="lbl">視えない／視えている</span><button data-p="near">近くは視える</button></div>
+  <span class="sep"></span>
+  <div class="grp"><span class="lbl">視ようとする</span><button data-p="focus">ピントを合わせる</button><button data-p="wipe">拭う</button></div>
+  <span class="sep"></span>
+  <div class="grp"><span class="lbl">そのまま表す</span><button data-p="rub">拓本の霧</button><button data-p="bare">裸眼</button></div>
+  <span class="sep"></span>
+  <div class="grp"><span class="lbl">あえて外す</span><button data-p="glasses">メガネを外す</button></div>
+  <span class="sep"></span>
+  <div class="grp"><span class="lbl">無骨さの見立て</span><button data-p="rb1">塊</button><button data-p="rb2">すり減る</button><button data-p="rb3">裁ち落とし</button></div>
+  <span class="sep"></span>
+  <div class="grp"><button id="btn-brief" aria-pressed="true">説明</button></div>
+  <span class="fine">題・年・画像はすべて作り物の見本</span>
+</div>
+<section class="brief" id="brief" aria-live="polite"></section>
+<div id="view"></div>
+
+<script>
+(function () {
+  var D = {
+    hl: [
+      { y: '2025', k: '実績', t: '地域の事業者と、予約の仕組みを作り直した', img: 'field' },
+      { y: '2023', k: 'life event', t: '海の近くに越した', img: 'sea' },
+      { y: '2021', k: '実績', t: '●●●●の新規事業の立ち上げ', masked: true }
+    ],
+    act: [
+      { y: '2026', k: 'note', t: '余白について考えたこと' },
+      { y: '2025', k: '外部 ・ 記事', t: '小さなサイトを Workers で作り直す' },
+      { y: '2024', k: '実績', t: '社内の問い合わせ管理を一から作った' },
+      { y: '2019 —', k: '職歴', t: '見本の会社 ・ デザインエンジニア', nolink: true },
+      { y: '2017', k: '実績', t: '勉強会を主催した' }
+    ],
+    sns: ['GitHub', 'X', 'Zenn', 'Facebook']
+  };
+  function ph(it, extra) { return it.img ? '<div class="ph ' + it.img + ' ' + (extra || '') + '"></div>' : ''; }
+  function sns() { return D.sns.map(function (s) { return '<a class="mono" href="#">' + s + '</a>'; }).join(''); }
+  function actList(cls) {
+    return '<ul>' + D.act.map(function (it) {
+      var tag = it.nolink ? 'span' : 'a href="#"';
+      return '<li class="' + (cls || '') + '"><span class="y mono">' + it.y + '</span><' + tag + ' class="t">' + it.t + '</' + (it.nolink ? 'span' : 'a') + '></li>';
+    }).join('') + '</ul>';
+  }
+
+  var B = {
+    near: { c: '視えない／視えている', n: '近くは視える', one: '近くの文字ははっきり、遠くの世界はぼやけたまま、同時に見える。',
+      look: '手前の層に、小さくはっきりした文字（名前・題・一覧）を置く。奥の層では、画像と題が大きくぼやけている。スクロールすると、奥の層は手前よりゆっくり動く。連絡先は曇りガラスの札。',
+      ref: '4b 霧の向こう（ぼかし・曇りガラス）、2a 展示室を歩く（小さくはっきりした文字）', dev: '奥のぼけた題は飾りに見えうる。PRINCIPLES の「息づき over 装飾」とぶつかりうる。' },
+    focus: { c: '視ようとする', n: 'ピントを合わせる', one: 'スクロールは、ピントのリング。見ようとしたものにだけピントが合う。',
+      look: '2a の中央の 1 列を霧の地に置く。作品は画面の中央に来たときだけピントが合い、離れるとぼける。作品の下のキャプションと左右の名前・ナビは、いつもはっきりしている。ピントの合った枠の中で、中身だけがぼける。',
+      ref: '4b 霧の向こう（中央で晴れる）、2a 展示室を歩く（中央の 1 列・キャプション）', dev: '中央以外の作品は読めない。「たどり着きたい情報 over 演出」は、右の端のナビで補う。' },
+    wipe: { c: '視ようとする', n: '拭う', one: '曇ったガラスを、手で拭って向こうを見る。拭った跡は残る。',
+      look: 'はじめは画面全体が曇っている。ポインタ（スマートフォンでは指）が通ったところだけ曇りが晴れる。晴れた跡は消えず、見ようとした跡として残る。連絡先の札だけは曇らない。',
+      ref: '4b 霧の向こう（曇りガラス）、3b 拓本（跡が残る）', dev: '何もしないと読めない。「たどり着きたい情報 over 演出」とぶつかる。曇らない連絡先の札で補う。' },
+    rub: { c: 'そのまま表す', n: '拓本の霧', one: 'activity を、鉛筆でこすり出した跡として残す。はっきりさせない。',
+      look: '名前も題も画像も、紙のざらつきの中でかすれ、下へ消えていく。3b の黒い面はやめ、鉛筆の灰色にした。画面の中央では、こする力が少し強くなる。年と種類のラベルは、かすれずにはっきりしている。',
+      ref: '3b 拓本（こすり取った跡・テキスチャ）、2a 展示室を歩く（はっきりしたラベル）', dev: 'かすれた題は読みにくい。PRINCIPLES の「たどり着きたい情報 over 演出」とぶつかりうる。' },
+    bare: { c: 'そのまま表す', n: '裸眼', one: 'メガネをかけない目で見た世界。色と光のにじみだけがある。',
+      look: 'activity の 1 つずつが、画面いっぱいのぼやけた色の玉になる。画像のある行は画像の色、ない行は淡い光になる。玉の上に、小さくはっきりした題を置く。スクロールしても何も晴れない。',
+      ref: '4b 霧の向こう（霧の光）、2a 展示室を歩く（1 画面に 1 つ・小さな文字）', dev: '画像そのものは見えない。画像を見せたい行でも見せられない。' },
+    rb1: { c: '無骨さの見立て（ピントを合わせるの派生）', n: '塊', one: 'ピントが合う前は、太い文字が墨の塊として沈んでいる。中央に来ると文字になる。',
+      look: '名前は「小橋俊介」を極太のゴシックで作品の幅いっぱいに詰め、2 字ずつ 2 行に組む。ローマ字は 11px で添えるだけ。文字だけの行も極太で詰める。ぼけると太い文字は形を失い、黒い塊として紙に沈む。両サイド・キャプション・一覧は元の小さな文字のまま。',
+      ref: '坂本龍一のポスターから借りたのは太さと大小の差だけ。ぼけた太字が塊になる見え方は、unfocus との掛け合わせとして考えた', dev: '極太の和文は、guidelines と foundations の書体から外れる。' },
+    rb2: { c: '無骨さの見立て（ピントを合わせるの派生）', n: 'すり減る', one: 'ピントが外れたものは、コピーを重ねたように潰れて粗くなる。中央に来ると元に戻る。',
+      look: 'ぼけ方をきれいなぼかしにしない。中央から離れるほど、白黒の明暗が強まり、文字はにじんで潰れ、写真は黒と白の形だけになる。文字だけの行は黒い面に白い太字。一覧の行も、離れると少し潰れる。',
+      ref: '坂本龍一のポスターから借りたのは粗い白黒だけ。ぼけを「劣化」として見せるのは、拓本の霧の擦れを unfocus に置き換えた考え', dev: '中央以外の行は読めない。「たどり着きたい情報 over 演出」は、元の大きさのままの両サイドで補う。' },
+    rb3: { c: '無骨さの見立て（ピントを合わせるの派生）', n: '裁ち落とし', one: '画面に収まらない大きさで置く。全体は見えないまま、中央に来た部分にだけピントが合う。',
+      look: '名前・作品・文字だけの行を、画面の幅を越える大きさで置き、左右を画面の端で断ち切る。両サイドの小さな文字は、その上に色を反転して重なる。キャプションと一覧は元の小さな幅のまま。',
+      ref: 'kbkbkb.co の中央の 1 列を、はみ出す大きさに振り切った。ポスターから借りたのは極端な大小の差だけ', dev: '「余白 over 密度」から外れ、画面が大きなもので埋まる。' },
+    rg1: { c: '無骨さの見立て（ピントを合わせるの派生）', n: 'サンセリフ', one: '構成と霧はそのままに、文字だけを飾りのないサンセリフで詰めて大きくする。',
+      look: '細いセリフと等幅をやめ、Work Sans だけにする。名前は大きく、字間を詰める。キャプション・ナビ・一覧は 13〜18px に上げ、字間は広げない。キャプションは作品の中の左下に、濃い帯で置く。作品は幅 440px に広げる。',
+      ref: 'kbkbkb.co（Work Sans・詰めた字間・大きめの文字）', dev: '「キリッ」の出どころと見立てた、細いセリフ・広い字間・小さな等幅をやめた。違いを見るための見立てで、決まった方向ではない。' },
+    rg2: { c: '無骨さの見立て（ピントを合わせるの派生）', n: '黒い地', one: 'サンセリフに加えて、地を黒くし、明暗を強くする。',
+      look: 'サンセリフの見立てと同じ文字で、地を黒（#0e0f13）、文字を明るい灰色にする。画像の見本は色を濃くした。中央でピントが合う動きは同じ。',
+      ref: 'kbkbkb.co（黒い地・明るい文字・色のままの実写）', dev: '霧の明るさがなくなり、4b 霧の向こうから離れる。' },
+    rg3: { c: '無骨さの見立て（ピントを合わせるの派生）', n: '擦れ', one: 'サンセリフに加えて、文字と画像を紙に擦った跡にする。',
+      look: 'サンセリフの見立てと同じ文字を、拓本の霧のざらつきでかすれさせる。画像は灰色にして明暗を強める。地は紙の色で、粒子を強める。ぼけ（ピント）と擦れ（物の質感）が同時にある。',
+      ref: 'kbkbkb.co（文字）、拓本の霧（沈む・擦れ）', dev: 'かすれた一覧の文字は読みにくい。「たどり着きたい情報 over 演出」とぶつかりうる。' },
+    glasses: { c: 'あえて外す', n: 'メガネを外す', one: 'あえてメガネを外した状態で迎える。かけるかどうかは、見る人が選ぶ。',
+      look: 'はじめはページ全体がぼやけている。下の曇りガラスの札で「メガネ」を押すと、0.45 秒でピントが合う。もう一度押すと外れる。連絡先は札の中にあり、いつもはっきりしている。',
+      ref: 'オーナーの言葉「あえてメガネを外してみる」、4b 霧の向こう（曇りガラスの札）', dev: '最初の画面は読めない。「たどり着きたい情報 over 演出」とぶつかる。ボタンを 1 回押せば読める。' }
+  };
+
+  var R = {};
+  function focusView(cls) {
+    var works = ['<div class="work name rv"><div class="in"><div><h1>SHUNSUKE<br>KOBASHI</h1><p class="ja">小橋 俊介</p></div></div><div class="cap mono"><span>site name — tbd</span></div></div>'].concat(D.hl.map(function (it) {
+      return '<a href="#" class="work ' + (it.img ? '' : 'text') + ' rv"><div class="in">' + (it.img ? ph(it) : '<p>' + it.t + '</p>') + '</div><div class="cap mono"><span>' + it.y + ' / ' + it.k + '</span>' + (it.img ? '<span>' + it.t + '</span>' : '') + '</div></a>';
+    }));
+    return '<div class="stage pf ' + (cls || '') + '"><div class="side"><span class="l mono">Shunsuke Kobashi</span><nav class="r mono"><a href="#">Contact</a><a href="#">All activity</a></nav></div>' +
+      '<section class="col">' + works.join('') + '</section>' +
+      '<section class="list">' + actList('rv') + '<a class="all mono" href="#">All activity →</a></section>' +
+      '<footer>' + sns() + '</footer></div>';
+  }
+  R.focus = function () { return focusView(''); };
+  function rbView(cls, nameIn, txIn) {
+    var works = ['<div class="work name rv"><div class="in">' + nameIn + '</div></div>'].concat(D.hl.map(function (it) {
+      return '<a href="#" class="work ' + (it.img ? '' : 'text') + ' rv"><div class="in">' + (it.img ? ph(it) : txIn(it)) + '</div><div class="cap mono"><span>' + it.y + ' / ' + it.k + '</span>' + (it.img ? '<span>' + it.t + '</span>' : '') + '</div></a>';
+    }));
+    return '<div class="stage pf rb ' + cls + '"><div class="side"><span class="l mono">Shunsuke Kobashi</span><nav class="r mono"><a href="#">Contact</a><a href="#">All activity</a></nav></div>' +
+      '<section class="col">' + works.join('') + '</section>' +
+      '<section class="list">' + actList('rv') + '<a class="all mono" href="#">All activity →</a></section>' +
+      '<footer>' + sns() + '</footer></div>';
+  }
+  R.rb1 = function () { return rbView('rb1', '<div class="nm"><p class="jp gk">小橋<br>俊介</p><p class="en it8">SHUNSUKE KOBASHI<br><span class="mono" style="font-size:9px">site name — tbd</span></p></div>', function (it) { return '<div class="tx"><p class="gk">' + it.t + '</p></div>'; }); };
+  R.rb2 = function () { return rbView('rb2', '<div class="nm"><h1 class="it8">Shunsuke<br>Kobashi</h1><p class="jp gk">小橋俊介</p><p class="mono" style="margin:10px 0 0;font-size:9px">site name — tbd</p></div>', function (it) { return '<div class="tx"><p class="gk">' + it.t + '</p></div>'; }); };
+  R.rb3 = function () { return rbView('rb3', '<div class="nm"><h1 class="it8">KOBASHI</h1><p class="jp">SHUNSUKE KOBASHI ・ 小橋 俊介</p></div>', function (it) { return '<div class="tx"><p class="gk">' + it.t.slice(0, 8) + '</p></div>'; }); };
+  R.rg1 = function () { return focusView('rg rg1'); };
+  R.rg2 = function () { return focusView('rg rg2'); };
+  R.rg3 = function () { return focusView('rg rg3'); };
+  function wipeContent() {
+    return '<div class="inner"><section class="hero"><h1>SHUNSUKE<br>KOBASHI</h1><p class="ja">小橋 俊介</p></section>' +
+      '<section class="hl">' + D.hl.map(function (it) {
+        return '<a href="#" class="it">' + ph(it) + '<div class="k mono">' + it.y + ' / ' + it.k + '</div><p class="t">' + it.t + '</p></a>';
+      }).join('') + '</section>' +
+      '<section class="act">' + actList() + '<a class="all mono" href="#">All activity →</a></section>' +
+      '<footer>' + sns() + '</footer></div>';
+  }
+  R.wipe = function () {
+    return '<div class="stage pw" id="pw"><div class="lay blur" aria-hidden="true">' + wipeContent() + '</div><div class="lay clear" id="clear">' + wipeContent() + '</div>' +
+      '<a class="corner glass" href="#">話してみる</a></div>';
+  };
+  R.near = function () {
+    var secs = D.hl.map(function (it) {
+      var far = it.img ? ph(it) : '<div class="word">' + it.t.slice(0, 6) + '</div>';
+      return '<section class="sec rv"><div class="far">' + far + '</div><a href="#" class="near"><div class="k mono">' + it.y + ' / ' + it.k + '</div><p class="t">' + it.t + '</p></a></section>';
+    });
+    return '<div class="stage pn">' +
+      '<section class="sec hero rv"><div class="far"><div class="glow"></div></div><div class="near"><h1>SHUNSUKE KOBASHI</h1><p class="ja">小橋 俊介</p><p class="mono" style="margin-top:10px;color:#6b7072">site name — tbd</p></div></section>' +
+      secs.join('') +
+      '<section class="sec act rv"><div class="far"><div class="word">activity</div></div><div class="near">' + actList() + '<a class="all mono" href="#">All activity →</a></div></section>' +
+      '<footer>' + sns() + '</footer>' +
+      '<nav class="pill glass"><a href="#">話してみる</a><a href="#">すべて</a></nav></div>';
+  };
+  R.rub = function () {
+    return '<div class="stage pr"><nav class="top mono"><a href="#">Contact</a><a href="#">All</a></nav>' +
+      '<div class="inner"><section class="hero"><div class="rub rv"><h1>SHUNSUKE<br>KOBASHI</h1></div><p class="ja">小橋 俊介</p></section>' +
+      D.hl.map(function (it) {
+        return '<a href="#" class="item"><div class="lab mono"><span>' + it.y + '</span><span>' + it.k + '</span></div><div class="rub rv">' + ph(it) + '<p class="t">' + it.t + '</p></div></a>';
+      }).join('') +
+      '<section class="act"><ul>' + D.act.map(function (it) {
+        return '<li><span class="y mono">' + it.y + '</span><div class="rub rv"><' + (it.nolink ? 'span' : 'a href="#"') + ' class="t">' + it.t + '</' + (it.nolink ? 'span' : 'a') + '></div></li>';
+      }).join('') + '</ul><a class="all mono" href="#">All activity →</a></section></div>' +
+      '<footer>' + sns() + '</footer></div>';
+  };
+  R.bare = function () {
+    var tone = ['pale', 'warm', 'ink'];
+    var dots = ['#b9bfc0', '#d2c4b2', '#a3aaab', '#c7ccca', '#bdb3a6'];
+    return '<div class="stage pb"><nav class="top mono"><span>Shunsuke Kobashi</span><a href="#">話してみる</a></nav>' +
+      '<section class="sec hero"><div class="orb ink" style="--w:min(80vw,720px)"></div><div class="label"><h1>SHUNSUKE KOBASHI</h1><span class="ja">小橋 俊介</span></div></section>' +
+      D.hl.map(function (it, i) {
+        var orb = it.img ? '<div class="orb ph ' + it.img + '" style="--dx:' + (i % 2 ? 60 : -60) + 'px"></div>' : '<div class="orb ' + tone[i % 3] + '"></div>';
+        return '<section class="sec">' + orb + '<a href="#" class="label"><span class="k mono">' + it.y + ' / ' + it.k + '</span><p class="t">' + it.t + '</p></a></section>';
+      }).join('') +
+      '<section class="sec act"><div class="wrapx"><ul>' + D.act.map(function (it, i) {
+        return '<li><i style="--c:' + dots[i] + '"></i><span class="mono">' + it.y + '</span><' + (it.nolink ? 'span' : 'a href="#"') + ' class="t">' + it.t + '</' + (it.nolink ? 'span' : 'a') + '></li>';
+      }).join('') + '</ul><a class="all mono" href="#">All activity →</a></div></section>' +
+      '<footer>' + sns() + '</footer></div>';
+  };
+  R.glasses = function () {
+    return '<div class="stage pg" id="pg"><div class="scene"><div class="inner">' +
+      '<section class="hero"><h1>SHUNSUKE<br>KOBASHI</h1><p class="ja">小橋 俊介</p></section>' +
+      '<section class="hl">' + D.hl.map(function (it) {
+        return '<a href="#" class="it">' + ph(it) + '<div class="k mono">' + it.y + ' / ' + it.k + '</div><p class="t">' + it.t + '</p></a>';
+      }).join('').replace(/<a href="#" class="it">/g, '<article><a href="#" class="it">').replace(/<\/p><\/a>/g, '</p></a></article>') + '</section>' +
+      '<section class="act">' + actList() + '<a class="all mono" href="#">All activity →</a></section>' +
+      '<footer>' + sns() + '</footer></div></div>' +
+      '<div class="pill glass"><button id="megane" aria-pressed="false">メガネ</button><a href="#">話してみる</a></div></div>';
+  };
+
+  var view = document.getElementById('view');
+  var brief = document.getElementById('brief');
+  var cur = 'focus';
+  var raf = 0;
+  var wc = null, wx = null, wscale = 6, wdirty = false;
+
+  function renderBrief(k) {
+    var b = B[k];
+    brief.innerHTML = '<div><div class="concept">担うニュアンス：' + b.c + '</div><h2>' + b.n + '</h2></div>' +
+      '<div><p class="one">' + b.one + '</p><dl><dt>見え方</dt><dd>' + b.look + '</dd><dt>拠り所</dt><dd>' + b.ref + '</dd><dt>外れる点</dt><dd class="dev">' + b.dev + '</dd><dt>共通</dt><dd>動くのはスクロールかポインタを動かしている間だけ。書体と色は design/foundations.pen から外れる。構成は 0 連絡先への導線 / 1 Hero / 2 Highlight / 3 Activity / 4 Footer。</dd></dl></div>';
+  }
+  function update() {
+    raf = 0;
+    var vh = window.innerHeight;
+    view.querySelectorAll('.rv').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      var c = (r.top + r.height / 2 - vh / 2) / (vh * 0.6);
+      var s = Math.max(-1, Math.min(1, c));
+      el.style.setProperty('--p', Math.abs(s).toFixed(3));
+      el.style.setProperty('--s', s.toFixed(3));
+    });
+    if (wdirty && wc) {
+      wdirty = false;
+      var url = 'url(' + wc.toDataURL() + ')';
+      var cl = document.getElementById('clear');
+      if (cl) { cl.style.webkitMaskImage = url; cl.style.maskImage = url; }
+    }
+  }
+  function req() { if (!raf) raf = requestAnimationFrame(update); }
+  function setupWipe() {
+    var st = document.getElementById('pw');
+    if (!st) { wc = null; return; }
+    wc = document.createElement('canvas');
+    wc.width = Math.ceil(st.offsetWidth / wscale);
+    wc.height = Math.ceil(st.offsetHeight / wscale);
+    wx = wc.getContext('2d');
+    var last = null;
+    function dab(x, y, rad) {
+      var g = wx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.55, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      wx.fillStyle = g; wx.beginPath(); wx.arc(x, y, rad, 0, 6.283); wx.fill();
+    }
+    function wipeAt(cx, cy) {
+      var r = st.getBoundingClientRect();
+      var x = (cx - r.left) / wscale, y = (cy - r.top) / wscale, rad = 80 / wscale;
+      if (last) {
+        var dx = x - last[0], dy = y - last[1], d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 40) { var n = Math.ceil(d / (rad * .4)); for (var i = 1; i < n; i++) dab(last[0] + dx * i / n, last[1] + dy * i / n, rad); }
+      }
+      dab(x, y, rad); last = [x, y];
+      wdirty = true; req();
+    }
+    st.addEventListener('pointerleave', function () { last = null; });
+    st.addEventListener('pointermove', function (e) { wipeAt(e.clientX, e.clientY); });
+    st.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) wipeAt(t.clientX, t.clientY); }, { passive: true });
+  }
+  function setupGlasses() {
+    var b = document.getElementById('megane'); if (!b) return;
+    var pg = document.getElementById('pg');
+    b.addEventListener('click', function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); pg.classList.toggle('on', on); });
+  }
+  function show(k) {
+    if (!R[k]) k = 'focus';
+    cur = k;
+    view.innerHTML = R[k]();
+    renderBrief(k);
+    document.querySelectorAll('[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === k); });
+    if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
+    window.scrollTo(0, 0);
+    setupWipe();
+    setupGlasses();
+    update();
+  }
+  document.querySelectorAll('[data-p]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.p); }); });
+  var bb = document.getElementById('btn-brief');
+  bb.addEventListener('click', function () { var on = bb.getAttribute('aria-pressed') !== 'true'; bb.setAttribute('aria-pressed', on); document.body.classList.toggle('hide-brief', !on); if (cur === 'wipe') show('wipe'); else req(); });
+  view.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') === '#') e.preventDefault(); });
+  window.addEventListener('scroll', req, { passive: true });
+  window.addEventListener('resize', req);
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', '')); });
+  show(location.hash.replace('#', '') || 'focus');
+  window.addEventListener('load', req);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(req);
+})();
+</script>
