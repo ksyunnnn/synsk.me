@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, type ReactNode } from 'react';
 import {
   OPENED_UPDATED_AT_FIELD,
   PROJECT_UID_FIELD,
@@ -9,7 +9,10 @@ import {
   type ProjectFormResult,
   type ProjectFormValues,
 } from '@/features/project/domain/project';
-import { InputField, SelectField, TextareaField } from '@/shared/components/field';
+import { InputField, TextareaField } from '@/shared/components/field';
+import { MediaAttachTextareaField } from '@/shared/components/media-attach-textarea-field';
+import type { MediaFormResult, MediaStorageKey } from '@/shared/domain/media';
+import { routes } from '@/shared/routes';
 import {
   FORBIDDEN_INPUT_MESSAGE,
   FormAlert,
@@ -20,9 +23,14 @@ import { OrganizationNameFields } from '@/shared/components/organization-name-fi
 import { PERIOD_FIELD_MESSAGES } from '@/shared/components/period-field-messages';
 import { SiteStatusField } from '@/shared/components/site-status-field';
 import { formStateOf } from '@/shared/domain/action-result';
-import { PROJECT_KINDS, PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
+import { DraftConflict, useDraft } from '@/shared/components/drafts';
+import { useDetailForm } from '@/shared/components/detail-sheet';
 import { FormActions } from '@/shared/components/form-actions';
+import { KindField } from '@/shared/components/kind-field';
+import { FormGroup, SettingsGroup } from '@/shared/components/form-group';
 import { SubmitButton } from '@/shared/components/submit-button';
+import { TokenField } from '@/shared/components/token-field';
+import { ReturnQueryField } from '@/shared/components/return-query-field';
 
 /**
  * 実績を登録する・編集するフォーム（specs/001-career-and-project/contracts/dash.md）。
@@ -50,7 +58,22 @@ type Props = {
   /** つなげるスキルの選択肢（FR-032） */
   skillOptions: { id: number; name: string }[];
   /** 編集する実績。持てば編集のフォームで、識別子の入力と、楽観ロックの値を送る */
-  project?: { uid: string; updatedAt: string; isMasked: boolean };
+  project?: {
+    uid: string;
+    updatedAt: string;
+    isMasked: boolean;
+    /** この実績の画像の置き場のキー。本文のプレビューが出す画像 */
+    mediaStorageKeys?: string[];
+  };
+  /** 本文に落とした・貼った画像を足す Server Action。編集のフォームだけが持つ */
+  attachMedia?: (
+    formData: FormData,
+  ) => Promise<{ status: 'added'; storageKey: string } | MediaFormResult>;
+  /** 本文のプレビューの中身。渡さなければ本文の Markdown だけを描く */
+  renderBodyPreview?: (
+    body: string,
+    mediaSrc: (storageKey: MediaStorageKey) => string | null,
+  ) => ReactNode;
 };
 
 const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, string>>> = {
@@ -80,8 +103,29 @@ const RESULT_MESSAGES = {
   forbidden: FORBIDDEN_INPUT_MESSAGE,
   invalid: INVALID_INPUT_MESSAGE,
   conflict:
-    'この実績は、開いた後に別の画面で書き換えられていました。保存していません。入力した内容は残っています。開き直してから入力し直してください',
+    'この実績は、開いた後に別の画面で保存されていました。保存していません。保存された内容を読み直します',
 } as const;
+
+/** 項目の名前。直しかけと、別の画面で保存された値の違いを知らせるのに使う */
+const LABELS = {
+  organizationName: '組織名',
+  organizationNameMasked: '秘匿化した組織名',
+  kind: '種類',
+  title: '題',
+  titleMasked: '秘匿化した題',
+  isMasked: '秘匿化する',
+  status: 'サイトに載せる',
+  startedOn: '始まりの日',
+  endedOn: '終わりの日',
+  description: '本文',
+  url: '関連 URL',
+  slug: '識別子',
+  skillIds: '使ったスキル',
+};
+
+/** 本文のプレビューの画像。その実績の画像だけを、オーナーにだけ返す経路で出す */
+const bodyMediaSrc = (project: { uid: string; mediaStorageKeys?: string[] }, key: string) =>
+  project.mediaStorageKeys?.includes(key) ? routes.dash.projects.media(project.uid, key) : null;
 
 export const ProjectForm = ({
   action,
@@ -89,22 +133,34 @@ export const ProjectForm = ({
   organizationNames,
   skillOptions,
   project,
+  attachMedia,
+  renderBodyPreview,
 }: Props) => {
-  const [result, formAction] = useActionState(action, null);
-  const { values, errors } = formStateOf(result, initialValues);
+  const [result, formAction, isPending] = useActionState(action, null);
+  // 詳細のペインに置かれたら、保存のボタンをペインの上の行に任せる
+  const detailForm = useDetailForm(isPending);
+  // 保存せずに別の 1 件を選んでも、直しかけを残す（#366 の「直しかけの扱い」）
+  const draft = useDraft(`project:${project?.uid ?? 'new'}`, initialValues, result, LABELS);
+  const { values, errors } = formStateOf(result, draft.values);
   const errorOf = (field: ProjectField) => {
     const reason = errors[field];
     return reason ? (ERROR_MESSAGES[field][reason] ?? RESULT_MESSAGES.invalid) : undefined;
   };
 
-  const checkedSkillIds = new Set(values.skillIds.split(','));
-
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form
+      key={draft.formKey}
+      {...detailForm}
+      action={formAction}
+      className="flex flex-col gap-8"
+      {...draft.bind}
+    >
+      <DraftConflict conflict={draft.conflict} noun="実績" />
       {project && (
         <>
           <input type="hidden" name={PROJECT_UID_FIELD} value={project.uid} />
           <input type="hidden" name={OPENED_UPDATED_AT_FIELD} value={project.updatedAt} />
+          <ReturnQueryField />
         </>
       )}
 
@@ -112,116 +168,142 @@ export const ProjectForm = ({
         <FormAlert>{RESULT_MESSAGES[result.status]}</FormAlert>
       )}
 
-      <SiteStatusField status={values.status} />
-
-      <MaskingField
-        isMasked={values.isMasked}
-        description="秘匿化すると、訪問者には秘匿化した題と秘匿化した組織名で出し、本文と関連 URL を出しません"
-      />
-
-      <OrganizationNameFields
-        organizationNames={organizationNames}
-        organizationName={values.organizationName}
-        organizationNameMasked={values.organizationNameMasked}
-        errorOf={errorOf}
-      />
-      <SelectField name="kind" label="種類" defaultValue={values.kind} error={errorOf('kind')}>
-        {PROJECT_KINDS.map((kind) => (
-          <option key={kind} value={kind}>
-            {PROJECT_KIND_LABELS[kind]}
-          </option>
-        ))}
-      </SelectField>
-      <InputField
-        name="title"
-        label="題"
-        defaultValue={values.title}
-        autoComplete="off"
-        error={errorOf('title')}
-      />
-      <InputField
-        name="titleMasked"
-        label="秘匿化した題"
-        defaultValue={values.titleMasked}
-        autoComplete="off"
-        error={errorOf('titleMasked')}
-      />
-      {project && (
+      <FormGroup title="何を">
+        <KindField value={values.kind} error={errorOf('kind')} />
         <InputField
-          name="slug"
-          label="識別子"
-          hint={
-            project.isMasked
-              ? '秘匿化した実績の識別子は変えられません。秘匿化を外して保存した後に変えられます'
-              : 'URL に出ます。英小文字・数字・ハイフンで、100 文字まで。秘匿化に切り替えると、新しい識別子になります'
-          }
-          defaultValue={values.slug}
-          readOnly={project.isMasked}
+          name="title"
+          label="題"
+          defaultValue={values.title}
           autoComplete="off"
-          error={errorOf('slug')}
+          error={errorOf('title')}
         />
-      )}
-      <InputField
-        type="date"
-        name="startedOn"
-        label="始まりの日"
-        defaultValue={values.startedOn}
-        error={errorOf('startedOn')}
-      />
-      <InputField
-        type="date"
-        name="endedOn"
-        label="終わりの日"
-        hint="続いている実績は空にします"
-        defaultValue={values.endedOn}
-        error={errorOf('endedOn')}
-      />
-      <TextareaField
-        name="description"
-        label="本文"
-        rows={8}
-        defaultValue={values.description}
-        error={errorOf('description')}
-      />
-      <InputField
-        inputMode="url"
-        name="url"
-        label="関連 URL"
-        defaultValue={values.url}
-        autoComplete="off"
-        error={errorOf('url')}
-      />
+        <InputField
+          name="titleMasked"
+          label="秘匿化した題"
+          defaultValue={values.titleMasked}
+          autoComplete="off"
+          error={errorOf('titleMasked')}
+        />
+        <OrganizationNameFields
+          organizationNames={organizationNames}
+          organizationName={values.organizationName}
+          organizationNameMasked={values.organizationNameMasked}
+          errorOf={errorOf}
+        />
+      </FormGroup>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="font-bold">使ったスキル</legend>
-        {skillOptions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            スキルは、スキルの画面で登録するとここで選べます
-          </p>
+      <FormGroup title="いつ">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <InputField
+            type="date"
+            name="startedOn"
+            label="始まりの日"
+            defaultValue={values.startedOn}
+            error={errorOf('startedOn')}
+          />
+          <InputField
+            type="date"
+            name="endedOn"
+            label="終わりの日"
+            defaultValue={values.endedOn}
+            error={errorOf('endedOn')}
+          />
+        </div>
+        <p className="-mt-2 text-caption text-muted-foreground">
+          終わりの日は、続いているなら空にします
+        </p>
+      </FormGroup>
+
+      <FormGroup title="中身">
+        {project && attachMedia ? (
+          <MediaAttachTextareaField
+            name="description"
+            label="本文"
+            rows={8}
+            defaultValue={values.description}
+            error={errorOf('description')}
+            attach={{ action: attachMedia, owner: { field: PROJECT_UID_FIELD, uid: project.uid } }}
+            mediaSrc={(key) => bodyMediaSrc(project, key)}
+            renderPreview={
+              renderBodyPreview &&
+              ((body) => renderBodyPreview(body, (key) => bodyMediaSrc(project, key)))
+            }
+          />
         ) : (
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {skillOptions.map((skill) => (
-              <label key={skill.id} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="skillIds"
-                  value={skill.id}
-                  defaultChecked={checkedSkillIds.has(String(skill.id))}
-                  className="size-4 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                />
-                {skill.name}
-              </label>
-            ))}
-          </div>
+          <TextareaField
+            name="description"
+            label="本文"
+            rows={8}
+            defaultValue={values.description}
+            error={errorOf('description')}
+          />
         )}
-        {errorOf('skillIds') && <p className="text-sm text-destructive">{errorOf('skillIds')}</p>}
-      </fieldset>
+        <InputField
+          inputMode="url"
+          name="url"
+          label="関連 URL"
+          defaultValue={values.url}
+          autoComplete="off"
+          error={errorOf('url')}
+        />
+        {skillOptions.length === 0 ? (
+          <div className="flex flex-col gap-1">
+            <p className="text-small font-medium">使ったスキル</p>
+            <p className="text-sm text-muted-foreground">
+              スキルは、スキルの画面で登録するとここで選べます
+            </p>
+            {/* 選べるスキルが無いときも、送ったスキルを受け付けなかった（選んだ後に消えたスキル）ことを知らせる */}
+            {errorOf('skillIds') && (
+              <p className="text-sm text-destructive">{errorOf('skillIds')}</p>
+            )}
+          </div>
+        ) : (
+          <TokenField
+            name="skillIds"
+            label="使ったスキル"
+            options={skillOptions.map((skill) => ({ value: String(skill.id), label: skill.name }))}
+            defaultValue={values.skillIds.split(',').filter((id) => id !== '')}
+            serialize="each"
+            empty="登録したスキルに、合う名前はありません"
+            error={errorOf('skillIds')}
+          />
+        )}
+        {project && (
+          <InputField
+            name="slug"
+            label="識別子"
+            hint={
+              project.isMasked
+                ? '秘匿化した実績の識別子は変えられません。秘匿化を外して保存した後に変えられます'
+                : 'URL に出ます。英小文字・数字・ハイフンで、100 文字まで。秘匿化に切り替えると、新しい識別子になります'
+            }
+            defaultValue={values.slug}
+            readOnly={project.isMasked}
+            autoComplete="off"
+            error={errorOf('slug')}
+          />
+        )}
+      </FormGroup>
 
-      <FormActions>
-        <SubmitButton className="rounded-md bg-primary px-4 py-2 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-          {project ? '保存する' : '登録する'}
-        </SubmitButton>
-      </FormActions>
+      {/* 公開の設定は、何を・いつ・中身の入力の後に置く（HIG Layout の「Order content by relative
+          importance」）。状態を隠さないよう、たたまずに出す */}
+      <FormGroup title="公開">
+        <SettingsGroup>
+          <SiteStatusField status={values.status} />
+          <MaskingField
+            isMasked={values.isMasked}
+            description="訪問者には秘匿化した題と秘匿化した組織名で出し、本文と関連 URL を出しません"
+          />
+        </SettingsGroup>
+      </FormGroup>
+
+      {!detailForm && (
+        <FormActions>
+          <SubmitButton className="rounded-full bg-tint px-5 py-2 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            {project ? '保存する' : '登録する'}
+          </SubmitButton>
+        </FormActions>
+      )}
     </form>
   );
 };

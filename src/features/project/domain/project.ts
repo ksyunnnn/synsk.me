@@ -63,7 +63,9 @@ export type ProjectSummary = Pick<
   | 'description'
   | 'mediaStorageKeys'
   | 'cardMediaKey'
+  | 'skillIds'
 > & {
+  organizationId: number;
   organizationName: string;
 };
 
@@ -75,6 +77,14 @@ export type ProjectListFilter = {
   status: SiteStatus | null;
   /** 秘匿化するか */
   isMasked: boolean | null;
+};
+
+/** 絞らない条件。すべての実績を読む */
+export const NO_PROJECT_FILTER: ProjectListFilter = {
+  kind: null,
+  organizationUid: null,
+  status: null,
+  isMasked: null,
 };
 
 /** オーナーの一覧を組織で絞るときの選択肢。実績を持つ組織だけ（issue #330） */
@@ -153,6 +163,15 @@ export const AS_CARD_IMAGE_FIELD = 'asCardImage';
 /** 代表画像を選ぶ Server Action の結果。`media-not-owned` はその実績の画像でないキー */
 export type CardImageFormResult = ActionResult<
   typeof CARD_IMAGE_FIELD,
+  'invalid' | 'media-not-owned'
+>;
+
+/** 消す画像を指す入力の名前。値はその実績の画像の置き場のキー */
+export const DELETE_MEDIA_FIELD = 'mediaStorageKey';
+
+/** 画像を消す Server Action の結果。`media-not-owned` はその実績の画像でないキー */
+export type DeleteMediaFormResult = ActionResult<
+  typeof DELETE_MEDIA_FIELD,
   'invalid' | 'media-not-owned'
 >;
 export const OPENED_UPDATED_AT_FIELD = 'openedUpdatedAt';
