@@ -13,8 +13,9 @@ import {
 
 /**
  * 本文の Markdown を描く（U4「本文の書式」の決定、specs/003-note/research.md の R11）。読み方の
- * 決まりは src/shared/domain/markdown.ts が持つ。画像だけの段落と URL だけの段落は、読む側と同じ
- * 関数で構文木の段落を見分け、印を付けた要素（`remarkMarkParagraphs`）をここで描く。
+ * 決まりは src/shared/domain/markdown.ts が持つ。画像だけの段落・URL だけの段落・部品を差し込む記法
+ * （`::name`）だけの段落は、読む側と同じ関数で構文木の段落を見分け、印を付けた要素
+ * （`remarkMarkParagraphs`）をここで描く。
  *
  * - HTML の文字列を作って差し込まない。React の要素として描く（docs/SOFTWARE_DESIGN.md の原則 1）
  * - 本文に書いた生の HTML は、要素にせず文字列で出す（react-markdown の既定。`rehype-raw` を足さない）
@@ -24,6 +25,7 @@ import {
  * - 外の URL の画像は、取りに行かず、変換もせず、そのまま `src` にする。遅れて読み
  *   （`loading="lazy"`）、参照元のページの URL を画像のサーバへ送らない（`referrerPolicy="no-referrer"`）
  * - URL だけの段落は `renderUrlLine` で描く。渡さなければ文字列の段落で出す
+ * - 部品を差し込む記法だけの段落は `renderEmbed` で描く。渡さないか null を返せば、文字列の段落で出す
  *
  * Server Component からも Client Component からも使える。関数の引数を受けるため、Server
  * Component から Client Component へは渡せない

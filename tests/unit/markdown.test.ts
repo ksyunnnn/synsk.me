@@ -264,7 +264,9 @@ describe('MarkdownBody', () => {
     const embed = (name: string) => createElement('aside', null, `部品 ${name}`);
     expect(render('::hello-world', undefined, embed)).toBe('<aside>部品 hello-world</aside>');
     expect(render('  ::hello-world  ', undefined, embed)).toBe('<aside>部品 hello-world</aside>');
-    expect(render('- ::a-1', undefined, embed)).toBe('<ul>\n<li>\n<aside>部品 a-1</aside>\n</li>\n</ul>');
+    expect(render('- ::a-1', undefined, embed)).toBe(
+      '<ul>\n<li>\n<aside>部品 a-1</aside>\n</li>\n</ul>',
+    );
     expect(render('> ::a-1', undefined, embed)).toBe(
       '<blockquote>\n<aside>部品 a-1</aside>\n</blockquote>',
     );
@@ -283,5 +285,10 @@ describe('MarkdownBody', () => {
     expect(render('::a b', undefined, embed)).toBe('<p>::a b</p>');
     expect(render('::a\n::b', undefined, embed)).toBe('<p>::a\n::b</p>');
     expect(render('**::a**', undefined, embed)).toBe('<p><strong>::a</strong></p>');
+  });
+
+  it('コードとして書いた記法は、文字列で出す', () => {
+    const embed = (name: string) => createElement('aside', null, `部品 ${name}`);
+    expect(render('`::hello-world`', undefined, embed)).toBe('<p><code>::hello-world</code></p>');
   });
 });

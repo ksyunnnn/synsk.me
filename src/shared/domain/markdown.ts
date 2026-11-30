@@ -9,9 +9,9 @@ import { isWebUrl } from '@/shared/domain/web-url';
  * 書式は CommonMark だけで、生の HTML を通さない。使い手は 001 の職歴・実績の本文と 003 の note の
  * 本文。描く部品は src/shared/components/markdown-body.tsx。
  *
- * 本文は構文木にしてから読む。正規表現で読むと、コードの中に書いた印まで拾う。画像だけの段落と
- * URL だけの段落の見分けは `paragraphKindOf` の 1 か所が持ち、読む側（`readMarkdown`）と描く側
- * （`remarkMarkParagraphs`）が同じ構文木の段落で使う
+ * 本文は構文木にしてから読む。正規表現で読むと、コードの中に書いた印まで拾う。画像だけの段落・
+ * URL だけの段落・部品を差し込む記法（`::name`）だけの段落の見分けは `paragraphKindOf` の 1 か所が
+ * 持ち、読む側（`readMarkdown`）と描く側（`remarkMarkParagraphs`）が同じ構文木の段落で使う
  *
  * 画像の印は `![代替テキスト](media:<storageKey> "ホバーで出す文")` と書く。題の欄（`"…"`）は
  * ホバーで出す文（`title` の属性）にする。キャプションは Zenn の書き方に揃え、画像の行のすぐ下に
@@ -98,17 +98,22 @@ const isLineBreak = (child: PhrasingContent) =>
 
 /**
  * 中身が画像 1 つだけの段落か、画像の次の行が強調だけの段落（`<figure>` にする。強調を
- * キャプションにする）か、URL だけの段落（URL カードにする）。画像は置き場の画像の印か外の URL の画像
+ * キャプションにする）か、URL だけの段落（URL カードにする）か、部品を差し込む記法だけの段落（描く側が
+ * 渡す部品にする）。画像は置き場の画像の印か外の URL の画像
  */
 export type ParagraphKind =
   | { kind: 'image'; url: string; image: PhrasingContent; caption: Emphasis | null }
   | { kind: 'url'; url: string }
   | { kind: 'embed'; name: string };
 
-/** 部品を差し込む記法（`::hello-world`）。名前は英小文字で始まり、英小文字・数字・ハイフンが続く */
+/**
+ * 部品を差し込む記法（`::hello-world`）。名前は英小文字で始まり、英小文字・数字・ハイフンが続く。
+ * 構文木の文字列で見分けるため、`\::name` の打ち消しは効かない。記法を文字列で書くときは、コード
+ * （`` `::name` ``）として書く
+ */
 const EMBED_LINE = /^::([a-z][a-z0-9-]*)$/;
 
-/** 段落を見分ける。どちらでもなければ null。リストと引用の中の段落も同じに見分ける（R11） */
+/** 段落を見分ける。どれでもなければ null。リストと引用の中の段落も同じに見分ける（R11） */
 const paragraphKindOf = (
   paragraph: Paragraph,
   definitions: Map<string, string>,
@@ -178,7 +183,8 @@ export type MarkdownSummary = {
   urlLines: string[];
   /**
    * 文書の順で最初の、文字列を持つ段落の文字列。リストと引用の中の段落を含む。改行は空白にし、
-   * 画像の代替テキストは含めない。画像だけの段落（キャプションを含む）は除く。無ければ null。
+   * 画像の代替テキストは含めない。画像だけの段落（キャプションを含む）と、部品を差し込む記法だけの
+   * 段落は除く。記法の段落は、描く側に名前に合う部品が無く文字列で出るときも除く。無ければ null。
    * 説明文が空のときの説明に使う（R11）
    */
   firstParagraph: string | null;
