@@ -32,12 +32,15 @@ export const VisitorNoteView = ({
   note,
   mediaBase = routes.noteMedia(encodeURIComponent(note.slug)),
   renderUrlLineAction,
+  renderEmbed,
 }: {
   note: VisitorNote | NotePreview;
   /** 画像の `src` の前に付ける経路。置き場のキーを `/` でつなぐ */
   mediaBase?: string;
   /** URL だけの段落の下に添える操作。その段落の URL を受け取る */
   renderUrlLineAction?: (url: string) => ReactNode;
+  /** 本文の `::name` の段落に差し込む部品。ほかの機能の部品は app の層が渡す */
+  renderEmbed?: (name: string) => ReactNode;
 }) => {
   const visibleMedia = new Set(note.media);
   const previews = new Map(note.linkPreviews.map((preview) => [preview.url, preview]));
@@ -70,6 +73,7 @@ export const VisitorNoteView = ({
               <LinkCard url={url} preview={previews.get(url)} />
             )
           }
+          renderEmbed={renderEmbed}
         />
       </div>
     </article>

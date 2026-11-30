@@ -46,6 +46,8 @@ type Props = {
    * 識別子を読み取りだけで出す（FR-003）
    */
   note?: { uid: string; openedRevisionUid: string; hasBeenPublished: boolean };
+  /** 本文に書ける埋め込み（`::name`）の名前。本文の欄の補足に並べる。部品を選ぶ表は app の層が持つ */
+  embedNames?: readonly string[];
 };
 
 const ERROR_MESSAGES: Record<NoteField, Partial<Record<NoteFieldError, string>>> = {
@@ -72,7 +74,7 @@ const RESULT_MESSAGES = {
     'この note は、開いた後に別の画面で保存されていました。保存していません。入力した内容は残っています。別の画面で保存した内容を確かめてから入力し直してください',
 } as const;
 
-export const NoteForm = ({ action, initialValues, note }: Props) => {
+export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props) => {
   const [result, formAction] = useActionState(action, null);
   const { values, errors } = formStateOf(result, initialValues);
   const errorOf = (field: NoteField) => {
@@ -140,7 +142,23 @@ export const NoteForm = ({ action, initialValues, note }: Props) => {
       <TextareaField
         name="body"
         label="本文"
-        hint="Markdown で書きます。HTML は要素になりません"
+        hint={
+          <>
+            Markdown で書きます。HTML は要素になりません
+            {embedNames.length > 0 && (
+              <>
+                <br />
+                埋め込み：
+                {embedNames.map((name, i) => (
+                  <span key={name}>
+                    {i > 0 && '、'}
+                    <code>::{name}</code>
+                  </span>
+                ))}
+              </>
+            )}
+          </>
+        }
         rows={16}
         defaultValue={values.body}
         error={errorOf('body')}
