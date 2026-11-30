@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Markdown, { defaultUrlTransform, type Components, type UrlTransform } from 'react-markdown';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import {
+  MARKED_EMBED_PROPERTY,
   MARKED_IMAGE_PROPERTY,
   MARKED_URL_PROPERTY,
   MEDIA_URL_PREFIX,
@@ -34,6 +35,8 @@ type Props = {
   mediaSrc: (storageKey: MediaStorageKey) => string | null;
   /** URL だけの段落を描く（例: note の URL カード） */
   renderUrlLine?: (url: string) => ReactNode;
+  /** 部品を差し込む段落（`::name`）を描く。null を返すか渡さなければ、記法を文字列の段落で出す */
+  renderEmbed?: (name: string) => ReactNode;
 };
 
 /**
@@ -57,7 +60,7 @@ const isBlank = (child: ElementContent) => child.type === 'text' && child.value.
 const markedImageUrlOf = (node: ElementContent | undefined): string | null =>
   node?.type === 'element' ? (asString(node.properties[MARKED_IMAGE_PROPERTY]) ?? null) : null;
 
-export const MarkdownBody = ({ body, mediaSrc, renderUrlLine }: Props) => {
+export const MarkdownBody = ({ body, mediaSrc, renderUrlLine, renderEmbed }: Props) => {
   /** 出さない置き場の画像か。外の URL の画像はいつも出す */
   const isHidden = (url: string) => {
     const source = imageSourceOf(url);
@@ -75,6 +78,9 @@ export const MarkdownBody = ({ body, mediaSrc, renderUrlLine }: Props) => {
       }
       const url = asString(node?.properties[MARKED_URL_PROPERTY]);
       if (url !== undefined && renderUrlLine) return renderUrlLine(url);
+      const embed = asString(node?.properties[MARKED_EMBED_PROPERTY]);
+      const embedded = embed === undefined ? null : (renderEmbed?.(embed) ?? null);
+      if (embedded !== null) return embedded;
       return <p>{children}</p>;
     },
     // 出さない画像だけの項目は、中身の無い項目を残さず、項目ごと描かない

@@ -102,7 +102,11 @@ const isLineBreak = (child: PhrasingContent) =>
  */
 export type ParagraphKind =
   | { kind: 'image'; url: string; image: PhrasingContent; caption: Emphasis | null }
-  | { kind: 'url'; url: string };
+  | { kind: 'url'; url: string }
+  | { kind: 'embed'; name: string };
+
+/** 部品を差し込む記法（`::testimonials`）。名前は英小文字で始まり、英小文字・数字・ハイフンが続く */
+const EMBED_LINE = /^::([a-z][a-z0-9-]*)$/;
 
 /** 段落を見分ける。どちらでもなければ null。リストと引用の中の段落も同じに見分ける（R11） */
 const paragraphKindOf = (
@@ -119,6 +123,8 @@ const paragraphKindOf = (
   if (url !== null && content.length === 3 && isLineBreak(lineBreak) && caption.type === 'emphasis')
     return { kind: 'image', url, image: child, caption };
   if (content.length !== 1) return null;
+  const embed = child.type === 'text' ? EMBED_LINE.exec(child.value.trim()) : null;
+  if (embed !== null) return { kind: 'embed', name: embed[1] };
   // autolink（`<https://…>`）は link の子になるため、ここで文字列 1 つにならない（R11）
   const line =
     paragraph.children.length === 1 && child.type === 'text' ? urlLineOf(child.value) : null;
@@ -130,6 +136,8 @@ const MARKED_PARAGRAPH_TAG = 'div';
 /** 画像だけの段落の印。値は画像の URL の欄（`media:<storageKey>` か外の URL） */
 export const MARKED_IMAGE_PROPERTY = 'dataMarkdownImage';
 export const MARKED_URL_PROPERTY = 'dataMarkdownUrl';
+/** 部品を差し込む段落の印。値は記法の名前 */
+export const MARKED_EMBED_PROPERTY = 'dataMarkdownEmbed';
 
 /** 描く側がキャプションの強調に付ける要素の名前 */
 const CAPTION_TAG = 'figcaption';
@@ -156,7 +164,9 @@ export const remarkMarkParagraphs = () => (tree: Root) => {
       hProperties:
         kind.kind === 'image'
           ? { [MARKED_IMAGE_PROPERTY]: kind.url }
-          : { [MARKED_URL_PROPERTY]: kind.url },
+          : kind.kind === 'url'
+            ? { [MARKED_URL_PROPERTY]: kind.url }
+            : { [MARKED_EMBED_PROPERTY]: kind.name },
     };
   });
 };
@@ -190,7 +200,7 @@ export const readMarkdown = (body: string): MarkdownSummary => {
     if (node.type !== 'paragraph') return;
     const kind = paragraphKindOf(node, definitions);
     if (kind?.kind === 'url') urlLines.add(kind.url);
-    if (firstParagraph === null && kind?.kind !== 'image') {
+    if (firstParagraph === null && kind?.kind !== 'image' && kind?.kind !== 'embed') {
       const content = toString(node, { includeImageAlt: false }).replace(/\s+/g, ' ').trim();
       if (content !== '') firstParagraph = content;
     }
