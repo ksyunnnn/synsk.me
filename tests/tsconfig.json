@@ -8,7 +8,8 @@
   "compilerOptions": {
     "types": ["@cloudflare/vitest-plugin/types", "vitest/globals"]
   },
-  "include": ["./**/*.ts", "../cloudflare-env.d.ts"],
+  // テストが読み込む src の部品が使う、サイトのカスタム要素の JSX の型も読む
+  "include": ["./**/*.ts", "../cloudflare-env.d.ts", "../src/custom-elements.d.ts"],
   // 親の exclude は "tests" を含む。継承すると自分自身を除外してしまう
   "exclude": ["../node_modules"]
 }
