@@ -7,7 +7,7 @@ import { getNotePreview } from '@/features/note/server/queries';
 import { DashPage } from '@/shared/components/dash-page';
 import { SavedNotice } from '@/shared/components/saved-notice';
 import { routes } from '@/shared/routes';
-import { renderNoteEmbed } from '@/app/notes/note-embeds';
+import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
 
 // 要求時のデータ（オーナーの確認と D1）を `<Suspense>` の外で読み、描画を終えてから
 // 応答を返す（https://nextjs.org/docs/messages/blocking-prerender-dynamic）

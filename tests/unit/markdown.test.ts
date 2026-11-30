@@ -94,17 +94,26 @@ describe('readMarkdown', () => {
     );
     expect(readMarkdown(`![代替](media:${KEY_A}) *同じ行*`).firstParagraph).toBe('同じ行');
   });
+
+  it('記法の段落を、最初の段落として読まない', () => {
+    expect(readMarkdown('::hello-world\n\n本文の一行目').firstParagraph).toBe('本文の一行目');
+  });
 });
 
 /**
  * 描いた HTML。React が `<img>` ごとに足す `<link rel="preload">` は、この部品の出力でないため除く
  */
-const render = (body: string, renderUrlLine?: (url: string) => ReactNode) =>
+const render = (
+  body: string,
+  renderUrlLine?: (url: string) => ReactNode,
+  renderEmbed?: (name: string) => ReactNode,
+) =>
   renderToStaticMarkup(
     createElement(MarkdownBody, {
       body,
       mediaSrc: (key) => (key === KEY_B ? null : `/notes/n/media/${key}`),
       renderUrlLine,
+      renderEmbed,
     }),
   ).replace(/<link rel="preload" as="image" href="[^"]*"\/>/g, '');
 
@@ -249,5 +258,30 @@ describe('MarkdownBody', () => {
       '<p><a href="https://example.com/a">https://example.com/a</a></p>',
     );
     expect(render('![形が違う](media:1)')).toBe('<p>形が違う</p>');
+  });
+
+  it('記法だけの段落を renderEmbed で描く。リストと引用の中の記法も描く', () => {
+    const embed = (name: string) => createElement('aside', null, `部品 ${name}`);
+    expect(render('::hello-world', undefined, embed)).toBe('<aside>部品 hello-world</aside>');
+    expect(render('  ::hello-world  ', undefined, embed)).toBe('<aside>部品 hello-world</aside>');
+    expect(render('- ::a-1', undefined, embed)).toBe('<ul>\n<li>\n<aside>部品 a-1</aside>\n</li>\n</ul>');
+    expect(render('> ::a-1', undefined, embed)).toBe(
+      '<blockquote>\n<aside>部品 a-1</aside>\n</blockquote>',
+    );
+  });
+
+  it('名前に合う部品が無い記法と、renderEmbed を渡さないときの記法は、文字列の段落で出す', () => {
+    expect(render('::unknown', undefined, () => null)).toBe('<p>::unknown</p>');
+    expect(render('::hello-world')).toBe('<p>::hello-world</p>');
+  });
+
+  it('文の中の記法、形の違う名前、書式を含む行は、記法として扱わない', () => {
+    const embed = (name: string) => createElement('aside', null, `部品 ${name}`);
+    expect(render('文と ::hello-world', undefined, embed)).toBe('<p>文と ::hello-world</p>');
+    expect(render('::Hello', undefined, embed)).toBe('<p>::Hello</p>');
+    expect(render('::1a', undefined, embed)).toBe('<p>::1a</p>');
+    expect(render('::a b', undefined, embed)).toBe('<p>::a b</p>');
+    expect(render('::a\n::b', undefined, embed)).toBe('<p>::a\n::b</p>');
+    expect(render('**::a**', undefined, embed)).toBe('<p><strong>::a</strong></p>');
   });
 });

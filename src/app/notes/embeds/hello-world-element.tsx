@@ -3,11 +3,11 @@
 import { useEffect } from 'react';
 
 /**
- * `<synsk-testimonials>` のカスタム要素を定義する。口コミの文面はサーバが子要素として描き、この要素は
+ * `<synsk-hello-world>` のカスタム要素を定義する。文字はサーバが子要素として描き、この要素は
  * ブラウザで Shadow DOM を付けて `<slot>` で見せる。Shadow DOM を React が描く木の外に置くため、
- * ハイドレーションの突き合わせに入らない（#402 の試作）
+ * ハイドレーションの突き合わせに入らない（#402）
  */
-const TAG = 'synsk-testimonials';
+const TAG = 'synsk-hello-world';
 
 const SHADOW =
   '<style>:host{display:block;border:1px solid currentColor;border-radius:8px;padding:16px}</style>' +
@@ -27,7 +27,7 @@ const define = () => {
   );
 };
 
-export const TestimonialsElementDefinition = () => {
+export const HelloWorldElementDefinition = () => {
   useEffect(define, []);
   return null;
 };

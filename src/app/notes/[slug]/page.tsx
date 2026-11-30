@@ -5,7 +5,7 @@ import type { VisitorNote } from '@/features/note/domain/note';
 import { getVisitorNote } from '@/features/note/server/queries';
 import { routes } from '@/shared/routes';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
-import { renderNoteEmbed } from '@/app/notes/note-embeds';
+import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない

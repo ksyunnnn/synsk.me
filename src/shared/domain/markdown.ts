@@ -105,7 +105,7 @@ export type ParagraphKind =
   | { kind: 'url'; url: string }
   | { kind: 'embed'; name: string };
 
-/** 部品を差し込む記法（`::testimonials`）。名前は英小文字で始まり、英小文字・数字・ハイフンが続く */
+/** 部品を差し込む記法（`::hello-world`）。名前は英小文字で始まり、英小文字・数字・ハイフンが続く */
 const EMBED_LINE = /^::([a-z][a-z0-9-]*)$/;
 
 /** 段落を見分ける。どちらでもなければ null。リストと引用の中の段落も同じに見分ける（R11） */

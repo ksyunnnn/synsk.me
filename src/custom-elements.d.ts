@@ -4,7 +4,7 @@ import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'synsk-testimonials': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>;
+      'synsk-hello-world': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>;
     }
   }
 }
