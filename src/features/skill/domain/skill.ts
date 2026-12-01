@@ -120,9 +120,14 @@ export type SkillRuleViolation = 'name-taken' | 'parent-invalid' | 'has-children
 /** 決まりに当たった理由を、フォームの項目ごとの誤りにする */
 export const fieldErrorsOf = (
   reason: SkillRuleViolation,
+  content: SkillContent,
 ): Partial<Record<SkillField, SkillFieldError>> => {
   if (reason === 'name-taken') return { name: 'name-taken' };
-  if (reason === 'has-children') return { role: 'has-children' };
+  if (reason === 'has-children')
+    return {
+      ...(content.role !== null && { role: 'has-children' as const }),
+      ...(content.parentId !== null && { parentId: 'has-children' as const }),
+    };
   return { parentId: 'parent-invalid' };
 };
 
@@ -209,7 +214,7 @@ export const parentCandidatesOf = <S extends Skill>(skills: readonly S[], self: 
     .filter((skill) => skill.id !== self && skill.parentId === null && skill.role === null)
     .toSorted((a, b) => a.name.localeCompare(b.name));
 
-/** 既定の並びのまとまり。役割の 13 個の後に、提供元（子を持つ親のスキル）と役割なしを置く */
+/** 既定の並びのまとまり。役割の 13 個の後に、基盤（子を持つスキル）と役割なしを置く */
 export type SkillGroupKey = SkillRole | 'provider' | 'none';
 export const SKILL_GROUP_KEYS: readonly SkillGroupKey[] = [...SKILL_ROLES, 'provider', 'none'];
 export const SKILL_GROUP_LABELS: Record<SkillGroupKey, string> = {

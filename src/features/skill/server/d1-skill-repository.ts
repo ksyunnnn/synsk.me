@@ -45,23 +45,18 @@ const violationOf = async (
   if (!(error instanceof Error)) return null;
   const message = error.message;
   if (message.includes('UNIQUE constraint failed: skill.name')) return 'name-taken';
-  if (message.includes('skill_parent_role') && content.role !== null && id !== null) {
-    // 役割を付けた行が子を持てば役割の誤り。そうでなければ、役割を持つスキルを親に選んでいる
-    const hasChildren = await db
-      .prepare('SELECT 1 FROM skill WHERE parent_id = ?')
-      .bind(id)
-      .first();
-    if (hasChildren) return 'has-children';
+  const byTrigger = message.includes('skill_parent_role') || message.includes('skill_parent_depth');
+  if (byTrigger && id !== null) {
+    // 直す行が子を持てば、その行の役割か基盤の誤り。そうでなければ、選んだ基盤の誤り
+    const row = await db.prepare(`SELECT ${HAS_CHILDREN} AS has`).bind(id).first<{ has: number }>();
+    if (row?.has) return 'has-children';
   }
-  if (
-    message.includes('skill_parent_role') ||
-    message.includes('skill_parent_depth') ||
-    message.includes('FOREIGN KEY constraint failed') ||
-    message.includes('CHECK constraint failed')
-  ) {
-    return 'parent-invalid';
-  }
-  return null;
+  // 外部キーと parent_id の CHECK は、選んだ基盤が無いか自分であること。ほかの制約は投げ直す
+  const byParentConstraint =
+    content.parentId !== null &&
+    (message.includes('FOREIGN KEY constraint failed') ||
+      message.includes('CHECK constraint failed: parent_id'));
+  return byTrigger || byParentConstraint ? 'parent-invalid' : null;
 };
 
 export const createD1SkillRepository = (db: D1Database): SkillRepository => ({

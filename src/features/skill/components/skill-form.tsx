@@ -52,6 +52,7 @@ const ERROR_MESSAGES: Record<SkillField, Partial<Record<SkillFieldError, string>
   },
   parentId: {
     'parent-invalid': '基盤を選び直してください。基盤も役割も持たないスキルだけを選べます',
+    'has-children': 'このスキルを基盤にしているスキルがあるため、基盤を持てません',
   },
 };
 
@@ -131,7 +132,8 @@ export const SkillForm = ({
               ? '基盤（Cloudflare・AWS など、複数の製品を提供するもの）を登録するときは「なし」のままにします'
               : undefined
           }
-          defaultValue={values.role}
+          // 基盤になっているスキルは役割と基盤を持てず、止めた欄は送られない。直しかけの値を出さない
+          defaultValue={hasChildren ? '' : values.role}
           error={errorOf('role')}
         >
           <option value="">なし</option>
@@ -145,7 +147,7 @@ export const SkillForm = ({
           name="parentId"
           label="基盤"
           hint={hasChildren ? undefined : '選べるのは、基盤も役割も持たないスキルです'}
-          defaultValue={values.parentId}
+          defaultValue={hasChildren ? '' : values.parentId}
           error={errorOf('parentId')}
         >
           <option value="">なし</option>

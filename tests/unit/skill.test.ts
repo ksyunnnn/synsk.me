@@ -128,7 +128,7 @@ describe('親と役割（FR-031）', () => {
     expect(parentCandidatesOf(all, null).map((s) => s.name)).toEqual(['axios', 'Cloudflare']);
   });
 
-  it('既定の並びは、役割の順にまとめ、その中を経験年数の長い順にし、提供元と役割なしを末尾に置く', () => {
+  it('既定の並びは、役割の順にまとめ、その中を経験年数の長い順にし、基盤と役割なしを末尾に置く', () => {
     expect(
       groupSkillsByRole(all, parentIdsOf(all)).map((g) => [g.label, g.skills.map((s) => s.name)]),
     ).toEqual([

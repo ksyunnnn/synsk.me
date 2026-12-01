@@ -175,7 +175,7 @@ describe('register と edit', () => {
     });
     expect(await skills.edit(cloudflare, { ...base, parentId: aws, role: null })).toEqual({
       ok: false,
-      reason: 'parent-invalid',
+      reason: 'has-children',
     });
   });
 });

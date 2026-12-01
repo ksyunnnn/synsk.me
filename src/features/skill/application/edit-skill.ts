@@ -33,5 +33,5 @@ export const editSkill = async (
   if (result.ok) return { status: 'saved' };
   return result.reason === 'not-found'
     ? { status: 'not-found' }
-    : { status: 'invalid', errors: fieldErrorsOf(result.reason), values };
+    : { status: 'invalid', errors: fieldErrorsOf(result.reason, parsed.content), values };
 };
