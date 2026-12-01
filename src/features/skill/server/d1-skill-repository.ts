@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { SkillRole } from '@/features/skill/domain/skill';
+import type { SkillContent, SkillRole, SkillRuleViolation } from '@/features/skill/domain/skill';
 import type { SkillRepository } from '@/features/skill/domain/skill-repository';
 import type { CalendarDate, Period } from '@/shared/domain/period';
 
@@ -32,8 +32,37 @@ const toSkill = (row: SkillRow) => ({
 /** `?1` が指すスキルが子を持つか（FR-031） */
 const HAS_CHILDREN = 'EXISTS (SELECT 1 FROM skill AS child WHERE child.parent_id = ?1)';
 
-const isNameTaken = (error: unknown) =>
-  error instanceof Error && error.message.includes('UNIQUE constraint failed: skill.name');
+/**
+ * 書き込みが決まりに当たって止まった理由（FR-031）。名前の重複は UNIQUE が、親子と役割は
+ * migrations/0029 の CHECK・外部キー・トリガが止める。どれでもなければ null
+ */
+const violationOf = async (
+  db: D1Database,
+  error: unknown,
+  id: number | null,
+  content: SkillContent,
+): Promise<SkillRuleViolation | null> => {
+  if (!(error instanceof Error)) return null;
+  const message = error.message;
+  if (message.includes('UNIQUE constraint failed: skill.name')) return 'name-taken';
+  if (message.includes('skill_parent_role') && content.role !== null && id !== null) {
+    // 役割を付けた行が子を持てば役割の誤り。そうでなければ、役割を持つスキルを親に選んでいる
+    const hasChildren = await db
+      .prepare('SELECT 1 FROM skill WHERE parent_id = ?')
+      .bind(id)
+      .first();
+    if (hasChildren) return 'has-children';
+  }
+  if (
+    message.includes('skill_parent_role') ||
+    message.includes('skill_parent_depth') ||
+    message.includes('FOREIGN KEY constraint failed') ||
+    message.includes('CHECK constraint failed')
+  ) {
+    return 'parent-invalid';
+  }
+  return null;
+};
 
 export const createD1SkillRepository = (db: D1Database): SkillRepository => ({
   listWithPeriods: async (projects) => {
@@ -74,29 +103,36 @@ export const createD1SkillRepository = (db: D1Database): SkillRepository => ({
     (await db.prepare('SELECT id FROM skill WHERE uid = ?').bind(uid).first<{ id: number }>())
       ?.id ?? null,
 
-  register: async ({ name, monthsOverride }) => {
+  register: async (content) => {
     try {
       const row = await db
-        .prepare('INSERT INTO skill (name, months_override) VALUES (?, ?) RETURNING id, uid')
-        .bind(name, monthsOverride)
+        .prepare(
+          `INSERT INTO skill (name, months_override, parent_id, role) VALUES (?, ?, ?, ?)
+           RETURNING id, uid`,
+        )
+        .bind(content.name, content.monthsOverride, content.parentId, content.role)
         .first<{ id: number; uid: string }>();
       if (!row) throw new Error('スキルを登録した後に id を読めなかった');
       return { ok: true, id: row.id, uid: row.uid };
     } catch (error) {
-      if (isNameTaken(error)) return { ok: false, reason: 'name-taken' };
+      const reason = await violationOf(db, error, null, content);
+      if (reason) return { ok: false, reason };
       throw error;
     }
   },
 
-  edit: async (id, { name, monthsOverride }) => {
+  edit: async (id, content) => {
     try {
       const result = await db
-        .prepare('UPDATE skill SET name = ?, months_override = ? WHERE id = ?')
-        .bind(name, monthsOverride, id)
+        .prepare(
+          'UPDATE skill SET name = ?, months_override = ?, parent_id = ?, role = ? WHERE id = ?',
+        )
+        .bind(content.name, content.monthsOverride, content.parentId, content.role, id)
         .run();
       return result.meta.changes > 0 ? { ok: true } : { ok: false, reason: 'not-found' };
     } catch (error) {
-      if (isNameTaken(error)) return { ok: false, reason: 'name-taken' };
+      const reason = await violationOf(db, error, id, content);
+      if (reason) return { ok: false, reason };
       throw error;
     }
   },

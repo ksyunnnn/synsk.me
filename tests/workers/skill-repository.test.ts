@@ -57,7 +57,12 @@ beforeEach(async () => {
 
 describe('register と edit', () => {
   it('上書きの月数を保存する（FR-034）', async () => {
-    const result = await skills.register({ name: 'TypeScript', monthsOverride: 71 });
+    const result = await skills.register({
+      name: 'TypeScript',
+      monthsOverride: 71,
+      parentId: null,
+      role: null,
+    });
     if (!result.ok) throw new Error(result.reason);
     expect(result.uid).toMatch(/^[0-9a-f]{32}$/);
     expect(await skills.findById(result.id)).toEqual({
@@ -71,7 +76,12 @@ describe('register と edit', () => {
   });
 
   it('登録したスキルの uid から id を引き、無い uid なら null（管理画面の URL、migrations/0011）', async () => {
-    const result = await skills.register({ name: 'Go', monthsOverride: null });
+    const result = await skills.register({
+      name: 'Go',
+      monthsOverride: null,
+      parentId: null,
+      role: null,
+    });
     if (!result.ok) throw new Error(result.reason);
     expect(await skills.findIdByUid(result.uid)).toBe(result.id);
     expect(await skills.findIdByUid('0'.repeat(32))).toBeNull();
@@ -79,7 +89,14 @@ describe('register と edit', () => {
 
   it('大文字と小文字だけ違う名前のスキルを登録しない（FR-031）', async () => {
     await insertSkill(env.DB, { name: 'TypeScript' });
-    expect(await skills.register({ name: 'typescript', monthsOverride: null })).toEqual({
+    expect(
+      await skills.register({
+        name: 'typescript',
+        monthsOverride: null,
+        parentId: null,
+        role: null,
+      }),
+    ).toEqual({
       ok: false,
       reason: 'name-taken',
     });
@@ -88,7 +105,14 @@ describe('register と edit', () => {
   it('大文字と小文字だけ違う名前に直さない（FR-031）', async () => {
     await insertSkill(env.DB, { name: 'TypeScript' });
     const id = await insertSkill(env.DB, { name: 'Go' });
-    expect(await skills.edit(id, { name: 'TYPESCRIPT', monthsOverride: null })).toEqual({
+    expect(
+      await skills.edit(id, {
+        name: 'TYPESCRIPT',
+        monthsOverride: null,
+        parentId: null,
+        role: null,
+      }),
+    ).toEqual({
       ok: false,
       reason: 'name-taken',
     });
@@ -96,17 +120,63 @@ describe('register と edit', () => {
 
   it('上書きを外せる', async () => {
     const id = await insertSkill(env.DB, { monthsOverride: 12 });
-    expect(await skills.edit(id, { name: 'TypeScript', monthsOverride: null })).toEqual({
+    expect(
+      await skills.edit(id, {
+        name: 'TypeScript',
+        monthsOverride: null,
+        parentId: null,
+        role: null,
+      }),
+    ).toEqual({
       ok: true,
     });
     expect((await skills.findById(id))?.monthsOverride).toBeNull();
   });
 
-  it('編集しても親と役割は変わらない（FR-031）', async () => {
+  it('親と役割を付けて登録し、編集で直して外せる（FR-031）', async () => {
     const parent = await insertSkill(env.DB, { name: 'Cloudflare' });
-    const id = await insertSkill(env.DB, { name: 'D1', parentId: parent, role: 'data' });
-    expect(await skills.edit(id, { name: 'D1', monthsOverride: 6 })).toEqual({ ok: true });
-    expect(await skills.findById(id)).toMatchObject({ parentId: parent, role: 'data' });
+    const result = await skills.register({
+      name: 'D1',
+      monthsOverride: null,
+      parentId: parent,
+      role: 'data',
+    });
+    if (!result.ok) throw new Error(result.reason);
+    expect(await skills.findById(result.id)).toMatchObject({ parentId: parent, role: 'data' });
+
+    const edit = { name: 'D1', monthsOverride: 6, parentId: null, role: 'hosting' } as const;
+    expect(await skills.edit(result.id, edit)).toEqual({ ok: true });
+    expect(await skills.findById(result.id)).toMatchObject({ parentId: null, role: 'hosting' });
+  });
+
+  it('役割か親を持つスキルを親にしない（FR-031）', async () => {
+    const withRole = await insertSkill(env.DB, { name: 'React', role: 'ui' });
+    const cloudflare = await insertSkill(env.DB, { name: 'Cloudflare' });
+    const child = await insertSkill(env.DB, { name: 'D1', parentId: cloudflare });
+    const id = await insertSkill(env.DB, { name: 'Go' });
+    for (const parentId of [withRole, child, id, 999_999]) {
+      expect(
+        await skills.edit(id, { name: 'Go', monthsOverride: null, parentId, role: null }),
+      ).toEqual({ ok: false, reason: 'parent-invalid' });
+    }
+    expect(
+      await skills.register({ name: 'Ruby', monthsOverride: null, parentId: withRole, role: null }),
+    ).toEqual({ ok: false, reason: 'parent-invalid' });
+  });
+
+  it('子を持つスキルに、役割も親も付けない（FR-031）', async () => {
+    const cloudflare = await insertSkill(env.DB, { name: 'Cloudflare' });
+    await insertSkill(env.DB, { name: 'D1', parentId: cloudflare });
+    const aws = await insertSkill(env.DB, { name: 'AWS' });
+    const base = { name: 'Cloudflare', monthsOverride: null };
+    expect(await skills.edit(cloudflare, { ...base, parentId: null, role: 'hosting' })).toEqual({
+      ok: false,
+      reason: 'has-children',
+    });
+    expect(await skills.edit(cloudflare, { ...base, parentId: aws, role: null })).toEqual({
+      ok: false,
+      reason: 'parent-invalid',
+    });
   });
 });
 

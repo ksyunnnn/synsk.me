@@ -2,9 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { deleteSkill } from '@/features/skill/application/delete-skill';
 import { listSkills } from '@/features/skill/application/list-skills';
 import { registerSkill } from '@/features/skill/application/register-skill';
+import { editSkill } from '@/features/skill/application/edit-skill';
 import {
+  groupSkillsByRole,
+  parentCandidatesOf,
+  parentIdsOf,
   parseSkillContent,
   toSkillFormValues,
+  type SkillFormValues,
   type SkillSummary,
 } from '@/features/skill/domain/skill';
 import type { SkillRepository } from '@/features/skill/domain/skill-repository';
@@ -29,29 +34,62 @@ const fakeSkills = (overrides: Partial<SkillRepository> = {}): SkillRepository =
   ...overrides,
 });
 
+/** フォームの値。上書き・役割・親は空 */
+const formValues = (overrides: Partial<SkillFormValues> = {}): SkillFormValues => ({
+  name: 'Go',
+  overrideYears: '',
+  overrideMonths: '',
+  role: '',
+  parentId: '',
+  ...overrides,
+});
+
+/** 一覧の 1 行。経験年数は求めた値をそのまま使う */
+const summary = (
+  id: number,
+  name: string,
+  overrides: Partial<SkillSummary> = {},
+): SkillSummary => ({
+  id,
+  uid: UID,
+  name,
+  monthsOverride: null,
+  parentId: null,
+  role: null,
+  computedMonths: 0,
+  experienceMonths: 0,
+  ...overrides,
+});
+
 describe('parseSkillContent', () => {
   it('上書きを年と月で受け取り、月数にする（FR-034）', () => {
     expect(
-      parseSkillContent({ name: ' TypeScript ', overrideYears: '5', overrideMonths: '11' }),
+      parseSkillContent(
+        formValues({ name: ' TypeScript ', overrideYears: '5', overrideMonths: '11' }),
+      ),
     ).toEqual({
       ok: true,
-      content: { name: 'TypeScript', monthsOverride: 71 },
+      content: { name: 'TypeScript', monthsOverride: 71, parentId: null, role: null },
     });
   });
 
   it('年と月の両方が空なら上書きしない', () => {
-    expect(parseSkillContent({ name: 'Go', overrideYears: '', overrideMonths: '' })).toEqual({
+    expect(parseSkillContent(formValues())).toEqual({
       ok: true,
-      content: { name: 'Go', monthsOverride: null },
+      content: { name: 'Go', monthsOverride: null, parentId: null, role: null },
     });
   });
 
   it('片方だけなら、空の方を 0 とする', () => {
-    expect(parseSkillContent({ name: 'Go', overrideYears: '', overrideMonths: '3' })).toMatchObject(
-      {
-        content: { monthsOverride: 3 },
-      },
-    );
+    expect(parseSkillContent(formValues({ overrideMonths: '3' }))).toMatchObject({
+      content: { monthsOverride: 3 },
+    });
+  });
+
+  it('役割と親を読む。空なら持たない（FR-031）', () => {
+    expect(parseSkillContent(formValues({ role: 'data', parentId: '12' }))).toMatchObject({
+      content: { role: 'data', parentId: 12 },
+    });
   });
 
   it.each([
@@ -59,18 +97,46 @@ describe('parseSkillContent', () => {
     [{ overrideYears: '-1' }, { overrideYears: 'invalid' }],
     [{ overrideYears: '1.5' }, { overrideYears: 'invalid' }],
     [{ overrideMonths: '12' }, { overrideMonths: 'invalid' }],
+    [{ role: 'database' }, { role: 'invalid' }],
+    [{ parentId: '0' }, { parentId: 'parent-invalid' }],
+    [{ parentId: 'abc' }, { parentId: 'parent-invalid' }],
   ])('%j の不備を返す', (overrides, errors) => {
     expect(
-      parseSkillContent({ name: 'Go', overrideYears: '1', overrideMonths: '0', ...overrides }),
+      parseSkillContent(formValues({ overrideYears: '1', overrideMonths: '0', ...overrides })),
     ).toEqual({ ok: false, errors });
   });
 
-  it('上書きの月数を年と月のフォームの値に戻す', () => {
-    expect(toSkillFormValues({ name: 'Go', monthsOverride: 71 })).toEqual({
-      name: 'Go',
-      overrideYears: '5',
-      overrideMonths: '11',
-    });
+  it('上書きの月数を年と月のフォームの値に戻し、役割と親も戻す', () => {
+    expect(
+      toSkillFormValues({ name: 'Go', monthsOverride: 71, parentId: 3, role: 'language' }),
+    ).toEqual(
+      formValues({ overrideYears: '5', overrideMonths: '11', role: 'language', parentId: '3' }),
+    );
+  });
+});
+
+describe('親と役割（FR-031）', () => {
+  const cloudflare = summary(1, 'Cloudflare');
+  const d1 = summary(2, 'D1', { parentId: 1, role: 'data' });
+  const nextjs = summary(3, 'Next.js', { role: 'framework', experienceMonths: 24 });
+  const react = summary(4, 'React', { role: 'framework', experienceMonths: 48 });
+  const axios = summary(5, 'axios');
+  const all = [cloudflare, d1, nextjs, react, axios];
+
+  it('親に選べるのは、自分以外で、親も役割も持たないスキル', () => {
+    expect(parentCandidatesOf(all, 5).map((s) => s.name)).toEqual(['Cloudflare']);
+    expect(parentCandidatesOf(all, null).map((s) => s.name)).toEqual(['axios', 'Cloudflare']);
+  });
+
+  it('既定の並びは、役割の順にまとめ、その中を経験年数の長い順にし、提供元と役割なしを末尾に置く', () => {
+    expect(
+      groupSkillsByRole(all, parentIdsOf(all)).map((g) => [g.label, g.skills.map((s) => s.name)]),
+    ).toEqual([
+      ['フレームワーク', ['React', 'Next.js']],
+      ['データ', ['D1']],
+      ['基盤', ['Cloudflare']],
+      ['役割なし', ['axios']],
+    ]);
   });
 });
 
@@ -229,10 +295,28 @@ describe('listSkills', () => {
 describe('registerSkill', () => {
   it('オーナーでなければ何も書かない（FR-040）', async () => {
     const skills = fakeSkills();
-    expect(
-      await registerSkill(skills, null, { name: 'Go', overrideYears: '', overrideMonths: '' }),
-    ).toEqual({ status: 'forbidden' });
+    expect(await registerSkill(skills, null, formValues())).toEqual({ status: 'forbidden' });
     expect(skills.register).not.toHaveBeenCalled();
+  });
+
+  it('親にできないスキルを選んだら、親の項目の誤りにする（FR-031）', async () => {
+    const skills = fakeSkills({
+      register: vi.fn(async () => ({ ok: false as const, reason: 'parent-invalid' as const })),
+    });
+    expect(
+      await registerSkill(skills, { email: 'owner@example.com' }, formValues({ parentId: '9' })),
+    ).toMatchObject({ status: 'invalid', errors: { parentId: 'parent-invalid' } });
+  });
+});
+
+describe('editSkill', () => {
+  it('子を持つスキルに役割を付けたら、役割の項目の誤りにする（FR-031）', async () => {
+    const skills = fakeSkills({
+      edit: vi.fn(async () => ({ ok: false as const, reason: 'has-children' as const })),
+    });
+    expect(
+      await editSkill(skills, { email: 'owner@example.com' }, 1, formValues({ role: 'data' })),
+    ).toMatchObject({ status: 'invalid', errors: { role: 'has-children' } });
   });
 });
 
