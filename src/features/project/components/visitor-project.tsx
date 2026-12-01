@@ -87,6 +87,7 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
               className="inline-flex items-center gap-1 break-all underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <LinkIcon aria-hidden="true" className="shrink-0" />
+              <span className="sr-only">関連するページ </span>
               {project.url}
             </a>
           </p>

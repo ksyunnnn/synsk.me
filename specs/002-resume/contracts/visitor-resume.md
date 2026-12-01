@@ -76,4 +76,4 @@ Repository の実装が R6（research.md）の条件で読み、写した行を�
 - 結合: 期限を過ぎた限定公開用の期限を延ばすと、同じ URL が 200 になる（SC-004）
 - 結合: 公開用のページの HTML と RSC の応答に、秘匿化した写し元の実際の組織名・題・本文・画像・関連 URL・リポジトリの URL が 0 件（SC-002）
 - 単体: `src/proxy.ts` が条件に合わない要求を `/resume/{slug}/missing` へ rewrite し、`/resume/{slug}` とその下の経路にヘッダを付ける
-- workerd: 訪問者向けの取り出しが、公開用で秘匿化した行の `description`・`url` を返さない
+- workerd: 訪問者向けの取り出しが、公開用で秘匿化した行の `description`・`url`・`repository_url` を返さない

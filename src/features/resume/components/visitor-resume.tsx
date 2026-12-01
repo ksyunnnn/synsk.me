@@ -112,7 +112,7 @@ const ExternalLink = ({
         rel="noopener noreferrer"
         className="underline rounded-sm break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        {repository && <span className="sr-only">リポジトリ </span>}
+        <span className="sr-only">{repository ? 'リポジトリ ' : '関連するページ '}</span>
         {href}
       </a>
     </p>
