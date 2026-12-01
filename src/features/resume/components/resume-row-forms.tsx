@@ -239,13 +239,14 @@ export const ResumeProjectForm = ({
   action,
   initialValues,
   target,
-  skillNames,
+  skillOptions,
 }: {
   action: Action<ResumeProjectFormValues, Errors>;
   initialValues: ResumeProjectFormValues;
   target: Target;
   /** 候補に出す、登録したスキルの名前。写したスキルは名前で持つので、候補にない名前も足せる */
-  skillNames: string[];
+  /** 候補のスキル。`group` は役割のまとまり */
+  skillOptions: { name: string; group?: string }[];
 }) => {
   const { result, formAction, isPending, values, message, draft } = useRowForm(
     action,
@@ -308,7 +309,7 @@ export const ResumeProjectForm = ({
           name="skills"
           label="使ったスキル"
           hint="この職務経歴書にだけ効きます。候補にない名前も足せます"
-          options={skillNames.map((skillName) => ({ value: skillName, label: skillName }))}
+          options={skillOptions.map(({ name, group }) => ({ value: name, label: name, group }))}
           defaultValue={values.skills.split('\n').filter((skill) => skill.trim() !== '')}
           serialize="lines"
           allowCustom

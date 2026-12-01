@@ -14,12 +14,45 @@ import { cn } from '@/lib/utils';
  * 隠れた入力の値を書き換えても input のイベントは出ないので、選んだ値が変わったら input のイベントを
  * 出し、フォームの直しかけの読み取り（`useDraft` の `bind`）に知らせる。
  *
+ * 候補が `group` を持てば、まとまりごとに見出しを付けて出す。打った文字での絞り込みは、まとまりの
+ * 中で働く（https://base-ui.com/react/components/combobox#grouped ）。まとまりは、候補に初めて出た順に
+ * 並べる。`allowCustom` で打った名前を足す候補は、まとまりの後に「候補にない名前」として出す。候補に合う名前があれば、そちらを先に選ぶ
+ *
  * 使い手は実績と写した実績の「使ったスキル」（元と写しで形をそろえる、#366 の明文化）
  */
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; group?: string };
 /** 候補にない名前を足すための、打った文字そのものの候補 */
 type Item = Option & { created?: boolean };
+
+type OptionGroup = { value: string; items: Item[] };
+
+/** 打った名前を足す候補のまとまりの見出し */
+const CREATED_GROUP = '候補にない名前';
+
+/** 候補を、`group` ごとのまとまりにする。どの候補も `group` を持たなければ null */
+const groupsOf = (options: Option[]): OptionGroup[] | null => {
+  if (!options.some((option) => option.group !== undefined)) return null;
+  const byLabel = new Map<string, Option[]>();
+  for (const option of options) {
+    const label = option.group ?? '';
+    byLabel.set(label, [...(byLabel.get(label) ?? []), option]);
+  }
+  return [...byLabel].map(([value, items]) => ({ value, items }));
+};
+
+const renderItem = (item: Item) => (
+  <Combobox.Item
+    key={item.created ? `created:${item.value}` : item.value}
+    value={item}
+    className="flex cursor-default items-center gap-2 rounded-xl px-3 py-1.5 outline-none data-[highlighted]:bg-tint data-[highlighted]:text-tint-foreground"
+  >
+    <span aria-hidden className="w-3">
+      <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
+    </span>
+    {item.created ? `「${item.label}」を足す` : item.label}
+  </Combobox.Item>
+);
 
 export const TokenField = ({
   name,
@@ -73,6 +106,11 @@ export const TokenField = ({
   const items: Item[] = canCreate
     ? [...options, { value: typed, label: typed, created: true }]
     : options;
+  const optionGroups = groupsOf(options);
+  const groups =
+    optionGroups && canCreate
+      ? [...optionGroups, { value: CREATED_GROUP, items: [items.at(-1) as Item] }]
+      : optionGroups;
 
   const describedBy =
     [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') ||
@@ -89,7 +127,7 @@ export const TokenField = ({
         </p>
       )}
       <Combobox.Root
-        items={items}
+        items={groups ?? items}
         multiple
         value={selected}
         onValueChange={(next: Item[]) => {
@@ -147,18 +185,16 @@ export const TokenField = ({
                 {empty}
               </Combobox.Empty>
               <Combobox.List>
-                {(item: Item) => (
-                  <Combobox.Item
-                    key={item.created ? `created:${item.value}` : item.value}
-                    value={item}
-                    className="flex cursor-default items-center gap-2 rounded-xl px-3 py-1.5 outline-none data-[highlighted]:bg-tint data-[highlighted]:text-tint-foreground"
-                  >
-                    <span aria-hidden className="w-3">
-                      <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
-                    </span>
-                    {item.created ? `「${item.label}」を足す` : item.label}
-                  </Combobox.Item>
-                )}
+                {groups
+                  ? (group: OptionGroup) => (
+                      <Combobox.Group key={group.value} items={group.items}>
+                        <Combobox.GroupLabel className="sticky -top-1.5 z-10 bg-background px-3 pt-2 pb-1 text-caption font-medium text-muted-foreground">
+                          {group.value}
+                        </Combobox.GroupLabel>
+                        <Combobox.Collection>{renderItem}</Combobox.Collection>
+                      </Combobox.Group>
+                    )
+                  : renderItem}
               </Combobox.List>
             </Combobox.Popup>
           </Combobox.Positioner>

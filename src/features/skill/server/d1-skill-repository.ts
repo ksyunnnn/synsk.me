@@ -116,15 +116,29 @@ export const createD1SkillRepository = (db: D1Database): SkillRepository => ({
     }
   },
 
-  edit: async (id, content) => {
+  edit: async (id, content, unlink) => {
+    // つながっている実績だけ updated_at を進め、その後につながりを外す
+    const touch = db.prepare(
+      `UPDATE project SET updated_at = ? WHERE uid = ?
+       AND id IN (SELECT project_id FROM project_skill WHERE skill_id = ?)`,
+    );
+    const remove = db.prepare(
+      'DELETE FROM project_skill WHERE skill_id = ? AND project_id = (SELECT id FROM project WHERE uid = ?)',
+    );
     try {
-      const result = await db
-        .prepare(
-          'UPDATE skill SET name = ?, months_override = ?, parent_id = ?, role = ? WHERE id = ?',
-        )
-        .bind(content.name, content.monthsOverride, content.parentId, content.role, id)
-        .run();
-      return result.meta.changes > 0 ? { ok: true } : { ok: false, reason: 'not-found' };
+      const [result] = await db.batch([
+        db
+          .prepare(
+            'UPDATE skill SET name = ?, months_override = ?, parent_id = ?, role = ? WHERE id = ?',
+          )
+          .bind(content.name, content.monthsOverride, content.parentId, content.role, id),
+        ...unlink.projectUids.flatMap((uid) => [
+          touch.bind(unlink.now, uid, id),
+          remove.bind(id, uid),
+        ]),
+      ]);
+      // 無いスキルなら、つながりの行も無いので、外す書き込みは何も変えていない
+      return (result?.meta.changes ?? 0) > 0 ? { ok: true } : { ok: false, reason: 'not-found' };
     } catch (error) {
       const reason = await violationOf(db, error, id, content);
       if (reason) return { ok: false, reason };

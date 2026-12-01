@@ -1,6 +1,6 @@
 import type { ActionResult } from '@/shared/domain/action-result';
 import type { Period } from '@/shared/domain/period';
-import type { Uid } from '@/shared/domain/uid';
+import { parseUid, type Uid } from '@/shared/domain/uid';
 
 /**
  * スキルの型と決まり（specs/001-career-and-project/spec.md の FR-031〜FR-034）。
@@ -98,6 +98,7 @@ export const SKILL_FIELDS = [
   'overrideMonths',
   'role',
   'parentId',
+  'unlinkedProjects',
 ] as const;
 export type SkillField = (typeof SKILL_FIELDS)[number];
 /**
@@ -189,6 +190,7 @@ export const toSkillFormValues = (skill?: SkillContent): SkillFormValues => {
   const relations = {
     role: skill?.role ?? '',
     parentId: skill?.parentId === null || skill === undefined ? '' : String(skill.parentId),
+    unlinkedProjects: '',
   };
   if (!skill || skill.monthsOverride === null) {
     return { name: skill?.name ?? '', overrideYears: '', overrideMonths: '', ...relations };
@@ -200,6 +202,16 @@ export const toSkillFormValues = (skill?: SkillContent): SkillFormValues => {
     ...relations,
   };
 };
+
+/**
+ * 保存のときに外す実績の uid。フォームは `,` でつないで送る（#403 の明文化。外すのも
+ * 「保存する」を待つ）。読めない値は捨てる
+ */
+export const unlinkedProjectUidsOf = (values: SkillFormValues): Uid[] =>
+  values.unlinkedProjects
+    .split(',')
+    .map(parseUid)
+    .filter((uid): uid is Uid => uid !== null);
 
 /** 子のスキルを 1 つ以上持つスキル。親として、役割と親を持てない（FR-031） */
 export const parentIdsOf = (skills: readonly Pick<Skill, 'parentId'>[]): Set<SkillId> =>
@@ -243,3 +255,16 @@ export const groupSkillsByRole = <S extends SkillSummary>(
     label: SKILL_GROUP_LABELS[key],
     skills: skills.filter((skill) => skillGroupOf(skill, parentIds) === key).toSorted(byExperience),
   })).filter((group) => group.skills.length > 0);
+
+/**
+ * 実績の編集でスキルを選ぶ候補。まとまりは一覧と同じ順にし、まとまりの中は名前の順にする
+ * （探すときは名前で見るため。#403 の 2 周目の宣言）
+ */
+export const skillOptionsByRole = (
+  skills: readonly SkillSummary[],
+): { id: SkillId; name: string; group: string }[] =>
+  groupSkillsByRole(skills, parentIdsOf(skills)).flatMap((group) =>
+    group.skills
+      .toSorted((a, b) => a.name.localeCompare(b.name))
+      .map((skill) => ({ id: skill.id, name: skill.name, group: group.label })),
+  );

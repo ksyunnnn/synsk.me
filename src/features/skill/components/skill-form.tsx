@@ -10,6 +10,10 @@ import {
   type SkillFormResult,
   type SkillFormValues,
 } from '@/features/skill/domain/skill';
+import {
+  LinkedProjectsField,
+  type LinkedProject,
+} from '@/features/skill/components/linked-projects';
 import { InputField, SelectField } from '@/shared/components/field';
 import { useDetailForm } from '@/shared/components/detail-sheet';
 import { FormActions } from '@/shared/components/form-actions';
@@ -37,6 +41,8 @@ type Props = {
   parentOptions: { id: number; name: string }[];
   /** ほかのスキルの基盤か。基盤なら、役割と基盤を選べない（FR-031） */
   hasChildren?: boolean;
+  /** 編集のフォームで、つながる実績と、実績の画面で時系列に見るリンク */
+  linked?: { projects: LinkedProject[]; timeline: string };
 };
 
 const ERROR_MESSAGES: Record<SkillField, Partial<Record<SkillFieldError, string>>> = {
@@ -54,6 +60,7 @@ const ERROR_MESSAGES: Record<SkillField, Partial<Record<SkillFieldError, string>
     'parent-invalid': '基盤を選び直してください。基盤も役割も持たないスキルだけを選べます',
     'has-children': 'このスキルを基盤にしているスキルがあるため、基盤を持てません',
   },
+  unlinkedProjects: {},
 };
 
 /** 項目の名前。直しかけと、別の画面で保存された値の違いを知らせるのに使う */
@@ -63,6 +70,7 @@ const LABELS = {
   overrideMonths: '経験年数の上書きのか月',
   role: '役割',
   parentId: '基盤',
+  unlinkedProjects: 'つながる実績',
 };
 
 /** 基盤のスキルで、役割と基盤を選べない理由（FR-031） */
@@ -74,6 +82,7 @@ export const SkillForm = ({
   skillUid,
   parentOptions,
   hasChildren = false,
+  linked,
 }: Props) => {
   const [result, formAction, isPending] = useActionState(action, null);
   const lockNoteId = useId();
@@ -182,6 +191,14 @@ export const SkillForm = ({
           />
         </div>
       </fieldset>
+      {linked && (
+        <LinkedProjectsField
+          name="unlinkedProjects"
+          projects={linked.projects}
+          defaultValue={values.unlinkedProjects}
+          timeline={linked.timeline}
+        />
+      )}
       {!detailForm && (
         <FormActions>
           <SubmitButton className="rounded-full bg-tint px-5 py-2 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">

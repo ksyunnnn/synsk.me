@@ -3,7 +3,8 @@ import { ProjectForm } from '@/features/project/components/project-form';
 import { toProjectFormValues } from '@/features/project/domain/project';
 import { registerProject } from '@/features/project/server/actions';
 import { listOrganizationNames } from '@/features/organization/server/queries';
-import { listSkillOptions } from '@/features/project/server/queries';
+import { skillOptionsByRole } from '@/features/skill/domain/skill';
+import { listSkills } from '@/features/skill/server/queries';
 import { DashPage } from '@/shared/components/dash-page';
 import { routes } from '@/shared/routes';
 
@@ -15,10 +16,7 @@ export const metadata: Metadata = { title: '実績を登録する | synsk.me' };
 
 const Page = async () => {
   // オーナーでなければ、読む前に 403 になる
-  const [skillOptions, organizationNames] = await Promise.all([
-    listSkillOptions(),
-    listOrganizationNames(),
-  ]);
+  const [skills, organizationNames] = await Promise.all([listSkills(), listOrganizationNames()]);
 
   return (
     <DashPage
@@ -29,7 +27,7 @@ const Page = async () => {
         action={registerProject}
         initialValues={toProjectFormValues()}
         organizationNames={organizationNames}
-        skillOptions={skillOptions}
+        skillOptions={skillOptionsByRole(skills)}
       />
     </DashPage>
   );

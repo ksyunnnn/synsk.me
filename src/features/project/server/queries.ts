@@ -88,12 +88,6 @@ export const getProjectForEdit = async (uid: string): Promise<Project | null> =>
   return id === null ? null : projects.findForEdit(id);
 };
 
-/** 実績の入力でつなげるスキルの選択肢（FR-032）。オーナーでなければ 403 */
-export const listSkillOptions = async (): Promise<{ id: number; name: string }[]> => {
-  await requireAuthor();
-  return (await createProjectDeps()).projects.listSkillOptions();
-};
-
 /*
  * 以下は `src/proxy.ts` が描画の前に呼ぶ。題や組織名を読まず、有無だけを返す
  */

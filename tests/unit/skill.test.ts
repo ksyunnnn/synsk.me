@@ -41,6 +41,7 @@ const formValues = (overrides: Partial<SkillFormValues> = {}): SkillFormValues =
   overrideMonths: '',
   role: '',
   parentId: '',
+  unlinkedProjects: '',
   ...overrides,
 });
 
@@ -315,8 +316,31 @@ describe('editSkill', () => {
       edit: vi.fn(async () => ({ ok: false as const, reason: 'has-children' as const })),
     });
     expect(
-      await editSkill(skills, { email: 'owner@example.com' }, 1, formValues({ role: 'data' })),
+      await editSkill(
+        skills,
+        { email: 'owner@example.com' },
+        1,
+        formValues({ role: 'data' }),
+        NOW.toISOString(),
+      ),
     ).toMatchObject({ status: 'invalid', errors: { role: 'has-children' } });
+  });
+
+  it('保存では、外すと決めた実績の uid を、読めない値を捨てて渡す（#403）', async () => {
+    const skills = fakeSkills({ edit: vi.fn(async () => ({ ok: true as const })) });
+    expect(
+      await editSkill(
+        skills,
+        { email: 'owner@example.com' },
+        1,
+        formValues({ unlinkedProjects: `${UID},読めない値` }),
+        NOW.toISOString(),
+      ),
+    ).toEqual({ status: 'saved' });
+    expect(skills.edit).toHaveBeenCalledWith(1, expect.anything(), {
+      projectUids: [UID],
+      now: NOW.toISOString(),
+    });
   });
 });
 

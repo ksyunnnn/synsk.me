@@ -20,21 +20,23 @@ export const formatMonths = (months: number) => {
 };
 
 /**
- * スキルのシングル。つながる実績と経験年数を出し、親のときは子のスキルを出す（#366・#403 の明文化）。`summary` と
- * `projectCount` は、一覧の画面が読んだ値を受け取る
+ * スキルのシングル。つながる実績と経験年数を出し、基盤のときはそのスキルを基盤にするスキルを出す
+ * （#366・#403 の明文化）。つながる実績は 1 件ずつ外せ、ほかの項目と同じく保存で書き込む。
+ * `summary` と `linkedProjects` は、一覧の画面が読んだ値を受け取る
  */
 export const SkillDetail = async ({
   uid,
   summary,
   skills,
-  projectCount,
+  linkedProjects,
   flags,
 }: {
   uid: string;
   summary: SkillSummary | undefined;
   /** すべてのスキル。親の候補と子のスキルを求める */
   skills: SkillSummary[];
-  projectCount: number;
+  /** つながる実績。一覧と同じ順 */
+  linkedProjects: { uid: string; title: string }[];
   flags: Record<string, string | undefined>;
 }) => {
   const skill = await getSkillForEdit(uid);
@@ -64,6 +66,19 @@ export const SkillDetail = async ({
           skillUid={uid}
           parentOptions={parentCandidatesOf(skills, skill.id)}
           hasChildren={children.length > 0}
+          linked={{
+            projects: linkedProjects.map((p) => ({
+              uid: p.uid,
+              title: p.title,
+              href: routes.dash.projects.selected(p.uid),
+            })),
+            timeline: routes.dash.projects.listBy({
+              kind: null,
+              organizationUid: null,
+              skillUid: uid,
+              view: 'timeline',
+            }),
+          }}
         />
       }
       relations={
@@ -73,30 +88,20 @@ export const SkillDetail = async ({
               ? [
                   {
                     label: 'このスキルを基盤にするスキル',
-                    value: children.map((c) => c.name).join('、'),
+                    value: (
+                      <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                        {children.map((c) => (
+                          <li key={c.uid}>
+                            <TextLink href={routes.dash.skills.selected(c.uid)}>{c.name}</TextLink>
+                          </li>
+                        ))}
+                      </ul>
+                    ),
                   },
                 ]
               : []),
             { label: '経験年数', value: formatMonths(summary.experienceMonths) },
             { label: '実績の期間から求めた値', value: formatMonths(summary.computedMonths) },
-            {
-              label: 'つながる実績',
-              value:
-                projectCount === 0 ? (
-                  'なし'
-                ) : (
-                  <TextLink
-                    href={routes.dash.projects.listBy({
-                      kind: null,
-                      organizationUid: null,
-                      skillUid: uid,
-                      view: 'timeline',
-                    })}
-                  >
-                    {projectCount} 件を時系列で見る
-                  </TextLink>
-                ),
-            },
           ]}
         />
       }
