@@ -1,3 +1,4 @@
+import { CodeIcon } from '@phosphor-icons/react/dist/ssr/Code';
 import type { ReactNode } from 'react';
 import { PrintButton } from '@/features/resume/components/print-button';
 import type { VisitorResume } from '@/features/resume/domain/visitor-resume';
@@ -86,14 +87,26 @@ export const MarkdownText = ({
     </div>
   ) : null;
 
-const ExternalLink = ({ href }: { href: string | null }) =>
+/**
+ * 外へのリンク。URL を文字のまま出し、紙でも読めるようにする。リポジトリの URL は、関連 URL と
+ * 見分けるためにコードのアイコンを前に置く。アイコンは読み上げから外し、名前は見えない文字で渡す
+ */
+const ExternalLink = ({
+  href,
+  repository = false,
+}: {
+  href: string | null;
+  repository?: boolean;
+}) =>
   href ? (
-    <p className={`${CAPTION} ${SECONDARY}`}>
+    <p className={`${CAPTION} ${SECONDARY} ${repository ? 'flex items-center gap-1' : ''}`}>
+      {repository && <CodeIcon aria-hidden="true" className="shrink-0" />}
       <a
         href={href}
         rel="noopener noreferrer"
         className="underline rounded-sm break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
+        {repository && <span className="sr-only">リポジトリ </span>}
         {href}
       </a>
     </p>
@@ -377,7 +390,7 @@ export const VisitorResumeView = ({
                         )}
                         <MarkdownText text={project.body} mediaSrc={mediaSrc} />
                         <ExternalLink href={project.url} />
-                        <ExternalLink href={project.repositoryUrl} />
+                        <ExternalLink href={project.repositoryUrl} repository />
                       </li>
                     ))}
                   </ol>

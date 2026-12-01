@@ -1,3 +1,4 @@
+import { CodeIcon } from '@phosphor-icons/react/dist/ssr/Code';
 import type { VisitorProject } from '@/features/project/domain/project';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import { PeriodText } from '@/shared/components/period-text';
@@ -88,8 +89,10 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
         <a
           href={project.repositoryUrl}
           rel="noopener noreferrer"
-          className="underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex items-center gap-1 underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
+          {/* ホストを問わず同じアイコンにする。ブランドの形と色で目を引かない（docs/PRINCIPLES.md の息づき over 装飾） */}
+          <CodeIcon aria-hidden="true" />
           リポジトリ
         </a>
       </p>
