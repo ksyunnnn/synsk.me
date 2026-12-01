@@ -216,18 +216,18 @@ export const parentCandidatesOf = <S extends Skill>(skills: readonly S[], self: 
 
 /** 既定の並びのまとまり。役割の 13 個の後に、基盤（子を持つスキル）と役割なしを置く */
 export type SkillGroupKey = SkillRole | 'provider' | 'none';
-export const SKILL_GROUP_KEYS: readonly SkillGroupKey[] = [...SKILL_ROLES, 'provider', 'none'];
-export const SKILL_GROUP_LABELS: Record<SkillGroupKey, string> = {
+const SKILL_GROUP_KEYS: readonly SkillGroupKey[] = [...SKILL_ROLES, 'provider', 'none'];
+const SKILL_GROUP_LABELS: Record<SkillGroupKey, string> = {
   ...SKILL_ROLE_LABELS,
   provider: '基盤',
   none: '役割なし',
 };
 
-export const skillGroupOf = (skill: Skill, parentIds: ReadonlySet<SkillId>): SkillGroupKey =>
+const skillGroupOf = (skill: Skill, parentIds: ReadonlySet<SkillId>): SkillGroupKey =>
   parentIds.has(skill.id) ? 'provider' : (skill.role ?? 'none');
 
 /** 経験年数の長い順。同じなら名前の順 */
-export const byExperience = (a: SkillSummary, b: SkillSummary) =>
+const byExperience = (a: SkillSummary, b: SkillSummary) =>
   b.experienceMonths - a.experienceMonths || a.name.localeCompare(b.name);
 
 /**
