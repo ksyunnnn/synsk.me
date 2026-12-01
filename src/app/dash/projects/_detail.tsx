@@ -10,7 +10,9 @@ import {
   deleteProjectMedia,
   editProject,
 } from '@/features/project/server/actions';
-import { getProjectForEdit, listSkillOptions } from '@/features/project/server/queries';
+import { getProjectForEdit } from '@/features/project/server/queries';
+import { skillOptionsByRole } from '@/features/skill/domain/skill';
+import { listSkills } from '@/features/skill/server/queries';
 import {
   listResumesCopyingProject,
   listResumesUsingProjectMedia,
@@ -45,16 +47,14 @@ export const ProjectDetail = async ({
   const project = await getProjectForEdit(uid);
   if (!project)
     return <p className="py-12 text-center text-muted-foreground">この実績はありません</p>;
-  const [skillOptions, organizationNames, careers, copiedTo, resumesUsingMedia] = await Promise.all(
-    [
-      listSkillOptions(),
-      listOrganizationNames(),
-      listCareers(),
-      // 実績を写した職務経歴書。写しは元から切り離されているので、写したことだけを示す
-      listResumesCopyingProject(project.id),
-      listResumesUsingProjectMedia(project.id),
-    ],
-  );
+  const [skills, organizationNames, careers, copiedTo, resumesUsingMedia] = await Promise.all([
+    listSkills(),
+    listOrganizationNames(),
+    listCareers(),
+    // 実績を写した職務経歴書。写しは元から切り離されているので、写したことだけを示す
+    listResumesCopyingProject(project.id),
+    listResumesUsingProjectMedia(project.id),
+  ]);
   const ownCareers = careersOfProject(
     { organizationId: project.organization.id, period: project.period },
     careers,
@@ -83,7 +83,7 @@ export const ProjectDetail = async ({
           action={editProject}
           initialValues={toProjectFormValues(project)}
           organizationNames={organizationNames}
-          skillOptions={skillOptions}
+          skillOptions={skillOptionsByRole(skills)}
           project={{
             uid: project.uid,
             updatedAt: project.updatedAt,

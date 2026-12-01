@@ -31,6 +31,7 @@ const fakeSkills = (overrides: Partial<SkillRepository> = {}): SkillRepository =
   register: vi.fn(async () => ({ ok: true as const, id: 1, uid: UID })),
   edit: vi.fn(),
   delete: vi.fn(),
+  unlinkProjects: vi.fn(async () => {}),
   ...overrides,
 });
 
@@ -41,6 +42,7 @@ const formValues = (overrides: Partial<SkillFormValues> = {}): SkillFormValues =
   overrideMonths: '',
   role: '',
   parentId: '',
+  unlinkedProjects: '',
   ...overrides,
 });
 
@@ -317,6 +319,20 @@ describe('editSkill', () => {
     expect(
       await editSkill(skills, { email: 'owner@example.com' }, 1, formValues({ role: 'data' })),
     ).toMatchObject({ status: 'invalid', errors: { role: 'has-children' } });
+    expect(skills.unlinkProjects).not.toHaveBeenCalled();
+  });
+
+  it('保存できたら、外すと決めた実績とのつながりを外す（#403）', async () => {
+    const skills = fakeSkills({ edit: vi.fn(async () => ({ ok: true as const })) });
+    expect(
+      await editSkill(
+        skills,
+        { email: 'owner@example.com' },
+        1,
+        formValues({ unlinkedProjects: `${UID},読めない値` }),
+      ),
+    ).toEqual({ status: 'saved' });
+    expect(skills.unlinkProjects).toHaveBeenCalledWith(1, [UID]);
   });
 });
 

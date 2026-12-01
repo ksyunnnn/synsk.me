@@ -4,6 +4,7 @@ import type { ProjectContent } from '@/features/project/domain/project';
 import { createD1ProjectRepository } from '@/features/project/server/d1-project-repository';
 import { createD1SkillRepository } from '@/features/skill/server/d1-skill-repository';
 import type { CalendarDate } from '@/shared/domain/period';
+import type { Uid } from '@/shared/domain/uid';
 import {
   deleteCareerAndProjectRows,
   insertOrganization,
@@ -314,6 +315,18 @@ describe('listWithPeriods の親子（FR-031・FR-033）', () => {
 });
 
 describe('実績へのつなぎ（FR-032）', () => {
+  it('スキルの側から、指した実績とのつながりだけを外す（#403）', async () => {
+    const a = await insertSkill(env.DB, { name: 'A' });
+    const b = await insertSkill(env.DB, { name: 'B' });
+    const result = await projects.register(projectContent([a, b]));
+    if (!result.ok) throw new Error(result.reason);
+    const row = await env.DB.prepare('SELECT uid FROM project WHERE id = ?')
+      .bind(result.id)
+      .first<{ uid: Uid }>();
+    await skills.unlinkProjects(a, [row!.uid]);
+    expect(await linkedSkillIds(result.id)).toEqual([b]);
+  });
+
   it('登録でスキルを 0 個以上つなぐ', async () => {
     const a = await insertSkill(env.DB, { name: 'A' });
     const b = await insertSkill(env.DB, { name: 'B' });

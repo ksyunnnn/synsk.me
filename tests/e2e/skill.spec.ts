@@ -106,6 +106,14 @@ test('経験年数は、つないだ実績の期間を重なりを除いてつ�
   ]);
   // 実績の期間から求めた値は、上書きしても変わらない
   await expect(skillFact(page, '実績の期間から求めた値')).toHaveText('1 年 6 か月');
+
+  // つながる実績を外しても、保存するまで書き込まない（#403）
+  await page.getByRole('button', { name: '「E2E 経験年数の実績 2」を外す' }).click();
+  await expect(page.getByRole('group', { name: 'つながる実績 1 件' })).toBeVisible();
+  await expect(row.getByRole('cell').nth(2)).toHaveText('2 件');
+  await page.getByRole('button', { name: '保存する' }).click();
+  await expect(page.getByRole('status')).toHaveText('保存しました');
+  await expect(row.getByRole('cell').nth(2)).toHaveText('1 件');
 });
 
 test('役割と基盤を選んで保存でき、基盤にされているスキルは役割と基盤を選べない（FR-031）', async ({

@@ -39,4 +39,10 @@ export type SkillRepository = {
   delete: (
     id: SkillId,
   ) => Promise<{ ok: true } | { ok: false; reason: 'has-children' | 'not-found' }>;
+  /**
+   * スキルと 1 件の実績のつながりを外す・つなぎ直す（FR-032）。`project_skill` の 1 行だけを書き、
+   * 実績の `updated_at` は変えない。無い実績や、すでに外した・つないだつながりなら何もしない
+   */
+  /** 実績とのつながりを外す。つながっていない実績は飛ばす */
+  unlinkProjects: (id: SkillId, projectUids: readonly Uid[]) => Promise<void>;
 };

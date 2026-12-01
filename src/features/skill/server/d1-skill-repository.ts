@@ -143,4 +143,12 @@ export const createD1SkillRepository = (db: D1Database): SkillRepository => ({
     const exists = await db.prepare('SELECT 1 FROM skill WHERE id = ?').bind(id).first();
     return { ok: false, reason: exists ? 'has-children' : 'not-found' };
   },
+
+  unlinkProjects: async (id, projectUids) => {
+    if (projectUids.length === 0) return;
+    const unlink = db.prepare(
+      'DELETE FROM project_skill WHERE skill_id = ? AND project_id = (SELECT id FROM project WHERE uid = ?)',
+    );
+    await db.batch(projectUids.map((uid) => unlink.bind(id, uid)));
+  },
 });

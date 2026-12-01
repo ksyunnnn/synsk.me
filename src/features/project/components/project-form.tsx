@@ -56,7 +56,8 @@ type Props = {
   /** 組織名の選択肢。登録した組織の名前（FR-002） */
   organizationNames: string[];
   /** つなげるスキルの選択肢（FR-032） */
-  skillOptions: { id: number; name: string }[];
+  /** スキルの候補。`group` があれば、まとまりごとに分けて出す */
+  skillOptions: { id: number; name: string; group?: string }[];
   /** 編集する実績。持てば編集のフォームで、識別子の入力と、楽観ロックの値を送る */
   project?: {
     uid: string;
@@ -261,7 +262,11 @@ export const ProjectForm = ({
           <TokenField
             name="skillIds"
             label="使ったスキル"
-            options={skillOptions.map((skill) => ({ value: String(skill.id), label: skill.name }))}
+            options={skillOptions.map((skill) => ({
+              value: String(skill.id),
+              label: skill.name,
+              group: skill.group,
+            }))}
             defaultValue={values.skillIds.split(',').filter((id) => id !== '')}
             serialize="each"
             empty="登録したスキルに、合う名前はありません"

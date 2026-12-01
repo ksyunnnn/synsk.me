@@ -35,8 +35,8 @@ const Page = async ({ searchParams }: Props) => {
   const selected = params.selected ?? null;
   const link = (changes: Record<string, string | null>) =>
     withParam(routes.dash.skills.list, params, changes);
-  const projectCountOf = (summary: SkillSummary | undefined) =>
-    summary === undefined ? 0 : projects.filter((p) => p.skillIds.includes(summary.id)).length;
+  const projectsOf = (summary: SkillSummary | undefined) =>
+    summary === undefined ? [] : projects.filter((p) => p.skillIds.includes(summary.id));
   const selectedSummary = skills.find((s) => s.uid === selected);
   const parentIds = parentIdsOf(skills);
   const nameById = new Map(skills.map((s) => [s.id, s.name]));
@@ -77,7 +77,7 @@ const Page = async ({ searchParams }: Props) => {
             },
             {
               header: '実績の件数',
-              cell: (s) => `${projectCountOf(s)} 件`,
+              cell: (s) => `${projectsOf(s).length} 件`,
               nowrap: true,
               muted: true,
             },
@@ -99,7 +99,7 @@ const Page = async ({ searchParams }: Props) => {
             uid={selected}
             summary={selectedSummary}
             skills={skills}
-            projectCount={projectCountOf(selectedSummary)}
+            linkedProjects={projectsOf(selectedSummary)}
             flags={{ saved: firstParam(raw.saved) }}
           />
         )
