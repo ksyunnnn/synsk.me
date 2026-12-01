@@ -25,8 +25,10 @@ const OPENED_AT = '2026-11-01T00:00:00.000Z';
 const NOW = '2026-11-04T00:00:00.000Z';
 
 /** つながりを外さずに直す */
-const editSkill = (...[id, content]: Parameters<typeof skills.edit>) =>
-  skills.edit(id, content, { projectUids: [], now: NOW });
+const editSkill = (
+  id: Parameters<typeof skills.edit>[0],
+  content: Parameters<typeof skills.edit>[1],
+) => skills.edit(id, content, { projectUids: [], now: NOW });
 
 const projectContent = (skillIds: number[]): ProjectContent & { slug: string } => ({
   organizationName: '作り物株式会社',
