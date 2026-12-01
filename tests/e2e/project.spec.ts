@@ -96,7 +96,7 @@ test('サイトに載せる、秘匿化しない実績は、訪問者のペー�
   await expect(visitor.getByText('開発', { exact: true })).toBeVisible();
   await expect(visitor.getByText('2022-04-01 〜 2023-03-31')).toBeVisible();
   await expect(visitor.getByText('E2E-Skill-実名')).toBeVisible();
-  await expect(visitor.getByRole('link', { name: '関連するページ' })).toHaveAttribute(
+  await expect(visitor.getByRole('link', { name: 'https://example.com/e2e-real' })).toHaveAttribute(
     'href',
     'https://example.com/e2e-real',
   );

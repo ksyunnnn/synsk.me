@@ -55,7 +55,7 @@ test('秘匿化した実績は、秘匿化した題と組織名で出し、本�
   await expect(
     visitor.getByRole('region', { name: '本文' }).getByText('非公開', { exact: true }),
   ).toBeVisible();
-  await expect(visitor.getByRole('link', { name: '関連するページ' })).toHaveCount(0);
+  await expect(visitor.getByRole('link', { name: HIDDEN.url })).toHaveCount(0);
 
   const html = await visitor.content();
   for (const [name, value] of Object.entries(HIDDEN)) {
