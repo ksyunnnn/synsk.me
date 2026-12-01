@@ -39,6 +39,7 @@ const resume: VisitorResume = {
       skills: [],
       body: `本文の中の ![図](media:${PROJECT_KEY}) の画像`,
       url: null,
+      repositoryUrl: null,
     },
     {
       isMasked: false,
@@ -49,6 +50,7 @@ const resume: VisitorResume = {
       skills: [],
       body: null,
       url: null,
+      repositoryUrl: null,
     },
   ],
   educations: [],

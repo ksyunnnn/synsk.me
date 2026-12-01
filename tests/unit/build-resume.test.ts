@@ -48,6 +48,7 @@ const SOURCES: ResumeSources = {
       period: period('2021-04-01'),
       description: '実績の本文',
       url: 'https://project.example.com',
+      repositoryUrl: null,
       skills: [
         { name: 'TypeScript', monthsOverride: 30 },
         { name: 'Go', monthsOverride: null },
@@ -64,6 +65,7 @@ const SOURCES: ResumeSources = {
       period: period('2022-01-01', '2022-01-01'),
       description: null,
       url: null,
+      repositoryUrl: null,
       skills: [{ name: 'Rust', monthsOverride: 6 }],
     },
   ],
