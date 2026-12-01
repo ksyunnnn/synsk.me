@@ -15,7 +15,7 @@ export const FOCUS_VISIBLE =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 export const CONTROL =
-  'w-full rounded-xl border border-transparent bg-muted px-3 py-2 text-foreground transition-colors focus:bg-background focus:border-input aria-invalid:border-destructive motion-reduce:transition-none';
+  'w-full rounded-xl border border-transparent bg-muted px-3 py-2 text-foreground transition-colors focus:bg-background focus:border-input aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none';
 
 type ControlProps = {
   /** 項目の名前。フォームの値の名前と、要素の id に使う */

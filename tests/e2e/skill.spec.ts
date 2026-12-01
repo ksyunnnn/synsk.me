@@ -91,7 +91,7 @@ test('経験年数は、つないだ実績の期間を重なりを除いてつ�
 
   await page.goto('/dash/skills');
   const row = skillRow(page, 'E2E-Skill-Years');
-  // 列は 名前・経験年数・実績の数
+  // 列は 名前・経験年数・実績の件数
   await expect(row.getByRole('cell')).toHaveText(['E2E-Skill-Years', '1 年 6 か月', '2 件']);
 
   await openSkill(page, 'E2E-Skill-Years');
@@ -106,4 +106,34 @@ test('経験年数は、つないだ実績の期間を重なりを除いてつ�
   ]);
   // 実績の期間から求めた値は、上書きしても変わらない
   await expect(skillFact(page, '実績の期間から求めた値')).toHaveText('1 年 6 か月');
+});
+
+test('役割と基盤を選んで保存でき、基盤にされているスキルは役割と基盤を選べない（FR-031）', async ({
+  page,
+  context,
+}) => {
+  await actAsAuthor(context);
+  await registerSkill(page, 'E2E-Skill-Provider');
+  await registerSkill(page, 'E2E-Skill-Product');
+
+  await openSkill(page, 'E2E-Skill-Product');
+  await page.getByRole('combobox', { name: '役割' }).selectOption({ label: 'データ' });
+  await page.getByRole('combobox', { name: '基盤' }).selectOption({
+    label: 'E2E-Skill-Provider',
+  });
+  await page.getByRole('button', { name: '保存する' }).click();
+  await expect(page.getByRole('status')).toHaveText('保存しました');
+  // 役割ごとのまとまりの中に出る。役割は見出しで示し、基盤は名前の下に添える
+  await expect(skillRow(page, 'E2E-Skill-Product').getByRole('cell')).toHaveText([
+    'E2E-Skill-ProductE2E-Skill-Provider',
+    '0 年 0 か月',
+    '0 件',
+  ]);
+  await expect(page.getByRole('rowheader', { name: 'データ' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: '基盤' })).toBeVisible();
+
+  await openSkill(page, 'E2E-Skill-Provider');
+  await expect(page.getByRole('combobox', { name: '役割' })).toBeDisabled();
+  await expect(page.getByRole('combobox', { name: '基盤' })).toBeDisabled();
+  await expect(skillFact(page, 'このスキルを基盤にするスキル')).toContainText('E2E-Skill-Product');
 });

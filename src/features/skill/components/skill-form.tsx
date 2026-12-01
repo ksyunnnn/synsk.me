@@ -1,14 +1,16 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useId } from 'react';
 import {
+  SKILL_ROLE_LABELS,
+  SKILL_ROLES,
   SKILL_UID_FIELD,
   type SkillField,
   type SkillFieldError,
   type SkillFormResult,
   type SkillFormValues,
 } from '@/features/skill/domain/skill';
-import { InputField } from '@/shared/components/field';
+import { InputField, SelectField } from '@/shared/components/field';
 import { useDetailForm } from '@/shared/components/detail-sheet';
 import { FormActions } from '@/shared/components/form-actions';
 import {
@@ -31,6 +33,10 @@ type Props = {
   initialValues: SkillFormValues;
   /** 編集するスキルの uid。持てば編集のフォーム */
   skillUid?: string;
+  /** 基盤に選べるスキル（`parentCandidatesOf`）。名前の順 */
+  parentOptions: { id: number; name: string }[];
+  /** ほかのスキルの基盤か。基盤なら、役割と基盤を選べない（FR-031） */
+  hasChildren?: boolean;
 };
 
 const ERROR_MESSAGES: Record<SkillField, Partial<Record<SkillFieldError, string>>> = {
@@ -40,6 +46,14 @@ const ERROR_MESSAGES: Record<SkillField, Partial<Record<SkillFieldError, string>
   },
   overrideYears: { invalid: '年は 0 以上の整数で入力してください' },
   overrideMonths: { invalid: '月は 0 から 11 の整数で入力してください' },
+  role: {
+    invalid: '役割を選び直してください',
+    'has-children': 'このスキルを基盤にしているスキルがあるため、役割を持てません',
+  },
+  parentId: {
+    'parent-invalid': '基盤を選び直してください。基盤も役割も持たないスキルだけを選べます',
+    'has-children': 'このスキルを基盤にしているスキルがあるため、基盤を持てません',
+  },
 };
 
 /** 項目の名前。直しかけと、別の画面で保存された値の違いを知らせるのに使う */
@@ -47,10 +61,22 @@ const LABELS = {
   name: '名前',
   overrideYears: '経験年数の上書きの年',
   overrideMonths: '経験年数の上書きのか月',
+  role: '役割',
+  parentId: '基盤',
 };
 
-export const SkillForm = ({ action, initialValues, skillUid }: Props) => {
+/** 基盤のスキルで、役割と基盤を選べない理由（FR-031） */
+const BASE_LOCK_NOTE = 'このスキルを基盤にしているスキルがあるため、役割と基盤は選べません';
+
+export const SkillForm = ({
+  action,
+  initialValues,
+  skillUid,
+  parentOptions,
+  hasChildren = false,
+}: Props) => {
   const [result, formAction, isPending] = useActionState(action, null);
+  const lockNoteId = useId();
   // 詳細のペインに置かれたら、保存のボタンをペインの上の行に任せる
   const detailForm = useDetailForm(isPending);
   // 保存せずに別の 1 件を選んでも、直しかけを残す（#366 の「直しかけの扱い」）
@@ -85,6 +111,53 @@ export const SkillForm = ({ action, initialValues, skillUid }: Props) => {
         autoComplete="off"
         error={errorOf('name')}
       />
+      {/* 基盤のスキルでは、まとめて選べなくし、理由を 1 度だけ出す。選べない欄は送られず、空（持たない）
+          として保存する。基盤には空が正しい値 */}
+      <fieldset
+        disabled={hasChildren}
+        aria-describedby={hasChildren ? lockNoteId : undefined}
+        className="flex flex-col gap-6"
+      >
+        <legend className="sr-only">分類</legend>
+        {hasChildren && (
+          <p id={lockNoteId} className="text-sm text-muted-foreground">
+            {BASE_LOCK_NOTE}
+          </p>
+        )}
+        <SelectField
+          name="role"
+          label="役割"
+          hint={
+            skillUid === undefined
+              ? '基盤（Cloudflare・AWS など、複数の製品を提供するもの）を登録するときは「なし」のままにします'
+              : undefined
+          }
+          // 基盤になっているスキルは役割と基盤を持てず、止めた欄は送られない。直しかけの値を出さない
+          defaultValue={hasChildren ? '' : values.role}
+          error={errorOf('role')}
+        >
+          <option value="">なし</option>
+          {SKILL_ROLES.map((role) => (
+            <option key={role} value={role}>
+              {SKILL_ROLE_LABELS[role]}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          name="parentId"
+          label="基盤"
+          hint={hasChildren ? undefined : '選べるのは、基盤も役割も持たないスキルです'}
+          defaultValue={hasChildren ? '' : values.parentId}
+          error={errorOf('parentId')}
+        >
+          <option value="">なし</option>
+          {parentOptions.map((option) => (
+            <option key={option.id} value={String(option.id)}>
+              {option.name}
+            </option>
+          ))}
+        </SelectField>
+      </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend className="font-bold">経験年数の上書き</legend>
         <p className="text-sm text-muted-foreground">

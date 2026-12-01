@@ -1,4 +1,5 @@
 import {
+  fieldErrorsOf,
   parseSkillContent,
   type SkillFieldError,
   type SkillField,
@@ -30,5 +31,5 @@ export const registerSkill = async (
   const result = await skills.register(parsed.content);
   return result.ok
     ? { status: 'registered', id: result.id, uid: result.uid }
-    : { status: 'invalid', errors: { name: 'name-taken' }, values };
+    : { status: 'invalid', errors: fieldErrorsOf(result.reason, parsed.content), values };
 };

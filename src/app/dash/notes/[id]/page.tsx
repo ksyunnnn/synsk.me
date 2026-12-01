@@ -31,6 +31,7 @@ import { FormSection } from '@/shared/components/form-section';
 import { SavedNotice } from '@/shared/components/saved-notice';
 import { TextLink } from '@/shared/components/text-link';
 import { routes } from '@/shared/routes';
+import { NOTE_EMBED_NAMES } from '@/app/notes/embeds/render-embed';
 
 // 要求時のデータ（オーナーの確認と D1）を `<Suspense>` の外で読み、描画を終えてから
 // 応答を返す（https://nextjs.org/docs/messages/blocking-prerender-dynamic）
@@ -138,6 +139,7 @@ const Page = async ({ params, searchParams }: Props) => {
             openedRevisionUid: note.latestRevision.uid,
             hasBeenPublished: hasBeenPublished(note),
           }}
+          embedNames={NOTE_EMBED_NAMES}
         />
       </FormSection>
       <FormSection>

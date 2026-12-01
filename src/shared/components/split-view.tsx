@@ -134,10 +134,12 @@ export type CollectionColumn<Row> = {
 
 /**
  * コレクションの表。1 列めがシングルへのリンクで、行全体を押せる。選んだ行の強調を保つ
- * （HIG Split views）。直しかけがある行には印を出す
+ * （HIG Split views）。直しかけがある行には印を出す。`groups` を渡すと、まとまりごとに見出しの行を
+ * 置く（HIG Lists and tables）
  */
 export const CollectionTable = <Row,>({
   rows,
+  groups,
   columns,
   rowKey,
   rowHref,
@@ -146,7 +148,6 @@ export const CollectionTable = <Row,>({
   emphasized,
   subtitle,
 }: {
-  rows: Row[];
   columns: [CollectionColumn<Row>, ...CollectionColumn<Row>[]];
   rowKey: (row: Row) => string;
   rowHref: (row: Row) => string;
@@ -155,10 +156,66 @@ export const CollectionTable = <Row,>({
   draftKey?: (row: Row) => string;
   /** 目立たせる行（絞り込みのスキルを持つ実績など）。無ければ目立たせない */
   emphasized?: (row: Row) => boolean;
-  /** 1 列めの下に添える属性。列を減らし、題を読める幅に保つ */
+  /** 1 列めの下に添える属性。列を減らし、題を読める幅に保つ。null なら何も添えない */
   subtitle?: (row: Row) => ReactNode;
-}) => {
+} & (
+  | { rows: Row[]; groups?: never }
+  | {
+      rows?: never;
+      /** 見出しを付けて並べるまとまり。空のまとまりは渡さない */
+      groups: { key: string; label: string; rows: Row[] }[];
+    }
+)) => {
   const [first, ...rest] = columns;
+  const sections = groups ?? [{ key: '', label: null, rows: rows ?? [] }];
+  const renderRow = (row: Row) => {
+    const key = rowKey(row);
+    const selected = key === selectedKey;
+    const dimmed = emphasized !== undefined && !emphasized(row);
+    const sub = subtitle?.(row);
+    return (
+      <tr
+        key={key}
+        className={cn(
+          'relative border-t border-border/60',
+          selected ? 'bg-tint/12' : 'hover:bg-muted/70',
+          dimmed && !selected && 'opacity-45',
+        )}
+      >
+        <td className="px-3 py-2.5">
+          <Link
+            href={rowHref(row)}
+            scroll={false}
+            aria-current={selected ? 'true' : undefined}
+            className="font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
+          >
+            {first.cell(row)}
+          </Link>
+          {draftKey && (
+            <span className="ml-2">
+              <DraftMark draftKey={draftKey(row)} />
+            </span>
+          )}
+          {sub != null && (
+            <span className="mt-0.5 block text-caption text-muted-foreground">{sub}</span>
+          )}
+        </td>
+        {rest.map((column) => (
+          <td
+            key={column.header}
+            className={cn(
+              'px-3 py-2.5',
+              column.nowrap && 'whitespace-nowrap tabular-nums',
+              column.muted && 'text-muted-foreground',
+              column.wide && 'hidden md:table-cell',
+            )}
+          >
+            {column.cell(row)}
+          </td>
+        ))}
+      </tr>
+    );
+  };
   return (
     <div className="overflow-x-auto px-2">
       <table className="w-full border-collapse text-small">
@@ -175,57 +232,22 @@ export const CollectionTable = <Row,>({
             ))}
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row) => {
-            const key = rowKey(row);
-            const selected = key === selectedKey;
-            const dimmed = emphasized !== undefined && !emphasized(row);
-            return (
-              <tr
-                key={key}
-                className={cn(
-                  'relative border-t border-border/60',
-                  selected ? 'bg-tint/12' : 'hover:bg-muted/70',
-                  dimmed && !selected && 'opacity-45',
-                )}
-              >
-                <td className="px-3 py-2.5">
-                  <Link
-                    href={rowHref(row)}
-                    scroll={false}
-                    aria-current={selected ? 'true' : undefined}
-                    className="font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
-                  >
-                    {first.cell(row)}
-                  </Link>
-                  {draftKey && (
-                    <span className="ml-2">
-                      <DraftMark draftKey={draftKey(row)} />
-                    </span>
-                  )}
-                  {subtitle && (
-                    <span className="mt-0.5 block text-caption text-muted-foreground">
-                      {subtitle(row)}
-                    </span>
-                  )}
-                </td>
-                {rest.map((column) => (
-                  <td
-                    key={column.header}
-                    className={cn(
-                      'px-3 py-2.5',
-                      column.nowrap && 'whitespace-nowrap tabular-nums',
-                      column.muted && 'text-muted-foreground',
-                      column.wide && 'hidden md:table-cell',
-                    )}
-                  >
-                    {column.cell(row)}
-                  </td>
-                ))}
+        {sections.map((section) => (
+          <tbody key={section.key}>
+            {section.label !== null && (
+              <tr>
+                <th
+                  scope="rowgroup"
+                  colSpan={columns.length}
+                  className="px-3 pt-5 pb-1.5 text-left text-caption font-medium text-muted-foreground"
+                >
+                  {section.label}
+                </th>
               </tr>
-            );
-          })}
-        </tbody>
+            )}
+            {section.rows.map(renderRow)}
+          </tbody>
+        ))}
       </table>
     </div>
   );

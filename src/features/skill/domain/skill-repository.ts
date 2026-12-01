@@ -1,4 +1,10 @@
-import type { Skill, SkillContent, SkillId, SkillWithPeriods } from '@/features/skill/domain/skill';
+import type {
+  Skill,
+  SkillContent,
+  SkillId,
+  SkillRuleViolation,
+  SkillWithPeriods,
+} from '@/features/skill/domain/skill';
 import type { Uid } from '@/shared/domain/uid';
 
 /**
@@ -16,14 +22,16 @@ export type SkillRepository = {
   findById: (id: SkillId) => Promise<Skill | null>;
   /** 管理画面の URL とフォームの uid が指すスキルの id。無ければ null */
   findIdByUid: (uid: Uid) => Promise<SkillId | null>;
-  /** 大文字と小文字だけ違う名前のスキルがあれば登録しない（FR-031） */
+  /**
+   * 大文字と小文字だけ違う名前のスキルがあるか、親子と役割の決まりに当たれば登録しない（FR-031）
+   */
   register: (
     content: SkillContent,
-  ) => Promise<{ ok: true; id: SkillId; uid: Uid } | { ok: false; reason: 'name-taken' }>;
+  ) => Promise<{ ok: true; id: SkillId; uid: Uid } | { ok: false; reason: SkillRuleViolation }>;
   edit: (
     id: SkillId,
     content: SkillContent,
-  ) => Promise<{ ok: true } | { ok: false; reason: 'name-taken' | 'not-found' }>;
+  ) => Promise<{ ok: true } | { ok: false; reason: SkillRuleViolation | 'not-found' }>;
   /**
    * 実績とのつながりを先に消してから消す（research.md の R8）。子のスキルを持つ親のスキルは
    * 消さない（FR-031）。子を持つかは SQL で確かめる
