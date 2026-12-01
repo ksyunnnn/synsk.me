@@ -19,7 +19,7 @@
 | `/dash/resumes/{uid}/{projects,careers,educations}` | 写した実績・職歴・学歴の一覧と、足す画面へのリンク（行が 0 件でも出す） | FR-041 |
 | `/dash/resumes/{uid}/{careers,projects,educations}/new` | 作ったあとに職歴・実績・学歴を足す。作成の画面と同じチェックボックスで、写し済みの元の行を出さず、何も選ばない状態で始まる | FR-041 |
 | `/dash/resumes/{uid}/careers?selected={rowUid}` | 写した職歴の編集（組織名・肩書・期間・本文・関連 URL） | FR-031・FR-032 |
-| `/dash/resumes/{uid}/projects?selected={rowUid}` | 写した実績の編集（組織名・種類・題・期間・本文・関連 URL・スキルの名前） | FR-031・FR-032 |
+| `/dash/resumes/{uid}/projects?selected={rowUid}` | 写した実績の編集（組織名・種類・題・期間・本文・関連 URL・リポジトリの URL・スキルの名前） | FR-031・FR-032 |
 | `/dash/resumes/{uid}/educations?selected={rowUid}` | 写した学歴の編集（学校・学部・期間・備考） | FR-031・FR-032 |
 | `/dash/resumes/{uid}/skills` | 写した経験年数の上書きの編集（スキルごとに年と月、または空） | FR-028・FR-031 |
 | `/dash/resumes/{uid}/preview` | 訪問者に見せたときの見た目。訪問者向けと同じ DTO と部品で描く。状態・期限に関わらず出す | REQUIREMENTS.md の FR-13、Edge Cases |

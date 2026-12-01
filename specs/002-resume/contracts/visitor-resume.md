@@ -51,10 +51,11 @@ Repository の実装が R6（research.md）の条件で読み、写した行を�
 | `skills` | `resume_project_skill.skill_name` の並び |
 | `body` | `resume_project.description`（空あり） |
 | `url` | `resume_project.url`（空あり） |
+| `repositoryUrl` | `resume_project.repository_url`（空あり） |
 
 ### 公開用で秘匿化した職歴・実績（`isMasked: true`）
 
-上の表から `body` と `url` を除いた形。SQL も `description`・`url` を読まない（FR-017・FR-018）。伏せた見た目は、本文の場所に「非公開」と出す形（spec の FR-017、plan.md の U5）。どの行が秘匿化した行かは `resume_career.is_masked`・`resume_project.is_masked` で見分ける。
+上の表から `body`・`url`・`repositoryUrl` を除いた形。SQL も `description`・`url`・`repository_url` を読まない（FR-017・FR-018）。伏せた見た目は、本文の場所に「非公開」と出す形（spec の FR-017、plan.md の U5）。どの行が秘匿化した行かは `resume_career.is_masked`・`resume_project.is_masked` で見分ける。
 
 限定公開用の DTO は、すべての写した職歴・実績を `isMasked: false` の形で返す（FR-010）。
 
@@ -73,6 +74,6 @@ Repository の実装が R6（research.md）の条件で読み、写した行を�
 - 結合: 限定公開用の 200 の応答に、秘匿化した写し元の実際の題・組織名・本文が出る（FR-010、User Story 2 の 1）
 - 結合: 限定公開用の応答のすべてが、`no-store`・`noindex`・`no-referrer` を持つ（SC-005）
 - 結合: 期限を過ぎた限定公開用の期限を延ばすと、同じ URL が 200 になる（SC-004）
-- 結合: 公開用のページの HTML と RSC の応答に、秘匿化した写し元の実際の組織名・題・本文・画像・関連 URL が 0 件（SC-002）
+- 結合: 公開用のページの HTML と RSC の応答に、秘匿化した写し元の実際の組織名・題・本文・画像・関連 URL・リポジトリの URL が 0 件（SC-002）
 - 単体: `src/proxy.ts` が条件に合わない要求を `/resume/{slug}/missing` へ rewrite し、`/resume/{slug}` とその下の経路にヘッダを付ける
 - workerd: 訪問者向けの取り出しが、公開用で秘匿化した行の `description`・`url` を返さない
