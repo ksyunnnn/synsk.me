@@ -1,5 +1,9 @@
 import { SkillForm } from '@/features/skill/components/skill-form';
-import { toSkillFormValues, type SkillSummary } from '@/features/skill/domain/skill';
+import {
+  parentCandidatesOf,
+  toSkillFormValues,
+  type SkillSummary,
+} from '@/features/skill/domain/skill';
 import { editSkill } from '@/features/skill/server/actions';
 import { getSkillForEdit } from '@/features/skill/server/queries';
 import { DetailFacts } from '@/shared/components/detail-facts';
@@ -16,17 +20,20 @@ export const formatMonths = (months: number) => {
 };
 
 /**
- * スキルのシングル。つながる実績と経験年数を出す（#366 の明文化）。`summary` と
+ * スキルのシングル。つながる実績と経験年数を出し、親のときは子のスキルを出す（#366・#403 の明文化）。`summary` と
  * `projectCount` は、一覧の画面が読んだ値を受け取る
  */
 export const SkillDetail = async ({
   uid,
   summary,
+  skills,
   projectCount,
   flags,
 }: {
   uid: string;
   summary: SkillSummary | undefined;
+  /** すべてのスキル。親の候補と子のスキルを求める */
+  skills: SkillSummary[];
   projectCount: number;
   flags: Record<string, string | undefined>;
 }) => {
@@ -34,6 +41,9 @@ export const SkillDetail = async ({
   if (!skill || !summary)
     return <p className="py-12 text-center text-muted-foreground">このスキルはありません</p>;
   const saved = flags.saved || null;
+  const children = skills
+    .filter((s) => s.parentId === skill.id)
+    .toSorted((a, b) => a.name.localeCompare(b.name));
   return (
     <DetailBody
       title={skill.name}
@@ -52,11 +62,21 @@ export const SkillDetail = async ({
           action={editSkill}
           initialValues={toSkillFormValues(skill)}
           skillUid={uid}
+          parentOptions={parentCandidatesOf(skills, skill.id)}
+          hasChildren={children.length > 0}
         />
       }
       relations={
         <DetailFacts
           facts={[
+            ...(children.length > 0
+              ? [
+                  {
+                    label: 'このスキルを基盤にするスキル',
+                    value: children.map((c) => c.name).join('、'),
+                  },
+                ]
+              : []),
             { label: '経験年数', value: formatMonths(summary.experienceMonths) },
             { label: '実績の期間から求めた値', value: formatMonths(summary.computedMonths) },
             {

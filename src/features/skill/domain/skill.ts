@@ -92,14 +92,44 @@ export type SkillSummary = Skill & {
   experienceMonths: number;
 };
 
-export const SKILL_FIELDS = ['name', 'overrideYears', 'overrideMonths'] as const;
+export const SKILL_FIELDS = [
+  'name',
+  'overrideYears',
+  'overrideMonths',
+  'role',
+  'parentId',
+] as const;
 export type SkillField = (typeof SKILL_FIELDS)[number];
-export type SkillFieldError = 'missing' | 'invalid' | 'name-taken';
+/**
+ * `parent-invalid` は、親にできないスキル（親か役割を持つ、自分、無い）を選んだこと。
+ * `has-children` は、子を持つスキルに役割を付けたこと（FR-031）
+ */
+export type SkillFieldError =
+  'missing' | 'invalid' | 'name-taken' | 'parent-invalid' | 'has-children';
 export type SkillFormValues = Record<SkillField, string>;
 export type SkillFormResult = ActionResult<SkillField, SkillFieldError>;
 
-/** 保存する内容。id と uid は DB が決める。親と役割は入力の項目に無く、保存で変えない */
-export type SkillContent = Omit<Skill, 'id' | 'uid' | 'parentId' | 'role'>;
+/** 保存する内容。id と uid は DB が決める */
+export type SkillContent = Omit<Skill, 'id' | 'uid'>;
+
+/**
+ * 保存が決まりに当たって止まった理由（FR-031）。DB の CHECK とトリガが止め、Repository が読み替える
+ */
+export type SkillRuleViolation = 'name-taken' | 'parent-invalid' | 'has-children';
+
+/** 決まりに当たった理由を、フォームの項目ごとの誤りにする */
+export const fieldErrorsOf = (
+  reason: SkillRuleViolation,
+  content: SkillContent,
+): Partial<Record<SkillField, SkillFieldError>> => {
+  if (reason === 'name-taken') return { name: 'name-taken' };
+  if (reason === 'has-children')
+    return {
+      ...(content.role !== null && { role: 'has-children' as const }),
+      ...(content.parentId !== null && { parentId: 'has-children' as const }),
+    };
+  return { parentId: 'parent-invalid' };
+};
 
 /** スキルを消す確認のフォームの Server Action が返す結果。消せたときは別の画面へ移る */
 export type DeleteSkillResult = { status: 'forbidden' | 'has-children' };
@@ -108,15 +138,20 @@ export type DeleteSkillResult = { status: 'forbidden' | 'has-children' };
 export const SKILL_UID_FIELD = 'skillUid';
 
 const NON_NEGATIVE_INTEGER = /^\d{1,4}$/;
+const ID = /^[1-9]\d{0,15}$/;
+
+const isSkillRole = (value: string): value is SkillRole =>
+  (SKILL_ROLES as readonly string[]).includes(value);
 
 /**
- * フォームの値を、名前と上書きの月数に読み替える。上書きは年と月で受け取り、月数で持つ
- * （FR-034）。年と月の両方が空なら上書きしない。片方だけなら、空の方を 0 とする
+ * フォームの値を、保存する内容に読み替える。上書きは年と月で受け取り、月数で持つ（FR-034）。
+ * 年と月の両方が空なら上書きしない。片方だけなら、空の方を 0 とする。役割と親は、空なら持たない
+ * （FR-031）
  */
 export const parseSkillContent = (
   values: SkillFormValues,
 ):
-  | { ok: true; content: { name: string; monthsOverride: number | null } }
+  | { ok: true; content: SkillContent }
   | { ok: false; errors: Partial<Record<SkillField, SkillFieldError>> } => {
   const errors: Partial<Record<SkillField, SkillFieldError>> = {};
   const name = values.name.trim();
@@ -133,18 +168,78 @@ export const parseSkillContent = (
     monthsOverride = Number(years || 0) * 12 + Number(months || 0);
   }
 
+  let role: SkillRole | null = null;
+  if (values.role !== '') {
+    if (isSkillRole(values.role)) role = values.role;
+    else errors.role = 'invalid';
+  }
+
+  let parentId: SkillId | null = null;
+  if (values.parentId !== '') {
+    if (ID.test(values.parentId)) parentId = Number(values.parentId);
+    else errors.parentId = 'parent-invalid';
+  }
+
   return Object.keys(errors).length > 0
     ? { ok: false, errors }
-    : { ok: true, content: { name, monthsOverride } };
+    : { ok: true, content: { name, monthsOverride, parentId, role } };
 };
 
 export const toSkillFormValues = (skill?: SkillContent): SkillFormValues => {
+  const relations = {
+    role: skill?.role ?? '',
+    parentId: skill?.parentId === null || skill === undefined ? '' : String(skill.parentId),
+  };
   if (!skill || skill.monthsOverride === null) {
-    return { name: skill?.name ?? '', overrideYears: '', overrideMonths: '' };
+    return { name: skill?.name ?? '', overrideYears: '', overrideMonths: '', ...relations };
   }
   return {
     name: skill.name,
     overrideYears: String(Math.floor(skill.monthsOverride / 12)),
     overrideMonths: String(skill.monthsOverride % 12),
+    ...relations,
   };
 };
+
+/** 子のスキルを 1 つ以上持つスキル。親として、役割と親を持てない（FR-031） */
+export const parentIdsOf = (skills: readonly Pick<Skill, 'parentId'>[]): Set<SkillId> =>
+  new Set(skills.flatMap((skill) => (skill.parentId === null ? [] : [skill.parentId])));
+
+/**
+ * `self` の親に選べるスキル。自分以外で、親も役割も持たないもの（migrations/0029 のトリガ）。
+ * 名前の順。登録のときは `self` を null にする
+ */
+export const parentCandidatesOf = <S extends Skill>(skills: readonly S[], self: SkillId | null) =>
+  skills
+    .filter((skill) => skill.id !== self && skill.parentId === null && skill.role === null)
+    .toSorted((a, b) => a.name.localeCompare(b.name));
+
+/** 既定の並びのまとまり。役割の 13 個の後に、基盤（子を持つスキル）と役割なしを置く */
+export type SkillGroupKey = SkillRole | 'provider' | 'none';
+const SKILL_GROUP_KEYS: readonly SkillGroupKey[] = [...SKILL_ROLES, 'provider', 'none'];
+const SKILL_GROUP_LABELS: Record<SkillGroupKey, string> = {
+  ...SKILL_ROLE_LABELS,
+  provider: '基盤',
+  none: '役割なし',
+};
+
+const skillGroupOf = (skill: Skill, parentIds: ReadonlySet<SkillId>): SkillGroupKey =>
+  parentIds.has(skill.id) ? 'provider' : (skill.role ?? 'none');
+
+/** 経験年数の長い順。同じなら名前の順 */
+const byExperience = (a: SkillSummary, b: SkillSummary) =>
+  b.experienceMonths - a.experienceMonths || a.name.localeCompare(b.name);
+
+/**
+ * スキルの一覧の既定の並び（#403 の明文化）。役割ごとにまとめ、その中を経験年数の長い順にする。
+ * スキルを持たないまとまりは返さない。`parentIds` は、すべてのスキルから求めた親の id
+ */
+export const groupSkillsByRole = <S extends SkillSummary>(
+  skills: readonly S[],
+  parentIds: ReadonlySet<SkillId>,
+): { key: SkillGroupKey; label: string; skills: S[] }[] =>
+  SKILL_GROUP_KEYS.map((key) => ({
+    key,
+    label: SKILL_GROUP_LABELS[key],
+    skills: skills.filter((skill) => skillGroupOf(skill, parentIds) === key).toSorted(byExperience),
+  })).filter((group) => group.skills.length > 0);

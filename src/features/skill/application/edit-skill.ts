@@ -1,4 +1,5 @@
 import {
+  fieldErrorsOf,
   parseSkillContent,
   type SkillFieldError,
   type SkillField,
@@ -18,7 +19,7 @@ export type EditSkillOutcome =
       values: SkillFormValues;
     };
 
-/** スキルの名前と上書きの月数を直す（FR-031・FR-034）。オーナーでなければ何も書かない（FR-040） */
+/** スキルの名前・上書きの月数・役割・親を直す（FR-031・FR-034）。オーナーでなければ何も書かない（FR-040） */
 export const editSkill = async (
   skills: SkillRepository,
   author: Author | null,
@@ -32,5 +33,5 @@ export const editSkill = async (
   if (result.ok) return { status: 'saved' };
   return result.reason === 'not-found'
     ? { status: 'not-found' }
-    : { status: 'invalid', errors: { name: 'name-taken' }, values };
+    : { status: 'invalid', errors: fieldErrorsOf(result.reason, parsed.content), values };
 };
