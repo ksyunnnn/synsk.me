@@ -376,6 +376,7 @@ describe('写した行の編集（FR-031）', () => {
       endedOn: '',
       description: '',
       url: '',
+      repositoryUrl: '',
       skills: Array.from({ length: skillCount }, (_, i) => `S${i}`).join('\n'),
     });
     const resumes = fakeResumes();

@@ -55,6 +55,7 @@ type ResumeProjectRow = PeriodColumns & {
   title: string;
   description: string | null;
   url: string | null;
+  repository_url: string | null;
   is_masked: 0 | 1;
 };
 
@@ -91,6 +92,7 @@ type SourceProjectRow = PeriodColumns & {
   is_masked: 0 | 1;
   description: string | null;
   url: string | null;
+  repository_url: string | null;
 };
 
 type SourceProjectSkillRow = { project_id: number; name: string; months_override: number | null };
@@ -144,6 +146,7 @@ const toProject = (row: ResumeProjectRow, skills: string[]): ResumeProject => ({
   period: periodOf(row),
   description: row.description,
   url: row.url,
+  repositoryUrl: row.repository_url,
   isMasked: row.is_masked === 1,
   skills,
 });
@@ -276,8 +279,8 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
       statements.push(
         insert(
           `INSERT INTO resume_project (resume_id, project_id, organization_name, kind, title,
-             started_on, ended_on, description, url, is_masked)
-           SELECT ${resumeId.sql}, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard.sql}`,
+             started_on, ended_on, description, url, repository_url, is_masked)
+           SELECT ${resumeId.sql}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard.sql}`,
           [
             project.projectId,
             project.organizationName,
@@ -287,6 +290,7 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
             project.period.endedOn,
             project.description,
             project.url,
+            project.repositoryUrl,
             project.isMasked ? 1 : 0,
           ],
         ),
@@ -344,7 +348,7 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
       db
         .prepare(
           `SELECT id, uid, project_id, organization_name, kind, title, started_on, ended_on,
-             description, url, is_masked
+             description, url, repository_url, is_masked
            FROM resume_project WHERE resume_id = ? ${NEWEST_FIRST}`,
         )
         .bind(id),
@@ -410,7 +414,7 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
           db.prepare(
             `SELECT p.id, o.name AS organization_name, o.name_masked AS organization_name_masked,
                p.kind, p.title, p.title_masked, p.is_masked, p.started_on, p.ended_on,
-               p.description, p.url
+               p.description, p.url, p.repository_url
              FROM project p JOIN organization o ON o.id = p.organization_id
              ${filter('p.id')} ORDER BY p.started_on DESC, p.id ASC`,
           ),
@@ -461,6 +465,7 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
           period: periodOf(row),
           description: row.description,
           url: row.url,
+          repositoryUrl: row.repository_url,
           skills: skillsByProject.get(row.id) ?? [],
         })),
         educations: (educations.results as SourceEducationRow[]).map((row) => ({
@@ -660,7 +665,7 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
           db
             .prepare(
               `UPDATE resume_project SET organization_name = ?, kind = ?, title = ?,
-                 started_on = ?, ended_on = ?, description = ?, url = ?
+                 started_on = ?, ended_on = ?, description = ?, url = ?, repository_url = ?
                WHERE id = ? AND resume_id = ? AND ${LOCKED}`,
             )
             .bind(
@@ -671,6 +676,7 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
               content.period.endedOn,
               content.description,
               content.url,
+              content.repositoryUrl,
               rowId,
               id,
               id,

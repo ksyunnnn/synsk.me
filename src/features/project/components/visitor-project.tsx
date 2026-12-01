@@ -83,5 +83,16 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
         </a>
       </p>
     )}
+    {!project.isMasked && project.repositoryUrl && (
+      <p>
+        <a
+          href={project.repositoryUrl}
+          rel="noopener noreferrer"
+          className="underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          リポジトリ
+        </a>
+      </p>
+    )}
   </article>
 );

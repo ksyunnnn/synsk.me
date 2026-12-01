@@ -83,6 +83,7 @@ export type ResumeProject = {
   period: Period;
   description: string | null;
   url: string | null;
+  repositoryUrl: string | null;
   isMasked: boolean;
   /** 写したスキルの名前（FR-025） */
   skills: string[];
@@ -150,6 +151,7 @@ export type ResumeSourceProject = {
   period: Period;
   description: string | null;
   url: string | null;
+  repositoryUrl: string | null;
   /** つないだスキルの名前と、元のスキルの経験年数の上書き（月数） */
   skills: { name: string; monthsOverride: number | null }[];
 };

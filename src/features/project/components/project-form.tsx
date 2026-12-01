@@ -91,6 +91,7 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
   ...PERIOD_FIELD_MESSAGES,
   description: {},
   url: { invalid: '関連 URL は http か https で始まる URL にしてください' },
+  repositoryUrl: { invalid: 'リポジトリの URL は http か https で始まる URL にしてください' },
   skillIds: { invalid: 'スキルを選び直してください' },
   slug: {
     missing: '識別子を入力してください',
@@ -120,6 +121,7 @@ const LABELS = {
   endedOn: '終わりの日',
   description: '本文',
   url: '関連 URL',
+  repositoryUrl: 'リポジトリの URL',
   slug: '識別子',
   skillIds: '使ったスキル',
 };
@@ -246,6 +248,14 @@ export const ProjectForm = ({
           defaultValue={values.url}
           autoComplete="off"
           error={errorOf('url')}
+        />
+        <InputField
+          inputMode="url"
+          name="repositoryUrl"
+          label="リポジトリの URL"
+          defaultValue={values.repositoryUrl}
+          autoComplete="off"
+          error={errorOf('repositoryUrl')}
         />
         {skillOptions.length === 0 ? (
           <div className="flex flex-col gap-1">

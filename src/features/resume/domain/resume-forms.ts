@@ -45,10 +45,11 @@ const readPeriod = <F extends string>(
 
 const readUrl = <F extends string>(
   value: string,
-  errors: Partial<Record<F | 'url', FieldError>>,
+  errors: Partial<Record<F, FieldError>>,
+  field: F,
 ): string | null => {
   const url = emptyToNull(value)?.trim() ?? null;
-  if (url !== null && !isWebUrl(url)) errors.url = 'invalid';
+  if (url !== null && !isWebUrl(url)) errors[field] = 'invalid';
   return url;
 };
 
@@ -138,7 +139,7 @@ export const parseResumeCareer = (
   if (values.organizationName.trim() === '') errors.organizationName = 'missing';
   if (values.role.trim() === '') errors.role = 'missing';
   const period = readPeriod(values, errors);
-  const url = readUrl(values.url, errors);
+  const url = readUrl(values.url, errors, 'url');
   if (Object.keys(errors).length > 0 || period === null) return { ok: false, errors };
   return {
     ok: true,
@@ -162,6 +163,7 @@ export const RESUME_PROJECT_FIELDS = [
   'endedOn',
   'description',
   'url',
+  'repositoryUrl',
   'skills',
 ] as const;
 export type ResumeProjectField = (typeof RESUME_PROJECT_FIELDS)[number];
@@ -176,6 +178,7 @@ export const toResumeProjectFormValues = (project: ResumeProject): ResumeProject
   endedOn: project.period.endedOn ?? '',
   description: project.description ?? '',
   url: project.url ?? '',
+  repositoryUrl: project.repositoryUrl ?? '',
   skills: project.skills.join('\n'),
 });
 
@@ -187,7 +190,8 @@ export const parseResumeProject = (
   if (!isProjectKind(values.kind)) errors.kind = 'invalid';
   if (values.title.trim() === '') errors.title = 'missing';
   const period = readPeriod(values, errors);
-  const url = readUrl(values.url, errors);
+  const url = readUrl(values.url, errors, 'url');
+  const repositoryUrl = readUrl(values.repositoryUrl, errors, 'repositoryUrl');
   const skills = [
     ...new Set(
       normalizeNewlines(values.skills)
@@ -210,6 +214,7 @@ export const parseResumeProject = (
       period,
       description: emptyToNull(normalizeNewlines(values.description)),
       url,
+      repositoryUrl,
       skills,
     },
   };

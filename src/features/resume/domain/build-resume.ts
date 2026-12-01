@@ -95,6 +95,7 @@ export const buildResumeContent = (
         period: project.period,
         description: project.description,
         url: project.url,
+        repositoryUrl: project.repositoryUrl,
         isMasked: project.isMasked,
         skills: [...new Set(project.skills.map((skill) => skill.name))],
       })),

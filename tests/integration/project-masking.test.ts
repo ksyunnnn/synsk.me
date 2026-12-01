@@ -18,6 +18,7 @@ const HIDDEN = {
   title: '隠す作り物の受託開発',
   description: '隠す作り物の本文',
   url: 'https://hidden.example.com/fake-project',
+  repositoryUrl: 'https://hidden.example.com/fake-repository',
   storageKey: 'hidden-fake-media-key.png',
 };
 
@@ -73,6 +74,7 @@ beforeAll(async () => {
         titleMasked: SHOWN.title,
         description: HIDDEN.description,
         url: HIDDEN.url,
+        repositoryUrl: HIDDEN.repositoryUrl,
         isMasked: true,
         status: 'published',
       });

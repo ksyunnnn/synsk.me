@@ -30,6 +30,7 @@ type VisitorResumeProject = {
   skills: string[];
   body: string | null;
   url: string | null;
+  repositoryUrl: string | null;
 };
 
 type VisitorResumeEducation = {
@@ -76,6 +77,7 @@ export const toLimitedVisitorResume = (
     skills: project.skills,
     body: project.description,
     url: project.url,
+    repositoryUrl: project.repositoryUrl,
   })),
   educations: content.educations.map((education) => ({
     school: education.school,

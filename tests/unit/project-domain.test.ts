@@ -60,6 +60,7 @@ describe('parseProjectContent', () => {
         period: { startedOn: '2021-04-01', endedOn: null },
         description: '1行目\n2行目',
         url: 'https://example.com/x',
+        repositoryUrl: null,
         skillIds: [],
       },
     });
@@ -84,6 +85,7 @@ describe('parseProjectContent', () => {
     ['endedOn', { endedOn: '2021-03-31' }, 'ended-before-started'],
     ['url', { url: 'javascript:alert(1)' }, 'invalid'],
     ['url', { url: 'example.com' }, 'invalid'],
+    ['repositoryUrl', { repositoryUrl: 'gitlab.com/x/y' }, 'invalid'],
   ] as const)('%s の不備を項目ごとに返す', (field, overrides, error) => {
     expect(parseProjectContent(values(overrides))).toEqual({
       ok: false,

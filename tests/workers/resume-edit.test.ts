@@ -59,6 +59,7 @@ const projectContent = (overrides: Partial<ResumeProjectContent> = {}): ResumePr
   period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
   description: '直した本文',
   url: null,
+  repositoryUrl: null,
   skills: ['Rust', 'Go'],
   ...overrides,
 });
@@ -254,6 +255,7 @@ describe('作ったあとに足す（FR-041、research.md の R14）', () => {
         period: { startedOn: '2022-04-01' as CalendarDate, endedOn: null },
         description: null,
         url: null,
+        repositoryUrl: null,
         isMasked: true,
         skills: ['TypeScript', 'Go'],
       },

@@ -377,6 +377,7 @@ export const VisitorResumeView = ({
                         )}
                         <MarkdownText text={project.body} mediaSrc={mediaSrc} />
                         <ExternalLink href={project.url} />
+                        <ExternalLink href={project.repositoryUrl} />
                       </li>
                     ))}
                   </ol>
