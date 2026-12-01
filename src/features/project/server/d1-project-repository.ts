@@ -42,6 +42,7 @@ type ProjectRow = {
   ended_on: string | null;
   description: string | null;
   url: string | null;
+  repository_url: string | null;
   card_storage_key: string | null;
   updated_at: string;
 };
@@ -73,12 +74,13 @@ type UnmaskedVisitorRow = {
   ended_on: string | null;
   description: string | null;
   url: string | null;
+  repository_url: string | null;
   card_storage_key: string | null;
 };
 
 /**
  * 秘匿化した実績の訪問者向けの列。`project.title`・`organization.name`・`project.description`・
- * `project.url`・`project.card_media_id` を持たない（contracts/visitor-project.md）
+ * `project.url`・`project.repository_url`・`project.card_media_id` を持たない（contracts/visitor-project.md）
  */
 type MaskedVisitorRow = {
   slug: string;
@@ -112,6 +114,7 @@ const toProject = (row: ProjectRow, skillIds: number[], mediaStorageKeys: string
   period: toPeriod(row),
   description: row.description,
   url: row.url,
+  repositoryUrl: row.repository_url,
   skillIds,
   mediaStorageKeys,
   cardMediaKey: row.card_storage_key,
@@ -121,8 +124,8 @@ const toProject = (row: ProjectRow, skillIds: number[], mediaStorageKeys: string
 const EDIT_COLUMNS = `
   p.id, p.uid, p.slug, p.organization_id, o.name AS organization_name,
   o.name_masked AS organization_name_masked, p.kind, p.title, p.title_masked, p.is_masked,
-  p.status, p.started_on, p.ended_on, p.description, p.url, cm.storage_key AS card_storage_key,
-  p.updated_at`;
+  p.status, p.started_on, p.ended_on, p.description, p.url, p.repository_url,
+  cm.storage_key AS card_storage_key, p.updated_at`;
 
 /** 代表画像の行。`card_media_id` は複合の外部キーで、その実績の画像だけを指す */
 const CARD_MEDIA_JOIN = 'LEFT JOIN media cm ON cm.id = p.card_media_id';
@@ -162,6 +165,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     content.period.endedOn,
     content.description,
     content.url,
+    content.repositoryUrl,
   ];
 
   return {
@@ -176,7 +180,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         db
           .prepare(
             `SELECT p.slug, p.kind, p.title, o.name AS organization_name, p.started_on,
-               p.ended_on, p.description, p.url, cm.storage_key AS card_storage_key
+               p.ended_on, p.description, p.url, p.repository_url, cm.storage_key AS card_storage_key
              FROM project p JOIN organization o ON o.id = p.organization_id ${CARD_MEDIA_JOIN}
              WHERE p.slug = ? AND p.status = 'published' AND p.is_masked = 0`,
           )
@@ -225,6 +229,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           skills: skillNames,
           body: unmaskedRow.description,
           url: unmaskedRow.url,
+          repositoryUrl: unmaskedRow.repository_url,
           media: bodyKeys.filter((key) => owned.has(key)),
           cardImageKey: unmaskedRow.card_storage_key,
         };
@@ -349,8 +354,8 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       const insert = db
         .prepare(
           `INSERT INTO project (organization_id, kind, slug, title, title_masked, is_masked,
-             status, started_on, ended_on, description, url)
-           SELECT ${ORGANIZATION_ID_BY_NAME}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+             status, started_on, ended_on, description, url, repository_url)
+           SELECT ${ORGANIZATION_ID_BY_NAME}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
            WHERE ${MASKING_ALLOWED}
            RETURNING id, uid`,
         )
@@ -387,7 +392,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         .prepare(
           `UPDATE project SET organization_id = ${ORGANIZATION_ID_BY_NAME}, kind = ?, slug = ?,
              title = ?, title_masked = ?, is_masked = ?, status = ?, started_on = ?, ended_on = ?,
-             description = ?, url = ?, updated_at = ?
+             description = ?, url = ?, repository_url = ?, updated_at = ?
            WHERE id = ? AND updated_at = ? AND ${MASKING_ALLOWED}`,
         )
         .bind(

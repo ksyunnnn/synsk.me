@@ -102,6 +102,7 @@ export type ProjectRowInput = {
   endedOn?: string | null;
   description?: string | null;
   url?: string | null;
+  repositoryUrl?: string | null;
   /** 省くと列の既定（秘匿化する）で入れる */
   isMasked?: boolean;
   /** 省くと列の既定（サイトに載せない）で入れる */
@@ -120,6 +121,7 @@ export const insertProject = (
     endedOn = null,
     description = null,
     url = null,
+    repositoryUrl = null,
     isMasked,
     status,
   }: ProjectRowInput,
@@ -134,6 +136,7 @@ export const insertProject = (
     ended_on: endedOn,
     description,
     url,
+    repository_url: repositoryUrl,
     ...(isMasked === undefined ? {} : { is_masked: isMasked ? 1 : 0 }),
     ...(status === undefined ? {} : { status }),
   });

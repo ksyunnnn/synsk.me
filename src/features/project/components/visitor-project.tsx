@@ -1,3 +1,5 @@
+import { CodeIcon } from '@phosphor-icons/react/dist/ssr/Code';
+import { LinkIcon } from '@phosphor-icons/react/dist/ssr/Link';
 import type { VisitorProject } from '@/features/project/domain/project';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import { PeriodText } from '@/shared/components/period-text';
@@ -72,16 +74,40 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
         />
       </section>
     )}
-    {!project.isMasked && project.url && (
-      <p>
-        <a
-          href={project.url}
-          rel="noopener noreferrer"
-          className="underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          関連するページ
-        </a>
-      </p>
+    {/* 関連するページとリポジトリは近い情報なので、本文より詰めて 1 つにまとめる（近接の原則）。
+        リンクの文字は URL にし、行き先を見せる */}
+    {!project.isMasked && (project.url || project.repositoryUrl) && (
+      <div className="flex flex-col gap-2">
+        {project.url && (
+          <p>
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 break-all underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <LinkIcon aria-hidden="true" className="shrink-0" />
+              <span className="sr-only">関連するページ </span>
+              {project.url}
+            </a>
+          </p>
+        )}
+        {project.repositoryUrl && (
+          <p>
+            <a
+              href={project.repositoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 break-all underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {/* ホストを問わず同じアイコンにする。ブランドの形と色で目を引かない（docs/PRINCIPLES.md の息づき over 装飾） */}
+              <CodeIcon aria-hidden="true" className="shrink-0" />
+              <span className="sr-only">リポジトリ </span>
+              {project.repositoryUrl}
+            </a>
+          </p>
+        )}
+      </div>
     )}
   </article>
 );

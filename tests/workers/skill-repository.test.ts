@@ -41,6 +41,7 @@ const projectContent = (skillIds: number[]): ProjectContent & { slug: string } =
   period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
   description: null,
   url: null,
+  repositoryUrl: null,
   skillIds,
   slug: 'skill-linked',
 });

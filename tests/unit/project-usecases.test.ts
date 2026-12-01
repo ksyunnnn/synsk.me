@@ -46,6 +46,7 @@ const project = (overrides: Partial<Project> = {}): Project => ({
   period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
   description: null,
   url: null,
+  repositoryUrl: null,
   skillIds: [],
   mediaStorageKeys: [],
   cardMediaKey: null,
@@ -345,6 +346,7 @@ describe('visitorProjectMediaAccess（FR-030）', () => {
     skills: [],
     body: null,
     url: null,
+    repositoryUrl: null,
     media: [MEDIA_KEY],
     cardImageKey: CARD,
   };

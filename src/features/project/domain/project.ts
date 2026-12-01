@@ -39,6 +39,8 @@ export type Project = {
   period: Period;
   description: string | null;
   url: string | null;
+  /** その実績のコードを置いたリポジトリの URL。ホストを問わない（FR-018） */
+  repositoryUrl: string | null;
   /** つないだスキルの id（FR-032） */
   skillIds: number[];
   /** この実績の画像の置き場のキー。足した順（FR-027） */
@@ -125,6 +127,7 @@ export type ProjectContent = {
   period: Period;
   description: string | null;
   url: string | null;
+  repositoryUrl: string | null;
   /** つなぐスキルの id。0 個以上（FR-032） */
   skillIds: number[];
 };
@@ -142,6 +145,7 @@ export const PROJECT_FIELDS = [
   'endedOn',
   'description',
   'url',
+  'repositoryUrl',
   'slug',
   /** つなぐスキルの id をカンマで区切った値。フォームはチェックボックスの並びで送る */
   'skillIds',
@@ -217,6 +221,8 @@ export const parseProjectContent = (
 
   const url = emptyToNull(values.url);
   if (url !== null && !isWebUrl(url.trim())) errors.url = 'invalid';
+  const repositoryUrl = emptyToNull(values.repositoryUrl);
+  if (repositoryUrl !== null && !isWebUrl(repositoryUrl.trim())) errors.repositoryUrl = 'invalid';
 
   const skillIdTexts = values.skillIds.split(',').filter((id) => id !== '');
   const skillIds = skillIdTexts.map(parseProjectId);
@@ -238,6 +244,7 @@ export const parseProjectContent = (
       period: period.period,
       description: emptyToNull(normalizeNewlines(values.description)),
       url: url?.trim() ?? null,
+      repositoryUrl: repositoryUrl?.trim() ?? null,
       skillIds: [...new Set(skillIds as number[])],
     },
   };
@@ -281,6 +288,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         endedOn: project.period.endedOn ?? '',
         description: project.description ?? '',
         url: project.url ?? '',
+        repositoryUrl: project.repositoryUrl ?? '',
         slug: project.slug,
         skillIds: project.skillIds.join(','),
       }
@@ -296,6 +304,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         endedOn: '',
         description: '',
         url: '',
+        repositoryUrl: '',
         slug: '',
         skillIds: '',
       };
@@ -317,6 +326,7 @@ export type UnmaskedVisitorProject = {
   /** 本文の Markdown（FR-023、plan.md の U4） */
   body: string | null;
   url: string | null;
+  repositoryUrl: string | null;
   /**
    * 訪問者に出してよい画像の置き場のキー。本文が指す、この実績の画像だけ（FR-030）。本文の画像は
    * このキーだけを `/projects/{slug}/media/{key}` で出す
@@ -326,7 +336,7 @@ export type UnmaskedVisitorProject = {
   cardImageKey: MediaStorageKey | null;
 };
 
-/** 秘匿化した実績。本文・関連 URL・画像を持たない（FR-021・FR-022・FR-026・FR-030） */
+/** 秘匿化した実績。本文・関連 URL・リポジトリの URL・画像を持たない（FR-021・FR-022・FR-026・FR-030） */
 export type MaskedVisitorProject = {
   isMasked: true;
   slug: string;

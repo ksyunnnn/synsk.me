@@ -54,6 +54,7 @@ const FIELD_MESSAGES: Record<string, Partial<Record<FieldError, string>>> = {
   school: { missing: '学校を入力してください' },
   ...PERIOD_FIELD_MESSAGES,
   url: { invalid: '関連 URL は http か https で始まる URL にしてください' },
+  repositoryUrl: { invalid: 'リポジトリの URL は http か https で始まる URL にしてください' },
   skills: { invalid: `スキルは ${MAX_COPIED_ROWS} 個までにしてください` },
 };
 
@@ -261,6 +262,7 @@ export const ResumeProjectForm = ({
         endedOn: '終わりの日',
         description: '本文',
         url: '関連 URL',
+        repositoryUrl: 'リポジトリの URL',
         skills: '使ったスキル',
       },
     },
@@ -304,6 +306,14 @@ export const ResumeProjectForm = ({
           defaultValue={values.url}
           autoComplete="off"
           error={errorText(errors, 'url')}
+        />
+        <InputField
+          inputMode="url"
+          name="repositoryUrl"
+          label="リポジトリの URL"
+          defaultValue={values.repositoryUrl}
+          autoComplete="off"
+          error={errorText(errors, 'repositoryUrl')}
         />
         <TokenField
           name="skills"

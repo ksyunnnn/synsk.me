@@ -1,3 +1,5 @@
+import { CodeIcon } from '@phosphor-icons/react/dist/ssr/Code';
+import { LinkIcon } from '@phosphor-icons/react/dist/ssr/Link';
 import type { ReactNode } from 'react';
 import { PrintButton } from '@/features/resume/components/print-button';
 import type { VisitorResume } from '@/features/resume/domain/visitor-resume';
@@ -86,14 +88,31 @@ export const MarkdownText = ({
     </div>
   ) : null;
 
-const ExternalLink = ({ href }: { href: string | null }) =>
+/**
+ * 外へのリンク。URL を文字のまま出し、紙でも読めるようにする。関連 URL は鎖、リポジトリの URL は
+ * コードのアイコンを前に置いて見分ける。アイコンは読み上げから外し、名前は見えない文字で渡す
+ */
+const ExternalLink = ({
+  href,
+  repository = false,
+}: {
+  href: string | null;
+  repository?: boolean;
+}) =>
   href ? (
-    <p className={`${CAPTION} ${SECONDARY}`}>
+    <p className={`${CAPTION} ${SECONDARY} flex items-center gap-1`}>
+      {repository ? (
+        <CodeIcon aria-hidden="true" className="shrink-0" />
+      ) : (
+        <LinkIcon aria-hidden="true" className="shrink-0" />
+      )}
       <a
         href={href}
+        target="_blank"
         rel="noopener noreferrer"
         className="underline rounded-sm break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
+        <span className="sr-only">{repository ? 'リポジトリ ' : '関連するページ '}</span>
         {href}
       </a>
     </p>
@@ -376,7 +395,13 @@ export const VisitorResumeView = ({
                           <p className={`${CAPTION} ${SECONDARY}`}>{project.skills.join(' / ')}</p>
                         )}
                         <MarkdownText text={project.body} mediaSrc={mediaSrc} />
-                        <ExternalLink href={project.url} />
+                        {/* 関連 URL とリポジトリの URL は近い情報なので、本文より詰めてまとめる（近接の原則） */}
+                        {(project.url || project.repositoryUrl) && (
+                          <div className="flex flex-col gap-[7px]">
+                            <ExternalLink href={project.url} />
+                            <ExternalLink href={project.repositoryUrl} repository />
+                          </div>
+                        )}
                       </li>
                     ))}
                   </ol>

@@ -22,6 +22,7 @@ const REAL = {
   title: '作り物の受託開発',
   description: '作り物の本文',
   url: 'https://example.com/fake',
+  repositoryUrl: 'https://example.com/fake-repository',
 };
 
 beforeAll(async () => {
@@ -44,6 +45,7 @@ const seed = async (isMasked: boolean | undefined, status: 'draft' | 'published'
     titleMasked: '業務システムの開発',
     description: REAL.description,
     url: REAL.url,
+    repositoryUrl: REAL.repositoryUrl,
     startedOn: '2021-04-01',
     endedOn: '2022-03-31',
     isMasked,
@@ -126,6 +128,7 @@ describe('秘匿化しない実績', () => {
       skills: ['TypeScript'],
       body: REAL.description,
       url: REAL.url,
+      repositoryUrl: REAL.repositoryUrl,
       media: [],
       cardImageKey: null,
     });

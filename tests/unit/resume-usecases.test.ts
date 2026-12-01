@@ -93,6 +93,7 @@ const projectWithSkills = (skillCount: number): ResumeSources => ({
       period: { startedOn: '2022-04-01' as CalendarDate, endedOn: null },
       description: null,
       url: null,
+      repositoryUrl: null,
       skills: Array.from({ length: skillCount }, (_, i) => ({
         name: `作り物のスキル${i}`,
         monthsOverride: null,
@@ -376,6 +377,7 @@ describe('写した行の編集（FR-031）', () => {
       endedOn: '',
       description: '',
       url: '',
+      repositoryUrl: '',
       skills: Array.from({ length: skillCount }, (_, i) => `S${i}`).join('\n'),
     });
     const resumes = fakeResumes();
@@ -453,6 +455,7 @@ describe('addResumeRows（FR-041）', () => {
         period: { startedOn: '2022-04-01' as CalendarDate, endedOn: null },
         description: '作り物の本文',
         url: null,
+        repositoryUrl: null,
         skills: [
           { name: 'Go', monthsOverride: 24 },
           { name: 'Rust', monthsOverride: null },

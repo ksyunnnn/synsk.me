@@ -11,7 +11,7 @@ import type {
  * 限定公開用か公開用かを受け取り、写す行を返す。副作用を持たない（docs/SOFTWARE_DESIGN.md の
  * 「読む → 計算 → 書く」）。
  *
- * 限定公開用は、秘匿化するかどうかに関わらず、実際の組織名・題・本文・関連 URL を写す（FR-008・
+ * 限定公開用は、秘匿化するかどうかに関わらず、実際の組織名・題・本文・関連 URL・リポジトリの URL を写す（FR-008・
  * FR-010）。写し元が秘匿化していたかは `isMasked` に写す（migration 0008）。公開用の分岐は
  * tasks.md の Phase 7（US5）で足すまで作らず、拒む
  */
@@ -95,6 +95,7 @@ export const buildResumeContent = (
         period: project.period,
         description: project.description,
         url: project.url,
+        repositoryUrl: project.repositoryUrl,
         isMasked: project.isMasked,
         skills: [...new Set(project.skills.map((skill) => skill.name))],
       })),

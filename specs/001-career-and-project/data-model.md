@@ -47,6 +47,7 @@
 | 削除の前に子の行を消すか空にする | FR-006、Edge Cases | Repository の実装（research.md の R8） |
 | 子のスキルを持つ親のスキルは消さずに知らせる | FR-031 | `SkillRepository.delete` の SQL（research.md の R8） |
 | 実績の関連 URL は 1 つ | FR-018 | 列が 1 つ（`project.url`） |
+| 実績のリポジトリの URL は 1 つ | FR-018 | 列が 1 つ（`project.repository_url`） |
 | 職歴の実績は、同じ組織で期間が重なる実績。職歴のスキルはそれらのスキルを合わせたもの | FR-017・FR-035 | `src/shared/domain/period.ts` の重なりの判定。端の扱いは未決（plan.md の U6 の残り） |
 | 経験年数は、スキルをつないだ実績の期間をつなぎ、重なりを除いた長さ。上書きの月数があればそれを使う | FR-033・FR-034 | 同上。月を単位に数える（spec の FR-033） |
 | 親のスキルの経験年数は、親か子のどれかをつないだ実績の期間から求める。子と親を持たないスキルは、そのスキルをつないだ実績の期間から求める | FR-031・FR-033 | `src/features/skill/domain/skill.ts` の `experiencePeriodsBySkill`。`SkillRepository.listWithPeriods` は、そのスキルをつないだ実績の期間だけを返す |
@@ -73,7 +74,7 @@
 
 - `Organization`: id・uid・名前・秘匿化した組織名（空あり）・更新日時
 - `Career`: id・uid・組織・肩書・期間・本文（空あり）・関連 URL（空あり）・秘匿化するか・サイトに載せるか・更新日時
-- `Project`: id・uid・組織・種類・識別子・題・秘匿化した題・秘匿化するか・サイトに載せるか・代表画像（空あり）・期間・本文（空あり）・関連 URL（空あり）・スキルの id の並び・更新日時
+- `Project`: id・uid・組織・種類・識別子・題・秘匿化した題・秘匿化するか・サイトに載せるか・代表画像（空あり）・期間・本文（空あり）・関連 URL（空あり）・リポジトリの URL（空あり）・スキルの id の並び・更新日時
 - `Skill`: id・uid・名前・上書きの月数（空あり）・親のスキルの id（空あり）・役割（空あり）
 - `SkillRole`（`src/features/skill/domain/skill.ts`）: `language`・`framework`・`ui`・`state_management`・`data`・`auth`・`hosting`・`testing`・`ci_quality`・`design`・`dev_tool`・`domain_specific`・`other` の `as const` の配列から作る型。表示名は `SKILL_ROLE_LABELS`
 - `Education`: id・uid・学校・学部（空あり）・期間・備考（空あり）
