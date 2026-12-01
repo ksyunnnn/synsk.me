@@ -28,9 +28,15 @@ export type SkillRepository = {
   register: (
     content: SkillContent,
   ) => Promise<{ ok: true; id: SkillId; uid: Uid } | { ok: false; reason: SkillRuleViolation }>;
+  /**
+   * 直した内容を書き、`unlink.projectUids` の実績とのつながりを外す。1 回の書き込みにまとめ、
+   * どれかが止まれば何も書かない。外した実績は `updated_at` を `unlink.now` にし、実績の画面が
+   * 開いた後の変化として気づけるようにする（実績の保存は `updated_at` で先の保存を見分ける）
+   */
   edit: (
     id: SkillId,
     content: SkillContent,
+    unlink: { projectUids: readonly Uid[]; now: string },
   ) => Promise<{ ok: true } | { ok: false; reason: SkillRuleViolation | 'not-found' }>;
   /**
    * 実績とのつながりを先に消してから消す（research.md の R8）。子のスキルを持つ親のスキルは
@@ -39,10 +45,4 @@ export type SkillRepository = {
   delete: (
     id: SkillId,
   ) => Promise<{ ok: true } | { ok: false; reason: 'has-children' | 'not-found' }>;
-  /**
-   * スキルと 1 件の実績のつながりを外す・つなぎ直す（FR-032）。`project_skill` の 1 行だけを書き、
-   * 実績の `updated_at` は変えない。無い実績や、すでに外した・つないだつながりなら何もしない
-   */
-  /** 実績とのつながりを外す。つながっていない実績は飛ばす */
-  unlinkProjects: (id: SkillId, projectUids: readonly Uid[]) => Promise<void>;
 };

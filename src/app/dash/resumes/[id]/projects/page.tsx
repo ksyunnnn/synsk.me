@@ -1,8 +1,9 @@
+import { skillOptionsByRole } from '@/features/skill/domain/skill';
+import { listSkills } from '@/features/skill/server/queries';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ResumeProjectForm } from '@/features/resume/components/resume-row-forms';
 import { toResumeProjectFormValues } from '@/features/resume/domain/resume-forms';
-import { listSkillOptions } from '@/features/project/server/queries';
 import { editResumeProject } from '@/features/resume/server/actions';
 import { getResumeForEdit } from '@/features/resume/server/queries';
 import { DetailFacts } from '@/shared/components/detail-facts';
@@ -50,10 +51,8 @@ const Page = async ({ params, searchParams }: Props) => {
     selected: firstParam(raw.selected),
   };
   // オーナーでなければ、読む前に 403 になる
-  const [resume, skillOptions] = await Promise.all([
-    getResumeForEdit((await params).id),
-    listSkillOptions(),
-  ]);
+  const [resume, skills] = await Promise.all([getResumeForEdit((await params).id), listSkills()]);
+  const skillOptions = skillOptionsByRole(skills);
   if (!resume) notFound();
   const base = routes.dash.resumes.entries(resume.uid, 'projects');
   const link = (changes: Record<string, string | null>) => withParam(base, query, changes);
@@ -180,7 +179,7 @@ const Page = async ({ params, searchParams }: Props) => {
           action={editResumeProject}
           initialValues={toResumeProjectFormValues(row)}
           target={{ resumeUid: resume.uid, rowUid: row.uid, updatedAt: resume.updatedAt }}
-          skillNames={skillOptions.map((skill) => skill.name)}
+          skillOptions={skillOptions.map(({ name, group }) => ({ name, group }))}
         />
       }
       relations={

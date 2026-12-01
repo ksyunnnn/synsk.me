@@ -89,6 +89,4 @@ export type ProjectRepository = {
   ) => Promise<{ ok: true } | { ok: false; reason: 'not-found' | 'media-not-owned' }>;
   /** 識別子の実績があるか。`findVisitorBySlug` が null を返さない識別子と一致する */
   hasSlug: (slug: string) => Promise<boolean>;
-  /** 実績の入力でつなげるスキルの選択肢。名前の順（FR-032） */
-  listSkillOptions: () => Promise<{ id: number; name: string }[]>;
 };

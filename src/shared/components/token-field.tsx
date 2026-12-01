@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
  *
  * 候補が `group` を持てば、まとまりごとに見出しを付けて出す。打った文字での絞り込みは、まとまりの
  * 中で働く（https://base-ui.com/react/components/combobox#grouped ）。まとまりは、候補に初めて出た順に
- * 並べる。候補にない値を足す `allowCustom` とは一緒に使わない
+ * 並べる。`allowCustom` で打った名前を足す候補は、まとまりの後に「候補にない名前」として出す。候補に合う名前があれば、そちらを先に選ぶ
  *
  * 使い手は実績と写した実績の「使ったスキル」（元と写しで形をそろえる、#366 の明文化）
  */
@@ -25,7 +25,10 @@ type Option = { value: string; label: string; group?: string };
 /** 候補にない名前を足すための、打った文字そのものの候補 */
 type Item = Option & { created?: boolean };
 
-type OptionGroup = { value: string; items: Option[] };
+type OptionGroup = { value: string; items: Item[] };
+
+/** 打った名前を足す候補のまとまりの見出し */
+const CREATED_GROUP = '候補にない名前';
 
 /** 候補を、`group` ごとのまとまりにする。どの候補も `group` を持たなければ null */
 const groupsOf = (options: Option[]): OptionGroup[] | null => {
@@ -103,7 +106,11 @@ export const TokenField = ({
   const items: Item[] = canCreate
     ? [...options, { value: typed, label: typed, created: true }]
     : options;
-  const groups = groupsOf(options);
+  const optionGroups = groupsOf(options);
+  const groups =
+    optionGroups && canCreate
+      ? [...optionGroups, { value: CREATED_GROUP, items: [items.at(-1) as Item] }]
+      : optionGroups;
 
   const describedBy =
     [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') ||

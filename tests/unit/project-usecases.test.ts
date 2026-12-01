@@ -73,7 +73,6 @@ const fakeProjects = (current: Project | null) =>
     edit: vi.fn(async () => ({ ok: true as const })),
     delete: vi.fn<ProjectRepository['delete']>(async () => ({ ok: true, storageKeys: [] })),
     hasSlug: vi.fn(),
-    listSkillOptions: vi.fn(async () => []),
     addMedia: vi.fn(async () => ({ ok: true })),
     changeCardImage: vi.fn<ProjectRepository['changeCardImage']>(async () => ({ ok: true })),
     deleteMedia: vi.fn<ProjectRepository['deleteMedia']>(async () => ({ ok: true })),

@@ -267,13 +267,6 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       return row ? toProject(row, skillIds, keys) : null;
     },
 
-    listSkillOptions: async () => {
-      const { results } = await db
-        .prepare('SELECT id, name FROM skill ORDER BY name')
-        .all<{ id: number; name: string }>();
-      return results;
-    },
-
     listOrganizationOptions: async () => {
       const { results } = await db
         .prepare(

@@ -24,6 +24,10 @@ const projects = createD1ProjectRepository(env.DB);
 const OPENED_AT = '2026-11-01T00:00:00.000Z';
 const NOW = '2026-11-04T00:00:00.000Z';
 
+/** つながりを外さずに直す */
+const editSkill = (...[id, content]: Parameters<typeof skills.edit>) =>
+  skills.edit(id, content, { projectUids: [], now: NOW });
+
 const projectContent = (skillIds: number[]): ProjectContent & { slug: string } => ({
   organizationName: '作り物株式会社',
   organizationNameMasked: 'ある会社',
@@ -107,7 +111,7 @@ describe('register と edit', () => {
     await insertSkill(env.DB, { name: 'TypeScript' });
     const id = await insertSkill(env.DB, { name: 'Go' });
     expect(
-      await skills.edit(id, {
+      await editSkill(id, {
         name: 'TYPESCRIPT',
         monthsOverride: null,
         parentId: null,
@@ -122,7 +126,7 @@ describe('register と edit', () => {
   it('上書きを外せる', async () => {
     const id = await insertSkill(env.DB, { monthsOverride: 12 });
     expect(
-      await skills.edit(id, {
+      await editSkill(id, {
         name: 'TypeScript',
         monthsOverride: null,
         parentId: null,
@@ -146,7 +150,7 @@ describe('register と edit', () => {
     expect(await skills.findById(result.id)).toMatchObject({ parentId: parent, role: 'data' });
 
     const edit = { name: 'D1', monthsOverride: 6, parentId: null, role: 'hosting' } as const;
-    expect(await skills.edit(result.id, edit)).toEqual({ ok: true });
+    expect(await editSkill(result.id, edit)).toEqual({ ok: true });
     expect(await skills.findById(result.id)).toMatchObject({ parentId: null, role: 'hosting' });
   });
 
@@ -157,7 +161,7 @@ describe('register と edit', () => {
     const id = await insertSkill(env.DB, { name: 'Go' });
     for (const parentId of [withRole, child, id, 999_999]) {
       expect(
-        await skills.edit(id, { name: 'Go', monthsOverride: null, parentId, role: null }),
+        await editSkill(id, { name: 'Go', monthsOverride: null, parentId, role: null }),
       ).toEqual({ ok: false, reason: 'parent-invalid' });
     }
     expect(
@@ -170,11 +174,11 @@ describe('register と edit', () => {
     await insertSkill(env.DB, { name: 'D1', parentId: cloudflare });
     const aws = await insertSkill(env.DB, { name: 'AWS' });
     const base = { name: 'Cloudflare', monthsOverride: null };
-    expect(await skills.edit(cloudflare, { ...base, parentId: null, role: 'hosting' })).toEqual({
+    expect(await editSkill(cloudflare, { ...base, parentId: null, role: 'hosting' })).toEqual({
       ok: false,
       reason: 'has-children',
     });
-    expect(await skills.edit(cloudflare, { ...base, parentId: aws, role: null })).toEqual({
+    expect(await editSkill(cloudflare, { ...base, parentId: aws, role: null })).toEqual({
       ok: false,
       reason: 'has-children',
     });
@@ -315,16 +319,30 @@ describe('listWithPeriods の親子（FR-031・FR-033）', () => {
 });
 
 describe('実績へのつなぎ（FR-032）', () => {
-  it('スキルの側から、指した実績とのつながりだけを外す（#403）', async () => {
+  it('スキルを直すときに、指した実績とのつながりだけを外し、その実績の updated_at を進める（#403）', async () => {
     const a = await insertSkill(env.DB, { name: 'A' });
     const b = await insertSkill(env.DB, { name: 'B' });
-    const result = await projects.register(projectContent([a, b]));
-    if (!result.ok) throw new Error(result.reason);
-    const row = await env.DB.prepare('SELECT uid FROM project WHERE id = ?')
-      .bind(result.id)
-      .first<{ uid: Uid }>();
-    await skills.unlinkProjects(a, [row!.uid]);
-    expect(await linkedSkillIds(result.id)).toEqual([b]);
+    const linked = await projects.register(projectContent([a, b]));
+    const other = await projects.register({ ...projectContent([b]), slug: 'other' });
+    if (!linked.ok || !other.ok) throw new Error('実績を登録できなかった');
+    const uidOf = async (id: number) =>
+      (await env.DB.prepare('SELECT uid FROM project WHERE id = ?').bind(id).first<{ uid: Uid }>())!
+        .uid;
+    const updatedAtOf = async (id: number) => (await projects.findForEdit(id))?.updatedAt;
+    const otherBefore = await updatedAtOf(other.id);
+
+    expect(
+      await skills.edit(
+        a,
+        { name: 'A2', monthsOverride: null, parentId: null, role: null },
+        { projectUids: [await uidOf(linked.id), await uidOf(other.id)], now: NOW },
+      ),
+    ).toEqual({ ok: true });
+    expect(await linkedSkillIds(linked.id)).toEqual([b]);
+    expect(await updatedAtOf(linked.id)).toBe(NOW);
+    // A とつながっていない実績は変えない
+    expect(await linkedSkillIds(other.id)).toEqual([b]);
+    expect(await updatedAtOf(other.id)).toBe(otherBefore);
   });
 
   it('登録でスキルを 0 個以上つなぐ', async () => {

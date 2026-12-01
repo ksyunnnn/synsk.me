@@ -28,15 +28,17 @@ export const editSkill = async (
   author: Author | null,
   id: SkillId,
   values: SkillFormValues,
+  /** 外した実績の `updated_at` に入れる時刻 */
+  now: string,
 ): Promise<EditSkillOutcome> => {
   if (!author) return { status: 'forbidden' };
   const parsed = parseSkillContent(values);
   if (!parsed.ok) return { status: 'invalid', errors: parsed.errors, values };
-  const result = await skills.edit(id, parsed.content);
-  if (result.ok) {
-    await skills.unlinkProjects(id, unlinkedProjectUidsOf(values));
-    return { status: 'saved' };
-  }
+  const result = await skills.edit(id, parsed.content, {
+    projectUids: unlinkedProjectUidsOf(values),
+    now,
+  });
+  if (result.ok) return { status: 'saved' };
   return result.reason === 'not-found'
     ? { status: 'not-found' }
     : { status: 'invalid', errors: fieldErrorsOf(result.reason, parsed.content), values };
