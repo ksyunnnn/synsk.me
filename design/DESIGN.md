@@ -1,6 +1,25 @@
 ---
 version: alpha
 name: synsk.me
+colors:
+  deep-petrol: "#235350"
+  mineral-dust: "#D8D1C2"
+  pressed-dust: "#C9C1B0"
+  carbon-ink: "#252C29"
+  soft-carbon: "#465049"
+  tool-grey: "#65675D"
+  oxide-red: "#832E2B"
+  primary: "{colors.deep-petrol}"
+  surface: "{colors.mineral-dust}"
+  surface-secondary: "{colors.pressed-dust}"
+  text: "{colors.carbon-ink}"
+  text-secondary: "{colors.soft-carbon}"
+  separator: "{colors.tool-grey}"
+  focus: "{colors.deep-petrol}"
+  accent: "{colors.deep-petrol}"
+  on-accent: "{colors.mineral-dust}"
+  danger: "{colors.oxide-red}"
+  on-danger: "{colors.mineral-dust}"
 ---
 
 ## Overview
@@ -26,3 +45,17 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 3. 息づき over 装飾
 4. 対話 over 展示
 5. たどり着きたい情報 over 演出
+
+## Colors
+
+色は公開ページのために決める。管理画面は、この色をそのまま使う。
+
+役目を終えた工場の、乾いた土間の色を地にする。文字は炭のインク、線は使い込まれた道具の灰。そこに深い青緑を 1 つだけ置き、作り手に声をかける場所の印にする。
+
+- **深い青緑 (deep-petrol, #235350):** `primary`・`accent`・`focus` が参照する中心の色。連絡するリンク、送信ボタン、フォーカスの輪に使う。声をかける場所にだけ置き、面として広げない。
+- **鉱物の粉 (mineral-dust, #D8D1C2):** `surface` が参照するページの地。乾いた土間のように、ページ全体を同じ色で続ける。`on-accent`・`on-danger` も参照し、色の面の上の文字に使う。
+- **踏み固めた粉 (pressed-dust, #C9C1B0):** `surface-secondary` が参照する、一段沈んだ地。入力欄やカードのように、地から一段下げたい面に使う。
+- **炭のインク (carbon-ink, #252C29):** `text` が参照する。題・本文・入力した文字に使う。
+- **薄い炭 (soft-carbon, #465049):** `text-secondary` が参照する。日付や補足に使う。透明度で薄くしない。
+- **道具の灰 (tool-grey, #65675D):** `separator` が参照する。区切りの線と、入力欄の枠に使う。
+- **酸化した赤 (oxide-red, #832E2B):** `danger` が参照する。入力の誤りを示す文字に使う。
