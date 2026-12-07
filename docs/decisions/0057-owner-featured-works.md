@@ -13,9 +13,7 @@ consulted: Claude Code
 
 2026-12-07 に、オーナーが、トップに新しい順の一覧とは別に、オーナーが選んだ作品だけをまとめて見せる場所を置くと決めた（[#418](https://github.com/ksyunnnn/synsk.me/issues/418)、トップのデザイン案は [#410](https://github.com/ksyunnnn/synsk.me/issues/410)）。選ぶのは「この作品は見せたい」という作品ごとの性質として扱い、並びや数を手で組む展示にはしない。一覧には、1 つの作品について複数の行が流れてくる（たとえば、実績と、その GitHub の活動と、リリースの記事）。オーナーは、その中からその作品をいちばんよく表す行を選ぶ。選ぶ対象は実績・note・外部の活動で、職歴と life event は載せることを想定していない。
 
-activity は、外部の取得元から取った項目と life event を、`source` で分けて 1 つの表に持つ。外部の取得元から取り直すときは、変わった列だけを UPDATE する（`src/features/activity/server/d1-activity-repository.ts` の `applyRefresh`）。
-
-ADR-0046 のほかの決定は変わっていない。[docs/decisions/README.md](./README.md) は、承認した記録の決定内容を変えず、覆すときは新しい記録を書くと定める。1 行だけを覆すときも、元の記録をまるごと引き継ぐ新しい記録を書く（[#72 のコメント 6231369601](https://github.com/ksyunnnn/synsk.me/issues/72#issuecomment-6231369601)）。この記録は ADR-0046 を引き継ぎ、ハイライトの 1 行を置き換える。
+ADR-0046 のほかの決定は変わっていない。この記録は ADR-0046 をまるごと引き継ぎ、ハイライトの 1 行を置き換える（[#72 のコメント 6231369601](https://github.com/ksyunnnn/synsk.me/issues/72#issuecomment-6231369601)）。
 
 ADR-0046 が挙げた要求と事実は、次のとおり変わっていない。
 
@@ -29,7 +27,6 @@ ADR-0046 が挙げた要求と事実は、次のとおり変わっていない�
 
 * 単純さ over 先回りの構造（[SOFTWARE_DESIGN.md](../SOFTWARE_DESIGN.md#9-単純さ-over-先回りの構造)）。見せ方が決まった構造だけを持つ
 * 同じ値を 2 か所に持たない。2 か所に持つと、片方を直したときにもう片方が古くなる
-* 選んだ作品は、オーナーが並びや数を組まずに、作品ごとに付け外しできる
 
 ## Considered Options
 
@@ -64,7 +61,6 @@ Chosen option: "選んだかどうかを、project・note・activity の各行�
 * Good, because note・project・career を直しても、一覧の行が古くならない。保存のときに書くのは元の 1 行だけ
 * Good, because 組織名と秘匿化した組織名を organization に 1 つだけ持つ。同じ組織の表記がぶれない。組織名を直すと、それを指す職歴と実績に反映する
 * Good, because 一度退社して同じ組織に戻ったときも、職歴を期間の違う 2 行で持てば、実績は期間の重なりでどちらの職歴に入るかが決まる。career と project が直接つながらないため、実績の側に職歴を選ぶ列が要らない
-* Bad, because 選んだ作品の並びを、オーナーが組めない。並びは一覧と同じ日付の順になる
 * Bad, because 外部の取得元で消えた項目は行ごと消え、選んだ印も消える
 * Bad, because 一覧を読む速さが D1 で確かめられていない。手元の SQLite（3.51.0、作り物のデータ）では速かったが、ビューの各腕の式の affinity が揃わないと全行を読む（[SQLite: Query Flattening](https://www.sqlite.org/optoverview.html#subquery_flattening)）
 * Bad, because 外部の取得元から取った activity は、元が DB の外にあるので写して持つしかない。取得元で直された値が古くなる危険は残る
@@ -78,20 +74,6 @@ activity_feed を `is_featured = 1` で絞ると選んだ作品だけが返る�
 一覧を実装するときに、D1 で一覧の読み取り行数（`meta.rows_read`）を測る。遅ければ、写す形に移す。
 
 project から career への外部キーがないこと、activity が note・project・career を指す列を持たないことは、`migrations/` の CREATE TABLE で確かめられる。
-
-## Pros and Cons of the Options
-
-### 選んだかどうかを、project・note・activity の各行の列で持つ
-
-* Good, because 作品ごとに付け外しするだけで済む
-* Good, because activity_feed に列を 1 つ足すだけで、絞って読める
-* Bad, because 並びを持てない
-
-### 選んだ作品を、並びを持つ別の表に持つ
-
-* Good, because 並びと数をオーナーが組める
-* Bad, because 3 つの表の行を指すため、種類と id の組を持つ。外部キーで元の行を指せず、元を消したときに行が残りうる
-* Bad, because 並びや数を手で組む展示にしないという、オーナーの決定に要らない構造を持つ
 
 ## More Information
 
