@@ -3,7 +3,7 @@ import sys
 from er_helpers import INK, MUTED, PAPER, MONO, SANS, label, path
 
 W = 2030
-H = 1840
+H = 1860
 
 
 def entity(x, y, w, name, purpose, fields, kind="TABLE"):
@@ -141,7 +141,7 @@ project = [
     ("# id", "integer"), ("uid", "text · unique · 変更不可"), ("→ organization_id", "integer"), ("kind", "text · CHECK"),
     ("slug", "text · unique"), ("title", "text"), ("title_masked", "text"), ("is_masked", "integer · 既定 1"),
     ("→ card_media_id", "integer · 空可"), ("started_on", "text（年月日）"),
-    ("ended_on", "text（年月日）· 空可"), ("description", "text · 空可"), ("url", "text · 空可"),
+    ("ended_on", "text（年月日）· 空可"), ("description", "text · 空可"), ("url", "text · 空可"), ("repository_url", "text · 空可"),
     ("status", "text · CHECK · 既定 draft"),
 ] + TS
 education = [
@@ -165,7 +165,7 @@ note = [
     ("is_first_paragraph_as_description", "既定 1"),
 ] + TS
 revision = [("# id", "integer"), ("uid", "text · unique · 変更不可"), ("→ note_id", "integer"), ("title", "text"), ("description", "text · 空可"), ("body", "text")] + C
-media = [("# id", "integer"), ("→ note_id", "integer · 空可"), ("→ project_id", "integer · 空可"), ("→ career_id", "integer · 空可"), ("→ activity_id", "integer · 空可"), ("storage_key", "text · unique")] + C
+media = [("# id", "integer"), ("→ note_id", "integer · 空可"), ("→ project_id", "integer · 空可"), ("→ career_id", "integer · 空可"), ("→ activity_id", "integer · 空可"), ("storage_key", "text · unique"), ("size", "integer · 既定 0 · CHECK")] + C
 synd = [("# id", "integer"), ("→ note_id", "integer"), ("url", "text · unique")] + C
 link_preview = [("# id", "integer"), ("url", "text · unique"), ("title", "text · 空可"), ("image_url", "text · 空可"), ("fetched_at", "text")]
 feed = [
@@ -174,6 +174,7 @@ feed = [
     ("project_kind", "text · 空可"), ("started_on", "text（年月日）"), ("ended_on", "text（年月日）· 空可"),
     ("description", "text · 空可"), ("source", "text · 空可"), ("source_kind", "text · 空可"), ("url", "text · 空可"),
     ("created_at", "text · 空可"), ("published_at", "text · 空可"),
+    ("slug", "text · 空可"), ("card_storage_key", "text · 空可"), ("image_url", "text · 空可"),
 ]
 resume = [
     ("# id", "integer"), ("uid", "text · unique · 変更不可"), ("slug", "text · unique"), ("title", "text"), ("audience", "text · CHECK · 変更不可"), ("status", "text · CHECK"),
@@ -181,33 +182,33 @@ resume = [
 ] + TS
 YMD = [("started_on", "text（年月日）"), ("ended_on", "text（年月日）· 空可")]
 resume_career = [("# id", "integer"), ("uid", "text · unique · 変更不可"), ("→ resume_id", "integer"), ("→ career_id", "integer · 空可"), ("organization_name", "text"), ("role", "text")] + YMD + [("description", "text · 空可"), ("url", "text · 空可"), ("is_masked", "integer · 既定 1")]
-resume_project = [("# id", "integer"), ("uid", "text · unique · 変更不可"), ("→ resume_id", "integer"), ("→ project_id", "integer · 空可"), ("organization_name", "text"), ("kind", "text · CHECK"), ("title", "text")] + YMD + [("description", "text · 空可"), ("url", "text · 空可"), ("is_masked", "integer · 既定 1")]
+resume_project = [("# id", "integer"), ("uid", "text · unique · 変更不可"), ("→ resume_id", "integer"), ("→ project_id", "integer · 空可"), ("organization_name", "text"), ("kind", "text · CHECK"), ("title", "text")] + YMD + [("description", "text · 空可"), ("url", "text · 空可"), ("repository_url", "text · 空可"), ("is_masked", "integer · 既定 1")]
 resume_education = [("# id", "integer"), ("uid", "text · unique · 変更不可"), ("→ resume_id", "integer"), ("→ education_id", "integer · 空可"), ("school", "text"), ("department", "text · 空可")] + YMD + [("remarks", "text · 空可")]
 
 el = []
-el += zone(20, 20, 535, 1100, "職務経歴書")
-el += zone(560, 20, 540, 1088, "経歴（職歴・実績・学歴・スキル）")
+el += zone(20, 20, 535, 1120, "職務経歴書")
+el += zone(560, 20, 540, 1108, "経歴（職歴・実績・学歴・スキル）")
 el += zone(1120, 20, 890, 584, "activity")
 el += zone(1120, 608, 600, 684, "note（転載先・URL カード・画像）")
 
 # 職務経歴書
 el += path("M 300,110 H 335")
 el += path("M 300,280 H 318 V 420 H 335")
-el += path("M 40,200 H 28 V 904 H 335")
-el += path("M 440,686 V 716")
+el += path("M 40,200 H 28 V 924 H 335")
+el += path("M 440,706 V 736")
 el += path("M 150,316 V 400")
 el += label(306, 92, "1") + label(320, 114, "0..N")
 el += label(306, 262, "1") + label(320, 424, "0..N")
-el += label(34, 182, "1") + label(318, 886, "0..N")
-el += label(454, 690, "1") + label(458, 706, "0..N")
+el += label(34, 182, "1") + label(318, 906, "0..N")
+el += label(454, 710, "1") + label(458, 726, "0..N")
 el += label(164, 322, "1") + label(170, 384, "0..N")
 # 職務経歴書 → 経歴
 el += path("M 545,110 H 580")
 el += path("M 545,420 H 562 V 480 H 580")
-el += path("M 545,926 H 580")
+el += path("M 545,946 H 580")
 el += label(559, 114, "0..N") + label(572, 92, "1")
 el += label(559, 424, "0..N") + label(570, 462, "1")
-el += label(559, 930, "0..N") + label(572, 908, "1")
+el += label(559, 950, "0..N") + label(572, 928, "1")
 # 経歴の中
 el += path("M 820,110 H 880")
 el += label(832, 92, "0..N") + label(868, 92, "1")
@@ -242,11 +243,11 @@ el += rel_label(1356, 996, "CARD")
 el += entity(40, 60, 260, "resume", "職務経歴書の版。複数持つ", resume)
 el += entity(335, 60, 210, "resume_career", "職務経歴書に写した職歴", resume_career)
 el += entity(335, 370, 210, "resume_project", "職務経歴書に写した実績", resume_project)
-el += entity(335, 846, 210, "resume_education", "職務経歴書に写した学歴", resume_education)
+el += entity(335, 866, 210, "resume_education", "職務経歴書に写した学歴", resume_education)
 el += entity(880, 60, 200, "organization", "組織。会社・団体・自営業（個人）", organization)
 el += entity(580, 60, 240, "career", "職歴。組織にオーナーが所属した履歴", career)
 el += entity(580, 416, 240, "project", "実績。kind: develop・host・talk・other", project)
-el += entity(580, 832, 240, "education", "学歴", education)
+el += entity(580, 852, 240, "education", "学歴", education)
 el += entity(880, 460, 210, "skill", "スキル。経験年数は実績から計算", skill)
 el += entity(880, 740, 200, "project_skill", "実績で使ったスキル", project_skill)
 el += entity(1160, 60, 300, "activity", "1 件の activity（外部・life event）", activity)
@@ -258,9 +259,9 @@ el += entity(1480, 656, 220, "note_revision", "note の版。保存のたびに 
 el += entity(1160, 1032, 260, "media", "画像。持ち主の列は 1 つだけ入る。実体は R2", media)
 el += entity(1480, 900, 220, "syndication", "note を転載した先の URL（POSSE）", synd)
 el += entity(1480, 1076, 220, "link_preview", "URL カードの情報。本文の URL で引く", link_preview)
-el += kinds_note(40, 1140)
-el += rules_note(400, 1150)
-el += entity(335, 716, 210, "resume_project_skill", "写した実績で使ったスキル", [("# → resume_project_id", "integer"), ("# skill_name", "text")])
+el += kinds_note(40, 1160)
+el += rules_note(400, 1170)
+el += entity(335, 736, 210, "resume_project_skill", "写した実績で使ったスキル", [("# → resume_project_id", "integer"), ("# skill_name", "text")])
 el += entity(40, 400, 260, "resume_skill_override", "写した経験年数の上書き（上書きしたものだけ）", [("# → resume_id", "integer"), ("# skill_name", "text"), ("months_override", "integer")])
 el += legend()
 body = "\n      ".join(el)
