@@ -11,7 +11,7 @@ consulted: Claude Code
 
 [ADR-0046](./0046-career-and-project-without-highlight.md) は、職歴と実績が組織を指し、一覧は元の表を UNION ALL のビューでつないで読むと決めた。表と関係の 1 行に「実績のハイライトは持たない」がある。理由は、ハイライトの見せ方が決まっておらず、要るとなったときに足せば済むことだった。
 
-2026-12-07 に、オーナーが、トップに新しい順の一覧とは別に、オーナーが選んだ作品だけをまとめて見せる場所を置くと決めた（[#418](https://github.com/ksyunnnn/synsk.me/issues/418)、トップのデザイン案は [#410](https://github.com/ksyunnnn/synsk.me/issues/410)）。選ぶのは「この作品は見せたい」という作品ごとの性質として扱い、並びや数を手で組む展示にはしない。選ぶ対象は実績・note・外部の活動で、職歴と life event は載せることを想定していない。
+2026-12-07 に、オーナーが、トップに新しい順の一覧とは別に、オーナーが選んだ作品だけをまとめて見せる場所を置くと決めた（[#418](https://github.com/ksyunnnn/synsk.me/issues/418)、トップのデザイン案は [#410](https://github.com/ksyunnnn/synsk.me/issues/410)）。選ぶのは「この作品は見せたい」という作品ごとの性質として扱い、並びや数を手で組む展示にはしない。一覧には、1 つの作品について複数の行が流れてくる（たとえば、実績と、その GitHub の活動と、リリースの記事）。オーナーは、その中からその作品をいちばんよく表す行を選ぶ。選ぶ対象は実績・note・外部の活動で、職歴と life event は載せることを想定していない。
 
 activity は、外部の取得元から取った項目と life event を、`source` で分けて 1 つの表に持つ。外部の取得元から取り直すときは、変わった列だけを UPDATE する（`src/features/activity/server/d1-activity-repository.ts` の `applyRefresh`）。
 
