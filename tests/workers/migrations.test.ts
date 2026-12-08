@@ -692,8 +692,12 @@ describe('migration 0013 の activity_feed', () => {
     const rows = await allColumnRows();
     expect(rows).toHaveLength(4);
     for (const row of rows) {
+      // is_featured は 0031 が足し、NULL でなく 0 を出す。0031 の検査が見る
       const added = Object.entries(row).filter(
-        ([name]) => !M1_COLUMNS.includes(name) && !(row.item_type === 'project' && name === 'slug'),
+        ([name]) =>
+          !M1_COLUMNS.includes(name) &&
+          name !== 'is_featured' &&
+          !(row.item_type === 'project' && name === 'slug'),
       );
       expect(added.length).toBeGreaterThan(0);
       for (const [name, value] of added) expect([name, value]).toEqual([name, null]);
@@ -844,6 +848,7 @@ describe('migration 0016 の activity_feed の note の腕', () => {
       slug: 'migration-0016-published',
       card_storage_key: null,
       image_url: null,
+      is_featured: 0,
     });
   });
 
@@ -945,6 +950,7 @@ describe('migration 0017 の activity_feed の外部の activity と life event 
       slug: null,
       card_storage_key: null,
       image_url: 'https://example.com/0017.png',
+      is_featured: 0,
     });
   });
 
@@ -972,6 +978,7 @@ describe('migration 0017 の activity_feed の外部の activity と life event 
       slug: 'migration-0017',
       card_storage_key: null,
       image_url: null,
+      is_featured: 0,
     });
   });
 
@@ -1403,7 +1410,8 @@ describe('migration 0027 の activity_feed の代表画像', () => {
 
   it('card_storage_key と image_url の列を、slug の後に持つ', async () => {
     const names = (await columnsOf('activity_feed')).map((c) => c.name);
-    expect(names.slice(names.indexOf('slug') + 1)).toEqual(['card_storage_key', 'image_url']);
+    const after = names.indexOf('slug') + 1;
+    expect(names.slice(after, after + 2)).toEqual(['card_storage_key', 'image_url']);
   });
 
   it('秘匿化しない実績・note・life event は、代表画像の置き場のキーを出す', async () => {
