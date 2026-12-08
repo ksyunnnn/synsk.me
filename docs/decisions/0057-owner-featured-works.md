@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-12-07
+status: accepted
+date: 2026-12-08
 decision-makers: synsk
 consulted: Claude Code
 ---
