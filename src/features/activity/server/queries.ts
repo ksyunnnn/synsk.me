@@ -4,7 +4,7 @@ import { cache } from 'react';
 import { refreshNextSources } from '@/features/activity/application/refresh-next-sources';
 import type { FetchByUrl } from '@/features/activity/application/register-external-activity';
 import type { ExternalActivity } from '@/features/activity/domain/external-activity';
-import type { FeedPage } from '@/features/activity/domain/feed';
+import type { FeedItem, FeedPage } from '@/features/activity/domain/feed';
 import type { RefreshOutcome } from '@/features/activity/domain/fetched-item';
 import { PRODUCTION_REFRESH_LIMITS, SOURCES_PER_RUN } from '@/features/activity/domain/limits';
 import { LIST_SOURCES } from '@/features/activity/domain/sources';
@@ -72,6 +72,11 @@ export const refreshNextSourcesNow = async (now: string): Promise<RefreshOutcome
  */
 export const listFeedItems = cache(async (page: number): Promise<FeedPage> =>
   (await createActivityDeps()).feed.list(page),
+);
+
+/** 訪問者に見せる、オーナーが選んだ行（ADR-0057）。並びは一覧と同じ */
+export const listFeaturedFeedItems = cache(async (): Promise<FeedItem[]> =>
+  (await createActivityDeps()).feed.listFeatured(),
 );
 
 /**
