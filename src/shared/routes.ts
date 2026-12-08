@@ -180,5 +180,7 @@ export const routes = {
     },
     lifeEvents: dashCollection('life-events'),
     activities: dashCollection('activities'),
+    /** ピン留め。一覧の行を見比べて選ぶ（#418） */
+    pins: '/dash/pins',
   },
 } as const;
