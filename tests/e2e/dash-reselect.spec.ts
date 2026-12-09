@@ -149,7 +149,7 @@ const leaveMediaResult = async (page: Page, list: List) => {
 const leaveProjectMediaSelection = async (page: Page) => {
   const detail = page.getByRole('region', { name: PROJECTS.region });
   await detail
-    .locator('input[type="file"][name="mediaFile"]')
+    .getByLabel(/画像を足す/)
     .setInputFiles({ name: 'e2e-pixel.png', mimeType: 'image/png', buffer: PIXEL_PNG });
   await expect(detail.getByRole('img', { name: '足す画像: e2e-pixel.png' })).toBeVisible();
   await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
