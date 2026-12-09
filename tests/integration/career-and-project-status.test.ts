@@ -5,6 +5,7 @@ import {
   insertCareer,
   insertOrganization,
   insertProject,
+  readProjectFormValues,
   uidOf,
 } from '../support/career-and-project-rows';
 
@@ -148,29 +149,11 @@ it('サイトに載せないに切り替えると、直後の要求から 404 �
   const path = `/dash/projects?selected=${uid}`;
   const page = await ctx.server.fetch(path, { headers: await authorHeaders() });
   expect(page.status).toBe(200);
-  const row = await ctx.db
-    .prepare(
-      `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked,
-           (SELECT group_concat(kind) FROM (SELECT kind FROM project_kind WHERE project_id = p.id ORDER BY position)) AS kinds
-       FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.id = ?`,
-    )
-    .bind(publishedId)
-    .first<Record<string, string | null>>();
   const { body, contentType } = await encodeForm(readActionFields(await page.text()), {
     projectUid: uid,
-    openedUpdatedAt: row?.updated_at ?? '',
-    organizationName: row?.organization_name ?? '',
-    organizationNameMasked: row?.organization_name_masked ?? '',
-    kinds: row?.kinds ?? '',
-    title: row?.title ?? '',
-    titleMasked: row?.title_masked ?? '',
+    ...(await readProjectFormValues(ctx.db, publishedId)),
     isMasked: '0',
     status: 'draft',
-    startedOn: row?.started_on ?? '',
-    endedOn: row?.ended_on ?? '',
-    description: row?.description ?? '',
-    url: row?.url ?? '',
-    slug: row?.slug ?? '',
   });
   const res = await ctx.server.fetch(path, {
     method: 'POST',

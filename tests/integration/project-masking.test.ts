@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeForm, readActionFields } from './support/form';
-import { insertOrganization, insertProject, uidOf } from '../support/career-and-project-rows';
+import {
+  insertOrganization,
+  insertProject,
+  readProjectFormValues,
+  uidOf,
+} from '../support/career-and-project-rows';
 import { insertMedia, putMediaObject } from '../support/media-rows';
 
 /**
@@ -371,28 +376,9 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
     const path = `/dash/projects?selected=${uid}`;
     const page = await ctx.server.fetch(path, { headers: await authorHeaders() });
     expect(page.status).toBe(200);
-    const row = await ctx.db
-      .prepare(
-        `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked,
-           (SELECT group_concat(kind) FROM (SELECT kind FROM project_kind WHERE project_id = p.id ORDER BY position)) AS kinds
-         FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.id = ?`,
-      )
-      .bind(id)
-      .first<Record<string, string | null>>();
     const { body, contentType } = await encodeForm(readActionFields(await page.text()), {
       projectUid: uid,
-      openedUpdatedAt: row?.updated_at ?? '',
-      organizationName: row?.organization_name ?? '',
-      organizationNameMasked: row?.organization_name_masked ?? '',
-      kinds: row?.kinds ?? '',
-      title: row?.title ?? '',
-      titleMasked: row?.title_masked ?? '',
-      startedOn: row?.started_on ?? '',
-      endedOn: row?.ended_on ?? '',
-      description: row?.description ?? '',
-      url: row?.url ?? '',
-      slug: row?.slug ?? '',
-      status: row?.status ?? '',
+      ...(await readProjectFormValues(ctx.db, id)),
       ...values,
     });
     const res = await ctx.server.fetch(path, {

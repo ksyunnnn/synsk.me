@@ -37,6 +37,40 @@ export const uidOf = async (db: D1Database, table: string, id: number): Promise<
   return row.uid;
 };
 
+/**
+ * 実績の編集フォームが送る値を、D1 の行から作る。結合の検査が、JavaScript なしのブラウザと同じ
+ * 形で編集のフォームを送るときに使う。秘匿化するかは送らない。行為は入力した順でつなぐ
+ * （issue #429）
+ */
+export const readProjectFormValues = async (
+  db: D1Database,
+  id: number,
+): Promise<Record<string, string>> => {
+  const row = await db
+    .prepare(
+      `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked,
+         (SELECT group_concat(kind) FROM (SELECT kind FROM project_kind WHERE project_id = p.id ORDER BY position)) AS kinds
+       FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.id = ?`,
+    )
+    .bind(id)
+    .first<Record<string, string | null>>();
+  if (!row) throw new Error(`project に id ${id} の行がない`);
+  return {
+    openedUpdatedAt: row.updated_at ?? '',
+    organizationName: row.organization_name ?? '',
+    organizationNameMasked: row.organization_name_masked ?? '',
+    kinds: row.kinds ?? '',
+    title: row.title ?? '',
+    titleMasked: row.title_masked ?? '',
+    startedOn: row.started_on ?? '',
+    endedOn: row.ended_on ?? '',
+    description: row.description ?? '',
+    url: row.url ?? '',
+    slug: row.slug ?? '',
+    status: row.status ?? '',
+  };
+};
+
 export type OrganizationRowInput = { name?: string; nameMasked?: string | null };
 
 export const insertOrganization = (
