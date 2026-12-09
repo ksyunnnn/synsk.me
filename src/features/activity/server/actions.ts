@@ -28,6 +28,7 @@ import {
   type LifeEventFormValues,
 } from '@/features/activity/domain/life-event';
 import { createActivityDeps } from '@/features/activity/server/queries';
+import { parseFeaturedChange, type FeaturedChange } from '@/features/activity/domain/featured';
 import { findIdByUid } from '@/shared/domain/uid';
 import { getCurrentAuthor } from '@/shared/server/author';
 import { readString, readValues } from '@/shared/server/form-data';
@@ -212,4 +213,21 @@ export const removeLifeEventImage = async (
   if (outcome.status === 'saved') redirect(`${routes.dash.lifeEvents.row(uid)}?imageRemoved=1`);
   if (outcome.status === 'not-found') redirect(routes.dash.lifeEvents.list);
   return outcome;
+};
+
+/**
+ * 今回の変更をまとめて反映し、書いた行の数を返す（#418 の要件 R4）。フォームは
+ * `featured:<種類>:<uid>` の名前で、トップに表示するなら 1、しないなら 0 を送る。画面を移らず、
+ * 画面がデータだけを読み直す。移ると、作業していた位置から画面の上へ戻るため
+ */
+export const reflectFeatured = async (formData: FormData): Promise<{ written: number }> => {
+  // オーナーでなければ、何も書かずに 403 の画面へ移す
+  if (!(await getCurrentAuthor())) redirect(routes.dash.forbidden);
+  const changes: FeaturedChange[] = [];
+  for (const [name, value] of formData.entries()) {
+    if (!name.startsWith('featured:') || typeof value !== 'string') continue;
+    const change = parseFeaturedChange(name.slice('featured:'.length), value);
+    if (change) changes.push(change);
+  }
+  return { written: await (await createActivityDeps()).featured.apply(changes) };
 };

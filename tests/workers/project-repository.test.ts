@@ -1,8 +1,6 @@
 import { env, applyD1Migrations } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { ProjectContent } from '@/features/project/domain/project';
 import { createD1ProjectRepository } from '@/features/project/server/d1-project-repository';
-import type { CalendarDate } from '@/shared/domain/period';
 import {
   deleteCareerAndProjectRows,
   insertOrganization,
@@ -10,6 +8,8 @@ import {
   insertSkill,
   linkProjectSkill,
 } from '../support/career-and-project-rows';
+import { insertResume, insertResumeProject } from '../support/resume-rows';
+import { aProjectContent as content } from '../support/project-values';
 
 /**
  * `ProjectRepository` の D1 の実装を、本番と同じ `migrations/` を当てた D1 で確かめる
@@ -21,23 +21,6 @@ const projects = createD1ProjectRepository(env.DB);
 
 const OPENED_AT = '2026-11-01T00:00:00.000Z';
 const NOW = '2026-11-04T00:00:00.000Z';
-
-const content = (overrides: Partial<ProjectContent & { slug: string }> = {}) => ({
-  organizationName: '作り物株式会社',
-  organizationNameMasked: 'ある会社',
-  kind: 'develop' as const,
-  title: '作り物の受託開発',
-  titleMasked: '業務システムの開発',
-  isMasked: true,
-  status: 'draft' as const,
-  period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
-  description: '作り物の本文',
-  url: 'https://example.com/fake',
-  repositoryUrl: null,
-  skillIds: [] as number[],
-  slug: crypto.randomUUID(),
-  ...overrides,
-});
 
 const register = async (overrides: Parameters<typeof content>[0] = {}) => {
   const result = await projects.register(content(overrides));
@@ -265,15 +248,8 @@ describe('delete', () => {
     const id = await register();
     const skillId = await insertSkill(env.DB);
     await linkProjectSkill(env.DB, id, skillId);
-    const resume = await env.DB.prepare(
-      "INSERT INTO resume (slug, title) VALUES ('fake-resume', '作り物の職務経歴書') RETURNING id",
-    ).first<{ id: number }>();
-    await env.DB.prepare(
-      `INSERT INTO resume_project (resume_id, project_id, organization_name, kind, title, started_on)
-       VALUES (?, ?, '写した組織名', 'develop', '写した題', '2021-04-01')`,
-    )
-      .bind(resume?.id, id)
-      .run();
+    const resume = await insertResume(env.DB);
+    await insertResumeProject(env.DB, { resumeId: resume.id, projectId: id, title: '写した題' });
 
     expect(await projects.delete(id)).toEqual({ ok: true, storageKeys: [] });
     expect(await projects.findForEdit(id)).toBeNull();
@@ -435,8 +411,8 @@ describe('一覧と有無', () => {
 
   it('種類を渡すと、その種類の実績だけを返す（issue #330）', async () => {
     const orgId = await insertOrganization(env.DB);
-    await insertProject(env.DB, { organizationId: orgId, title: '開発', kind: 'develop' });
-    await insertProject(env.DB, { organizationId: orgId, title: '登壇', kind: 'talk' });
+    await insertProject(env.DB, { organizationId: orgId, title: '開発', kinds: ['develop'] });
+    await insertProject(env.DB, { organizationId: orgId, title: '登壇', kinds: ['talk'] });
     expect((await projects.list({ kind: 'talk' })).map((p) => p.title)).toEqual(['登壇']);
     expect(await projects.list()).toHaveLength(2);
   });
@@ -444,9 +420,9 @@ describe('一覧と有無', () => {
   it('組織の uid を渡すと、その組織の実績だけを返し、種類と組み合わせられる（issue #330）', async () => {
     const a = await insertOrganization(env.DB, { name: '作り物 A' });
     const b = await insertOrganization(env.DB, { name: '作り物 B' });
-    await insertProject(env.DB, { organizationId: a, title: 'A の開発', kind: 'develop' });
-    await insertProject(env.DB, { organizationId: a, title: 'A の登壇', kind: 'talk' });
-    await insertProject(env.DB, { organizationId: b, title: 'B の登壇', kind: 'talk' });
+    await insertProject(env.DB, { organizationId: a, title: 'A の開発', kinds: ['develop'] });
+    await insertProject(env.DB, { organizationId: a, title: 'A の登壇', kinds: ['talk'] });
+    await insertProject(env.DB, { organizationId: b, title: 'B の登壇', kinds: ['talk'] });
     const uidOf = async (id: number) =>
       (await env.DB.prepare('SELECT uid FROM organization WHERE id = ?').bind(id).first<{
         uid: string;

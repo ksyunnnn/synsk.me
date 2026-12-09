@@ -10,14 +10,14 @@ import { routes } from '@/shared/routes';
 // 応答を返す（https://nextjs.org/docs/messages/blocking-prerender-dynamic）
 export const instant = false;
 
-export const metadata: Metadata = { title: '外部の activity を登録する | synsk.me' };
+export const metadata: Metadata = { title: 'activity を登録する | synsk.me' };
 
 const Page = async () => {
   await requireAuthor();
   return (
     <DashPage
-      back={{ href: routes.dash.activities.list, label: '外部の activity の一覧へ戻る' }}
-      title="外部の activity を登録する"
+      back={{ href: routes.dash.activities.list, label: 'activity の一覧へ戻る' }}
+      title="activity を登録する"
     >
       <ExternalActivityForm
         action={registerExternalActivity}

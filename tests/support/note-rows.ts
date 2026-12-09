@@ -1,3 +1,5 @@
+import { insertMedia } from './media-rows';
+
 /**
  * workerd と結合の検査が、作り物の note・版・転載先・参照先の情報と、持ち主が note の画像の行を
  * D1 に入れる道具（specs/003-note/tasks.md の T002）。値はすべて作り物。省いた列は、検査が値を
@@ -80,18 +82,11 @@ export const deleteNoteRow = (db: D1Database, noteId: number) =>
     .run();
 
 /** 持ち主が note の画像の行を入れる。R2 には置かない */
-export const insertNoteMedia = async (
+export const insertNoteMedia = (
   db: D1Database,
   noteId: number,
   storageKey: string = crypto.randomUUID(),
-): Promise<{ id: number; storageKey: string }> => {
-  const row = await db
-    .prepare('INSERT INTO media (note_id, storage_key) VALUES (?, ?) RETURNING id')
-    .bind(noteId, storageKey)
-    .first<{ id: number }>();
-  if (!row) throw new Error('media に行を入れられなかった');
-  return { id: row.id, storageKey };
-};
+): Promise<{ id: number; storageKey: string }> => insertMedia(db, { noteId }, { storageKey });
 
 export const insertSyndication = async (db: D1Database, noteId: number, url: string) => {
   const row = await db

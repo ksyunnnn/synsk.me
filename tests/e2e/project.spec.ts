@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PROJECT_KIND_LABELS } from '../../src/shared/domain/project-kind';
 import { actAsAuthor } from './support/author';
 import {
   fillProject,
@@ -14,6 +15,7 @@ import {
   visit,
 } from './support/dash';
 import { waitForHydration } from './support/note';
+import { PNG_1X1 } from './support/media';
 
 /**
  * オーナーとしての実績の登録・編集・削除と、訪問者の個別のページ（specs/001-career-and-project/
@@ -48,14 +50,17 @@ test('実績を登録・編集・削除でき、削除した実績の訪問者�
   await expect(siteSwitch(page, '秘匿化する')).toBeChecked();
   await expect(siteSwitch(page, 'サイトに載せる')).not.toBeChecked();
 
-  await fillProject(page, { title: 'E2E 実績の直した題 削除', kind: '登壇', onSite: true });
+  await fillProject(page, { title: 'E2E 実績の直した題 削除', kinds: ['talk'], onSite: true });
   await saveEdit(page);
   await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
     'E2E 実績の直した題 削除',
   );
   await expect(
-    page.getByRole('group', { name: '種類' }).getByRole('radio', { name: '登壇' }),
-  ).toBeChecked();
+    page.getByRole('button', { name: `${PROJECT_KIND_LABELS.talk}を外す`, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: `${PROJECT_KIND_LABELS.develop}を外す`, exact: true }),
+  ).toHaveCount(0);
 
   const visitor = await openVisitor(browser);
   expect(await visit(visitor, path)).toBe(200);
@@ -77,7 +82,7 @@ test('サイトに載せる、秘匿化しない実績は、訪問者のペー�
   await registerSkill(page, 'E2E-Skill-実名');
   const { path } = await registerProject(page, {
     organizationName: 'E2E 実績の組織 実名',
-    kind: '開発',
+    kinds: ['develop'],
     title: 'E2E 実績の題 実名',
     titleMasked: 'E2E 実績の秘匿化した題 実名',
     startedOn: '2022-04-01',
@@ -93,7 +98,7 @@ test('サイトに載せる、秘匿化しない実績は、訪問者のペー�
   await expect(visitor).toHaveTitle('E2E 実績の題 実名 | synsk.me');
   await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('E2E 実績の題 実名');
   await expect(visitor.getByText('E2E 実績の組織 実名')).toBeVisible();
-  await expect(visitor.getByText('開発', { exact: true })).toBeVisible();
+  await expect(visitor.getByText(PROJECT_KIND_LABELS.develop, { exact: true })).toBeVisible();
   await expect(visitor.getByText('2022-04-01 〜 2023-03-31')).toBeVisible();
   await expect(visitor.getByText('E2E-Skill-実名')).toBeVisible();
   await expect(visitor.getByRole('link', { name: 'https://example.com/e2e-real' })).toHaveAttribute(
@@ -370,7 +375,7 @@ test('一覧を組織で絞り込み、種類と組み合わせられる（issue
   await registerProject(page, {
     ...organization,
     title: 'E2E 実績の題 絞り込み 登壇',
-    kind: '登壇',
+    kinds: ['talk'],
   });
 
   await page.goto('/dash/projects');
@@ -381,10 +386,12 @@ test('一覧を組織で絞り込み、種類と組み合わせられる（issue
   ).toBeVisible();
 
   // 種類を足して絞る。選んだ組織を保つ
-  await chooseFilter(page, '種類', '登壇');
+  await chooseFilter(page, '種類', PROJECT_KIND_LABELS.talk);
   await expect(page).toHaveURL(/kind=talk&org=[0-9a-f]{32}/);
   await expect(
-    page.getByText(`1 件・${organization.organizationName}・登壇`, { exact: true }),
+    page.getByText(`1 件・${organization.organizationName}・${PROJECT_KIND_LABELS.talk}`, {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'E2E 実績の題 絞り込み 登壇' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'E2E 実績の題 絞り込み 開発' })).toHaveCount(0);
@@ -395,7 +402,9 @@ test('一覧を組織で絞り込み、種類と組み合わせられる（issue
   // 形の違う組織の値では、組織で絞らない
   await page.goto('/dash/projects?kind=talk&org=1');
   await expect(page.getByRole('button', { name: '組織', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '種類: 登壇', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: `種類: ${PROJECT_KIND_LABELS.talk}`, exact: true }),
+  ).toBeVisible();
 });
 
 test('一覧の札でサイトに載せるかと秘匿化するかが分かり、その 2 つでも絞り込める（issue #330）', async ({
@@ -423,12 +432,16 @@ test('一覧の札でサイトに載せるかと秘匿化するかが分かり�
       .filter({ has: page.getByRole('link', { name: title, exact: true }) })
       .getByRole('cell');
   await expect(cells('E2E 実績の題 状態 載せる')).toHaveText([
-    new RegExp(`^E2E 実績の題 状態 載せる${organization.organizationName}・開発`),
+    new RegExp(
+      `^E2E 実績の題 状態 載せる${organization.organizationName}・${PROJECT_KIND_LABELS.develop}`,
+    ),
     /^2021-04-01 〜継続中$/,
     'サイトに載せる秘匿化しない',
   ]);
   await expect(cells('E2E 実績の題 状態 載せない')).toHaveText([
-    new RegExp(`^E2E 実績の題 状態 載せない${organization.organizationName}・開発`),
+    new RegExp(
+      `^E2E 実績の題 状態 載せない${organization.organizationName}・${PROJECT_KIND_LABELS.develop}`,
+    ),
     /^2021-04-01 〜継続中$/,
     '載せない秘匿化する',
   ]);
@@ -446,4 +459,30 @@ test('一覧の札でサイトに載せるかと秘匿化するかが分かり�
   await chooseFilter(page, '秘匿化', 'すべて');
   await expect(page).toHaveURL(/\/dash\/projects$/);
   await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せる' })).toBeVisible();
+});
+
+test('実績の編集の画面で画像を選び、代表画像にして足すと、代表画像の枠と画像の一覧に出る（FR-027・FR-028）', async ({
+  page,
+  context,
+}) => {
+  await actAsAuthor(context);
+  await registerProject(page, {
+    organizationName: 'E2E 画像の組織',
+    organizationNameMasked: 'E2E 画像の秘匿化した組織',
+    title: 'E2E 画像を足す実績',
+  });
+  const detail = page.getByRole('region', { name: '選んだ実績' });
+  await expect(detail.getByText('代表画像はありません')).toBeVisible();
+
+  await detail
+    .getByLabel(/画像を足す/)
+    .setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
+  await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
+  await detail.getByRole('button', { name: '足す', exact: true }).click();
+
+  const card = detail.getByRole('img', { name: '代表画像', exact: true });
+  await expect(card).toBeVisible();
+  // 置き場から読めた画像だけが、幅を持って描かれる
+  await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+  await expect(detail.getByRole('img', { name: '画像 1', exact: true })).toBeVisible();
 });

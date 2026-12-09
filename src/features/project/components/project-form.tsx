@@ -26,7 +26,7 @@ import { formStateOf } from '@/shared/domain/action-result';
 import { DraftConflict, useDraft } from '@/shared/components/drafts';
 import { useDetailForm } from '@/shared/components/detail-sheet';
 import { FormActions } from '@/shared/components/form-actions';
-import { KindField } from '@/shared/components/kind-field';
+import { PROJECT_KINDS, PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
 import { FormGroup, SettingsGroup } from '@/shared/components/form-group';
 import { SubmitButton } from '@/shared/components/submit-button';
 import { TokenField } from '@/shared/components/token-field';
@@ -75,6 +75,11 @@ type Props = {
     body: string,
     mediaSrc: (storageKey: MediaStorageKey) => string | null,
   ) => ReactNode;
+  /**
+   * 本文の入力のすぐ下に置く画像の区画。編集のときだけ渡す。区画は `<form>` と name のある入力を
+   * 持たない（src/features/project/components/project-media-section.tsx）
+   */
+  mediaSection?: ReactNode;
 };
 
 const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, string>>> = {
@@ -83,7 +88,7 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
     'masked-name-required':
       '秘匿化するには、組織の秘匿化した組織名が要ります。秘匿化した組織名を入力してください',
   },
-  kind: { invalid: '種類を選んでください' },
+  kinds: { missing: '種類を選んでください', invalid: '種類を選んでください' },
   title: { missing: '題を入力してください' },
   titleMasked: { missing: '秘匿化した題を入力してください' },
   isMasked: {},
@@ -112,7 +117,7 @@ const RESULT_MESSAGES = {
 const LABELS = {
   organizationName: '組織名',
   organizationNameMasked: '秘匿化した組織名',
-  kind: '種類',
+  kinds: '種類',
   title: '題',
   titleMasked: '秘匿化した題',
   isMasked: '秘匿化する',
@@ -138,6 +143,7 @@ export const ProjectForm = ({
   project,
   attachMedia,
   renderBodyPreview,
+  mediaSection,
 }: Props) => {
   const [result, formAction, isPending] = useActionState(action, null);
   // 詳細のペインに置かれたら、保存のボタンをペインの上の行に任せる
@@ -172,7 +178,16 @@ export const ProjectForm = ({
       )}
 
       <FormGroup title="何を">
-        <KindField value={values.kind} error={errorOf('kind')} />
+        {/* 行為は複数を、選んだ順に持つ。順はトークンの並びで見える（issue #429、HIG Token fields） */}
+        <TokenField
+          name="kinds"
+          label="種類"
+          options={PROJECT_KINDS.map((kind) => ({ value: kind, label: PROJECT_KIND_LABELS[kind] }))}
+          defaultValue={values.kinds.split(',').filter((kind) => kind !== '')}
+          serialize="each"
+          empty="合う種類はありません"
+          error={errorOf('kinds')}
+        />
         <InputField
           name="title"
           label="題"
@@ -240,6 +255,14 @@ export const ProjectForm = ({
             defaultValue={values.description}
             error={errorOf('description')}
           />
+        )}
+        {mediaSection && (
+          <section aria-labelledby="project-media-heading" className="flex flex-col gap-3">
+            <h4 id="project-media-heading" className="text-small font-medium">
+              画像
+            </h4>
+            {mediaSection}
+          </section>
         )}
         <InputField
           inputMode="url"

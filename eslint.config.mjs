@@ -233,6 +233,53 @@ const config = [
   },
 
   {
+    // テストは行を tests/**/support/ の部品で入れる。部品は省いた列に既定の値を持つので、
+    // スキーマの列が変わっても直すのは部品だけになる。マイグレーションのテストは、
+    // 古い版のスキーマに対して SQL を書くので外す。
+    //
+    // 止めるのは 2 つ。INSERT … INTO・REPLACE INTO の文を 1 つの文字列に書いたものと、
+    // prepare・exec・queryLocalD1 に渡す最初の引数の中で、INSERT か REPLACE で始まる断片
+    // （'INSERT ' + 'INTO …' のように分けたもの）。SQL の断片を変数に置いてから渡す書き方は止められない
+    name: 'synsk/test-rows-via-support',
+    files: ['tests/**/*.{ts,tsx,mts}'],
+    ignores: ['tests/**/support/**', 'tests/migrations/**', 'tests/workers/migrations.test.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        2,
+        {
+          selector: 'Literal[value=/^\\s*(INSERT(\\s+OR\\s+\\w+)?|REPLACE)\\s+INTO\\b/i]',
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+        {
+          selector:
+            'TemplateElement[value.raw=/^\\s*(INSERT(\\s+OR\\s+\\w+)?|REPLACE)\\s+INTO\\b/i]',
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+        {
+          selector:
+            "CallExpression:matches([callee.property.name=/^(prepare|exec)$/], [callee.name='queryLocalD1']) > Literal.arguments:first-child[value=/^\\s*(INSERT|REPLACE)\\b/i]",
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+        {
+          selector:
+            "CallExpression:matches([callee.property.name=/^(prepare|exec)$/], [callee.name='queryLocalD1']) > .arguments:first-child Literal[value=/^\\s*(INSERT|REPLACE)\\b/i]",
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+        {
+          selector:
+            "CallExpression:matches([callee.property.name=/^(prepare|exec)$/], [callee.name='queryLocalD1']) > .arguments:first-child TemplateElement:first-child[value.raw=/^\\s*(INSERT|REPLACE)\\b/i]",
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+        {
+          selector:
+            "CallExpression:matches([callee.property.name=/^(prepare|exec)$/], [callee.name='queryLocalD1']) > TemplateLiteral.arguments:first-child > TemplateElement:first-child[value.raw=/^\\s*(INSERT|REPLACE)\\b/i]",
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+      ],
+    },
+  },
+
+  {
     // リポジトリ直下のビルド時 Node スクリプトと `scripts/` の運用スクリプト。
     // 検査の結果を stdout に出すのが役目なので `console` を許す。
     name: 'synsk/build-config-files',

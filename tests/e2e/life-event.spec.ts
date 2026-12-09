@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import { tabTo, typeDate } from './support/dash';
+import { PNG_1X1 } from './support/media';
 
 /**
  * life event の画面（specs/004-external-activity/spec.md の User Story 5、FR-023〜FR-026・FR-035、
@@ -119,12 +120,6 @@ test('オーナーはキーボードだけで life event を作り・書き換�
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status')).toHaveText('life event を削除しました');
 });
-
-/** 作り物の 1×1 の PNG */
-const PNG_1X1 = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-);
 
 test('代表画像を登録して訪問者のページに出し、形式の違うファイルを拒み、外せる（FR-028・FR-029）', async ({
   page,

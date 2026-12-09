@@ -8,6 +8,7 @@ import {
   insertCareer,
   insertOrganization,
 } from '../support/career-and-project-rows';
+import { insertResume, insertResumeCareer } from '../support/resume-rows';
 
 /**
  * `CareerRepository` の D1 の実装（specs/001-career-and-project/spec.md の FR-001・FR-007・
@@ -215,15 +216,8 @@ describe('拒まれた編集はどの表にも書かない（docs/SOFTWARE_DESIG
 describe('delete', () => {
   it('写した職務経歴書の行を残し、指す id を空にしてから消す（R8）', async () => {
     const id = await register();
-    const resume = await env.DB.prepare(
-      "INSERT INTO resume (slug, title) VALUES ('fake-resume', '作り物の職務経歴書') RETURNING id",
-    ).first<{ id: number }>();
-    await env.DB.prepare(
-      `INSERT INTO resume_career (resume_id, career_id, organization_name, role, started_on)
-       VALUES (?, ?, '写した組織名', '写した肩書', '2020-04-01')`,
-    )
-      .bind(resume?.id, id)
-      .run();
+    const resume = await insertResume(env.DB);
+    await insertResumeCareer(env.DB, { resumeId: resume.id, careerId: id, role: '写した肩書' });
 
     expect(await careers.delete(id)).toEqual({ ok: true, storageKeys: [] });
     expect(await careers.findForEdit(id)).toBeNull();

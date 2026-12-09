@@ -1,4 +1,9 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
+import {
+  PROJECT_KINDS,
+  PROJECT_KIND_LABELS,
+  type ProjectKind,
+} from '../../../src/shared/domain/project-kind';
 import { waitForHydration } from './note';
 
 /**
@@ -33,7 +38,8 @@ export type CareerInput = SiteOptions & {
 export type ProjectInput = SiteOptions & {
   organizationName: string;
   organizationNameMasked?: string;
-  kind?: '開発' | '主催' | '登壇' | 'その他';
+  /** 種類。渡した順に選ぶ。今ある種類は外してから選ぶ（issue #429） */
+  kinds?: ProjectKind[];
   title: string;
   titleMasked?: string;
   startedOn?: string;
@@ -155,25 +161,6 @@ export const registerCareer = async (page: Page, input: CareerInput) => {
 };
 
 /**
- * 見えない入力（`sr-only`）のラジオボタンかチェックボックスを、包むラベルを押して選ぶ。種類と
- * スキルは、押す先が札の形のラベルで、入力そのものは押せる位置に無い
- */
-const checkByLabel = async (
-  page: Page,
-  scope: Page | Locator,
-  role: 'radio' | 'checkbox',
-  name: string,
-) => {
-  const input = scope.getByRole(role, { name, exact: true });
-  if (!(await input.isChecked())) {
-    // `has` はラベルの中から探すので、page から作る
-    const inLabel = page.getByRole(role, { name, exact: true });
-    await scope.locator('label').filter({ has: inLabel }).click();
-  }
-  await expect(input).toBeChecked();
-};
-
-/**
  * トークンの欄（src/shared/components/token-field.tsx）で、名前を打って出た候補を選ぶ。選んだ値は
  * トークンになり、トークンには「{名前}を外す」ボタンが付く。選び済みなら触らない。欄の文字は
  * 部品の状態が持つので、hydration の前に打った文字は hydration で空に戻る。hydration を待ってから打つ
@@ -192,8 +179,19 @@ const chooseToken = async (page: Page, label: string, name: string) => {
 export const fillProject = async (page: Page, input: Partial<ProjectInput>) => {
   await fillIfGiven(page, '組織名', input.organizationName);
   await fillIfGiven(page, '秘匿化した組織名', input.organizationNameMasked);
-  if (input.kind) {
-    await checkByLabel(page, page.getByRole('group', { name: '種類' }), 'radio', input.kind);
+  if (input.kinds) {
+    for (const kind of PROJECT_KINDS) {
+      const remove = page.getByRole('button', {
+        name: `${PROJECT_KIND_LABELS[kind]}を外す`,
+        exact: true,
+      });
+      if ((await remove.count()) > 0) {
+        await waitForHydration(remove);
+        await remove.click();
+        await expect(remove).toHaveCount(0);
+      }
+    }
+    for (const kind of input.kinds) await chooseToken(page, '種類', PROJECT_KIND_LABELS[kind]);
   }
   await fillIfGiven(page, '題', input.title);
   await fillIfGiven(page, '秘匿化した題', input.titleMasked);

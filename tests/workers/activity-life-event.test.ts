@@ -2,6 +2,7 @@ import { env, applyD1Migrations } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createD1LifeEventRepository } from '@/features/activity/server/d1-life-event-repository';
 import type { CalendarDate } from '@/shared/domain/period';
+import { insertActivityWithUid } from '../support/activity-rows';
 
 /**
  * `LifeEventRepository` の D1 の実装を、本番と同じ `migrations/` を当てた D1 で確かめる
@@ -27,9 +28,12 @@ const register = async (overrides = {}) => {
 
 /** 外部の activity の作り物の行。life event の文がこの行を読み書きしないことを確かめる */
 const insertExternal = () =>
-  env.DB.prepare(
-    "INSERT INTO activity (source, url, title, published_at) VALUES ('zenn', 'https://zenn.dev/fake', '作り物の記事', '2025-01-01T00:00:00.000Z') RETURNING id, uid",
-  ).first<{ id: number; uid: string }>();
+  insertActivityWithUid(env.DB, {
+    source: 'zenn',
+    url: 'https://zenn.dev/fake',
+    title: '作り物の記事',
+    publishedAt: '2025-01-01T00:00:00.000Z',
+  });
 
 beforeAll(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);

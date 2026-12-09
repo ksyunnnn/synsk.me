@@ -16,7 +16,7 @@
 |---|---|---|
 | `/dash` | 既にある入口に、life event と外部の activity を足す | — |
 | `/dash/life-events`、`/dash/life-events/new`、`/dash/life-events/{uid}`、`/dash/life-events/{uid}/delete` | life event の一覧（起きた日の新しい順）・作成・編集・削除の確認。リンク先の入力を持たない | FR-023〜FR-027、FR-035 |
-| `/dash/activities`、`/dash/activities/new`、`/dash/activities/{uid}`、`/dash/activities/{uid}/delete` | URL を指名した・手で入力した外部の activity の一覧・登録・編集・削除の確認。一覧を取る取得元の activity は出さない | FR-009〜FR-011、FR-022、FR-031、FR-033 |
+| `/dash/activities`、`/dash/activities/new`、`/dash/activities/{uid}`、`/dash/activities/{uid}/delete` | 一覧は feed の行（実績・note・外部の activity）を取り込み方に関わらず出し、トップに表示するかを切り替える（#418）。URL を指名した・手で入力した外部の activity の登録・編集・削除の確認 | FR-009〜FR-011、FR-022、FR-031、FR-033 |
 
 取得の結果をオーナーに見せる画面は持たない（spec の「決定が無く、この spec では決めない」）。
 

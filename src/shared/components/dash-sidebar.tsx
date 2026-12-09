@@ -31,7 +31,7 @@ const GROUPS = [
     items: [
       { href: routes.dash.notes.list, label: 'note' },
       { href: routes.dash.lifeEvents.list, label: 'life event' },
-      { href: routes.dash.activities.list, label: '外部の activity' },
+      { href: routes.dash.activities.list, label: 'activity' },
     ],
   },
 ] as const;

@@ -91,6 +91,25 @@ export const ProjectDetail = async ({
             mediaStorageKeys: project.mediaStorageKeys,
           }}
           attachMedia={attachProjectMedia}
+          mediaSection={
+            <ProjectMediaSection
+              key={`media-${project.uid}:${project.updatedAt}-${project.cardMediaKey ?? ''}`}
+              projectUid={project.uid}
+              mediaStorageKeys={project.mediaStorageKeys}
+              cardMediaKey={project.cardMediaKey}
+              bodyMediaKeys={readMarkdown(project.description ?? '').mediaKeys}
+              mediaUrls={Object.fromEntries(
+                project.mediaStorageKeys.map((key) => [
+                  key,
+                  routes.dash.projects.media(project.uid, key),
+                ]),
+              )}
+              resumesUsingMedia={resumesUsingMedia}
+              changeCardImage={changeProjectCardImage}
+              addMedia={addProjectMedia}
+              deleteMedia={deleteProjectMedia}
+            />
+          }
         />
       }
       relations={
@@ -118,31 +137,6 @@ export const ProjectDetail = async ({
           </p>
         </>
       }
-      sections={[
-        {
-          heading: '画像',
-          headingId: 'project-media-heading',
-          content: (
-            <ProjectMediaSection
-              key={`media-${project.uid}:${project.updatedAt}-${project.cardMediaKey ?? ''}`}
-              projectUid={project.uid}
-              mediaStorageKeys={project.mediaStorageKeys}
-              cardMediaKey={project.cardMediaKey}
-              bodyMediaKeys={readMarkdown(project.description ?? '').mediaKeys}
-              mediaUrls={Object.fromEntries(
-                project.mediaStorageKeys.map((key) => [
-                  key,
-                  routes.dash.projects.media(project.uid, key),
-                ]),
-              )}
-              resumesUsingMedia={resumesUsingMedia}
-              changeCardImage={changeProjectCardImage}
-              addMedia={addProjectMedia}
-              deleteMedia={deleteProjectMedia}
-            />
-          ),
-        },
-      ]}
       deletion={{ href: routes.dash.projects.delete(project.uid), label: 'この実績を削除する' }}
     />
   );

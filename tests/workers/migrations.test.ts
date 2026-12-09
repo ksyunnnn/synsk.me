@@ -126,7 +126,7 @@ describe('migration 0009 の後の表', () => {
             "INSERT INTO career (organization_id, role, started_on, status) VALUES (?, '作り物', '2020-04-01', 'hidden')",
           )
         : env.DB.prepare(
-            "INSERT INTO project (organization_id, kind, slug, title, title_masked, started_on, status) VALUES (?, 'other', 'migration-0009', '作り物', '作り物', '2020-04-01', 'hidden')",
+            "INSERT INTO project (organization_id, slug, title, title_masked, started_on, status) VALUES (?, 'migration-0009', '作り物', '作り物', '2020-04-01', 'hidden')",
           );
     await expect(insert.bind(organization?.id).run()).rejects.toThrow(/CHECK constraint failed/);
     await env.DB.prepare('DELETE FROM organization WHERE id = ?').bind(organization?.id).run();
@@ -483,7 +483,7 @@ describe('migration 0013 の activity_feed', () => {
       url,
     );
 
-  const insertProject = (
+  const insertProject = async (
     organizationId: number,
     slug: string,
     title: string,
@@ -491,9 +491,9 @@ describe('migration 0013 の activity_feed', () => {
     startedOn: string,
     description: string | null,
     url: string | null,
-  ) =>
-    insertId(
-      "INSERT INTO project (organization_id, kind, slug, title, title_masked, is_masked, status, started_on, ended_on, description, url) VALUES (?, 'talk', ?, ?, '0013 の伏せた題', ?, 'published', ?, '2014-12-31', ?, ?)",
+  ) => {
+    const id = await insertId(
+      "INSERT INTO project (organization_id, slug, title, title_masked, is_masked, status, started_on, ended_on, description, url) VALUES (?, ?, ?, '0013 の伏せた題', ?, 'published', ?, '2014-12-31', ?, ?)",
       organizationId,
       slug,
       title,
@@ -502,6 +502,14 @@ describe('migration 0013 の activity_feed', () => {
       description,
       url,
     );
+    // ビューの project_kind は、実績の position 0 の行為を出す（migration 0032）
+    await env.DB.prepare(
+      "INSERT INTO project_kind (project_id, kind, position) VALUES (?, 'talk', 0)",
+    )
+      .bind(id)
+      .run();
+    return id;
+  };
 
   /** 検査が入れた行だけを、並べるキーの順で読む。ほかの検査の行を拾わない */
   const ownRows = <T extends { item_type: string; item_number: number }>(rows: T[]) =>
@@ -572,11 +580,11 @@ describe('migration 0013 の activity_feed', () => {
         null,
       ),
       await insertId(
-        "INSERT INTO project (organization_id, kind, slug, title, title_masked, is_masked, status, started_on) VALUES (?, 'talk', 'migration-0013-unnamed', '0013 の出せない題', '0013 の伏せた題', 1, 'published', '2012-05-01')",
+        "INSERT INTO project (organization_id, slug, title, title_masked, is_masked, status, started_on) VALUES (?, 'migration-0013-unnamed', '0013 の出せない題', '0013 の伏せた題', 1, 'published', '2012-05-01')",
         unnamed,
       ),
       await insertId(
-        "INSERT INTO project (organization_id, kind, slug, title, title_masked, is_masked, status, started_on) VALUES (?, 'talk', 'migration-0013-draft', '0013 の下書きの題', '0013 の伏せた題', 0, 'draft', '2013-05-01')",
+        "INSERT INTO project (organization_id, slug, title, title_masked, is_masked, status, started_on) VALUES (?, 'migration-0013-draft', '0013 の下書きの題', '0013 の伏せた題', 0, 'draft', '2013-05-01')",
         named,
       ),
     );
@@ -594,6 +602,9 @@ describe('migration 0013 の activity_feed', () => {
     await env.DB.batch([
       env.DB.prepare('UPDATE project SET card_media_id = NULL WHERE id = ?').bind(ids.projects[0]),
       env.DB.prepare('DELETE FROM media WHERE id = ?').bind(mediaId),
+      ...ids.projects.map((id) =>
+        env.DB.prepare('DELETE FROM project_kind WHERE project_id = ?').bind(id),
+      ),
       ...ids.projects.map((id) => env.DB.prepare('DELETE FROM project WHERE id = ?').bind(id)),
       ...ids.careers.map((id) => env.DB.prepare('DELETE FROM career WHERE id = ?').bind(id)),
       ...ids.organizations.map((id) =>
@@ -1218,7 +1229,7 @@ describe('migration 0026 の activity_feed の識別子', () => {
     ] as const) {
       ids.projects.push(
         await insertId(
-          "INSERT INTO project (organization_id, kind, slug, title, title_masked, started_on, is_masked, status) VALUES (?, 'develop', ?, '0026 の実際の題', '0026 の伏せた題', '2026-01-01', ?, 'published')",
+          "INSERT INTO project (organization_id, slug, title, title_masked, started_on, is_masked, status) VALUES (?, ?, '0026 の実際の題', '0026 の伏せた題', '2026-01-01', ?, 'published')",
           organization,
           slug,
           isMasked,
@@ -1251,6 +1262,9 @@ describe('migration 0026 の activity_feed の識別子', () => {
   afterAll(async () => {
     await env.DB.batch([
       ...ids.careers.map((id) => env.DB.prepare('DELETE FROM career WHERE id = ?').bind(id)),
+      ...ids.projects.map((id) =>
+        env.DB.prepare('DELETE FROM project_kind WHERE project_id = ?').bind(id),
+      ),
       ...ids.projects.map((id) => env.DB.prepare('DELETE FROM project WHERE id = ?').bind(id)),
       ...ids.organizations.map((id) =>
         env.DB.prepare('DELETE FROM organization WHERE id = ?').bind(id),
@@ -1352,7 +1366,7 @@ describe('migration 0027 の activity_feed の代表画像', () => {
       ['0027aaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1, KEY.maskedProject],
     ] as const) {
       const projectId = await insertId(
-        "INSERT INTO project (organization_id, kind, slug, title, title_masked, started_on, is_masked, status) VALUES (?, 'develop', ?, '0027 の実際の題', '0027 の伏せた題', '2026-01-01', ?, 'published')",
+        "INSERT INTO project (organization_id, slug, title, title_masked, started_on, is_masked, status) VALUES (?, ?, '0027 の実際の題', '0027 の伏せた題', '2026-01-01', ?, 'published')",
         organization,
         slug,
         isMasked,
@@ -1396,6 +1410,9 @@ describe('migration 0027 の activity_feed の代表画像', () => {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM media WHERE storage_key LIKE '0027aaaa-%'"),
       ...ids.careers.map((id) => env.DB.prepare('DELETE FROM career WHERE id = ?').bind(id)),
+      ...ids.projects.map((id) =>
+        env.DB.prepare('DELETE FROM project_kind WHERE project_id = ?').bind(id),
+      ),
       ...ids.projects.map((id) => env.DB.prepare('DELETE FROM project WHERE id = ?').bind(id)),
       ...ids.organizations.map((id) =>
         env.DB.prepare('DELETE FROM organization WHERE id = ?').bind(id),

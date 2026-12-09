@@ -45,12 +45,14 @@ import { routes } from '@/shared/routes';
  * オーナーでなければ、入力した値を返さない
  */
 
-/** スキルはチェックボックスの並びで送られるため、すべての値をカンマで区切って 1 つにする */
+/** スキルと行為は同じ名前の値の並びで送られるため、すべての値をカンマで区切って 1 つにする */
 const readValues = (formData: FormData): ProjectFormValues =>
   Object.fromEntries(
     PROJECT_FIELDS.map((field) => [
       field,
-      field === 'skillIds' ? readStrings(formData, field).join(',') : readString(formData, field),
+      field === 'skillIds' || field === 'kinds'
+        ? readStrings(formData, field).join(',')
+        : readString(formData, field),
     ]),
   ) as ProjectFormValues;
 

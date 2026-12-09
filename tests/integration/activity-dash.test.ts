@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeActionCall, encodeForm, readActionFields } from './support/form';
+import { insertActivityWithUid } from '../support/activity-rows';
 
 /**
  * URL を指名した・手で入力した外部の activity の管理画面と書き込みの操作
@@ -42,15 +43,17 @@ const readFormOf = async (path: string) => {
 beforeAll(async () => {
   ctx = await startTestServer({
     seed: async (db) => {
-      const insert = (source: string, url: string, title: string) =>
-        db
-          .prepare(
-            "INSERT INTO activity (source, url, title, published_at) VALUES (?, ?, ?, '2020-04-01T00:00:00.000Z') RETURNING uid",
-          )
-          .bind(source, url, title)
-          .first<{ uid: string }>();
-      editUid = (await insert('codepen', SEEDED.url, SEEDED.title))!.uid;
-      listedUid = (await insert('zenn', LISTED.url, LISTED.title))!.uid;
+      const insert = async (source: string, url: string, title: string) =>
+        (
+          await insertActivityWithUid(db, {
+            source,
+            url,
+            title,
+            publishedAt: '2020-04-01T00:00:00.000Z',
+          })
+        ).uid;
+      editUid = await insert('codepen', SEEDED.url, SEEDED.title);
+      listedUid = await insert('zenn', LISTED.url, LISTED.title);
     },
   });
 }, 60_000);
@@ -60,12 +63,12 @@ afterAll(async () => {
 });
 
 describe('オーナーの画面', () => {
-  it('一覧は登録した activity を出し、一覧を取る取得元の activity を出さない（FR-022）', async () => {
+  it('一覧は、登録した activity も一覧を取る取得元の activity も feed の行として出す（#418）', async () => {
     const res = await ctx.server.fetch('/dash/activities', { headers: await authorHeaders() });
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(text).toContain(SEEDED.title);
-    expect(text).not.toContain(LISTED.title);
+    expect(text).toContain(LISTED.title);
   });
 
   it.each(['/dash/activities/new', '/dash/activities/{uid}', '/dash/activities/{uid}/delete'])(

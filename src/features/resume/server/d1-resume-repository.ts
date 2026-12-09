@@ -413,7 +413,10 @@ export const createD1ResumeRepository = (db: D1Database): ResumeRepository => {
         bindIds(
           db.prepare(
             `SELECT p.id, o.name AS organization_name, o.name_masked AS organization_name_masked,
-               p.kind, p.title, p.title_masked, p.is_masked, p.started_on, p.ended_on,
+               -- 写すのは入力した順で最初の行為（issue #429）。複数の行為を写すのは issue #432
+               (SELECT pk.kind FROM project_kind pk WHERE pk.project_id = p.id
+                ORDER BY pk.position LIMIT 1) AS kind,
+               p.title, p.title_masked, p.is_masked, p.started_on, p.ended_on,
                p.description, p.url, p.repository_url
              FROM project p JOIN organization o ON o.id = p.organization_id
              ${filter('p.id')} ORDER BY p.started_on DESC, p.id ASC`,

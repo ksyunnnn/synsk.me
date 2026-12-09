@@ -1,7 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeForm, readActionFields } from './support/form';
-import { insertOrganization, insertProject, uidOf } from '../support/career-and-project-rows';
+import {
+  insertOrganization,
+  insertProject,
+  readProjectFormValues,
+  uidOf,
+} from '../support/career-and-project-rows';
+import { insertMedia, putMediaObject } from '../support/media-rows';
 
 /**
  * 秘匿化した実績の実際の値を、訪問者への応答に含めない（specs/001-career-and-project/spec.md の
@@ -79,14 +85,11 @@ beforeAll(async () => {
         status: 'published',
       });
       // 代表画像も持たせる。秘匿化した実績では、画像を指す値も応答に含めない（FR-030）
-      const media = await db
-        .prepare('INSERT INTO media (project_id, storage_key) VALUES (?, ?) RETURNING id')
-        .bind(maskedId, HIDDEN.storageKey)
-        .first<{ id: number }>();
-      await db
-        .prepare('UPDATE project SET card_media_id = ? WHERE id = ?')
-        .bind(media?.id, maskedId)
-        .run();
+      await insertMedia(
+        db,
+        { projectId: maskedId },
+        { storageKey: HIDDEN.storageKey, asCard: true },
+      );
 
       const noMaskedNameOrg = await insertOrganization(db, {
         name: NO_MASKED_NAME.organizationName,
@@ -199,39 +202,13 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
   /** 外の URL の画像。作り物の URL で、表示では取りに行かない */
   const EXTERNAL_IMAGE_URL = 'https://example.com/fake-project-external.png';
 
-  const authorHeaders = async () => ({ 'cf-access-jwt-assertion': await ctx.signAuthorJwt() });
-
-  /** オーナーとして、編集の画面の画像のフォームで画像を 1 枚足し、足した画像のキーを返す */
-  const upload = async (projectId: number, extra: Record<string, string> = {}) => {
-    const uid = await uidOf(ctx.db, 'project', projectId);
-    const path = `/dash/projects?selected=${uid}`;
-    const page = await ctx.server.fetch(path, { headers: await authorHeaders() });
-    const forms = (await page.text()).match(/<form\b[\s\S]*?<\/form>/g) ?? [];
-    const form = forms.find((html) => html.includes('name="mediaFile"'));
-    if (!form) throw new Error('画像のフォームが無い');
-    const body = new FormData();
-    for (const [name, value] of Object.entries(readActionFields(form))) body.append(name, value);
-    body.append('projectUid', uid);
-    for (const [name, value] of Object.entries(extra)) body.append(name, value);
-    body.append('mediaFile', new Blob([PNG], { type: 'image/png' }));
-    const encoded = new Response(body);
-    const res = await ctx.server.fetch(path, {
-      method: 'POST',
-      body: await encoded.arrayBuffer(),
-      headers: {
-        ...(await authorHeaders()),
-        'content-type': encoded.headers.get('content-type') ?? '',
-      },
-      redirect: 'manual',
-    });
-    expect(res.status).toBe(303);
-    const row = await ctx.db
-      .prepare('SELECT storage_key, size FROM media WHERE project_id = ? ORDER BY id DESC')
-      .bind(projectId)
-      .first<{ storage_key: string; size: number }>();
-    if (!row) throw new Error('画像が記録されていない');
-    expect(row.size).toBe(PNG.byteLength);
-    return row.storage_key;
+  /** 実績に画像を 1 枚足し、足した画像のキーを返す。置き場と D1 に直接入れる */
+  const upload = async (projectId: number, { asCard = false } = {}) => {
+    const { MEDIA } = await ctx.server.getWorker<Pick<Cloudflare.Env, 'MEDIA'>>().getEnv();
+    const storageKey = crypto.randomUUID();
+    await putMediaObject(MEDIA, storageKey, PNG);
+    await insertMedia(ctx.db, { projectId }, { storageKey, size: PNG.byteLength, asCard });
+    return storageKey;
   };
 
   const setBody = (id: number, description: string) =>
@@ -300,7 +277,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
 
   it('本文が指す画像と代表画像は 200 で原本を返し、本文が指さない画像は 404', async () => {
     const bodyKey = await upload(openId);
-    const cardKey = await upload(openId, { asCardImage: '1' });
+    const cardKey = await upload(openId, { asCard: true });
     const unusedKey = await upload(openId);
     await setBody(openId, `![作り物の図](media:${bodyKey})\n*作り物のキャプション*`);
 
@@ -363,7 +340,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
   );
 
   it('秘匿化した実績の画像は、本文が指し代表画像でも 404 で、本文も画像のキーも応答に含めない', async () => {
-    const key = await upload(maskedMediaId, { asCardImage: '1' });
+    const key = await upload(maskedMediaId, { asCard: true });
     await setBody(
       maskedMediaId,
       `${MASKED_BODY}\n\n![隠す図](media:${key})\n\n![隠す外の図](${EXTERNAL_IMAGE_URL})`,
@@ -380,7 +357,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
   });
 
   it('サイトに載せない実績の画像は 404', async () => {
-    const key = await upload(draftId, { asCardImage: '1' });
+    const key = await upload(draftId, { asCard: true });
     await setBody(draftId, `![図](media:${key})`);
     await expectHidden(await fetchMedia(DRAFT_SLUG, key));
   });
@@ -399,27 +376,9 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
     const path = `/dash/projects?selected=${uid}`;
     const page = await ctx.server.fetch(path, { headers: await authorHeaders() });
     expect(page.status).toBe(200);
-    const row = await ctx.db
-      .prepare(
-        `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked
-         FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.id = ?`,
-      )
-      .bind(id)
-      .first<Record<string, string | null>>();
     const { body, contentType } = await encodeForm(readActionFields(await page.text()), {
       projectUid: uid,
-      openedUpdatedAt: row?.updated_at ?? '',
-      organizationName: row?.organization_name ?? '',
-      organizationNameMasked: row?.organization_name_masked ?? '',
-      kind: row?.kind ?? '',
-      title: row?.title ?? '',
-      titleMasked: row?.title_masked ?? '',
-      startedOn: row?.started_on ?? '',
-      endedOn: row?.ended_on ?? '',
-      description: row?.description ?? '',
-      url: row?.url ?? '',
-      slug: row?.slug ?? '',
-      status: row?.status ?? '',
+      ...(await readProjectFormValues(ctx.db, id)),
       ...values,
     });
     const res = await ctx.server.fetch(path, {

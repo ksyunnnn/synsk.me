@@ -20,17 +20,23 @@ export const SavedNotice = ({
   children,
   flags = [],
   className,
+  keepScroll = false,
 }: {
   children: ReactNode;
   flags?: string[];
   className?: string;
+  /**
+   * フォーカスを移すときに、画面をスクロールさせない。操作した場所の近くに知らせを置く画面
+   * （画面の下に固定したバーなど）で使い、作業していた位置を保つ
+   */
+  keepScroll?: boolean;
 }) => {
   const ref = useRef<HTMLParagraphElement>(null);
   const [hidden, setHidden] = useState(false);
   const flagList = flags.join('\n');
 
   useEffect(() => {
-    ref.current?.focus();
+    ref.current?.focus({ preventScroll: keepScroll });
     if (flagList !== '') {
       const url = new URL(window.location.href);
       for (const flag of flagList.split('\n')) url.searchParams.delete(flag);
@@ -39,7 +45,7 @@ export const SavedNotice = ({
     const hide = () => setHidden(true);
     document.addEventListener('submit', hide, true);
     return () => document.removeEventListener('submit', hide, true);
-  }, [flagList]);
+  }, [flagList, keepScroll]);
 
   if (hidden) return null;
   return (

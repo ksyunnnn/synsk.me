@@ -15,7 +15,7 @@ const UNMASKED = { slug: 'fake-personal-app', title: '作り物の個人開発�
 const INPUT = {
   organizationName: '結合の検査で入力した組織',
   organizationNameMasked: '結合の検査の会社',
-  kind: 'talk',
+  kinds: 'talk',
   title: '結合の検査で入力した題',
   titleMasked: '結合の検査の秘匿化した題',
   isMasked: '1',

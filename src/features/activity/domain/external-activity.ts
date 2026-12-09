@@ -6,6 +6,7 @@ import {
   isHostOf,
   isOwnedSourceName,
   SOURCES,
+  type ListSourceName,
   type OwnedSourceName,
 } from '@/features/activity/domain/sources';
 
@@ -55,6 +56,23 @@ export const OWNED_SOURCE_LABELS: Record<OwnedSourceName, string> = {
   codepen: 'CodePen',
   unlisted: '登録していないサイト',
 };
+
+/** 一覧を取る取得元の名前。各取得元の取り込みが使う名前（`server/sources/*.ts` の NAME）と同じ */
+const LIST_SOURCE_LABELS: Record<ListSourceName, string> = {
+  zenn: 'Zenn',
+  qiita: 'Qiita',
+  devto: 'dev.to',
+  medium: 'Medium',
+  speakerdeck: 'Speaker Deck',
+  github: 'GitHub',
+  connpass: 'connpass',
+};
+
+/** 取得元の名前。知らない取得元は、そのまま出す */
+export const sourceLabel = (source: string): string =>
+  (LIST_SOURCE_LABELS as Record<string, string>)[source] ??
+  (OWNED_SOURCE_LABELS as Record<string, string>)[source] ??
+  source;
 
 export const EXTERNAL_ACTIVITY_FIELDS = ['source', 'url', 'title', 'publishedOn'] as const;
 export type ExternalActivityField = (typeof EXTERNAL_ACTIVITY_FIELDS)[number];

@@ -33,7 +33,6 @@ type ProjectRow = {
   organization_id: number;
   organization_name: string;
   organization_name_masked: string | null;
-  kind: ProjectKind;
   title: string;
   title_masked: string;
   is_masked: 0 | 1;
@@ -53,7 +52,6 @@ type ProjectListRow = Pick<
   | 'id'
   | 'uid'
   | 'slug'
-  | 'kind'
   | 'title'
   | 'is_masked'
   | 'status'
@@ -97,7 +95,12 @@ const toPeriod = (row: { started_on: string; ended_on: string | null }) => ({
   endedOn: row.ended_on as CalendarDate | null,
 });
 
-const toProject = (row: ProjectRow, skillIds: number[], mediaStorageKeys: string[]): Project => ({
+const toProject = (
+  row: ProjectRow,
+  kinds: ProjectKind[],
+  skillIds: number[],
+  mediaStorageKeys: string[],
+): Project => ({
   id: row.id,
   uid: row.uid,
   slug: row.slug,
@@ -106,7 +109,7 @@ const toProject = (row: ProjectRow, skillIds: number[], mediaStorageKeys: string
     name: row.organization_name,
     nameMasked: row.organization_name_masked,
   },
-  kind: row.kind,
+  kinds,
   title: row.title,
   titleMasked: row.title_masked,
   isMasked: row.is_masked === 1,
@@ -123,7 +126,7 @@ const toProject = (row: ProjectRow, skillIds: number[], mediaStorageKeys: string
 
 const EDIT_COLUMNS = `
   p.id, p.uid, p.slug, p.organization_id, o.name AS organization_name,
-  o.name_masked AS organization_name_masked, p.kind, p.title, p.title_masked, p.is_masked,
+  o.name_masked AS organization_name_masked, p.title, p.title_masked, p.is_masked,
   p.status, p.started_on, p.ended_on, p.description, p.url, p.repository_url,
   cm.storage_key AS card_storage_key, p.updated_at`;
 
@@ -138,6 +141,13 @@ const CARD_MEDIA_JOIN = 'LEFT JOIN media cm ON cm.id = p.card_media_id';
  */
 const VISITOR_VISIBLE =
   "(p.status = 'published' AND (p.is_masked = 0 OR o.name_masked IS NOT NULL))";
+
+/**
+ * 訪問者の画面が出す 1 つの行為。入力した順で最初の行為（issue #429）。複数の行為を出すのは
+ * issue #432
+ */
+const FIRST_KIND =
+  '(SELECT pk.kind FROM project_kind pk WHERE pk.project_id = p.id ORDER BY pk.position LIMIT 1)';
 
 const isSlugTaken = (error: unknown) =>
   error instanceof Error && error.message.includes('UNIQUE constraint failed: project.slug');
@@ -155,7 +165,6 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     );
 
   const contentValues = (content: ProjectContent & { slug: string }) => [
-    content.kind,
     content.slug,
     content.title,
     content.titleMasked,
@@ -179,7 +188,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       >([
         db
           .prepare(
-            `SELECT p.slug, p.kind, p.title, o.name AS organization_name, p.started_on,
+            `SELECT p.slug, ${FIRST_KIND} AS kind, p.title, o.name AS organization_name, p.started_on,
                p.ended_on, p.description, p.url, p.repository_url, cm.storage_key AS card_storage_key
              FROM project p JOIN organization o ON o.id = p.organization_id ${CARD_MEDIA_JOIN}
              WHERE p.slug = ? AND p.status = 'published' AND p.is_masked = 0`,
@@ -187,7 +196,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           .bind(slug),
         db
           .prepare(
-            `SELECT p.slug, p.kind, p.title_masked, o.name_masked AS organization_name_masked,
+            `SELECT p.slug, ${FIRST_KIND} AS kind, p.title_masked, o.name_masked AS organization_name_masked,
                p.started_on, p.ended_on
              FROM project p JOIN organization o ON o.id = p.organization_id
              WHERE p.slug = ? AND p.status = 'published' AND p.is_masked = 1
@@ -252,8 +261,8 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     },
 
     findForEdit: async (id) => {
-      const [project, skills, media] = await db.batch<
-        ProjectRow | { skill_id: number } | { storage_key: string }
+      const [project, kinds, skills, media] = await db.batch<
+        ProjectRow | { kind: ProjectKind } | { skill_id: number } | { storage_key: string }
       >([
         db
           .prepare(
@@ -261,6 +270,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
              ${CARD_MEDIA_JOIN} WHERE p.id = ?`,
           )
           .bind(id),
+        db.prepare('SELECT kind FROM project_kind WHERE project_id = ? ORDER BY position').bind(id),
         db
           .prepare('SELECT skill_id FROM project_skill WHERE project_id = ? ORDER BY skill_id')
           .bind(id),
@@ -269,7 +279,8 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       const row = project.results[0] as ProjectRow | undefined;
       const skillIds = (skills.results as { skill_id: number }[]).map((r) => r.skill_id);
       const keys = (media.results as { storage_key: string }[]).map((r) => r.storage_key);
-      return row ? toProject(row, skillIds, keys) : null;
+      const kindList = (kinds.results as { kind: ProjectKind }[]).map((r) => r.kind);
+      return row ? toProject(row, kindList, skillIds, keys) : null;
     },
 
     listOrganizationOptions: async () => {
@@ -290,16 +301,19 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       const status = filter?.status ?? null;
       const isMasked = filter?.isMasked == null ? null : filter.isMasked ? 1 : 0;
       const where =
-        '(?1 IS NULL OR p.kind = ?1) AND (?2 IS NULL OR o.uid = ?2)' +
+        // 行為で絞るときは、どれかの行為が合う実績を出す（issue #429）
+        '(?1 IS NULL OR EXISTS (SELECT 1 FROM project_kind pk WHERE pk.project_id = p.id AND pk.kind = ?1))' +
+        ' AND (?2 IS NULL OR o.uid = ?2)' +
         ' AND (?3 IS NULL OR p.status = ?3) AND (?4 IS NULL OR p.is_masked = ?4)';
-      const [projects, media, skills] = await db.batch<
+      const [projects, media, skills, kinds] = await db.batch<
         | ProjectListRow
         | { project_id: number; storage_key: string }
         | { project_id: number; skill_id: number }
+        | { project_id: number; kind: ProjectKind }
       >([
         db
           .prepare(
-            `SELECT p.id, p.uid, p.slug, p.kind, p.title, p.is_masked, p.status, p.started_on,
+            `SELECT p.id, p.uid, p.slug, p.title, p.is_masked, p.status, p.started_on,
                p.ended_on, p.description, cm.storage_key AS card_storage_key,
                p.organization_id, o.name AS organization_name
              FROM project p JOIN organization o ON o.id = p.organization_id ${CARD_MEDIA_JOIN}
@@ -317,7 +331,15 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           .bind(kind, organizationUid, status, isMasked),
         // スキルで絞る・目立たせるための、実績とスキルのつながり（#366 の明文化）
         db.prepare('SELECT project_id, skill_id FROM project_skill ORDER BY skill_id'),
+        db.prepare('SELECT project_id, kind FROM project_kind ORDER BY position'),
       ]);
+      const kindsByProject = new Map<number, ProjectKind[]>();
+      for (const row of kinds.results as { project_id: number; kind: ProjectKind }[]) {
+        kindsByProject.set(row.project_id, [
+          ...(kindsByProject.get(row.project_id) ?? []),
+          row.kind,
+        ]);
+      }
       const skillsByProject = new Map<number, number[]>();
       for (const row of skills.results as { project_id: number; skill_id: number }[]) {
         skillsByProject.set(row.project_id, [
@@ -336,7 +358,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         id: row.id,
         uid: row.uid,
         slug: row.slug,
-        kind: row.kind,
+        kinds: kindsByProject.get(row.id) ?? [],
         title: row.title,
         isMasked: row.is_masked === 1,
         status: row.status,
@@ -353,9 +375,9 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     register: async (content) => {
       const insert = db
         .prepare(
-          `INSERT INTO project (organization_id, kind, slug, title, title_masked, is_masked,
+          `INSERT INTO project (organization_id, slug, title, title_masked, is_masked,
              status, started_on, ended_on, description, url, repository_url)
-           SELECT ${ORGANIZATION_ID_BY_NAME}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+           SELECT ${ORGANIZATION_ID_BY_NAME}, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
            WHERE ${MASKING_ALLOWED}
            RETURNING id, uid`,
         )
@@ -374,9 +396,22 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           )
           .bind(content.slug, skillId),
       );
+      // 行為も、実績の行が入ったときだけ入る。入力した順を position に持つ（issue #429）
+      const linkKinds = content.kinds.map((kind, position) =>
+        db
+          .prepare(
+            `INSERT INTO project_kind (project_id, kind, position)
+             SELECT id, ?, ? FROM project WHERE slug = ?`,
+          )
+          .bind(kind, position, content.slug),
+      );
       const statements = [...organizationStatements(content, registerGuard(content)), insert];
       try {
-        const results = await db.batch<{ id: number; uid: string }>([...statements, ...linkSkills]);
+        const results = await db.batch<{ id: number; uid: string }>([
+          ...statements,
+          ...linkKinds,
+          ...linkSkills,
+        ]);
         const row = results[statements.length - 1]?.results[0];
         return row === undefined
           ? { ok: false, reason: 'masked-name-required' }
@@ -390,7 +425,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     edit: async (id, content, { openedUpdatedAt, now }) => {
       const update = db
         .prepare(
-          `UPDATE project SET organization_id = ${ORGANIZATION_ID_BY_NAME}, kind = ?, slug = ?,
+          `UPDATE project SET organization_id = ${ORGANIZATION_ID_BY_NAME}, slug = ?,
              title = ?, title_masked = ?, is_masked = ?, status = ?, started_on = ?, ended_on = ?,
              description = ?, url = ?, repository_url = ?, updated_at = ?
            WHERE id = ? AND updated_at = ? AND ${MASKING_ALLOWED}`,
@@ -404,10 +439,21 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           content.isMasked ? 1 : 0,
           content.organizationName,
         );
-      // スキルのつながりの入れ直しは、上の UPDATE が当たったときだけ働く（research.md の R7）。
+      // 行為とスキルのつながりの入れ直しは、上の UPDATE が当たったときだけ働く（research.md の R7）。
       // UPDATE が当たると、更新日時が `now` になる
       const updated = 'EXISTS (SELECT 1 FROM project WHERE id = ? AND updated_at = ?)';
       const relinkSkills = [
+        db
+          .prepare(`DELETE FROM project_kind WHERE project_id = ? AND ${updated}`)
+          .bind(id, id, now),
+        ...content.kinds.map((kind, position) =>
+          db
+            .prepare(
+              `INSERT INTO project_kind (project_id, kind, position)
+               SELECT id, ?, ? FROM project WHERE id = ? AND updated_at = ?`,
+            )
+            .bind(kind, position, id, now),
+        ),
         db
           .prepare(`DELETE FROM project_skill WHERE project_id = ? AND ${updated}`)
           .bind(id, id, now),
@@ -455,6 +501,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         db.prepare('UPDATE resume_project SET project_id = NULL WHERE project_id = ?').bind(id),
         db.prepare('UPDATE project SET card_media_id = NULL WHERE id = ?').bind(id),
         db.prepare('DELETE FROM project_skill WHERE project_id = ?').bind(id),
+        db.prepare('DELETE FROM project_kind WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM media WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM project WHERE id = ?').bind(id),
       ]);
