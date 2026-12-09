@@ -26,7 +26,7 @@ import { formStateOf } from '@/shared/domain/action-result';
 import { DraftConflict, useDraft } from '@/shared/components/drafts';
 import { useDetailForm } from '@/shared/components/detail-sheet';
 import { FormActions } from '@/shared/components/form-actions';
-import { KindField } from '@/shared/components/kind-field';
+import { PROJECT_KINDS, PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
 import { FormGroup, SettingsGroup } from '@/shared/components/form-group';
 import { SubmitButton } from '@/shared/components/submit-button';
 import { TokenField } from '@/shared/components/token-field';
@@ -178,8 +178,16 @@ export const ProjectForm = ({
       )}
 
       <FormGroup title="何を">
-        {/* 行為を複数選ぶ入力は、画面を考えるときに作る。それまでは 1 つを選んで `kinds` で送る */}
-        <KindField name="kinds" value={values.kinds.split(',')[0] ?? ''} error={errorOf('kinds')} />
+        {/* 行為は複数を、選んだ順に持つ。順はトークンの並びで見える（issue #429、HIG Token fields） */}
+        <TokenField
+          name="kinds"
+          label="種類"
+          options={PROJECT_KINDS.map((kind) => ({ value: kind, label: PROJECT_KIND_LABELS[kind] }))}
+          defaultValue={values.kinds.split(',').filter((kind) => kind !== '')}
+          serialize="each"
+          empty="合う種類はありません"
+          error={errorOf('kinds')}
+        />
         <InputField
           name="title"
           label="題"
