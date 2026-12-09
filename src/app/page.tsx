@@ -1,9 +1,10 @@
 // トップ（#410）。骨組みは刷り込み v9（https://claude.ai/artifact/DRjLaPyqtPGK1J8P5YrLQd#artboard-Redo9 ）の
 // 寸法を写した仮のもの。カードはオーナーが選んだ行（ADR-0057）で、一覧の前と後ろに分けて並べる
 import type { CSSProperties } from 'react';
-import { imageOf } from '@/features/activity/components/top-card';
+import { TopCard, imageOf } from '@/features/activity/components/top-card';
 import { TopColumns } from '@/features/activity/components/top-columns';
 import { TopNameCard } from '@/features/activity/components/top-name-card';
+import { type TopSlot, TopSlots } from '@/features/activity/components/top-slots';
 import type { FeedItem } from '@/features/activity/domain/feed';
 import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp, sourceSans } from '@/lib/fonts';
@@ -23,11 +24,19 @@ const COLORS = {
   '--tool-grey': '#65675D',
 } as CSSProperties;
 
-/** 一覧の前に置くカードの数。v9 と同じ数の仮の値 */
-const CARDS_BEFORE_LIST = 5;
+/** A エリア（一覧の前）の枠。刷り込み v9 の A-01〜A-06 の位置と大きさ。A-01 は名前のカード */
+const AREA_A_HEIGHT = 862;
+const AREA_A_SLOTS: readonly TopSlot[] = [
+  { left: 0, top: 0, width: 225, height: 474 },
+  { left: 249, top: 0, width: 474, height: 198 },
+  { left: 249, top: 222, width: 225, height: 640 },
+  { left: 498, top: 222, width: 225, height: 340 },
+  { left: 0, top: 498, width: 225, height: 364 },
+  { left: 498, top: 586, width: 225, height: 276 },
+];
+const CARDS_BEFORE_LIST = AREA_A_SLOTS.length - 1;
 
 const COLUMN_COUNT = 3;
-const NAME_CARD_HEIGHT = 474;
 
 /** 列に詰めるときの高さの見積もり（px）。骨組みの仮の型の高さ */
 const estimateHeight = (item: FeedItem): number => (imageOf(item) === null ? 150 : 300);
@@ -49,7 +58,6 @@ const Page = async () => {
     listFeaturedFeedItems(),
     listFeedItems(1),
   ]);
-  const before = intoColumns(featured.slice(0, CARDS_BEFORE_LIST), [NAME_CARD_HEIGHT + 24, 0, 0]);
   const after = intoColumns(featured.slice(CARDS_BEFORE_LIST), Array(COLUMN_COUNT).fill(0));
   return (
     <div
@@ -73,7 +81,14 @@ const Page = async () => {
         </nav>
 
         <main className="mx-auto w-[725px] pt-[360px]">
-          <TopColumns columns={before} lead={<TopNameCard />} />
+          <TopSlots height={AREA_A_HEIGHT} slots={AREA_A_SLOTS}>
+            {[
+              <TopNameCard key="name" />,
+              ...featured
+                .slice(0, CARDS_BEFORE_LIST)
+                .map((item, index) => <TopCard key={index} item={item} />),
+            ]}
+          </TopSlots>
 
           {/* 直近のアクティビティ一覧。v15 の見た目は次の段階で入れる */}
           <section aria-label="直近のアクティビティ" className="mt-[96px] text-[13px] leading-[1.9]">
