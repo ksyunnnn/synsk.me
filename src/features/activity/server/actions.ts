@@ -228,8 +228,11 @@ export const reflectFeatured = async (formData: FormData): Promise<void> => {
     const change = parseFeaturedChange(name.slice('featured:'.length), value);
     if (change) changes.push(change);
   }
-  await (await createActivityDeps()).featured.apply(changes);
+  const written = await (await createActivityDeps()).featured.apply(changes);
   const back = new URLSearchParams(readString(formData, 'return'));
-  back.set('reflected', String(changes.length));
+  back.set('reflected', String(written));
+  // 反映のたびに変わる値。画面が今回の変更を消す合図にする。反映済みの値が変わらない反映
+  // （別のタブで先に同じ変更を反映したときなど）でも、変更を残さない
+  back.set('applied', String(Date.now()));
   redirect(`${routes.dash.activities.list}?${back}`);
 };

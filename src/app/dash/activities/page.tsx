@@ -55,6 +55,8 @@ const Page = async ({ searchParams }: Props) => {
     source: firstParam(raw.source),
     featured: firstParam(raw.featured),
     q: firstParam(raw.q),
+    // 最後の反映の印（`reflectFeatured`）。絞り込みで移っても残し、今回の変更を消さない
+    applied: firstParam(raw.applied),
   };
   const filter = parseFeedRowFilter(params);
   // オーナーでなければ、読む前に 403 になる
@@ -90,9 +92,9 @@ const Page = async ({ searchParams }: Props) => {
   const summary = [`feed ${rows.length} 件`, ...conditions].join('・');
 
   return (
-    // 反映済みの値が変わったら、今回の変更を消す
+    // 反映したら、今回の変更を消す
     <FeaturedSelection
-      key={all.map((row) => (row.isFeatured ? '1' : '0')).join('')}
+      key={params.applied ?? ''}
       featuredCount={featured.length}
       rows={all.map((row) => ({
         key: featuredKey(row.type, row.uid),

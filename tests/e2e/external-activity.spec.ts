@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import { tabTo, typeDate } from './support/dash';
+import { waitForHydration } from './support/note';
 
 /**
  * URL を指名した・手で入力した外部の activity の画面（specs/004-external-activity/spec.md の
@@ -124,7 +125,10 @@ test('切り替えただけでは保存せず、今回の変更を確かめて�
   await expect(page.getByRole('status')).toHaveText('保存しました');
 
   const featured = page.getByRole('complementary', { name: 'トップに表示している行' });
-  await page.getByRole('switch', { name: `${title}をトップに表示する` }).click();
+  const toggle = page.getByRole('switch', { name: `${title}をトップに表示する` });
+  // hydration の前に押すと、切り替えが届かない
+  await waitForHydration(toggle);
+  await toggle.click();
   await expect(featured).not.toContainText(title);
   await page.getByRole('button', { name: '確認する' }).click();
   await expect(page.getByRole('dialog')).toContainText(title);

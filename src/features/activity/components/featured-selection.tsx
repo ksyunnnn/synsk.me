@@ -79,7 +79,8 @@ export const FeaturedSwitch = ({
 }) => {
   const { pending, toggle } = useSelection();
   const checked = pending.get(rowKey) ?? saved;
-  const changed = pending.has(rowKey);
+  // 反映済みの値と同じになった行（別のタブで先に反映したときなど）には、印を出さない
+  const changed = checked !== saved;
   return (
     <span className="inline-flex items-center gap-2">
       <Switch.Root
@@ -134,18 +135,20 @@ export const FeaturedChangeBar = ({
   back: string;
 }) => {
   const { pending, clear, rows, featuredCount } = useSelection();
-  if (pending.size === 0) return null;
+  // 件数・ダイアログ・送る値を、同じ一覧から作る。一覧から消えた行と、反映済みの値と同じになった行
+  // （別のタブで先に反映したときなど）は、今回の変更に数えず、送らない
   const changed = [...pending].flatMap(([key, next]) => {
     const row = rows.get(key);
-    return row ? [{ row, next }] : [];
+    return row && row.saved !== next ? [{ row, next }] : [];
   });
+  if (changed.length === 0) return null;
   const added = changed.filter((change) => change.next).map((change) => change.row);
   const removed = changed.filter((change) => !change.next).map((change) => change.row);
   const after = featuredCount + added.length - removed.length;
   return (
     <div className="glass sticky bottom-4 z-10 mx-2 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[28px] py-1.5 pr-1.5 pl-5">
       <p aria-live="polite" className="text-small">
-        <span className="font-medium">変更 {pending.size} 件</span>
+        <span className="font-medium">変更 {changed.length} 件</span>
         <span className="ml-2 text-muted-foreground">
           足す {added.length}・外す {removed.length}
         </span>
@@ -169,15 +172,15 @@ export const FeaturedChangeBar = ({
                   ? `反映すると、トップに表示する行は ${after} 件のままです。`
                   : `反映すると、トップに表示する行は ${featuredCount} 件から ${after} 件になります。`}
               </Dialog.Description>
-              {/* 反映すると同じ一覧へ戻る。反映済みの値が変わると、画面が `FeaturedSelection` を作り直し、変更を消す */}
+              {/* 反映すると同じ一覧へ戻る。画面が反映の印で `FeaturedSelection` を作り直し、変更を消す */}
               <form action={action} className="flex justify-end gap-2">
                 <input type="hidden" name="return" value={back} />
-                {[...pending].map(([key, value]) => (
+                {changed.map(({ row, next }) => (
                   <input
-                    key={key}
+                    key={row.key}
                     type="hidden"
-                    name={`featured:${key}`}
-                    value={value ? '1' : '0'}
+                    name={`featured:${row.key}`}
+                    value={next ? '1' : '0'}
                   />
                 ))}
                 <Dialog.Close className={`${BUTTON} bg-foreground/6`}>戻る</Dialog.Close>

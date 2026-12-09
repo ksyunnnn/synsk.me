@@ -105,12 +105,6 @@ export const listFeedRows = async (): Promise<FeedRow[]> => {
   return (await createActivityDeps()).featured.list();
 };
 
-/** URL を指名した・手で入力した外部の activity のオーナーの一覧。オーナーでなければ 403 */
-export const listExternalActivities = async (): Promise<ExternalActivity[]> => {
-  await requireAuthor();
-  return (await createActivityDeps()).externalActivities.list();
-};
-
 /** オーナーが編集する外部の activity。オーナーでなければ 403。無い uid なら null */
 export const getExternalActivityForEdit = async (uid: string): Promise<ExternalActivity | null> => {
   await requireAuthor();

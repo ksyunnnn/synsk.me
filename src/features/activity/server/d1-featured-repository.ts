@@ -52,8 +52,13 @@ const TABLES: Record<FeaturedTargetType, string> = {
   external_activity: 'activity',
 };
 
+/**
+ * 訪問者に見せる feed に出る行だけを書く。下書きや消した行に印を付け、公開したときに選んでいない行が
+ * トップに出ることを防ぐ。life event の行は、ビューが常に 0 を出し、CHECK も 0 に固定する
+ */
 const updateSql = (type: FeaturedTargetType) =>
-  `UPDATE ${TABLES[type]} SET is_featured = ? WHERE uid = ?` +
+  `UPDATE ${TABLES[type]} SET is_featured = ? WHERE uid = ?
+    AND id IN (SELECT item_number FROM activity_feed WHERE item_type = ?)` +
   (type === 'external_activity' ? " AND source <> 'life_event'" : '');
 
 export const createD1FeaturedRepository = (db: D1Database) => ({
@@ -61,13 +66,16 @@ export const createD1FeaturedRepository = (db: D1Database) => ({
     const { results } = await db.prepare(LIST_SQL).all<Row>();
     return results.flatMap((row) => toFeedRow(row) ?? []);
   },
-  /** 変更をまとめて 1 回で書く。どれかが失敗すれば、どれも書かない（D1 の batch） */
-  apply: async (changes: FeaturedChange[]): Promise<void> => {
-    if (changes.length === 0) return;
-    await db.batch(
+  /**
+   * 変更をまとめて 1 回で書き、書いた行の数を返す。どれかが失敗すれば、どれも書かない（D1 の batch）
+   */
+  apply: async (changes: FeaturedChange[]): Promise<number> => {
+    if (changes.length === 0) return 0;
+    const results = await db.batch(
       changes.map((change) =>
-        db.prepare(updateSql(change.type)).bind(change.isFeatured ? 1 : 0, change.uid),
+        db.prepare(updateSql(change.type)).bind(change.isFeatured ? 1 : 0, change.uid, change.type),
       ),
     );
+    return results.reduce((sum, result) => sum + result.meta.changes, 0);
   },
 });
