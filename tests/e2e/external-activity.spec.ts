@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import { tabTo, typeDate } from './support/dash';
+import { waitForHydration } from './support/note';
 
 /**
  * URL を指名した・手で入力した外部の activity の画面（specs/004-external-activity/spec.md の
@@ -16,7 +17,7 @@ test('オーナーはキーボードだけで外部の activity を登録し・�
   await actAsAuthor(context);
   await page.goto('/dash/activities');
 
-  await tabTo(page, page.getByRole('link', { name: '外部の activity を登録する' }));
+  await tabTo(page, page.getByRole('link', { name: 'activity を登録' }));
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/dash\/activities\/new$/);
   const source = page.getByRole('combobox', { name: '取得元', exact: true });
@@ -50,7 +51,7 @@ test('オーナーはキーボードだけで外部の activity を登録し・�
   await page.keyboard.press('Enter');
   await tabTo(page, page.getByRole('button', { name: '削除する' }));
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('status')).toHaveText('外部の activity を削除しました');
+  await expect(page.getByRole('status')).toHaveText('activity を削除しました');
   await expect(page.getByRole('link', { name: 'E2E キーボードのペン（直した）' })).toHaveCount(0);
 });
 
@@ -94,7 +95,7 @@ test('登録していないサイトの記事を登録でき、同じ URL は拒
   await register();
   await expect(page.getByRole('status')).toHaveText('保存しました');
   await expect(
-    page.getByRole('listitem').filter({ hasText: 'E2E 登録していないサイトの記事' }),
+    page.getByRole('row').filter({ hasText: 'E2E 登録していないサイトの記事' }),
   ).toContainText('登録していないサイト');
 
   await register();
@@ -104,5 +105,39 @@ test('登録していないサイトの記事を登録でき、同じ URL は拒
   await page.getByRole('link', { name: 'E2E 登録していないサイトの記事', exact: true }).click();
   await page.getByRole('link', { name: 'この activity を削除する' }).click();
   await page.getByRole('button', { name: '削除する' }).click();
-  await expect(page.getByRole('status')).toHaveText('外部の activity を削除しました');
+  await expect(page.getByRole('status')).toHaveText('activity を削除しました');
+});
+
+test('切り替えただけでは保存せず、今回の変更を確かめて反映するとトップに表示している行に出る（#418）', async ({
+  page,
+  context,
+}) => {
+  await actAsAuthor(context);
+  const title = 'E2E トップに表示するペン';
+  await page.goto('/dash/activities/new');
+  await page.getByRole('combobox', { name: '取得元', exact: true }).selectOption('codepen');
+  await page
+    .getByRole('textbox', { name: 'URL', exact: true })
+    .fill('https://codepen.io/fake/pen/e2e-featured');
+  await page.getByRole('textbox', { name: '題', exact: true }).fill(title);
+  await page.getByRole('textbox', { name: '日付', exact: true }).fill('2017-04-01');
+  await page.getByRole('button', { name: '登録する' }).click();
+  await expect(page.getByRole('status')).toHaveText('保存しました');
+
+  const featured = page.getByRole('complementary', { name: 'トップに表示している行' });
+  const toggle = page.getByRole('switch', { name: `${title}をトップに表示する` });
+  // hydration の前に押すと、切り替えが届かない
+  await waitForHydration(toggle);
+  await toggle.click();
+  await expect(featured).not.toContainText(title);
+  await page.getByRole('button', { name: '確認する' }).click();
+  await expect(page.getByRole('dialog')).toContainText(title);
+  await page.getByRole('button', { name: '反映する' }).click();
+  await expect(page.getByRole('status')).toHaveText('1 件の変更を反映しました');
+  await expect(featured).toContainText(title);
+
+  await page.getByRole('link', { name: title, exact: true }).click();
+  await page.getByRole('link', { name: 'この activity を削除する' }).click();
+  await page.getByRole('button', { name: '削除する' }).click();
+  await expect(page.getByRole('status')).toHaveText('activity を削除しました');
 });

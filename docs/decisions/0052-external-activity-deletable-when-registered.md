@@ -1,11 +1,11 @@
 ---
 status: proposed
-date: 2026-11-09
+date: 2026-12-09
 decision-makers: synsk
 consulted: Claude Code
 ---
 
-# 外部の activity は取得元の状態に従い、手で付ける値を持たない。URL を登録した activity と手で入力した activity は synsk.me の側で削除できる
+# activity は取得元の状態に従い、手で付ける値はトップに表示するかだけを持つ。URL を登録した activity と手で入力した activity は synsk.me の側で削除できる
 
 ## Context and Problem Statement
 
@@ -20,6 +20,10 @@ consulted: Claude Code
 ADR-0045 の「外部のサービス側で非公開にする」は、URL を登録した activity と手で入力した activity について、FR-033 と食い違う。削除は行を消す操作で、手で付ける値ではないので、ADR-0045 のほかの行とは食い違わない。
 
 ADR-0045 のほかの決定は変わっていない。[docs/decisions/README.md](./README.md) は、承認した記録の決定内容を変えず、覆すときは新しい記録を書くと定める。1 行だけを覆すときも、元の記録をまるごと引き継ぐ新しい記録を書く（[#72 のコメント 6231369601](https://github.com/ksyunnnn/synsk.me/issues/72#issuecomment-6231369601)）。この記録は ADR-0045 を引き継ぎ、隠し方の 1 行を置き換える。
+
+[ADR-0057](./0057-owner-featured-works.md) は、オーナーが選んだ行を印（`is_featured`）で持つと決めた。印は実績・note・外部の activity の行に付く（`migrations/0031_add_is_featured.sql`）。印はオーナーが手で付ける値で、ADR-0045 の「手で付ける値を持たない」と FR-021 に食い違う。取得し直しは題・URL・公開日・画像だけを書き換えるため、印は取得し直しても残る。取得元で消えた行は、印ごと一覧から消える。
+
+管理画面は、取り込み方の違いを言葉で分けていた。手で登録した行だけを「外部の activity」と呼び、一覧を取る取得元の行と別の画面に置いていた。ADR-0045 の「外部の activity」は 3 通りの取り方をすべて含む。2026-12-09 にオーナーは、オーナーの操作では内部か外部かを分ける理由が無いとし、管理画面ですべての行を activity として扱うと決めた（[#418](https://github.com/ksyunnnn/synsk.me/issues/418)、[#422](https://github.com/ksyunnnn/synsk.me/pull/422)）。
 
 ADR-0045 が挙げた外部の activity の取り方は、次のとおり変わっていない。取得元で消えたものの扱いの 5 つの型も、ADR-0045 の Context のとおり変わっていない。
 
@@ -47,15 +51,23 @@ URL を登録した activity と手で入力した activity を一覧から消�
 * 外部のサービス側で非公開にする（ADR-0045 の形）
 * synsk.me の側で削除できる
 
+オーナーが手で付ける値
+
+* 持たない（ADR-0045 の形）
+* トップに表示するか（`is_featured`）だけを持つ
+
 ## Decision Outcome
 
 Chosen option: "取得元で消えたら一覧から消し、手で付ける値を持たない", because 外部のデータの公開範囲を、外部のサービス側で決められるため。外部で非公開にした記事は、取得元で消えたことになり、一覧から消える。
 
 Chosen option: "synsk.me の側で削除できる", because サーバーから取れない取得元では取得元で消えたことを確かめられず、ほかに一覧から消える経路が無いため。
 
+Chosen option: "トップに表示するか（`is_featured`）だけを持つ", because トップに見せる行を選ぶには、どの取り方の行にもオーナーが印を付けるほかに経路が無いため。印は見せる場所を選ぶだけで、行の中身・分類・公開範囲を変えない。
+
 - 外部の activity を取得して DB に持つ。取得に失敗したときは、DB に持つ前回の値で一覧を出す
 - 取得元で消えたと確かめた activity は、何も示さずに、すぐ一覧から消す。確かめられないあいだは残す。消えていない記事を誤って消すより、消えた記事がしばらく残る方を許す
-- 外部の activity に、オーナーが手で付ける値を持たない。コメント、表示の分類の上書き、非公開への切り替えを持たない。表示の分類は取得元ごとに決まる
+- 取得元から来る行を activity と呼ぶ。取り込み方（一覧を取る・URL を登録する・手で入力する）は取得元の属性で、言葉で分けない
+- activity に、オーナーが手で付ける値は、トップに表示するか（`is_featured`）だけを持つ。コメント、表示の分類の上書き、非公開への切り替えを持たない。表示の分類は取得元ごとに決まる
 - システムが一覧を取る activity を隠したいときは、オーナーが外部のサービス側で非公開にする
 - URL を登録した activity と手で入力した activity は、オーナーが synsk.me の側で削除できる
 
@@ -69,10 +81,12 @@ Chosen option: "synsk.me の側で削除できる", because サーバーから�
 * Bad, because 取得元で消えたかの判定が要る
 * Bad, because 同じ取得元の記事を 1 件だけ別の分類で見せることはできない
 * Bad, because 一覧から消す方法が、取り方によって外部のサービス側と synsk.me の側に分かれる
+* Good, because どの取り方の行も、同じ操作でトップに表示するかを選べる
+* Bad, because 取った値と手で付けた値を、同じ行に持つ。取得元で消えた行や、URL で見分ける取得元（Zenn・Speaker Deck）で URL が変わった行は、別の行として入り直し、印が消える
 
 ### Confirmation
 
-外部の activity に、コメント・表示の分類の上書き・公開範囲の列がないことは、`migrations/0004_create_activity.sql` の activity の CREATE TABLE で確かめられる。
+activity に、コメント・表示の分類の上書き・公開範囲の列がないことは、`migrations/0004_create_activity.sql` の activity の CREATE TABLE で確かめられる。手で付ける列が `is_featured` だけであることは、`migrations/0031_add_is_featured.sql` で確かめられる。取得し直しが印を書き換えないことは、取得し直しの更新（`applyRefresh`）が題・URL・公開日・画像だけを書くことで確かめられる。
 
 取得元で消えた activity を一覧から消すこと、取得に失敗したときに前回の値で一覧を出すこと、URL を登録した activity と手で入力した activity を削除できることは、判定手段を定めていない。どれも取得と登録の処理が持つ振る舞いで、その処理はこの記録の時点でリポジトリにない。
 
@@ -96,8 +110,14 @@ Chosen option: "synsk.me の側で削除できる", because サーバーから�
 
 **synsk.me の側で削除できる — 採用** — どの取り方の activity にも、一覧から消える経路がある。ただし外部のサービス側で消しても、synsk.me の側で削除するまで一覧に残る activity がある。
 
+### オーナーが手で付ける値
+
+**持たない（ADR-0045 の形）** — 取った値と手で付けた値を分けて持つ必要がない。ただしトップに見せる行を、オーナーが選べない。
+
+**トップに表示するか（`is_featured`）だけを持つ — 採用** — どの取り方の行も、同じ操作でトップに表示するかを選べる。ただし取得元で消えた行や URL が変わった行は、印が消える。
+
 ## More Information
 
-この記録は [ADR-0045](./0045-external-activity-follows-source.md) を置き換える。ADR-0045 の「外部の activity を隠したいときは、オーナーが外部のサービス側で非公開にする」を、システムが一覧を取る activity に限り、URL を登録した activity と手で入力した activity の削除を足す。ほかはこの記録が引き継ぐ。
+この記録は [ADR-0045](./0045-external-activity-follows-source.md) を置き換える。ADR-0045 の「外部の activity を隠したいときは、オーナーが外部のサービス側で非公開にする」を、システムが一覧を取る activity に限り、URL を登録した activity と手で入力した activity の削除を足す。「手で付ける値を持たない」の例外として、トップに表示するか（`is_featured`、ADR-0057）を足す。「外部の activity」を「activity」と呼ぶ。ほかはこの記録が引き継ぐ。
 
 - [ADR-0009: 外部データを永続化し、手で付けた情報を再取得後も保持する](./0009-external-data-sync.md)

@@ -16,7 +16,7 @@ import { routes } from '@/shared/routes';
 // 応答を返す（https://nextjs.org/docs/messages/blocking-prerender-dynamic）
 export const instant = false;
 
-export const metadata: Metadata = { title: '外部の activity を削除する | synsk.me' };
+export const metadata: Metadata = { title: 'activity を削除する | synsk.me' };
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -26,7 +26,7 @@ const Page = async ({ params }: Props) => {
   if (!activity) notFound();
 
   return (
-    <DashPage title="外部の activity を削除する">
+    <DashPage title="activity を削除する">
       <p>次の activity を削除します。戻せません。一覧にも出なくなります。</p>
       <p>
         {activity.title}・{OWNED_SOURCE_LABELS[activity.source]}・
