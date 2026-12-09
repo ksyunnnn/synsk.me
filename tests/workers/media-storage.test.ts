@@ -9,6 +9,7 @@ import {
 import { createD1MediaUsage } from '@/shared/server/media-usage';
 import { insertNote } from '../support/note-rows';
 import { createR2MediaStorage, respondWithMedia } from '@/shared/server/media-storage';
+import { insertMedia } from '../support/media-rows';
 
 /**
  * 画像の置き場と応答（src/shared/server/media-storage.ts、U5 の決定）。workerd の R2 で確かめる。
@@ -79,11 +80,8 @@ describe('置き場の総量（MEDIA_TOTAL_MAX_BYTES）', () => {
     const usage = createD1MediaUsage(env.DB);
     const before = await usage.totalBytes();
     const note = await insertNote(env.DB);
-    await env.DB.prepare(
-      'INSERT INTO media (note_id, storage_key, size) VALUES (?1, ?2, 100), (?1, ?3, 250)',
-    )
-      .bind(note.id, crypto.randomUUID(), crypto.randomUUID())
-      .run();
+    await insertMedia(env.DB, { noteId: note.id }, { size: 100 });
+    await insertMedia(env.DB, { noteId: note.id }, { size: 250 });
     expect(await usage.totalBytes()).toBe(before + 350);
   });
 });

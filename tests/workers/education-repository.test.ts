@@ -7,6 +7,7 @@ import {
 import { createD1EducationRepository } from '@/features/education/server/d1-education-repository';
 import type { CalendarDate } from '@/shared/domain/period';
 import { deleteCareerAndProjectRows } from '../support/career-and-project-rows';
+import { insertResume, insertResumeEducation } from '../support/resume-rows';
 
 /**
  * `EducationRepository` の D1 の実装（specs/001-career-and-project/spec.md の FR-036・FR-039）。
@@ -72,15 +73,12 @@ it('写した職務経歴書の行を残し、指す id を空にしてから消
     period: { startedOn: '2014-04-01' as CalendarDate, endedOn: '2018-03-31' as CalendarDate },
     remarks: null,
   });
-  const resume = await env.DB.prepare(
-    "INSERT INTO resume (slug, title) VALUES ('fake-resume', '作り物の職務経歴書') RETURNING id",
-  ).first<{ id: number }>();
-  await env.DB.prepare(
-    `INSERT INTO resume_education (resume_id, education_id, school, started_on)
-     VALUES (?, ?, '写した学校', '2014-04-01')`,
-  )
-    .bind(resume?.id, id)
-    .run();
+  const resume = await insertResume(env.DB);
+  await insertResumeEducation(env.DB, {
+    resumeId: resume.id,
+    educationId: id,
+    school: '写した学校',
+  });
 
   expect(await educations.delete(id)).toEqual({ ok: true });
   expect(await educations.findById(id)).toBeNull();

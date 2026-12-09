@@ -8,6 +8,7 @@ export type ActivityRowInput = {
   externalId?: string | null;
   url?: string | null;
   title?: string | null;
+  description?: string | null;
   publishedAt?: string | null;
   imageUrl?: string | null;
   happenedOn?: string | null;
@@ -18,14 +19,15 @@ export type ActivityRowInput = {
 export const insertActivity = async (db: D1Database, input: ActivityRowInput): Promise<number> => {
   const row = await db
     .prepare(
-      'INSERT INTO activity (source, external_id, url, title, published_at, image_url, happened_on, slug, created_at) ' +
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, coalesce(?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))) RETURNING id",
+      'INSERT INTO activity (source, external_id, url, title, description, published_at, image_url, happened_on, slug, created_at) ' +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, coalesce(?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))) RETURNING id",
     )
     .bind(
       input.source,
       input.externalId ?? null,
       input.url ?? null,
       input.title ?? null,
+      input.description ?? null,
       input.publishedAt ?? null,
       input.imageUrl ?? null,
       input.happenedOn ?? null,

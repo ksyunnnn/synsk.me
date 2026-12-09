@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeActionCall, encodeForm, readActionFields } from './support/form';
+import { insertActivity } from '../support/activity-rows';
+import { uidOf } from '../support/career-and-project-rows';
+import { insertMedia } from '../support/media-rows';
 
 /**
  * life event の個別のページと、life event の書き込みの操作（specs/004-external-activity/spec.md の
@@ -20,6 +23,7 @@ const INPUT = {
 
 let ctx: TestServer;
 let editUid: string;
+let seededId: number;
 
 const ABSENT_UID = '0'.repeat(32);
 const authorHeaders = async () => ({ 'cf-access-jwt-assertion': await ctx.signAuthorJwt() });
@@ -36,13 +40,12 @@ const readFormOf = async (path: string) => {
 beforeAll(async () => {
   ctx = await startTestServer({
     seed: async (db) => {
-      const row = await db
-        .prepare(
-          "INSERT INTO activity (source, slug, title, description, happened_on) VALUES ('life_event', ?, ?, ?, '2020-04-01') RETURNING uid",
-        )
-        .bind(SEEDED.slug, SEEDED.title, SEEDED.description)
-        .first<{ uid: string }>();
-      editUid = row!.uid;
+      seededId = await insertActivity(db, {
+        source: 'life_event',
+        ...SEEDED,
+        happenedOn: '2020-04-01',
+      });
+      editUid = await uidOf(db, 'activity', seededId);
     },
   });
 }, 60_000);
@@ -74,11 +77,12 @@ describe('/life-events/{slug}（SC-007）', () => {
   });
 
   it('外部の activity は個別のページを持たない（FR-034）', async () => {
-    await ctx.db
-      .prepare(
-        "INSERT INTO activity (source, url, title, published_at) VALUES ('zenn', 'https://zenn.dev/fake', '作り物の外部の記事', '2025-01-01T00:00:00.000Z')",
-      )
-      .run();
+    await insertActivity(ctx.db, {
+      source: 'zenn',
+      url: 'https://zenn.dev/fake',
+      title: '作り物の外部の記事',
+      publishedAt: '2025-01-01T00:00:00.000Z',
+    });
     const res = await ctx.server.fetch('/life-events/fake');
     expect(res.status).toBe(404);
   });
@@ -246,29 +250,14 @@ describe('/life-events/{slug}/media/{storage_key}', () => {
     for (const key of [CARD_KEY, OTHER_KEY]) {
       await MEDIA.put(key, PNG, { httpMetadata: { contentType: 'image/png' } });
     }
-    const other = await ctx.db
-      .prepare(
-        "INSERT INTO activity (source, slug, title, happened_on) VALUES ('life_event', 'fake-other', '作り物のほかの出来事', '2019-01-01') RETURNING id",
-      )
-      .first<{ id: number }>();
-    for (const [slug, key] of [
-      [SEEDED.slug, CARD_KEY],
-      ['fake-other', OTHER_KEY],
-    ] as const) {
-      await ctx.db.batch([
-        ctx.db
-          .prepare(
-            "INSERT INTO media (activity_id, storage_key) SELECT id, ? FROM activity WHERE source = 'life_event' AND slug = ?",
-          )
-          .bind(key, slug),
-        ctx.db
-          .prepare(
-            "UPDATE activity SET card_media_id = (SELECT id FROM media WHERE storage_key = ?) WHERE source = 'life_event' AND slug = ?",
-          )
-          .bind(key, slug),
-      ]);
-    }
-    expect(other).not.toBeNull();
+    const otherId = await insertActivity(ctx.db, {
+      source: 'life_event',
+      slug: 'fake-other',
+      title: '作り物のほかの出来事',
+      happenedOn: '2019-01-01',
+    });
+    await insertMedia(ctx.db, { activityId: seededId }, { storageKey: CARD_KEY, asCard: true });
+    await insertMedia(ctx.db, { activityId: otherId }, { storageKey: OTHER_KEY, asCard: true });
   });
 
   it('その life event の代表画像は 200 で、原本を返す', async () => {

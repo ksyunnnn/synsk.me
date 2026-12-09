@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeForm, readActionFields } from './support/form';
 import { insertOrganization, insertProject, uidOf } from '../support/career-and-project-rows';
+import { insertMedia } from '../support/media-rows';
 
 /**
  * 秘匿化した実績の実際の値を、訪問者への応答に含めない（specs/001-career-and-project/spec.md の
@@ -79,14 +80,11 @@ beforeAll(async () => {
         status: 'published',
       });
       // 代表画像も持たせる。秘匿化した実績では、画像を指す値も応答に含めない（FR-030）
-      const media = await db
-        .prepare('INSERT INTO media (project_id, storage_key) VALUES (?, ?) RETURNING id')
-        .bind(maskedId, HIDDEN.storageKey)
-        .first<{ id: number }>();
-      await db
-        .prepare('UPDATE project SET card_media_id = ? WHERE id = ?')
-        .bind(media?.id, maskedId)
-        .run();
+      await insertMedia(
+        db,
+        { projectId: maskedId },
+        { storageKey: HIDDEN.storageKey, asCard: true },
+      );
 
       const noMaskedNameOrg = await insertOrganization(db, {
         name: NO_MASKED_NAME.organizationName,
