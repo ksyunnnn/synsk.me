@@ -35,44 +35,11 @@ const registerSourceCareer = (page: Page, tag: string) =>
 /** `tag` を名前に含む写し元だけを選ぶ */
 const keepOf = (tag: string) => new RegExp(`E2E 限定公開の\\S+ ${tag}`);
 
-/** URL の識別子の最後の 1 文字を変える */
-const withWrongSlug = (path: string) => path.slice(0, -1) + (path.endsWith('a') ? 'b' : 'a');
-
 const UID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-test('URL は /resume/{uid} で、作成の画面と設定の画面に同じ URL を示し、公開中ならその URL で開ける（FR-012・FR-040）', async ({
+test('URL を出し直すと、知らせが出て、設定の画面に新しい uid の URL を示す。HTTP の 404 / 200 は結合が確かめる（FR-040）', async ({
   page,
   context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  await registerSourceCareer(page, 'URL の表示');
-  const { url, settingsUrl } = await createLimitedResume(page, {
-    title: 'E2E URL の表示の職務経歴書',
-    keep: keepOf('URL の表示'),
-  });
-  const path = new URL(url).pathname;
-  expect(path.split('/')).toHaveLength(3);
-  expect(path.split('/')[2]).toMatch(UID);
-
-  // 作成の画面から移ると、前の画面が隠れて DOM に残る。設定の画面を読み直してから調べる
-  await page.goto(settingsUrl);
-  await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
-  await setResumeVisible(page, true);
-  await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
-
-  const visitor = await openVisitor(browser);
-  expect(await visit(visitor, path)).toBe(200);
-  await expect(
-    visitor.getByRole('heading', { name: 'E2E 限定公開の組織 URL の表示' }),
-  ).toBeVisible();
-  await visitor.close();
-});
-
-test('URL を出し直すと識別子が新しい uid になり、古い URL は 404、新しい URL は 200 になる（FR-040）', async ({
-  page,
-  context,
-  browser,
 }) => {
   await actAsAuthor(context);
   await registerSourceCareer(page, '出し直し');
@@ -83,8 +50,6 @@ test('URL を出し直すと識別子が新しい uid になり、古い URL は
   await page.goto(settingsUrl);
   await setResumeVisible(page, true);
   const oldPath = new URL(url).pathname;
-  const visitor = await openVisitor(browser);
-  expect(await visit(visitor, oldPath)).toBe(200);
 
   await page.getByRole('button', { name: 'URL を出し直す' }).click();
   await expect(page.getByRole('status')).toHaveText('URL を出し直しました');
@@ -94,44 +59,6 @@ test('URL を出し直すと識別子が新しい uid になり、古い URL は
   expect(freshPath.split('/')[2]).toMatch(UID);
   // 状態は出し直しで変わらない
   await expect(page.getByText('公開中', { exact: true })).toBeVisible();
-
-  expect(await visit(visitor, oldPath)).toBe(404);
-  expect(await visitor.content()).not.toContain('E2E 限定公開の組織 出し直し');
-  expect(await visit(visitor, freshPath)).toBe(200);
-  await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の組織 出し直し' })).toBeVisible();
-  await visitor.close();
-});
-
-test('下書きの間と、存在しない識別子の URL では 404 で中身を出さず、訪問者に見せる状態の正しい URL でだけ読める', async ({
-  page,
-  context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  await registerSourceCareer(page, '状態');
-  const { url } = await createLimitedResume(page, {
-    title: 'E2E 状態の職務経歴書',
-    keep: keepOf('状態'),
-  });
-  await expect(page.getByText('限定公開用・期限なし')).toBeVisible();
-  const path = new URL(url).pathname;
-
-  const visitor = await openVisitor(browser);
-  const expectNoContent = async (target: string) => {
-    expect(await visit(visitor, target), target).toBe(404);
-    expect(await visitor.content(), target).not.toContain('E2E 限定公開の組織 状態');
-  };
-
-  await expectNoContent(path);
-
-  await setResumeVisible(page, true);
-  expect(await visit(visitor, path)).toBe(200);
-  await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の組織 状態' })).toBeVisible();
-  await expectNoContent(withWrongSlug(path));
-
-  await setResumeVisible(page, false);
-  await expectNoContent(path);
-  await visitor.close();
 });
 
 test('作成の画面で公開すると、URL を示したまま、その URL が 200 で開き、知らせが「公開中です」に変わる。非公開の間は URL に「公開すると開けます」と添える', async ({
