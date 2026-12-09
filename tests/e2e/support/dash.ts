@@ -1,4 +1,9 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
+import {
+  PROJECT_KINDS,
+  PROJECT_KIND_LABELS,
+  type ProjectKind,
+} from '../../../src/shared/domain/project-kind';
 import { waitForHydration } from './note';
 
 /**
@@ -30,14 +35,11 @@ export type CareerInput = SiteOptions & {
   url?: string;
 };
 
-/** 実績の種類の表示名。画面に見える文字で選ぶ */
-const PROJECT_KIND_NAMES = ['開発', '主催', '登壇', 'その他'] as const;
-
 export type ProjectInput = SiteOptions & {
   organizationName: string;
   organizationNameMasked?: string;
   /** 種類。渡した順に選ぶ。今ある種類は外してから選ぶ（issue #429） */
-  kinds?: (typeof PROJECT_KIND_NAMES)[number][];
+  kinds?: ProjectKind[];
   title: string;
   titleMasked?: string;
   startedOn?: string;
@@ -178,15 +180,18 @@ export const fillProject = async (page: Page, input: Partial<ProjectInput>) => {
   await fillIfGiven(page, '組織名', input.organizationName);
   await fillIfGiven(page, '秘匿化した組織名', input.organizationNameMasked);
   if (input.kinds) {
-    for (const kind of PROJECT_KIND_NAMES) {
-      const remove = page.getByRole('button', { name: `${kind}を外す`, exact: true });
+    for (const kind of PROJECT_KINDS) {
+      const remove = page.getByRole('button', {
+        name: `${PROJECT_KIND_LABELS[kind]}を外す`,
+        exact: true,
+      });
       if ((await remove.count()) > 0) {
         await waitForHydration(remove);
         await remove.click();
         await expect(remove).toHaveCount(0);
       }
     }
-    for (const kind of input.kinds) await chooseToken(page, '種類', kind);
+    for (const kind of input.kinds) await chooseToken(page, '種類', PROJECT_KIND_LABELS[kind]);
   }
   await fillIfGiven(page, '題', input.title);
   await fillIfGiven(page, '秘匿化した題', input.titleMasked);
