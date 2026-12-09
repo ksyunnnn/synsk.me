@@ -15,8 +15,9 @@ export default defineConfig({
   test: {
     include: ['tests/integration/**/*.test.ts'],
     environment: 'node',
-    // harness が workerd を起こす。ファイル間で port を奪い合わないようにする
-    fileParallelism: false,
+    // ファイルごとに harness が workerd と公開鍵のサーバを起こし、どちらも port を
+    // 奪い合わない。CI の runner は 4 vCPU
+    maxWorkers: 4,
     testTimeout: 30_000,
   },
 });

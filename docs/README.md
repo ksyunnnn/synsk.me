@@ -39,6 +39,7 @@
 | [CLAUDE.md](../CLAUDE.md) | プロジェクト固有の作業ルール | 恒常 | コードから導出できること |
 | [.claude/rules/writing.md](../.claude/rules/writing.md) | 全出力に適用する文章ルール | 恒常 | 特定の文書だけに効くもの |
 | [.claude/rules/docs-patterns.md](../.claude/rules/docs-patterns.md) | 文書の書式と例（テンプレートを持つものはテンプレートが持つ） | 恒常 | 役割と時制の定義 |
+| [.claude/rules/testing.md](../.claude/rules/testing.md) | テストの書き方（`tests/**` を読んだときだけロードされる） | 恒常 | どの段階で何を確かめるか（`decisions/` が持つ） |
 | [.claude/skills/](../.claude/skills/) | skill の起動手順と結果の扱い | 恒常 | 観点と判定基準（`scripts/` は除く） |
 
 `archive/` は書き換えない。規約から外れていても直さない。調べたことは決定の記録の Context が持つ。
