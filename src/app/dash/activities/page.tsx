@@ -36,7 +36,7 @@ export const metadata: Metadata = { title: 'activity | synsk.me' };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** 行の種類。外部の activity は取得元の名前で出す */
+/** 行の種類。取得元のある行は、取得元の名前で出す。取り込み方の違いは取得元で見せ、言葉で分けない */
 const kindOf = (row: FeedRow) =>
   row.source !== null ? sourceLabel(row.source) : FEATURED_TARGET_TYPE_LABELS[row.type];
 
@@ -106,7 +106,7 @@ const Page = async ({ searchParams }: Props) => {
           <CollectionToolbar
             title="activity"
             summary={summary}
-            action={{ href: routes.dash.activities.new, label: '外部の activity を登録' }}
+            action={{ href: routes.dash.activities.new, label: 'activity を登録' }}
           />
           <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
             {/* 検索は題で絞る。ほかの条件は残す */}
@@ -169,7 +169,7 @@ const Page = async ({ searchParams }: Props) => {
           )}
           {deleted === '1' && (
             <SavedNotice flags={['deleted']} className="px-5 pb-2">
-              外部の activity を削除しました
+              activity を削除しました
             </SavedNotice>
           )}
           {/* 狭い画面では、トップに表示している行を一覧の上に畳んで置く */}
