@@ -74,8 +74,10 @@ jobs:
       # playwright.config.ts の webServer が、`wrangler dev` の起動の前に、
       # ローカルの D1 へのマイグレーションの適用と `dist/server/.dev.vars` の
       # 書き出しを行い、テスト用の公開鍵のサーバを起動する。手元と同じ手順を踏む
+      # レベル 3 の札（@level3）を持つテストは、e2e-level3.yml が main へのマージ後に回す
+      # （ADR-0058）
       - name: E2E
-        run: npm run test:e2e:only
+        run: npm run test:e2e:only -- --grep-invert @level3
 
       - if: failure()
         uses: actions/upload-artifact@v6
