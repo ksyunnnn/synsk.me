@@ -49,14 +49,13 @@ test('実績を登録・編集・削除でき、削除した実績の訪問者�
   await expect(siteSwitch(page, '秘匿化する')).toBeChecked();
   await expect(siteSwitch(page, 'サイトに載せる')).not.toBeChecked();
 
-  await fillProject(page, { title: 'E2E 実績の直した題 削除', kind: '登壇', onSite: true });
+  await fillProject(page, { title: 'E2E 実績の直した題 削除', kinds: ['登壇'], onSite: true });
   await saveEdit(page);
   await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
     'E2E 実績の直した題 削除',
   );
-  await expect(
-    page.getByRole('group', { name: '種類' }).getByRole('radio', { name: '登壇' }),
-  ).toBeChecked();
+  await expect(page.getByRole('button', { name: '登壇を外す', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '開発を外す', exact: true })).toHaveCount(0);
 
   const visitor = await openVisitor(browser);
   expect(await visit(visitor, path)).toBe(200);
@@ -78,7 +77,7 @@ test('サイトに載せる、秘匿化しない実績は、訪問者のペー�
   await registerSkill(page, 'E2E-Skill-実名');
   const { path } = await registerProject(page, {
     organizationName: 'E2E 実績の組織 実名',
-    kind: '開発',
+    kinds: ['開発'],
     title: 'E2E 実績の題 実名',
     titleMasked: 'E2E 実績の秘匿化した題 実名',
     startedOn: '2022-04-01',
@@ -371,7 +370,7 @@ test('一覧を組織で絞り込み、種類と組み合わせられる（issue
   await registerProject(page, {
     ...organization,
     title: 'E2E 実績の題 絞り込み 登壇',
-    kind: '登壇',
+    kinds: ['登壇'],
   });
 
   await page.goto('/dash/projects');

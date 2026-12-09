@@ -177,12 +177,12 @@ const registerProjectPair = async (page: Page, label: string) => {
     return { uid: uidOf(editUrl), heading: title, url: editUrl };
   };
   const a = await register('A', skillA, {
-    kind: '開発',
+    kinds: ['開発'],
     startedOn: '2021-04-01',
     endedOn: '2022-03-31',
   });
   const b = await register('B', skillB, {
-    kind: '登壇',
+    kinds: ['登壇'],
     startedOn: '2023-04-01',
     endedOn: '2024-03-31',
   });

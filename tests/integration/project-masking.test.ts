@@ -373,7 +373,8 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
     expect(page.status).toBe(200);
     const row = await ctx.db
       .prepare(
-        `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked
+        `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked,
+           (SELECT group_concat(kind) FROM (SELECT kind FROM project_kind WHERE project_id = p.id ORDER BY position)) AS kinds
          FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.id = ?`,
       )
       .bind(id)
@@ -383,7 +384,7 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
       openedUpdatedAt: row?.updated_at ?? '',
       organizationName: row?.organization_name ?? '',
       organizationNameMasked: row?.organization_name_masked ?? '',
-      kind: row?.kind ?? '',
+      kinds: row?.kinds ?? '',
       title: row?.title ?? '',
       titleMasked: row?.title_masked ?? '',
       startedOn: row?.started_on ?? '',

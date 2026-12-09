@@ -182,7 +182,7 @@ describe('秘匿化', () => {
     });
     await insertProject(env.DB, {
       organizationId,
-      kind: 'talk',
+      kinds: ['talk'],
       slug: '0123456789abcdef0123456789abcdef',
       title: REAL.title,
       titleMasked: '業務システムの開発',

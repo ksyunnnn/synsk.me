@@ -94,7 +94,8 @@ export const insertCareer = (
 
 export type ProjectRowInput = {
   organizationId: number;
-  kind?: 'develop' | 'host' | 'talk' | 'other';
+  /** 行為。入れた順に position を 0 から振る。省くと開発だけ（issue #429） */
+  kinds?: ('develop' | 'host' | 'talk' | 'other')[];
   slug?: string;
   title?: string;
   titleMasked?: string;
@@ -109,11 +110,11 @@ export type ProjectRowInput = {
   status?: 'draft' | 'published';
 };
 
-export const insertProject = (
+export const insertProject = async (
   db: D1Database,
   {
     organizationId,
-    kind = 'develop',
+    kinds = ['develop'],
     slug = crypto.randomUUID(),
     title = '作り物の受託開発',
     titleMasked = '業務システムの開発',
@@ -125,10 +126,9 @@ export const insertProject = (
     isMasked,
     status,
   }: ProjectRowInput,
-) =>
-  insertReturningId(db, 'project', {
+) => {
+  const id = await insertReturningId(db, 'project', {
     organization_id: organizationId,
-    kind,
     slug,
     title,
     title_masked: titleMasked,
@@ -140,6 +140,14 @@ export const insertProject = (
     ...(isMasked === undefined ? {} : { is_masked: isMasked ? 1 : 0 }),
     ...(status === undefined ? {} : { status }),
   });
+  for (const [position, kind] of kinds.entries()) {
+    await db
+      .prepare('INSERT INTO project_kind (project_id, kind, position) VALUES (?, ?, ?)')
+      .bind(id, kind, position)
+      .run();
+  }
+  return id;
+};
 
 export type EducationRowInput = {
   school?: string;
@@ -205,6 +213,7 @@ export const deleteCareerAndProjectRows = async (db: D1Database) => {
       'UPDATE resume_project SET project_id = NULL',
       'UPDATE resume_education SET education_id = NULL',
       'DELETE FROM project_skill',
+      'DELETE FROM project_kind',
       'UPDATE project SET card_media_id = NULL',
       'DELETE FROM media WHERE project_id IS NOT NULL OR career_id IS NOT NULL',
       'DELETE FROM project',
