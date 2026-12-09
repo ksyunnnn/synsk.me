@@ -88,7 +88,7 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
     'masked-name-required':
       '秘匿化するには、組織の秘匿化した組織名が要ります。秘匿化した組織名を入力してください',
   },
-  kind: { invalid: '種類を選んでください' },
+  kinds: { missing: '種類を選んでください', invalid: '種類を選んでください' },
   title: { missing: '題を入力してください' },
   titleMasked: { missing: '秘匿化した題を入力してください' },
   isMasked: {},
@@ -117,7 +117,7 @@ const RESULT_MESSAGES = {
 const LABELS = {
   organizationName: '組織名',
   organizationNameMasked: '秘匿化した組織名',
-  kind: '種類',
+  kinds: '種類',
   title: '題',
   titleMasked: '秘匿化した題',
   isMasked: '秘匿化する',
@@ -178,7 +178,8 @@ export const ProjectForm = ({
       )}
 
       <FormGroup title="何を">
-        <KindField value={values.kind} error={errorOf('kind')} />
+        {/* 行為を複数選ぶ入力は、画面を考えるときに作る。それまでは 1 つを選んで `kinds` で送る */}
+        <KindField name="kinds" value={values.kinds.split(',')[0] ?? ''} error={errorOf('kinds')} />
         <InputField
           name="title"
           label="題"

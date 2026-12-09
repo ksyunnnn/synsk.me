@@ -170,7 +170,7 @@ const Page = async ({ searchParams }: Props) => {
             key: project.uid,
             href: link({ selected: project.uid }),
             title: project.title,
-            meta: `${project.organizationName}・${PROJECT_KIND_LABELS[project.kind]}`,
+            meta: `${project.organizationName}・${project.kinds.map((kind) => PROJECT_KIND_LABELS[kind]).join('、')}`,
             period: project.period,
             periodText: formatPeriodWithOngoing(project.period),
             draftKey: `project:${project.uid}`,
@@ -187,7 +187,8 @@ const Page = async ({ searchParams }: Props) => {
           emphasized={skill === null ? undefined : (project) => hasSkill(project) === true}
           subtitle={(project) => (
             <>
-              {project.organizationName}・{PROJECT_KIND_LABELS[project.kind]}
+              {project.organizationName}・
+              {project.kinds.map((kind) => PROJECT_KIND_LABELS[kind]).join('、')}
               <span className="md:hidden">・{formatPeriodWithOngoing(project.period)}</span>
             </>
           )}

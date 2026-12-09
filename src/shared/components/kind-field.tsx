@@ -5,7 +5,16 @@ import { PROJECT_KINDS, PROJECT_KIND_LABELS } from '@/shared/domain/project-kind
  * 操作はネイティブの radio が持つ。使い手は実績と写した実績の入力（元と写しで形をそろえる、
  * #366 の明文化）
  */
-export const KindField = ({ value, error }: { value: string; error?: string }) => (
+export const KindField = ({
+  value,
+  error,
+  name = 'kind',
+}: {
+  value: string;
+  error?: string;
+  /** 送る値の名前。実績は行為を複数持てる形の `kinds` で送る（issue #429） */
+  name?: string;
+}) => (
   <fieldset className="flex flex-col gap-1">
     <legend className="text-small font-medium">種類</legend>
     <div className="grid grid-cols-4 rounded-xl bg-muted p-0.5 text-small">
@@ -13,7 +22,7 @@ export const KindField = ({ value, error }: { value: string; error?: string }) =
         <label key={kind} className="relative">
           <input
             type="radio"
-            name="kind"
+            name={name}
             value={kind}
             defaultChecked={value === kind}
             className="peer sr-only"
