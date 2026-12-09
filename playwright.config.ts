@@ -24,8 +24,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // 既定は論理コアの半分。CI の runner は 4 vCPU なので、コアの数まで使う
-  workers: process.env.CI ? 4 : undefined,
+  // 既定は論理コアの半分。CI の runner は 4 vCPU なので明示する。4 にすると E2E は
+  // 約 1 割しか縮まず、1 件が再試行でだけ通った（#425）
+  workers: process.env.CI ? 2 : undefined,
   // CI では失敗時に html reporter の成果物を回収する。github は注釈だけを出す
   reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
   // 既定は 5 分で緩い。ADR-0019 の予算に合わせて下げる
