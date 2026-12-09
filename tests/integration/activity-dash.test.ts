@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeActionCall, encodeForm, readActionFields } from './support/form';
-import { insertActivity } from '../support/activity-rows';
-import { uidOf } from '../support/career-and-project-rows';
+import { insertActivityWithUid } from '../support/activity-rows';
 
 /**
  * URL を指名した・手で入力した外部の activity の管理画面と書き込みの操作
@@ -45,11 +44,14 @@ beforeAll(async () => {
   ctx = await startTestServer({
     seed: async (db) => {
       const insert = async (source: string, url: string, title: string) =>
-        uidOf(
-          db,
-          'activity',
-          await insertActivity(db, { source, url, title, publishedAt: '2020-04-01T00:00:00.000Z' }),
-        );
+        (
+          await insertActivityWithUid(db, {
+            source,
+            url,
+            title,
+            publishedAt: '2020-04-01T00:00:00.000Z',
+          })
+        ).uid;
       editUid = await insert('codepen', SEEDED.url, SEEDED.title);
       listedUid = await insert('zenn', LISTED.url, LISTED.title);
     },

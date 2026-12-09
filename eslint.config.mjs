@@ -237,7 +237,7 @@ const config = [
     // スキーマの列が変わっても直すのは部品だけになる。マイグレーションのテストは、
     // 古い版のスキーマに対して SQL を書くので外す
     name: 'synsk/test-rows-via-support',
-    files: ['tests/**/*.ts'],
+    files: ['tests/**/*.{ts,tsx,mts}'],
     ignores: ['tests/**/support/**', 'tests/migrations/**', 'tests/workers/migrations.test.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -249,6 +249,18 @@ const config = [
         {
           selector:
             'TemplateElement[value.raw=/\\bINSERT\\b[\\s\\S]*\\bINTO\\b|\\bREPLACE\\s+INTO\\b/i]',
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+        {
+          // 'INSERT ...' + 'INTO ...' のように分けて書いた SQL
+          selector:
+            "BinaryExpression[operator='+'] > Literal.left[value=/^\\s*(INSERT|REPLACE)\\b/i]",
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
+        },
+        {
+          // `INSERT ${'INTO'} x` のように、テンプレートの式で分けて書いた SQL
+          selector:
+            'TemplateLiteral > TemplateElement:first-child[value.raw=/^\\s*(INSERT|REPLACE)\\b/i]',
           message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
         },
       ],

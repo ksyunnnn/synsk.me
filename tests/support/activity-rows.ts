@@ -39,6 +39,20 @@ export const insertActivity = async (db: D1Database, input: ActivityRowInput): P
   return row.id;
 };
 
+/** insertActivity と同じく行を入れ、DB が入れた uid も返す */
+export const insertActivityWithUid = async (
+  db: D1Database,
+  input: ActivityRowInput,
+): Promise<{ id: number; uid: string }> => {
+  const id = await insertActivity(db, input);
+  const row = await db
+    .prepare('SELECT uid FROM activity WHERE id = ?')
+    .bind(id)
+    .first<{ uid: string }>();
+  if (!row) throw new Error('入れた activity を読めなかった');
+  return { id, uid: row.uid };
+};
+
 /** 作り物の life event。取得の書き込みが書き換えないことを確かめるために入れる */
 export const insertLifeEvent = (db: D1Database, slug = 'fake-life-event') =>
   insertActivity(db, {

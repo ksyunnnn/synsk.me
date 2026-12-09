@@ -1,9 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeActionCall, encodeForm, readActionFields } from './support/form';
-import { insertActivity } from '../support/activity-rows';
-import { uidOf } from '../support/career-and-project-rows';
-import { insertMedia } from '../support/media-rows';
+import { insertActivity, insertActivityWithUid } from '../support/activity-rows';
+import { insertMedia, putMediaObject } from '../support/media-rows';
 
 /**
  * life event の個別のページと、life event の書き込みの操作（specs/004-external-activity/spec.md の
@@ -40,12 +39,11 @@ const readFormOf = async (path: string) => {
 beforeAll(async () => {
   ctx = await startTestServer({
     seed: async (db) => {
-      seededId = await insertActivity(db, {
+      ({ id: seededId, uid: editUid } = await insertActivityWithUid(db, {
         source: 'life_event',
         ...SEEDED,
         happenedOn: '2020-04-01',
-      });
-      editUid = await uidOf(db, 'activity', seededId);
+      }));
     },
   });
 }, 60_000);
@@ -248,7 +246,7 @@ describe('/life-events/{slug}/media/{storage_key}', () => {
   beforeAll(async () => {
     const { MEDIA } = await ctx.server.getWorker<Pick<Cloudflare.Env, 'MEDIA'>>().getEnv();
     for (const key of [CARD_KEY, OTHER_KEY]) {
-      await MEDIA.put(key, PNG, { httpMetadata: { contentType: 'image/png' } });
+      await putMediaObject(MEDIA, key, PNG);
     }
     const otherId = await insertActivity(ctx.db, {
       source: 'life_event',

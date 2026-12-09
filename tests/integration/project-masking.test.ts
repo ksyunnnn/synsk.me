@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeForm, readActionFields } from './support/form';
 import { insertOrganization, insertProject, uidOf } from '../support/career-and-project-rows';
-import { insertMedia } from '../support/media-rows';
+import { insertMedia, putMediaObject } from '../support/media-rows';
 
 /**
  * 秘匿化した実績の実際の値を、訪問者への応答に含めない（specs/001-career-and-project/spec.md の
@@ -201,7 +201,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
   const upload = async (projectId: number, { asCard = false } = {}) => {
     const { MEDIA } = await ctx.server.getWorker<Pick<Cloudflare.Env, 'MEDIA'>>().getEnv();
     const storageKey = crypto.randomUUID();
-    await MEDIA.put(storageKey, PNG, { httpMetadata: { contentType: 'image/png' } });
+    await putMediaObject(MEDIA, storageKey, PNG);
     await insertMedia(ctx.db, { projectId }, { storageKey, size: PNG.byteLength, asCard });
     return storageKey;
   };

@@ -35,7 +35,16 @@ export const insertMedia = async (
       column === 'note_id'
         ? "UPDATE note SET card_image = 'media', card_media_id = ? WHERE id = ?"
         : `UPDATE ${column === 'project_id' ? 'project' : 'activity'} SET card_media_id = ? WHERE id = ?`;
-    await db.prepare(sql).bind(row.id, ownerId).run();
+    const { meta } = await db.prepare(sql).bind(row.id, ownerId).run();
+    if (meta.changes === 0) throw new Error(`${column} が ${ownerId} の行を代表画像にできなかった`);
   }
   return { id: row.id, storageKey };
 };
+
+/** 置き場に作り物の画像を置く。行は insertMedia で入れる */
+export const putMediaObject = (
+  bucket: R2Bucket,
+  storageKey: string,
+  bytes: ArrayBuffer | Uint8Array,
+  contentType = 'image/png',
+) => bucket.put(storageKey, bytes, { httpMetadata: { contentType } });
