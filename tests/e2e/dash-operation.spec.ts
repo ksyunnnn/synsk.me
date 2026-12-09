@@ -79,8 +79,16 @@ test.describe('フォームの区切り', () => {
     expect(formId, '保存のボタンがフォームを指していない').toBeTruthy();
     const content = detail.locator(`form[id="${formId}"]`);
     await expect(content).toHaveCount(1);
-    await expect(content.getByRole('button', { name: '画像を足す' })).toHaveCount(0);
-    await expect(content.getByRole('button', { name: '代表画像を選び直す' })).toHaveCount(0);
+    // 実績の画像の区画は、本文の入力の下に置くため内容のフォームの中にある。区画は `<form>` と
+    // name のある入力を持たず、内容の保存に画像の操作が混ざらない
+    // （src/features/project/components/project-media-section.tsx）
+    await expect(content.getByRole('heading', { name: 'この実績の画像' })).toBeVisible();
+    await expect(content.locator('form')).toHaveCount(0);
+    await expect(
+      content.locator(
+        '[name="mediaFile"], [name="asCardImage"], [name="cardImage"], [name="mediaStorageKey"]',
+      ),
+    ).toHaveCount(0);
 
     const noteUrl = await createNote(page, {
       slug: uniqueNoteSlug('form-sections'),

@@ -248,10 +248,10 @@ export const ProjectForm = ({
           />
         )}
         {mediaSection && (
-          <section aria-labelledby="project-media-heading" className="flex flex-col gap-4">
-            <h3 id="project-media-heading" className="text-small font-medium text-muted-foreground">
+          <section aria-labelledby="project-media-heading" className="flex flex-col gap-3">
+            <h4 id="project-media-heading" className="text-small font-medium">
               画像
-            </h3>
+            </h4>
             {mediaSection}
           </section>
         )}

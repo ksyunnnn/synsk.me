@@ -114,7 +114,7 @@ const CardImageSlot = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <h4 className="text-small font-medium">代表画像</h4>
+      <h5 className="text-caption font-medium text-muted-foreground">代表画像</h5>
       {cardMediaKey ? (
         // eslint-disable-next-line @next/next/no-img-element -- オーナーにだけ返す経路で、最適化の経路を通さない
         <img
@@ -219,7 +219,7 @@ const MediaGrid = ({
   addMedia,
 }: Props) => (
   <div className="flex flex-col gap-3">
-    <h4 className="text-small font-medium">この実績の画像</h4>
+    <h5 className="text-caption font-medium text-muted-foreground">この実績の画像</h5>
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {mediaStorageKeys.map((key, index) => (
         <MediaItem
