@@ -539,6 +539,11 @@ const AddMediaTile = ({
                 type="checkbox"
                 checked={asCard}
                 onChange={(event) => setAsCard(event.currentTarget.checked)}
+                // 区画は編集フォームの中にある。チェックボックスの Enter は、ブラウザがフォームの送信に
+                // 当てる（implicit submission）ため止め、編集の保存に送らない
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.preventDefault();
+                }}
                 className={cn('size-4 accent-tint', FOCUS)}
               />
               代表画像にする
