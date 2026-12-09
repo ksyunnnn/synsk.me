@@ -31,7 +31,7 @@ describe('Zenn', () => {
     ]);
   });
 
-  it('RSS は 20 件で打ち切るので、すべて取ったことにしない（FR-018）', async () => {
+  it('?all=1 は公式の文書に無く 20 件になりうるので、すべて取ったことにしない（FR-018）', async () => {
     const { fetcher } = createFakeFetcher({ [FEED]: xmlResponse(rss) });
 
     expect(asListing(await fetchListing(fetcher, LIMITS)).isComplete).toBe(false);
