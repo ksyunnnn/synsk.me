@@ -30,7 +30,8 @@ export type Project = {
   uid: Uid;
   slug: string;
   organization: Pick<Organization, 'id' | 'name' | 'nameMasked'>;
-  kind: ProjectKind;
+  /** オーナーがその実績でした行為。1 つ以上で、入力した順（issue #429） */
+  kinds: ProjectKind[];
   title: string;
   titleMasked: string;
   isMasked: boolean;
@@ -57,7 +58,7 @@ export type ProjectSummary = Pick<
   | 'id'
   | 'uid'
   | 'slug'
-  | 'kind'
+  | 'kinds'
   | 'title'
   | 'isMasked'
   | 'status'
@@ -119,7 +120,8 @@ export const toProjectCardPreview = (
 export type ProjectContent = {
   organizationName: string;
   organizationNameMasked: string | null;
-  kind: ProjectKind;
+  /** 1 つ以上で、重ならない。入力した順（issue #429） */
+  kinds: ProjectKind[];
   title: string;
   titleMasked: string;
   isMasked: boolean;
@@ -136,7 +138,8 @@ export type ProjectContent = {
 export const PROJECT_FIELDS = [
   'organizationName',
   'organizationNameMasked',
-  'kind',
+  /** 行為をカンマで区切った値。入力した順 */
+  'kinds',
   'title',
   'titleMasked',
   'isMasked',
@@ -209,7 +212,11 @@ export const parseProjectContent = (
 
   const organizationName = parseOrganizationName(values.organizationName);
   if (organizationName === null) errors.organizationName = 'missing';
-  if (!isProjectKind(values.kind)) errors.kind = 'invalid';
+  const kinds = values.kinds.split(',').filter((kind) => kind !== '');
+  if (kinds.length === 0) errors.kinds = 'missing';
+  else if (!kinds.every(isProjectKind) || new Set(kinds).size !== kinds.length) {
+    errors.kinds = 'invalid';
+  }
   if (values.title.trim() === '') errors.title = 'missing';
   if (values.titleMasked.trim() === '') errors.titleMasked = 'missing';
 
@@ -236,7 +243,7 @@ export const parseProjectContent = (
     content: {
       organizationName,
       organizationNameMasked: emptyToNull(values.organizationNameMasked)?.trim() ?? null,
-      kind: values.kind as ProjectKind,
+      kinds: kinds as ProjectKind[],
       title: values.title.trim(),
       titleMasked: values.titleMasked.trim(),
       isMasked: values.isMasked !== IS_MASKED_VALUES.unmasked,
@@ -279,7 +286,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
     ? {
         organizationName: project.organization.name,
         organizationNameMasked: project.organization.nameMasked ?? '',
-        kind: project.kind,
+        kinds: project.kinds.join(','),
         title: project.title,
         titleMasked: project.titleMasked,
         isMasked: project.isMasked ? IS_MASKED_VALUES.masked : IS_MASKED_VALUES.unmasked,
@@ -295,7 +302,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
     : {
         organizationName: '',
         organizationNameMasked: '',
-        kind: PROJECT_KINDS[0],
+        kinds: PROJECT_KINDS[0],
         title: '',
         titleMasked: '',
         isMasked: IS_MASKED_VALUES.masked,
