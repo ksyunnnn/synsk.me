@@ -55,8 +55,6 @@ const Page = async ({ searchParams }: Props) => {
     source: firstParam(raw.source),
     featured: firstParam(raw.featured),
     q: firstParam(raw.q),
-    // 最後の反映の印（`reflectFeatured`）。絞り込みで移っても残し、今回の変更を消さない
-    applied: firstParam(raw.applied),
   };
   const filter = parseFeedRowFilter(params);
   // オーナーでなければ、読む前に 403 になる
@@ -72,10 +70,6 @@ const Page = async ({ searchParams }: Props) => {
   const sources = [...new Set(all.map(sourceKeyOf))];
   const base = routes.dash.activities.list;
   const link = (changes: Record<string, string | null>) => withParam(base, params, changes);
-  const back = new URLSearchParams(
-    Object.entries(params).flatMap(([key, value]) => (value ? [[key, value]] : [])),
-  ).toString();
-  const reflected = firstParam(raw.reflected);
   const saved = firstParam(raw.saved);
   const deleted = firstParam(raw.deleted);
 
@@ -92,9 +86,7 @@ const Page = async ({ searchParams }: Props) => {
   const summary = [`feed ${rows.length} 件`, ...conditions].join('・');
 
   return (
-    // 反映したら、今回の変更を消す
     <FeaturedSelection
-      key={params.applied ?? ''}
       featuredCount={featured.length}
       rows={all.map((row) => ({
         key: featuredKey(row.type, row.uid),
@@ -159,11 +151,6 @@ const Page = async ({ searchParams }: Props) => {
               ]}
             />
           </div>
-          {reflected !== undefined && (
-            <SavedNotice flags={['reflected']} className="px-5 pb-2">
-              {reflected} 件の変更を反映しました
-            </SavedNotice>
-          )}
           {saved === '1' && (
             <SavedNotice flags={['saved']} className="px-5 pb-2">
               保存しました
@@ -222,7 +209,7 @@ const Page = async ({ searchParams }: Props) => {
               ]}
             />
           )}
-          <FeaturedChangeBar action={reflectFeatured} back={back} />
+          <FeaturedChangeBar action={reflectFeatured} />
         </div>
         <aside
           aria-labelledby="featured-heading"

@@ -216,10 +216,11 @@ export const removeLifeEventImage = async (
 };
 
 /**
- * 今回の変更をまとめて反映し、同じ一覧へ戻る（#418 の要件 R4）。フォームは `featured:<種類>:<uid>` の
- * 名前で、トップに表示するなら 1、しないなら 0 を送る。`return` は送った時点の一覧の検索の値
+ * 今回の変更をまとめて反映し、書いた行の数を返す（#418 の要件 R4）。フォームは
+ * `featured:<種類>:<uid>` の名前で、トップに表示するなら 1、しないなら 0 を送る。画面を移らず、
+ * 画面がデータだけを読み直す。移ると、作業していた位置から画面の上へ戻るため
  */
-export const reflectFeatured = async (formData: FormData): Promise<void> => {
+export const reflectFeatured = async (formData: FormData): Promise<{ written: number }> => {
   // オーナーでなければ、何も書かずに 403 の画面へ移す
   if (!(await getCurrentAuthor())) redirect(routes.dash.forbidden);
   const changes: FeaturedChange[] = [];
@@ -228,11 +229,5 @@ export const reflectFeatured = async (formData: FormData): Promise<void> => {
     const change = parseFeaturedChange(name.slice('featured:'.length), value);
     if (change) changes.push(change);
   }
-  const written = await (await createActivityDeps()).featured.apply(changes);
-  const back = new URLSearchParams(readString(formData, 'return'));
-  back.set('reflected', String(written));
-  // 反映のたびに変わる値。画面が今回の変更を消す合図にする。反映済みの値が変わらない反映
-  // （別のタブで先に同じ変更を反映したときなど）でも、変更を残さない
-  back.set('applied', String(Date.now()));
-  redirect(`${routes.dash.activities.list}?${back}`);
+  return { written: await (await createActivityDeps()).featured.apply(changes) };
 };

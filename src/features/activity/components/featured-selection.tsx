@@ -2,7 +2,16 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 import { Switch } from '@base-ui/react/switch';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  createContext,
+  useActionState,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import { SavedNotice } from '@/shared/components/saved-notice';
 import { SubmitButton } from '@/shared/components/submit-button';
 
 /**
@@ -124,24 +133,51 @@ const ChangeList = ({ label, rows }: { label: string; rows: FeaturedRowSummary[]
   );
 
 /**
- * 今回の変更のバー（R3）と、確認のダイアログ（R4、HIG Modality）。変更が無いときは出さない。
- * バーは操作の層なのでガラスにする。`back` は送った時点の一覧の検索の値で、反映した後に同じ一覧へ戻る
+ * 今回の変更のバー（R3）と、確認のダイアログ（R4、HIG Modality）。バーは操作の層なのでガラスにする。
+ * 反映しても画面を移らず、データだけを読み直す（`router.refresh`）。作業していた位置を保ち、結果の
+ * 知らせはバーと同じ場所に出す。目線は押した「反映する」のあたりにあるため
  */
 export const FeaturedChangeBar = ({
   action,
-  back,
 }: {
-  action: (formData: FormData) => Promise<void>;
-  back: string;
+  action: (formData: FormData) => Promise<{ written: number }>;
 }) => {
   const { pending, clear, rows, featuredCount } = useSelection();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  // 反映の知らせを出しているか。画面を離れたら消し、戻ったときに前の知らせを出さない。管理画面は
+  // 離れた画面の状態を保ち（React の Activity）、隠すときに effect の後始末を呼ぶ
+  const [noticeShown, setNoticeShown] = useState(false);
+  useEffect(() => () => setNoticeShown(false), []);
+  // `id` は反映した回数。知らせを反映のたびに置き直し、フォーカスを移し直す
+  const [result, formAction] = useActionState(
+    async (previous: { written: number; id: number } | null, formData: FormData) => {
+      const { written } = await action(formData);
+      // 反映した。今回の変更を消し、反映済みの値を読み直す
+      clear();
+      setOpen(false);
+      setNoticeShown(true);
+      router.refresh();
+      return { written, id: (previous?.id ?? 0) + 1 };
+    },
+    null,
+  );
+
   // 件数・ダイアログ・送る値を、同じ一覧から作る。一覧から消えた行と、反映済みの値と同じになった行
   // （別のタブで先に反映したときなど）は、今回の変更に数えず、送らない
   const changed = [...pending].flatMap(([key, next]) => {
     const row = rows.get(key);
     return row && row.saved !== next ? [{ row, next }] : [];
   });
-  if (changed.length === 0) return null;
+  if (changed.length === 0)
+    return result && noticeShown ? (
+      <div className="glass sticky bottom-4 z-10 mx-2 mt-3 rounded-[28px] px-5 py-2.5 text-small">
+        {/* 反映のたびに置き直し、知らせへフォーカスを移す */}
+        <SavedNotice key={result.id} keepScroll>
+          {result.written} 件の変更を反映しました
+        </SavedNotice>
+      </div>
+    ) : null;
   const added = changed.filter((change) => change.next).map((change) => change.row);
   const removed = changed.filter((change) => !change.next).map((change) => change.row);
   const after = featuredCount + added.length - removed.length;
@@ -157,7 +193,7 @@ export const FeaturedChangeBar = ({
         <button type="button" onClick={clear} className={`${BUTTON} text-muted-foreground`}>
           変更を取り消す
         </button>
-        <Dialog.Root>
+        <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger className={`${BUTTON} bg-tint text-tint-foreground`}>
             確認する
           </Dialog.Trigger>
@@ -172,9 +208,7 @@ export const FeaturedChangeBar = ({
                   ? `反映すると、トップに表示する行は ${after} 件のままです。`
                   : `反映すると、トップに表示する行は ${featuredCount} 件から ${after} 件になります。`}
               </Dialog.Description>
-              {/* 反映すると同じ一覧へ戻る。画面が反映の印で `FeaturedSelection` を作り直し、変更を消す */}
-              <form action={action} className="flex justify-end gap-2">
-                <input type="hidden" name="return" value={back} />
+              <form action={formAction} className="flex justify-end gap-2">
                 {changed.map(({ row, next }) => (
                   <input
                     key={row.key}
