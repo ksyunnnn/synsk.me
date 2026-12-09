@@ -16,7 +16,7 @@ import { routes } from '@/shared/routes';
 // 応答を返す（https://nextjs.org/docs/messages/blocking-prerender-dynamic）
 export const instant = false;
 
-export const metadata: Metadata = { title: '外部の activity を編集する | synsk.me' };
+export const metadata: Metadata = { title: 'activity を編集する | synsk.me' };
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -33,8 +33,8 @@ const Page = async ({ params, searchParams }: Props) => {
 
   return (
     <DashPage
-      back={{ href: routes.dash.activities.list, label: '外部の activity の一覧へ戻る' }}
-      title="外部の activity を編集する"
+      back={{ href: routes.dash.activities.list, label: 'activity の一覧へ戻る' }}
+      title="activity を編集する"
     >
       {saved === '1' && (
         <SavedNotice key={valuesVersion} flags={['saved']}>

@@ -60,12 +60,12 @@ afterAll(async () => {
 });
 
 describe('オーナーの画面', () => {
-  it('一覧は登録した activity を出し、一覧を取る取得元の activity を出さない（FR-022）', async () => {
+  it('一覧は、登録した activity も一覧を取る取得元の activity も feed の行として出す（#418）', async () => {
     const res = await ctx.server.fetch('/dash/activities', { headers: await authorHeaders() });
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(text).toContain(SEEDED.title);
-    expect(text).not.toContain(LISTED.title);
+    expect(text).toContain(LISTED.title);
   });
 
   it.each(['/dash/activities/new', '/dash/activities/{uid}', '/dash/activities/{uid}/delete'])(

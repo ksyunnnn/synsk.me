@@ -13,6 +13,8 @@ import {
   createD1ExternalActivityRepository,
 } from '@/features/activity/server/d1-activity-repository';
 import { createD1FeedRepository } from '@/features/activity/server/d1-feed-repository';
+import { createD1FeaturedRepository } from '@/features/activity/server/d1-featured-repository';
+import type { FeedRow } from '@/features/activity/domain/featured';
 import { createSourceRegistry } from '@/features/activity/server/sources/registry';
 import type {
   LifeEvent,
@@ -46,6 +48,7 @@ export const createActivityDeps = async () => {
     externalActivities: createD1ExternalActivityRepository(env.DB),
     lifeEvents: createD1LifeEventRepository(env.DB),
     feed: createD1FeedRepository(env.DB),
+    featured: createD1FeaturedRepository(env.DB),
     media: await createMediaStorage(),
     fetchListing: registry.fetchListing,
     goneCheckOf: registry.goneCheckOf,
@@ -96,10 +99,10 @@ export const getLifeEventForEdit = async (uid: string): Promise<LifeEvent | null
   return id === null ? null : lifeEvents.findForEdit(id);
 };
 
-/** URL を指名した・手で入力した外部の activity のオーナーの一覧。オーナーでなければ 403 */
-export const listExternalActivities = async (): Promise<ExternalActivity[]> => {
+/** トップに表示するかを切り替える feed の行（#418）。オーナーでなければ 403 */
+export const listFeedRows = async (): Promise<FeedRow[]> => {
   await requireAuthor();
-  return (await createActivityDeps()).externalActivities.list();
+  return (await createActivityDeps()).featured.list();
 };
 
 /** オーナーが編集する外部の activity。オーナーでなければ 403。無い uid なら null */

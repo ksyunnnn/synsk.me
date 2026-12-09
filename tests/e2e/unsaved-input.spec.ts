@@ -111,7 +111,7 @@ for (const { screen, url, label } of [
   { screen: '学歴', url: '/dash/educations/new', label: '学校' },
   { screen: 'スキル', url: '/dash/skills/new', label: '名前' },
   { screen: 'life event', url: '/dash/life-events/new', label: '題' },
-  { screen: '外部の activity', url: '/dash/activities/new', label: '題' },
+  { screen: 'activity', url: '/dash/activities/new', label: '題' },
 ]) {
   test(`${screen}の登録の画面で、入力して保存せずに再読み込みすると、入力が空に戻る`, async ({
     page,
