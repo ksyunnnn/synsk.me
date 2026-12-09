@@ -142,6 +142,19 @@ const leaveMediaResult = async (page: Page, list: List) => {
     .setInputFiles({ name: 'e2e-pixel.png', mimeType: 'image/png', buffer: PIXEL_PNG });
 };
 
+/**
+ * 実績の画像の一覧の最後のマスでファイルを選び、プレビューを出す。「代表画像にする」に印を付け、
+ * 送らずに残す（src/features/project/components/project-media-section.tsx の AddMediaTile）
+ */
+const leaveProjectMediaSelection = async (page: Page) => {
+  const detail = page.getByRole('region', { name: PROJECTS.region });
+  await detail
+    .locator('input[type="file"][name="mediaFile"]')
+    .setInputFiles({ name: 'e2e-pixel.png', mimeType: 'image/png', buffer: PIXEL_PNG });
+  await expect(detail.getByRole('img', { name: '足す画像: e2e-pixel.png' })).toBeVisible();
+  await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
+};
+
 /** 保存の後に変わる値（楽観ロックの更新日時）を除く */
 const withoutSaveStamp = (detail: Detail) => ({
   ...detail,
@@ -261,7 +274,7 @@ test.describe('実績', () => {
     expect(withoutSaveStamp(saved)).toEqual(withoutSaveStamp(expected));
   });
 
-  test('更新日時が同じ 2 件で、画像を足せなかった知らせと選んだファイルを残して別の 1 件を選ぶと、後に選んだ実績には残らない', async ({
+  test('更新日時が同じ 2 件で、画像を選んでプレビューと「代表画像にする」の印を残して別の 1 件を選ぶと、後に選んだ実績には残らない', async ({
     page,
     context,
   }) => {
@@ -269,7 +282,7 @@ test.describe('実績', () => {
     const { a, b } = await registerProjectPair(page, '画像');
     setUpdatedAt('project', [a.uid, b.uid], SAME);
     const expected = await readOpened(page, PROJECTS, b, SAME);
-    await reselect(page, PROJECTS, a, b, () => leaveMediaResult(page, PROJECTS));
+    await reselect(page, PROJECTS, a, b, () => leaveProjectMediaSelection(page));
     await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
   });
 });
