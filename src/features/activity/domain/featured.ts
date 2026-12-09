@@ -15,7 +15,7 @@ export const isFeaturedTargetType = (value: string): value is FeaturedTargetType
 export const FEATURED_TARGET_TYPE_LABELS: Record<FeaturedTargetType, string> = {
   project: '実績',
   note: 'note',
-  external_activity: '外部の activity',
+  external_activity: 'activity',
 };
 
 /** feed の行。訪問者に見せる feed（activity_feed）に出る行だけを、オーナーが読む値で持つ */
