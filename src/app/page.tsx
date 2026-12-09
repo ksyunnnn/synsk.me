@@ -1,7 +1,8 @@
 // トップ（#410）。骨組みは刷り込み v9（https://claude.ai/artifact/DRjLaPyqtPGK1J8P5YrLQd#artboard-Redo9 ）の
 // 寸法を写した仮のもの。カードはオーナーが選んだ行（ADR-0057）で、一覧の前と後ろに分けて並べる
 import type { CSSProperties } from 'react';
-import { TopCard, imageOf } from '@/features/activity/components/top-card';
+import { type AreaAVariant, TopAreaACard } from '@/features/activity/components/top-area-a-card';
+import { imageOf } from '@/features/activity/components/top-card';
 import { TopColumns } from '@/features/activity/components/top-columns';
 import { TopNameCard } from '@/features/activity/components/top-name-card';
 import { type TopSlot, TopSlots } from '@/features/activity/components/top-slots';
@@ -35,6 +36,17 @@ const AREA_A_SLOTS: readonly TopSlot[] = [
   { left: 498, top: 586, width: 225, height: 276 },
 ];
 const CARDS_BEFORE_LIST = AREA_A_SLOTS.length - 1;
+
+/**
+ * A エリアの A-02〜A-06 に行を割り当てる。A-02 は文字だけの組み方なので、画像の無い行を先に入れる。
+ * ほかの枠には、残りの行を並びの順で入れる
+ */
+const AREA_A_VARIANTS: readonly AreaAVariant[] = ['A-02', 'A-03', 'A-04', 'A-05', 'A-06'];
+const assignAreaA = (items: FeedItem[]): FeedItem[] => {
+  const textIndex = items.findIndex((item) => imageOf(item) === null);
+  if (textIndex <= 0) return items;
+  return [items[textIndex], ...items.filter((_, index) => index !== textIndex)];
+};
 
 const COLUMN_COUNT = 3;
 
@@ -84,9 +96,9 @@ const Page = async () => {
           <TopSlots height={AREA_A_HEIGHT} slots={AREA_A_SLOTS}>
             {[
               <TopNameCard key="name" />,
-              ...featured
-                .slice(0, CARDS_BEFORE_LIST)
-                .map((item, index) => <TopCard key={index} item={item} />),
+              ...assignAreaA(featured.slice(0, CARDS_BEFORE_LIST)).map((item, index) => (
+                <TopAreaACard key={index} variant={AREA_A_VARIANTS[index]} item={item} />
+              )),
             ]}
           </TopSlots>
 

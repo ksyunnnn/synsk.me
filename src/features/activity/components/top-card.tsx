@@ -9,7 +9,7 @@ import { routes } from '@/shared/routes';
  * （A-01〜H-02・G-03）に置き換える
  */
 
-const linkOf = (item: FeedItem): { href: string; isExternal: boolean } | null => {
+export const linkOf = (item: FeedItem): { href: string; isExternal: boolean } | null => {
   switch (item.type) {
     case 'career':
       return null;
@@ -24,7 +24,7 @@ const linkOf = (item: FeedItem): { href: string; isExternal: boolean } | null =>
   }
 };
 
-const titleOf = (item: FeedItem): string => {
+export const titleOf = (item: FeedItem): string => {
   switch (item.type) {
     case 'career':
       return item.organizationName;
@@ -36,7 +36,7 @@ const titleOf = (item: FeedItem): string => {
 };
 
 /** 添え書きの 2 段（種類／日付か期間） */
-const notesOf = (item: FeedItem): [string, string] => {
+export const notesOf = (item: FeedItem): [string, string] => {
   switch (item.type) {
     case 'career':
       return [item.role, formatPeriod(item.period)];
