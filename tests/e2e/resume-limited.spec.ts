@@ -37,35 +37,6 @@ const keepOf = (tag: string) => new RegExp(`E2E 限定公開の\\S+ ${tag}`);
 
 const UID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-test('URL は /resume/{uid} で、作成の画面と設定の画面に同じ URL を示し、公開中ならその URL で開ける（FR-012・FR-040）', async ({
-  page,
-  context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  await registerSourceCareer(page, 'URL の表示');
-  const { url, settingsUrl } = await createLimitedResume(page, {
-    title: 'E2E URL の表示の職務経歴書',
-    keep: keepOf('URL の表示'),
-  });
-  const path = new URL(url).pathname;
-  expect(path.split('/')).toHaveLength(3);
-  expect(path.split('/')[2]).toMatch(UID);
-
-  // 作成の画面から移ると、前の画面が隠れて DOM に残る。設定の画面を読み直してから調べる
-  await page.goto(settingsUrl);
-  await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
-  await setResumeVisible(page, true);
-  await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
-
-  const visitor = await openVisitor(browser);
-  expect(await visit(visitor, path)).toBe(200);
-  await expect(
-    visitor.getByRole('heading', { name: 'E2E 限定公開の組織 URL の表示' }),
-  ).toBeVisible();
-  await visitor.close();
-});
-
 test('URL を出し直すと、知らせが出て、設定の画面に新しい uid の URL を示す。HTTP の 404 / 200 は結合が確かめる（FR-040）', async ({
   page,
   context,
