@@ -30,11 +30,14 @@ export type CareerInput = SiteOptions & {
   url?: string;
 };
 
+/** 実績の種類の表示名。画面に見える文字で選ぶ */
+const PROJECT_KIND_NAMES = ['開発', '主催', '登壇', 'その他'] as const;
+
 export type ProjectInput = SiteOptions & {
   organizationName: string;
   organizationNameMasked?: string;
   /** 種類。渡した順に選ぶ。今ある種類は外してから選ぶ（issue #429） */
-  kinds?: ('開発' | '主催' | '登壇' | 'その他')[];
+  kinds?: (typeof PROJECT_KIND_NAMES)[number][];
   title: string;
   titleMasked?: string;
   startedOn?: string;
@@ -175,7 +178,7 @@ export const fillProject = async (page: Page, input: Partial<ProjectInput>) => {
   await fillIfGiven(page, '組織名', input.organizationName);
   await fillIfGiven(page, '秘匿化した組織名', input.organizationNameMasked);
   if (input.kinds) {
-    for (const kind of ['開発', '主催', '登壇', 'その他']) {
+    for (const kind of PROJECT_KIND_NAMES) {
       const remove = page.getByRole('button', { name: `${kind}を外す`, exact: true });
       if ((await remove.count()) > 0) {
         await waitForHydration(remove);

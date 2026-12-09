@@ -1,4 +1,5 @@
 import { PERSONAL_ORGANIZATION_ID } from '../../src/shared/domain/organization.ts';
+import type { ProjectKind } from '../../src/shared/domain/project-kind.ts';
 
 /**
  * workerd と結合の検査が、作り物の組織・職歴・実績・学歴・スキルの行を D1 に入れる道具。
@@ -129,7 +130,7 @@ export const insertCareer = (
 export type ProjectRowInput = {
   organizationId: number;
   /** 行為。入れた順に position を 0 から振る。省くと開発だけ（issue #429） */
-  kinds?: ('develop' | 'host' | 'talk' | 'other')[];
+  kinds?: ProjectKind[];
   slug?: string;
   title?: string;
   titleMasked?: string;
