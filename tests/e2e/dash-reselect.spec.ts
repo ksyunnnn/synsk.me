@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor, D1_PERSIST_DIR } from './support/author';
 import { registerCareer, registerProject, registerSkill, saveEdit } from './support/dash';
 import { waitForHydration } from './support/note';
+import { PNG_1X1 } from './support/media';
 
 /**
  * 管理画面の一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が、後に選んだ 1 件の
@@ -123,12 +124,6 @@ const reselect = async (
   await selectInList(page, list, b);
 };
 
-/** 1 画素の PNG。画像の選択の入力に入れる作り物 */
-const PIXEL_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-);
-
 /**
  * 選んだ 1 件の「画像を足す」を、ファイルを選ばずに押し、画像を足せなかった知らせを出す。その後に
  * ファイルを選び、送らずに残す
@@ -139,7 +134,7 @@ const leaveMediaResult = async (page: Page, list: List) => {
   await expect(detail.getByRole('alert')).toHaveText('画像のファイルを選んでください');
   await detail
     .locator('input[type="file"][name="mediaFile"]')
-    .setInputFiles({ name: 'e2e-pixel.png', mimeType: 'image/png', buffer: PIXEL_PNG });
+    .setInputFiles({ name: 'e2e-pixel.png', mimeType: 'image/png', buffer: PNG_1X1 });
 };
 
 /**
@@ -150,7 +145,7 @@ const leaveProjectMediaSelection = async (page: Page) => {
   const detail = page.getByRole('region', { name: PROJECTS.region });
   await detail
     .getByLabel(/画像を足す/)
-    .setInputFiles({ name: 'e2e-pixel.png', mimeType: 'image/png', buffer: PIXEL_PNG });
+    .setInputFiles({ name: 'e2e-pixel.png', mimeType: 'image/png', buffer: PNG_1X1 });
   await expect(detail.getByRole('img', { name: '足す画像: e2e-pixel.png' })).toBeVisible();
   await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
 };

@@ -235,7 +235,11 @@ const config = [
   {
     // テストは行を tests/**/support/ の部品で入れる。部品は省いた列に既定の値を持つので、
     // スキーマの列が変わっても直すのは部品だけになる。マイグレーションのテストは、
-    // 古い版のスキーマに対して SQL を書くので外す
+    // 古い版のスキーマに対して SQL を書くので外す。
+    //
+    // 文字列とテンプレートの先頭が INSERT INTO・INSERT OR … INTO・REPLACE INTO の形か、
+    // INTO の前で切れている（'INSERT ' + 'INTO …'）ものを止める。配列の join のように、
+    // 先頭がこの形にならない組み立て方は止められない
     name: 'synsk/test-rows-via-support',
     files: ['tests/**/*.{ts,tsx,mts}'],
     ignores: ['tests/**/support/**', 'tests/migrations/**', 'tests/workers/migrations.test.ts'],
@@ -243,24 +247,12 @@ const config = [
       'no-restricted-syntax': [
         2,
         {
-          selector: 'Literal[value=/\\bINSERT\\b[\\s\\S]*\\bINTO\\b|\\bREPLACE\\s+INTO\\b/i]',
+          selector: 'Literal[value=/^\\s*(INSERT(\\s+OR\\s+\\w+)?|REPLACE)(\\s+INTO\\b|\\s*$)/i]',
           message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
         },
         {
           selector:
-            'TemplateElement[value.raw=/\\bINSERT\\b[\\s\\S]*\\bINTO\\b|\\bREPLACE\\s+INTO\\b/i]',
-          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
-        },
-        {
-          // 'INSERT ...' + 'INTO ...' のように分けて書いた SQL
-          selector:
-            "BinaryExpression[operator='+'] > Literal.left[value=/^\\s*(INSERT|REPLACE)\\b/i]",
-          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
-        },
-        {
-          // `INSERT ${'INTO'} x` のように、テンプレートの式で分けて書いた SQL
-          selector:
-            'TemplateLiteral > TemplateElement:first-child[value.raw=/^\\s*(INSERT|REPLACE)\\b/i]',
+            'TemplateLiteral > TemplateElement:first-child[value.raw=/^\\s*(INSERT(\\s+OR\\s+\\w+)?|REPLACE)(\\s+INTO\\b|\\s*$)/i]',
           message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
         },
       ],

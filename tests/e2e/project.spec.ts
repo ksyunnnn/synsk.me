@@ -14,6 +14,7 @@ import {
   visit,
 } from './support/dash';
 import { waitForHydration } from './support/note';
+import { PNG_1X1 } from './support/media';
 
 /**
  * オーナーとしての実績の登録・編集・削除と、訪問者の個別のページ（specs/001-career-and-project/
@@ -446,4 +447,30 @@ test('一覧の札でサイトに載せるかと秘匿化するかが分かり�
   await chooseFilter(page, '秘匿化', 'すべて');
   await expect(page).toHaveURL(/\/dash\/projects$/);
   await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せる' })).toBeVisible();
+});
+
+test('実績の編集の画面で画像を選び、代表画像にして足すと、代表画像の枠と画像の一覧に出る（FR-027・FR-028）', async ({
+  page,
+  context,
+}) => {
+  await actAsAuthor(context);
+  await registerProject(page, {
+    organizationName: 'E2E 画像の組織',
+    organizationNameMasked: 'E2E 画像の秘匿化した組織',
+    title: 'E2E 画像を足す実績',
+  });
+  const detail = page.getByRole('region', { name: '選んだ実績' });
+  await expect(detail.getByText('代表画像はありません')).toBeVisible();
+
+  await detail
+    .getByLabel(/画像を足す/)
+    .setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
+  await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
+  await detail.getByRole('button', { name: '足す', exact: true }).click();
+
+  const card = detail.getByRole('img', { name: '代表画像', exact: true });
+  await expect(card).toBeVisible();
+  // 置き場から読めた画像だけが、幅を持って描かれる
+  await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+  await expect(detail.getByRole('img', { name: '画像 1', exact: true })).toBeVisible();
 });
