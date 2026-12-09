@@ -73,7 +73,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
 - 確かめ方は取得元ごとの処理が持つ（spec の Assumptions「実装のときに決める」）。この plan は次の型を決める
   - 一覧を取る取得元で `isComplete` が真のとき: 保存した activity のうち、取った一覧に無いものを、消えた候補にする。取った一覧が空なら候補にしない（取得元の誤りの兆しで、件数が上限より少ない取得元ではすべてを消してしまう）
 - 頁を辿る取得元（Qiita の `Total-Count`、connpass の `results_available`）は、頁ごとに返す総数が 1 頁目と違えば `isComplete` を偽にする。頁を辿るあいだに項目が消えたり増えたりすると頁の境目がずれ、取らなかった項目を消えた候補にするため
-  - `isComplete` が偽のとき（Zenn は 20 件、Medium は 10 件で打ち切る）: 一覧に無いことを候補の根拠にしない（FR-018）
+  - `isComplete` が偽のとき（Zenn は公式の文書に無い `?all=1` で全件を取る、Medium は 10 件で打ち切る）: 一覧に無いことを候補の根拠にしない（FR-018）
   - URL を指名する取得元と、確かめる手段を持たない取得元: 自動では消さない。オーナーが synsk.me の側で削除する（FR-033）
   - `isComplete` が偽で、個別の URL で確かめる手段を持つ取得元（Zenn・Speaker Deck）: 一覧に無い activity の URL を 1 本ずつ取り直す。続けて 2 回 404 が返った行を消えた候補にする。1 回目の 404 では消さず、404 が続いた回数を 1 にする。2xx なら残っている。ほか（5xx・待ち時間・大きさ・ほかの 4xx・取り直しの失敗）は判定せず、消さない（FR-020）。2xx と判定できない応答は回数を 0 に戻す。理由: 1 回の 404 は取得元の一時の誤りでも返ることがあり、消したものは取り消せない（2026-11-09、PM の決定。根拠は FR-017 と原則 2）。判定できない応答でも 0 に戻すのは、「続けて 2 回」を、間に判定できない回を挟まない 2 回にするため。回数を残すと、404 と判定できない回が交互に続いたときにも消し、消す方へ進む（原則 2）。回数を持つ列は共有担当の migration 0019 が足す `activity.consecutive_gone_count`（INTEGER NOT NULL DEFAULT 0、PR #271）。回数は取得の回をまたいで D1 に持ち越す。取得元の一覧に載った行は残っている証拠なので、回数を 0 に戻す。戻さないと、次に一覧から外れた回の 1 回の 404 で消える。実装は `src/features/activity/server/sources/gone.ts` と、`zenn.ts`・`speakerdeck.ts` の `checkGone`
   - 1 回の取得で取り直す本数に上限を持つ（R8 の表。本番の値は 0 で、取り直さない。本数は issue #280 で決める）。どれを取り直すかは、確かめたことの無い行を先に、次に `activity.gone_checked_at`（migrations/0015）の古い順に、同じなら公開日の古い順に選ぶ（`src/features/activity/application/plan-removals.ts` の `pickGoneChecks`）。取り直した行のうち消さなかった行に、取り直した日時と 404 が続いた回数を書く（回数の D1 の読み書きは T048b）。404 が続いている行は、確かめたことの無い行より先に選ぶ。後に回すと、2 回目を確かめるまでに一覧に無いほかの行をすべて回る
@@ -95,7 +95,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
 
 | 取得元 | 取り込み方（ADR-0052） | 分類（spec の Assumptions） | 取る先 | 同じ項目の判定 | `isComplete` | 公開日 |
 |---|---|---|---|---|---|---|
-| Zenn | 一覧を取る | 記事 | RSS `https://zenn.dev/ksyunnnn/feed` | URL（guid が URL と同じ） | 偽（20 件固定） | `pubDate` |
+| Zenn | 一覧を取る | 記事 | RSS `https://zenn.dev/ksyunnnn/feed?all=1` | URL（guid が URL と同じ） | 偽（`?all=1` は公式の文書に無い） | `pubDate` |
 | Qiita | 一覧を取る | 記事 | REST `/api/v2/users/ksyunnnn/items` | ID | 真（`total-count` まで頁を辿ったとき） | `created_at` |
 | dev.to | 一覧を取る | 記事 | REST `/api/articles?username=ksyunnnn` | ID | 真（空の頁まで辿ったとき） | `published_at` |
 | Medium | 一覧を取る | 記事 | RSS `https://medium.com/feed/@ksyunnnn` | ID（guid） | 偽（10 件固定） | `pubDate` |
@@ -109,6 +109,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
 | CodePen | すべて手で入力する | 埋め込み | なし（全経路 403） | URL | — | 手で入力 |
 | 登録していないサイト | すべて手で入力する（U11 の (a)） | その他 | — | URL（FR-005） | — | 手で入力 |
 
+- Zenn の RSS は引数なしで 20 件、`?all=1` で全件を返す（2026-12-09 に実測。`?all=1` は 25 件で、記事の API `/api/articles?username=ksyunnnn` の件数と一致した。`?page=2`・`?count=100` は 20 件のまま）。Medium の RSS は `?all=1`・`?limit=100`・`?page=2` のどれでも 10 件だった
 - Qiita の 1 頁は 20 件にする。項目が本文の全文を持ち、`per_page=100` の頁は 941 KB だった（2026-11-09、77 件を実測）。R8 の 1 本の応答の大きさの上限（1 MB）の内側に収めるため
 - 頁を辿る取得元（Qiita・dev.to・GitHub・connpass）で、R8 の要求の数の上限に当たって辿るのを止めたときは、`isComplete` を偽にする。上限で止めた一覧に無い activity を消す候補にしないため（FR-018・FR-020）
 - 注意（検証記録から）: dev.to は User-Agent が空だと 403 を返し、Workers の `fetch` は既定の User-Agent を付けない。CodeSandbox は無い ID でもサイト既定の OG を 200 で返すので、`og:title` が既定値なら「取れない」とする。GitHub の `pushed_at` は null がありうる（公開日に使わない）。Medium の `link` は問い合わせの部分を除いて使う。connpass は API キーが必須で、要求は 5 秒に 1 回まで
