@@ -1,4 +1,5 @@
 import { PERSONAL_ORGANIZATION_ID } from '../../src/shared/domain/organization.ts';
+import type { ProjectKind } from '../../src/shared/domain/project-kind.ts';
 
 /**
  * workerd と結合の検査が、作り物の組織・職歴・実績・学歴・スキルの行を D1 に入れる道具。
@@ -35,6 +36,40 @@ export const uidOf = async (db: D1Database, table: string, id: number): Promise<
     .first<{ uid: string }>();
   if (!row) throw new Error(`${table} に id ${id} の行がない`);
   return row.uid;
+};
+
+/**
+ * 実績の編集フォームが送る値を、D1 の行から作る。結合の検査が、JavaScript なしのブラウザと同じ
+ * 形で編集のフォームを送るときに使う。秘匿化するかは送らない。行為は入力した順でつなぐ
+ * （issue #429）
+ */
+export const readProjectFormValues = async (
+  db: D1Database,
+  id: number,
+): Promise<Record<string, string>> => {
+  const row = await db
+    .prepare(
+      `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked,
+         (SELECT group_concat(kind) FROM (SELECT kind FROM project_kind WHERE project_id = p.id ORDER BY position)) AS kinds
+       FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.id = ?`,
+    )
+    .bind(id)
+    .first<Record<string, string | null>>();
+  if (!row) throw new Error(`project に id ${id} の行がない`);
+  return {
+    openedUpdatedAt: row.updated_at ?? '',
+    organizationName: row.organization_name ?? '',
+    organizationNameMasked: row.organization_name_masked ?? '',
+    kinds: row.kinds ?? '',
+    title: row.title ?? '',
+    titleMasked: row.title_masked ?? '',
+    startedOn: row.started_on ?? '',
+    endedOn: row.ended_on ?? '',
+    description: row.description ?? '',
+    url: row.url ?? '',
+    slug: row.slug ?? '',
+    status: row.status ?? '',
+  };
 };
 
 export type OrganizationRowInput = { name?: string; nameMasked?: string | null };
@@ -94,7 +129,8 @@ export const insertCareer = (
 
 export type ProjectRowInput = {
   organizationId: number;
-  kind?: 'develop' | 'host' | 'talk' | 'other';
+  /** 行為。入れた順に position を 0 から振る。省くと開発だけ（issue #429） */
+  kinds?: ProjectKind[];
   slug?: string;
   title?: string;
   titleMasked?: string;
@@ -109,11 +145,11 @@ export type ProjectRowInput = {
   status?: 'draft' | 'published';
 };
 
-export const insertProject = (
+export const insertProject = async (
   db: D1Database,
   {
     organizationId,
-    kind = 'develop',
+    kinds = ['develop'],
     slug = crypto.randomUUID(),
     title = '作り物の受託開発',
     titleMasked = '業務システムの開発',
@@ -125,10 +161,9 @@ export const insertProject = (
     isMasked,
     status,
   }: ProjectRowInput,
-) =>
-  insertReturningId(db, 'project', {
+) => {
+  const id = await insertReturningId(db, 'project', {
     organization_id: organizationId,
-    kind,
     slug,
     title,
     title_masked: titleMasked,
@@ -140,6 +175,14 @@ export const insertProject = (
     ...(isMasked === undefined ? {} : { is_masked: isMasked ? 1 : 0 }),
     ...(status === undefined ? {} : { status }),
   });
+  for (const [position, kind] of kinds.entries()) {
+    await db
+      .prepare('INSERT INTO project_kind (project_id, kind, position) VALUES (?, ?, ?)')
+      .bind(id, kind, position)
+      .run();
+  }
+  return id;
+};
 
 export type EducationRowInput = {
   school?: string;
@@ -205,6 +248,7 @@ export const deleteCareerAndProjectRows = async (db: D1Database) => {
       'UPDATE resume_project SET project_id = NULL',
       'UPDATE resume_education SET education_id = NULL',
       'DELETE FROM project_skill',
+      'DELETE FROM project_kind',
       'UPDATE project SET card_media_id = NULL',
       'DELETE FROM media WHERE project_id IS NOT NULL OR career_id IS NOT NULL',
       'DELETE FROM project',

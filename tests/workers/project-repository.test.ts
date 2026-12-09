@@ -411,8 +411,8 @@ describe('一覧と有無', () => {
 
   it('種類を渡すと、その種類の実績だけを返す（issue #330）', async () => {
     const orgId = await insertOrganization(env.DB);
-    await insertProject(env.DB, { organizationId: orgId, title: '開発', kind: 'develop' });
-    await insertProject(env.DB, { organizationId: orgId, title: '登壇', kind: 'talk' });
+    await insertProject(env.DB, { organizationId: orgId, title: '開発', kinds: ['develop'] });
+    await insertProject(env.DB, { organizationId: orgId, title: '登壇', kinds: ['talk'] });
     expect((await projects.list({ kind: 'talk' })).map((p) => p.title)).toEqual(['登壇']);
     expect(await projects.list()).toHaveLength(2);
   });
@@ -420,9 +420,9 @@ describe('一覧と有無', () => {
   it('組織の uid を渡すと、その組織の実績だけを返し、種類と組み合わせられる（issue #330）', async () => {
     const a = await insertOrganization(env.DB, { name: '作り物 A' });
     const b = await insertOrganization(env.DB, { name: '作り物 B' });
-    await insertProject(env.DB, { organizationId: a, title: 'A の開発', kind: 'develop' });
-    await insertProject(env.DB, { organizationId: a, title: 'A の登壇', kind: 'talk' });
-    await insertProject(env.DB, { organizationId: b, title: 'B の登壇', kind: 'talk' });
+    await insertProject(env.DB, { organizationId: a, title: 'A の開発', kinds: ['develop'] });
+    await insertProject(env.DB, { organizationId: a, title: 'A の登壇', kinds: ['talk'] });
+    await insertProject(env.DB, { organizationId: b, title: 'B の登壇', kinds: ['talk'] });
     const uidOf = async (id: number) =>
       (await env.DB.prepare('SELECT uid FROM organization WHERE id = ?').bind(id).first<{
         uid: string;

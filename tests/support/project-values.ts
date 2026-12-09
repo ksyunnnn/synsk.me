@@ -13,7 +13,7 @@ export const aProjectContent = (
 ): ProjectContent & { slug: string } => ({
   organizationName: '作り物株式会社',
   organizationNameMasked: 'ある会社',
-  kind: 'develop',
+  kinds: ['develop'],
   title: '作り物の受託開発',
   titleMasked: '業務システムの開発',
   isMasked: true,
@@ -33,7 +33,7 @@ export const aProject = (overrides: Partial<Project> = {}): Project => ({
   uid: '0123456789abcdef0123456789abcdef',
   slug: '0b6f3c1e-1111-4222-8333-444455556666',
   organization: { id: 1, name: '作り物株式会社', nameMasked: 'ある会社' },
-  kind: 'develop',
+  kinds: ['develop'],
   title: '作り物の受託開発',
   titleMasked: '業務システムの開発',
   isMasked: true,

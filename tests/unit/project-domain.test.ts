@@ -30,13 +30,13 @@ describe('種類（FR-012）', () => {
   });
 
   it.each(PROJECT_KINDS)('%s を通す', (kind) => {
-    expect(parseProjectContent(values({ kind })).ok).toBe(true);
+    expect(parseProjectContent(values({ kinds: kind })).ok).toBe(true);
   });
 
   it('ほかの値を拒む', () => {
-    expect(parseProjectContent(values({ kind: 'blog' }))).toEqual({
+    expect(parseProjectContent(values({ kinds: 'blog' }))).toEqual({
       ok: false,
-      errors: { kind: 'invalid' },
+      errors: { kinds: 'invalid' },
     });
   });
 });
@@ -52,7 +52,7 @@ describe('parseProjectContent', () => {
       content: {
         organizationName: '作り物株式会社',
         organizationNameMasked: 'ある会社',
-        kind: 'develop',
+        kinds: ['develop'],
         title: '作り物の受託開発',
         titleMasked: '業務システムの開発',
         isMasked: true,
