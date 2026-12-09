@@ -6,7 +6,7 @@ import { parseUid, type Uid } from '@/shared/domain/uid';
  * 分け、反映するまで保存しない（#418 の要件 R1〜R4）
  */
 
-export const FEATURED_TARGET_TYPES = ['project', 'note', 'external_activity'] as const;
+const FEATURED_TARGET_TYPES = ['project', 'note', 'external_activity'] as const;
 export type FeaturedTargetType = (typeof FEATURED_TARGET_TYPES)[number];
 
 export const isFeaturedTargetType = (value: string): value is FeaturedTargetType =>

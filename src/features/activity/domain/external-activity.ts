@@ -58,7 +58,7 @@ export const OWNED_SOURCE_LABELS: Record<OwnedSourceName, string> = {
 };
 
 /** 一覧を取る取得元の名前。各取得元の取り込みが使う名前（`server/sources/*.ts` の NAME）と同じ */
-export const LIST_SOURCE_LABELS: Record<ListSourceName, string> = {
+const LIST_SOURCE_LABELS: Record<ListSourceName, string> = {
   zenn: 'Zenn',
   qiita: 'Qiita',
   devto: 'dev.to',
