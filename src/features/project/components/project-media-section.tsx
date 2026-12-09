@@ -3,7 +3,16 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
-import { useActionState, useEffect, useId, useMemo, useRef, useState, type DragEvent } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+} from 'react';
 import {
   AS_CARD_IMAGE_FIELD,
   CARD_IMAGE_FIELD,
@@ -16,7 +25,6 @@ import {
 import { cn } from '@/lib/utils';
 import { FORBIDDEN_MESSAGE, FormAlert } from '@/shared/components/form-alert';
 import { MEDIA_ERROR_MESSAGES } from '@/shared/components/media-upload-form';
-import { SubmitButton } from '@/shared/components/submit-button';
 import { mediaMarkOf } from '@/shared/domain/markdown';
 import {
   MEDIA_FILE_FIELD,
@@ -32,7 +40,11 @@ import {
  * （FR-027・FR-028）。代表画像は 1 つの枠で、空なら「設定」、あれば画像と「差し替え」「削除」を出す
  * （WordPress のアイキャッチ画像の書き方、https://wordpress.org/documentation/article/page-post-settings-sidebar/ ）。
  * 本文に画像を入れるのは本文の入力（`MediaAttachTextareaField`）で、この区画は印を出さない。
- * Server Action は props で受け取る（ADR-0026 の依存の向き 3）
+ * Server Action は props で受け取る（ADR-0026 の依存の向き 3）。
+ *
+ * 区画は実績の編集フォームの中（本文の入力の下）に置く。フォームは入れ子にできないため、区画は
+ * `<form>` を持たず、ボタンから Server Action を呼ぶ。区画の入力は name を持たず、編集フォームの
+ * 送信に混ざらない
  */
 
 type Props = {
@@ -64,10 +76,20 @@ const BUTTON = cn(
 );
 const MAX_MB = MEDIA_MAX_BYTES / 1024 / 1024;
 
+/** 送っている間に、ボタンの名前の代わりに出す文言。`SubmitButton` と同じ */
+const PENDING_LABEL = '送っています…';
+
+/** 値から FormData を作り、Server Action を呼ぶ。`useActionState` の結果と送っている間の値はそのまま使える */
+const send = (dispatch: (formData: FormData) => void, fields: Record<string, string | Blob>) => {
+  const formData = new FormData();
+  for (const [name, value] of Object.entries(fields)) formData.append(name, value);
+  startTransition(() => dispatch(formData));
+};
+
 export const ProjectMediaSection = (props: Props) => (
   <div className="flex flex-col gap-8">
-    <CardImageSlot {...props} />
     <MediaGrid {...props} />
+    <CardImageSlot {...props} />
   </div>
 );
 
@@ -78,8 +100,9 @@ const CardImageSlot = ({
   mediaUrls,
   changeCardImage,
 }: Props) => {
-  const [result, formAction] = useActionState(changeCardImage, null);
-  const formId = useId();
+  const [result, dispatch, pending] = useActionState(changeCardImage, null);
+  const choose = (value: string) =>
+    send(dispatch, { [PROJECT_UID_FIELD]: projectUid, [CARD_IMAGE_FIELD]: value });
   const message =
     result?.status === 'forbidden'
       ? FORBIDDEN_MESSAGE
@@ -90,8 +113,7 @@ const CardImageSlot = ({
         : null;
 
   return (
-    <form id={formId} action={formAction} className="flex flex-col gap-3">
-      <input type="hidden" name={PROJECT_UID_FIELD} value={projectUid} />
+    <div className="flex flex-col gap-3">
       <h4 className="text-small font-medium">代表画像</h4>
       {cardMediaKey ? (
         // eslint-disable-next-line @next/next/no-img-element -- オーナーにだけ返す経路で、最適化の経路を通さない
@@ -107,16 +129,22 @@ const CardImageSlot = ({
       )}
       <div className="flex flex-wrap gap-2">
         <CardImagePicker
-          formId={formId}
+          choose={choose}
+          pending={pending}
           label={cardMediaKey ? '差し替え' : '設定'}
           mediaStorageKeys={mediaStorageKeys}
           cardMediaKey={cardMediaKey}
           mediaUrls={mediaUrls}
         />
         {cardMediaKey && (
-          <SubmitButton name={CARD_IMAGE_FIELD} value={NO_CARD_IMAGE} className={BUTTON}>
-            削除
-          </SubmitButton>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => choose(NO_CARD_IMAGE)}
+            className={BUTTON}
+          >
+            {pending ? PENDING_LABEL : '削除'}
+          </button>
         )}
       </div>
       {mediaStorageKeys.length === 0 && (
@@ -125,27 +153,29 @@ const CardImageSlot = ({
         </p>
       )}
       {message && <FormAlert>{message}</FormAlert>}
-    </form>
+    </div>
   );
 };
 
-/** この実績の画像から代表画像を選ぶ Popover。選ぶと送る。中の画像は枠のフォームの送信のボタン */
+/** この実績の画像から代表画像を選ぶ Popover。選ぶと送る */
 const CardImagePicker = ({
-  formId,
+  choose,
+  pending,
   label,
   mediaStorageKeys,
   cardMediaKey,
   mediaUrls,
 }: {
-  formId: string;
+  choose: (value: string) => void;
+  pending: boolean;
   label: string;
   mediaStorageKeys: string[];
   cardMediaKey: string | null;
   mediaUrls: Record<string, string>;
 }) => (
   <Popover.Root>
-    <Popover.Trigger className={BUTTON} disabled={mediaStorageKeys.length === 0}>
-      {label}
+    <Popover.Trigger className={BUTTON} disabled={pending || mediaStorageKeys.length === 0}>
+      {pending ? PENDING_LABEL : label}
     </Popover.Trigger>
     <Popover.Portal>
       <Popover.Positioner sideOffset={6} align="start" className="z-50">
@@ -154,11 +184,8 @@ const CardImagePicker = ({
           <ul className="grid grid-cols-3 gap-2">
             {mediaStorageKeys.map((key, index) => (
               <li key={key}>
-                <button
-                  type="submit"
-                  form={formId}
-                  name={CARD_IMAGE_FIELD}
-                  value={key}
+                <Popover.Close
+                  onClick={() => choose(key)}
                   aria-current={key === cardMediaKey ? 'true' : undefined}
                   className={cn(
                     'block w-full overflow-hidden rounded-lg ring-offset-2 aria-[current]:ring-2 aria-[current]:ring-tint',
@@ -171,7 +198,7 @@ const CardImagePicker = ({
                     alt={`画像 ${index + 1}`}
                     className="aspect-square w-full bg-muted object-cover"
                   />
-                </button>
+                </Popover.Close>
               </li>
             ))}
           </ul>
@@ -368,7 +395,7 @@ const DeleteMediaDialog = ({
   resumeTitles: string[];
   deleteMedia: Props['deleteMedia'];
 }) => {
-  const [result, formAction] = useActionState(deleteMedia, null);
+  const [result, dispatch, pending] = useActionState(deleteMedia, null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const message =
     result?.status === 'forbidden'
@@ -396,14 +423,24 @@ const DeleteMediaDialog = ({
               {resumeTitles.length > 0 &&
                 `次の職務経歴書の本文で使っています: ${resumeTitles.join('、')}`}
             </AlertDialog.Description>
-            <form action={formAction} className="flex justify-end gap-2">
-              <input type="hidden" name={PROJECT_UID_FIELD} value={projectUid} />
-              <input type="hidden" name={DELETE_MEDIA_FIELD} value={storageKey} />
+            <div className="flex justify-end gap-2">
               <AlertDialog.Close ref={cancelRef} className={BUTTON}>
                 やめる
               </AlertDialog.Close>
-              <SubmitButton className={cn(BUTTON, 'text-destructive')}>削除する</SubmitButton>
-            </form>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() =>
+                  send(dispatch, {
+                    [PROJECT_UID_FIELD]: projectUid,
+                    [DELETE_MEDIA_FIELD]: storageKey,
+                  })
+                }
+                className={cn(BUTTON, 'text-destructive')}
+              >
+                {pending ? PENDING_LABEL : '削除する'}
+              </button>
+            </div>
           </AlertDialog.Popup>
         </AlertDialog.Portal>
       </AlertDialog.Root>
@@ -424,7 +461,8 @@ const AddMediaTile = ({
   projectUid: string;
   addMedia: Props['addMedia'];
 }) => {
-  const [result, formAction] = useActionState(addMedia, null);
+  const [result, dispatch, pending] = useActionState(addMedia, null);
+  const [asCard, setAsCard] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -443,6 +481,7 @@ const AddMediaTile = ({
   const clear = () => {
     if (inputRef.current) inputRef.current.value = '';
     setFile(null);
+    setAsCard(false);
   };
 
   const choose = (picked: File | undefined) => {
@@ -463,7 +502,6 @@ const AddMediaTile = ({
     event.preventDefault();
     setDragging(false);
     const files = event.dataTransfer.files;
-    if (inputRef.current && files.length > 0) inputRef.current.files = files;
     choose(files[0]);
   };
 
@@ -474,13 +512,11 @@ const AddMediaTile = ({
 
   return (
     <li className="flex flex-col gap-1.5">
-      <form action={formAction} className="flex flex-col gap-1.5">
-        <input type="hidden" name={PROJECT_UID_FIELD} value={projectUid} />
-        {/* 入力は隠して残し、選んだファイルをそのまま送る */}
+      <div className="flex flex-col gap-1.5">
+        {/* ファイルの入力は選ぶためだけに隠して置く。送るのは選んだファイル */}
         <input
           ref={inputRef}
           type="file"
-          name={MEDIA_FILE_FIELD}
           accept={MEDIA_TYPES.join(',')}
           aria-describedby={hintId}
           onChange={(event) => choose(event.currentTarget.files?.[0])}
@@ -501,19 +537,28 @@ const AddMediaTile = ({
             <label className="flex items-center gap-2 text-small">
               <input
                 type="checkbox"
-                name={AS_CARD_IMAGE_FIELD}
-                value="1"
+                checked={asCard}
+                onChange={(event) => setAsCard(event.currentTarget.checked)}
                 className={cn('size-4 accent-tint', FOCUS)}
               />
               代表画像にする
             </label>
             <div className="flex flex-wrap gap-2">
-              <SubmitButton
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() =>
+                  send(dispatch, {
+                    [PROJECT_UID_FIELD]: projectUid,
+                    [MEDIA_FILE_FIELD]: file,
+                    ...(asCard ? { [AS_CARD_IMAGE_FIELD]: '1' } : {}),
+                  })
+                }
                 className={cn(BUTTON, 'bg-tint text-tint-foreground ring-0 hover:bg-tint/90')}
               >
-                足す
-              </SubmitButton>
-              <button type="button" onClick={clear} className={BUTTON}>
+                {pending ? PENDING_LABEL : '足す'}
+              </button>
+              <button type="button" disabled={pending} onClick={clear} className={BUTTON}>
                 やめる
               </button>
             </div>
@@ -544,7 +589,7 @@ const AddMediaTile = ({
           </label>
         )}
         {message && <FormAlert>{message}</FormAlert>}
-      </form>
+      </div>
     </li>
   );
 };

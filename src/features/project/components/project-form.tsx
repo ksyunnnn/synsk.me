@@ -75,6 +75,11 @@ type Props = {
     body: string,
     mediaSrc: (storageKey: MediaStorageKey) => string | null,
   ) => ReactNode;
+  /**
+   * 本文の入力のすぐ下に置く画像の区画。編集のときだけ渡す。区画は `<form>` と name のある入力を
+   * 持たない（src/features/project/components/project-media-section.tsx）
+   */
+  mediaSection?: ReactNode;
 };
 
 const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, string>>> = {
@@ -138,6 +143,7 @@ export const ProjectForm = ({
   project,
   attachMedia,
   renderBodyPreview,
+  mediaSection,
 }: Props) => {
   const [result, formAction, isPending] = useActionState(action, null);
   // 詳細のペインに置かれたら、保存のボタンをペインの上の行に任せる
@@ -240,6 +246,14 @@ export const ProjectForm = ({
             defaultValue={values.description}
             error={errorOf('description')}
           />
+        )}
+        {mediaSection && (
+          <section aria-labelledby="project-media-heading" className="flex flex-col gap-4">
+            <h3 id="project-media-heading" className="text-small font-medium text-muted-foreground">
+              画像
+            </h3>
+            {mediaSection}
+          </section>
         )}
         <InputField
           inputMode="url"
