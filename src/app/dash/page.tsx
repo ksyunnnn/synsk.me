@@ -55,7 +55,7 @@ const Page = async () => {
       <DashGroup title="サイトの発信">
         <DashTile href={routes.dash.notes.list} label="note" />
         <DashTile href={routes.dash.lifeEvents.list} label="life event" />
-        <DashTile href={routes.dash.activities.list} label="外部の activity" />
+        <DashTile href={routes.dash.activities.list} label="activity" />
       </DashGroup>
     </main>
   );

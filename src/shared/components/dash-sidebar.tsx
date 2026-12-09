@@ -29,10 +29,9 @@ const GROUPS = [
   {
     label: 'サイトの発信',
     items: [
-      { href: routes.dash.pins, label: 'ピン留め' },
       { href: routes.dash.notes.list, label: 'note' },
       { href: routes.dash.lifeEvents.list, label: 'life event' },
-      { href: routes.dash.activities.list, label: '外部の activity' },
+      { href: routes.dash.activities.list, label: 'activity' },
     ],
   },
 ] as const;

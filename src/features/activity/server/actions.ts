@@ -28,7 +28,7 @@ import {
   type LifeEventFormValues,
 } from '@/features/activity/domain/life-event';
 import { createActivityDeps } from '@/features/activity/server/queries';
-import { parsePinChange, type PinChange } from '@/features/activity/domain/pin';
+import { parseFeaturedChange, type FeaturedChange } from '@/features/activity/domain/featured';
 import { findIdByUid } from '@/shared/domain/uid';
 import { getCurrentAuthor } from '@/shared/server/author';
 import { readString, readValues } from '@/shared/server/form-data';
@@ -216,21 +216,20 @@ export const removeLifeEventImage = async (
 };
 
 /**
- * 選んだピン留めをまとめて反映し、同じ一覧へ戻る（#418 の明文化）。フォームは `pin:<種類>:<uid>` の
- * 名前で、ピン留めするなら 1、外すなら 0 を送る。`return` は送った時点の一覧の検索の値
+ * 今回の変更をまとめて反映し、同じ一覧へ戻る（#418 の要件 R4）。フォームは `featured:<種類>:<uid>` の
+ * 名前で、トップに表示するなら 1、しないなら 0 を送る。`return` は送った時点の一覧の検索の値
  */
-export const reflectPins = async (formData: FormData): Promise<void> => {
+export const reflectFeatured = async (formData: FormData): Promise<void> => {
   // オーナーでなければ、何も書かずに 403 の画面へ移す
   if (!(await getCurrentAuthor())) redirect(routes.dash.forbidden);
-  const changes: PinChange[] = [];
+  const changes: FeaturedChange[] = [];
   for (const [name, value] of formData.entries()) {
-    if (!name.startsWith('pin:') || typeof value !== 'string') continue;
-    const change = parsePinChange(name.slice('pin:'.length), value);
+    if (!name.startsWith('featured:') || typeof value !== 'string') continue;
+    const change = parseFeaturedChange(name.slice('featured:'.length), value);
     if (change) changes.push(change);
   }
-  await (await createActivityDeps()).pins.apply(changes);
+  await (await createActivityDeps()).featured.apply(changes);
   const back = new URLSearchParams(readString(formData, 'return'));
-  back.delete('reflected');
   back.set('reflected', String(changes.length));
-  redirect(`${routes.dash.pins}?${back}`);
+  redirect(`${routes.dash.activities.list}?${back}`);
 };

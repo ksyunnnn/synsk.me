@@ -133,7 +133,7 @@ export type CollectionColumn<Row> = {
 };
 
 /**
- * コレクションの表。1 列めがシングルへのリンクで、行全体を押せる。選んだ行の強調を保つ
+ * コレクションの表。1 列めがシングルへのリンクで、行全体を押せる（`rowHref` が無ければ押せない）。選んだ行の強調を保つ
  * （HIG Split views）。直しかけがある行には印を出す。`groups` を渡すと、まとまりごとに見出しの行を
  * 置く（HIG Lists and tables）
  */
@@ -150,7 +150,8 @@ export const CollectionTable = <Row,>({
 }: {
   columns: [CollectionColumn<Row>, ...CollectionColumn<Row>[]];
   rowKey: (row: Row) => string;
-  rowHref: (row: Row) => string;
+  /** 行が開くシングル。無ければ行は押せない（シングルを持たない一覧） */
+  rowHref?: (row: Row) => string;
   selectedKey: string | null;
   /** 直しかけを見分ける鍵。無ければ印を出さない */
   draftKey?: (row: Row) => string;
@@ -178,19 +179,23 @@ export const CollectionTable = <Row,>({
         key={key}
         className={cn(
           'relative border-t border-border/60',
-          selected ? 'bg-tint/12' : 'hover:bg-muted/70',
+          selected ? 'bg-tint/12' : rowHref && 'hover:bg-muted/70',
           dimmed && !selected && 'opacity-45',
         )}
       >
         <td className="px-3 py-2.5">
-          <Link
-            href={rowHref(row)}
-            scroll={false}
-            aria-current={selected ? 'true' : undefined}
-            className="font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
-          >
-            {first.cell(row)}
-          </Link>
+          {rowHref ? (
+            <Link
+              href={rowHref(row)}
+              scroll={false}
+              aria-current={selected ? 'true' : undefined}
+              className="font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
+            >
+              {first.cell(row)}
+            </Link>
+          ) : (
+            <span className="font-medium">{first.cell(row)}</span>
+          )}
           {draftKey && (
             <span className="ml-2">
               <DraftMark draftKey={draftKey(row)} />
@@ -225,7 +230,11 @@ export const CollectionTable = <Row,>({
               <th
                 key={column.header}
                 scope="col"
-                className={cn('px-3 py-2 font-medium', column.wide && 'hidden md:table-cell')}
+                className={cn(
+                  'px-3 py-2 font-medium',
+                  column.nowrap && 'whitespace-nowrap',
+                  column.wide && 'hidden md:table-cell',
+                )}
               >
                 {column.header}
               </th>
