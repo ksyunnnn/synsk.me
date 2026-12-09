@@ -22,6 +22,7 @@ import type { Author } from '@/shared/domain/author';
 import type { MediaStorage } from '@/shared/domain/media';
 import type { Organization } from '@/shared/domain/organization';
 import type { CalendarDate } from '@/shared/domain/period';
+import { aProject } from '../support/project-values';
 
 /**
  * 実績のユースケース（FR-011・FR-013・FR-040・FR-042）。Repository は作り物の実装を渡す
@@ -33,26 +34,8 @@ const OWNER: Author = { email: 'owner@synsk.test' };
 const OPENED_AT = '2026-11-01T00:00:00.000Z';
 const NOW = '2026-11-04T00:00:00.000Z';
 
-const project = (overrides: Partial<Project> = {}): Project => ({
-  id: 1,
-  uid: '0123456789abcdef0123456789abcdef',
-  slug: '0b6f3c1e-1111-4222-8333-444455556666',
-  organization: { id: 1, name: '作り物株式会社', nameMasked: 'ある会社' },
-  kind: 'develop',
-  title: '作り物の受託開発',
-  titleMasked: '業務システムの開発',
-  isMasked: true,
-  status: 'draft',
-  period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
-  description: null,
-  url: null,
-  repositoryUrl: null,
-  skillIds: [],
-  mediaStorageKeys: [],
-  cardMediaKey: null,
-  updatedAt: OPENED_AT,
-  ...overrides,
-});
+const project = (overrides: Partial<Project> = {}): Project =>
+  aProject({ updatedAt: OPENED_AT, ...overrides });
 
 const values = (overrides: Partial<ProjectFormValues> = {}): ProjectFormValues => ({
   ...toProjectFormValues(project()),

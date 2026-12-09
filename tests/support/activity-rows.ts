@@ -8,6 +8,7 @@ export type ActivityRowInput = {
   externalId?: string | null;
   url?: string | null;
   title?: string | null;
+  description?: string | null;
   publishedAt?: string | null;
   imageUrl?: string | null;
   happenedOn?: string | null;
@@ -18,14 +19,15 @@ export type ActivityRowInput = {
 export const insertActivity = async (db: D1Database, input: ActivityRowInput): Promise<number> => {
   const row = await db
     .prepare(
-      'INSERT INTO activity (source, external_id, url, title, published_at, image_url, happened_on, slug, created_at) ' +
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, coalesce(?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))) RETURNING id",
+      'INSERT INTO activity (source, external_id, url, title, description, published_at, image_url, happened_on, slug, created_at) ' +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, coalesce(?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))) RETURNING id",
     )
     .bind(
       input.source,
       input.externalId ?? null,
       input.url ?? null,
       input.title ?? null,
+      input.description ?? null,
       input.publishedAt ?? null,
       input.imageUrl ?? null,
       input.happenedOn ?? null,
@@ -35,6 +37,20 @@ export const insertActivity = async (db: D1Database, input: ActivityRowInput): P
     .first<{ id: number }>();
   if (!row) throw new Error('activity に行を入れられなかった');
   return row.id;
+};
+
+/** insertActivity と同じく行を入れ、DB が入れた uid も返す */
+export const insertActivityWithUid = async (
+  db: D1Database,
+  input: ActivityRowInput,
+): Promise<{ id: number; uid: string }> => {
+  const id = await insertActivity(db, input);
+  const row = await db
+    .prepare('SELECT uid FROM activity WHERE id = ?')
+    .bind(id)
+    .first<{ uid: string }>();
+  if (!row) throw new Error('入れた activity を読めなかった');
+  return { id, uid: row.uid };
 };
 
 /** 作り物の life event。取得の書き込みが書き換えないことを確かめるために入れる */

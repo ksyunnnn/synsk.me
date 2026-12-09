@@ -11,12 +11,12 @@ import {
   deleteNoteRow,
   deleteNoteRows,
   insertNote,
-  insertNoteMedia,
   insertNoteRevision,
   publishNoteRow,
 } from '../support/note-rows';
 import { deleteActivityRows, insertActivity } from '../support/activity-rows';
 import { routes } from '../../src/shared/routes';
+import { insertMedia } from '../support/media-rows';
 
 /**
  * 訪問者に見せる一覧の画面（トップの下書き `routes.topDraft`）の、本番ビルドの HTML と RSC の
@@ -168,19 +168,13 @@ beforeAll(async () => {
         isMasked: true,
         status: 'published',
       });
-      const media = await db
-        .prepare('INSERT INTO media (project_id, storage_key) VALUES (?, ?) RETURNING id')
-        .bind(maskedProject, HIDDEN.storageKey)
-        .first<{ id: number }>();
-      await db
-        .prepare('UPDATE project SET card_media_id = ? WHERE id = ?')
-        .bind(media?.id, maskedProject)
-        .run();
+      await insertMedia(
+        db,
+        { projectId: maskedProject },
+        { storageKey: HIDDEN.storageKey, asCard: true },
+      );
       // 本文の画像。代表画像でない画像も一覧に出さない
-      await db
-        .prepare('INSERT INTO media (project_id, storage_key) VALUES (?, ?)')
-        .bind(maskedProject, HIDDEN.bodyStorageKey)
-        .run();
+      await insertMedia(db, { projectId: maskedProject }, { storageKey: HIDDEN.bodyStorageKey });
 
       unmaskedOrgId = await insertOrganization(db, {
         name: UNMASKED.organizationName,
@@ -194,14 +188,11 @@ beforeAll(async () => {
         isMasked: false,
         status: 'published',
       });
-      const projectMedia = await db
-        .prepare('INSERT INTO media (project_id, storage_key) VALUES (?, ?) RETURNING id')
-        .bind(unmaskedProject, IMAGE.projectKey)
-        .first<{ id: number }>();
-      await db
-        .prepare('UPDATE project SET card_media_id = ? WHERE id = ?')
-        .bind(projectMedia?.id, unmaskedProject)
-        .run();
+      await insertMedia(
+        db,
+        { projectId: unmaskedProject },
+        { storageKey: IMAGE.projectKey, asCard: true },
+      );
 
       await insertCareer(db, {
         organizationId: unmaskedOrgId,
@@ -225,11 +216,7 @@ beforeAll(async () => {
 
       const published = await insertNote(db, { slug: SLUG.note, title: NOTE.published });
       await publishNoteRow(db, published.id);
-      const noteMedia = await insertNoteMedia(db, published.id, IMAGE.noteKey);
-      await db
-        .prepare("UPDATE note SET card_image = 'media', card_media_id = ? WHERE id = ?")
-        .bind(noteMedia.id, published.id)
-        .run();
+      await insertMedia(db, { noteId: published.id }, { storageKey: IMAGE.noteKey, asCard: true });
       await insertNoteRevision(db, published.id, { title: NOTE.laterRevision });
       await insertNote(db, { title: NOTE.draft });
       const deleted = await insertNote(db, { title: NOTE.deleted });
@@ -253,14 +240,11 @@ beforeAll(async () => {
           slug: `feed-filler-${n}`,
         });
         if (n !== FILLER_COUNT) continue;
-        const lifeEventMedia = await db
-          .prepare('INSERT INTO media (activity_id, storage_key) VALUES (?, ?) RETURNING id')
-          .bind(lifeEvent, IMAGE.lifeEventKey)
-          .first<{ id: number }>();
-        await db
-          .prepare('UPDATE activity SET card_media_id = ? WHERE id = ?')
-          .bind(lifeEventMedia?.id, lifeEvent)
-          .run();
+        await insertMedia(
+          db,
+          { activityId: lifeEvent },
+          { storageKey: IMAGE.lifeEventKey, asCard: true },
+        );
       }
     },
   });

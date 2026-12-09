@@ -1,9 +1,7 @@
 import { env, applyD1Migrations } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { ProjectContent } from '@/features/project/domain/project';
 import { createD1ProjectRepository } from '@/features/project/server/d1-project-repository';
 import { createD1SkillRepository } from '@/features/skill/server/d1-skill-repository';
-import type { CalendarDate } from '@/shared/domain/period';
 import type { Uid } from '@/shared/domain/uid';
 import {
   deleteCareerAndProjectRows,
@@ -12,6 +10,7 @@ import {
   insertSkill,
   linkProjectSkill,
 } from '../support/career-and-project-rows';
+import { aProjectContent } from '../support/project-values';
 
 /**
  * スキルの D1 の実装と、実績へのスキルのつなぎ（specs/001-career-and-project/spec.md の
@@ -30,21 +29,8 @@ const editSkill = (
   content: Parameters<typeof skills.edit>[1],
 ) => skills.edit(id, content, { projectUids: [], now: NOW });
 
-const projectContent = (skillIds: number[]): ProjectContent & { slug: string } => ({
-  organizationName: '作り物株式会社',
-  organizationNameMasked: 'ある会社',
-  kind: 'develop',
-  title: '作り物の受託開発',
-  titleMasked: '業務システムの開発',
-  isMasked: true,
-  status: 'draft',
-  period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
-  description: null,
-  url: null,
-  repositoryUrl: null,
-  skillIds,
-  slug: 'skill-linked',
-});
+const projectContent = (skillIds: number[]) =>
+  aProjectContent({ skillIds, slug: 'skill-linked', description: null, url: null });
 
 const linkedSkillIds = async (projectId: number) =>
   (
