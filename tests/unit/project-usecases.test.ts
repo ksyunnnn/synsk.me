@@ -22,7 +22,7 @@ import type { Author } from '@/shared/domain/author';
 import type { MediaStorage } from '@/shared/domain/media';
 import type { Organization } from '@/shared/domain/organization';
 import type { CalendarDate } from '@/shared/domain/period';
-import { aProject as project } from '../support/project-values';
+import { aProject } from '../support/project-values';
 
 /**
  * 実績のユースケース（FR-011・FR-013・FR-040・FR-042）。Repository は作り物の実装を渡す
@@ -33,6 +33,9 @@ import { aProject as project } from '../support/project-values';
 const OWNER: Author = { email: 'owner@synsk.test' };
 const OPENED_AT = '2026-11-01T00:00:00.000Z';
 const NOW = '2026-11-04T00:00:00.000Z';
+
+const project = (overrides: Partial<Project> = {}): Project =>
+  aProject({ updatedAt: OPENED_AT, ...overrides });
 
 const values = (overrides: Partial<ProjectFormValues> = {}): ProjectFormValues => ({
   ...toProjectFormValues(project()),

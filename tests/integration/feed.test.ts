@@ -11,7 +11,6 @@ import {
   deleteNoteRow,
   deleteNoteRows,
   insertNote,
-  insertNoteMedia,
   insertNoteRevision,
   publishNoteRow,
 } from '../support/note-rows';
@@ -217,11 +216,7 @@ beforeAll(async () => {
 
       const published = await insertNote(db, { slug: SLUG.note, title: NOTE.published });
       await publishNoteRow(db, published.id);
-      const noteMedia = await insertNoteMedia(db, published.id, IMAGE.noteKey);
-      await db
-        .prepare("UPDATE note SET card_image = 'media', card_media_id = ? WHERE id = ?")
-        .bind(noteMedia.id, published.id)
-        .run();
+      await insertMedia(db, { noteId: published.id }, { storageKey: IMAGE.noteKey, asCard: true });
       await insertNoteRevision(db, published.id, { title: NOTE.laterRevision });
       await insertNote(db, { title: NOTE.draft });
       const deleted = await insertNote(db, { title: NOTE.deleted });

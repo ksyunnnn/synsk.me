@@ -233,22 +233,23 @@ const config = [
   },
 
   {
-    // テストは行を tests/support/ の部品で入れる。部品は省いた列に既定の値を持つので、
+    // テストは行を tests/**/support/ の部品で入れる。部品は省いた列に既定の値を持つので、
     // スキーマの列が変わっても直すのは部品だけになる。マイグレーションのテストは、
     // 古い版のスキーマに対して SQL を書くので外す
     name: 'synsk/test-rows-via-support',
     files: ['tests/**/*.ts'],
-    ignores: ['tests/support/**', 'tests/migrations/**', 'tests/workers/migrations.test.ts'],
+    ignores: ['tests/**/support/**', 'tests/migrations/**', 'tests/workers/migrations.test.ts'],
     rules: {
       'no-restricted-syntax': [
         2,
         {
-          selector: 'Literal[value=/INSERT INTO/i]',
-          message: '行は tests/support/ の部品で入れる。無ければ部品を足す',
+          selector: 'Literal[value=/\\bINSERT\\b[\\s\\S]*\\bINTO\\b|\\bREPLACE\\s+INTO\\b/i]',
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
         },
         {
-          selector: 'TemplateElement[value.raw=/INSERT INTO/i]',
-          message: '行は tests/support/ の部品で入れる。無ければ部品を足す',
+          selector:
+            'TemplateElement[value.raw=/\\bINSERT\\b[\\s\\S]*\\bINTO\\b|\\bREPLACE\\s+INTO\\b/i]',
+          message: '行は tests/**/support/ の部品で入れる。無ければ部品を足す',
         },
       ],
     },

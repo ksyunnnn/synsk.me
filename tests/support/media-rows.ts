@@ -8,7 +8,7 @@ export type MediaOwner = { projectId: number } | { activityId: number } | { note
 export type MediaRowInput = {
   storageKey?: string;
   size?: number;
-  /** 属する行の代表画像にする。note は代表画像を持たない */
+  /** 属する行の代表画像にする */
   asCard?: boolean;
 };
 
@@ -30,12 +30,12 @@ export const insertMedia = async (
     .first<{ id: number }>();
   if (!row) throw new Error('media に行を入れられなかった');
   if (asCard) {
-    if (column === 'note_id') throw new Error('note は代表画像を持たない');
-    const table = column === 'project_id' ? 'project' : 'activity';
-    await db
-      .prepare(`UPDATE ${table} SET card_media_id = ? WHERE id = ?`)
-      .bind(row.id, ownerId)
-      .run();
+    // note は代表画像の種類（card_image）も持ち、'media' のときだけ card_media_id を持つ
+    const sql =
+      column === 'note_id'
+        ? "UPDATE note SET card_image = 'media', card_media_id = ? WHERE id = ?"
+        : `UPDATE ${column === 'project_id' ? 'project' : 'activity'} SET card_media_id = ? WHERE id = ?`;
+    await db.prepare(sql).bind(row.id, ownerId).run();
   }
   return { id: row.id, storageKey };
 };
