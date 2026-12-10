@@ -51,19 +51,23 @@ test('スキルを登録・編集・削除できる', { tag: '@level3' }, async 
   );
 });
 
-test('大文字と小文字だけが違う名前のスキルは登録できず、入力が残る', async ({ page, context }) => {
-  await actAsAuthor(context);
-  await registerSkill(page, 'E2E-Skill-Case');
+test(
+  '大文字と小文字だけが違う名前のスキルは登録できず、入力が残る',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await registerSkill(page, 'E2E-Skill-Case');
 
-  await page.goto('/dash/skills/new');
-  await page.getByRole('textbox', { name: '名前' }).fill('e2e-skill-case');
-  await page.getByRole('button', { name: '登録する' }).click();
-  await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
-  await expect(
-    page.getByText('大文字と小文字だけが違う名前のスキルが、ほかにあります'),
-  ).toBeVisible();
-  await expect(page.getByRole('textbox', { name: '名前' })).toHaveValue('e2e-skill-case');
-});
+    await page.goto('/dash/skills/new');
+    await page.getByRole('textbox', { name: '名前' }).fill('e2e-skill-case');
+    await page.getByRole('button', { name: '登録する' }).click();
+    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(
+      page.getByText('大文字と小文字だけが違う名前のスキルが、ほかにあります'),
+    ).toBeVisible();
+    await expect(page.getByRole('textbox', { name: '名前' })).toHaveValue('e2e-skill-case');
+  },
+);
 
 test(
   '経験年数は、つないだ実績の期間を重なりを除いてつないだ長さで出て、上書きするとその値が出る',

@@ -47,7 +47,7 @@ Chosen option: "影響でレベルに分け、レベル 3 を main へのマー�
 
 レベル 1・2 は PR の CI で、レベル 3 は main へのマージ後に回す。
 
-* レベル 3 のテストは Playwright の札 `@level3` を持つ。レベル 1・2 は札を持たない
+* すべての E2E のテストは、レベルの Playwright の札（`@level1`・`@level2`・`@level3`）を持つ。札の無いテストは ESLint（`eslint.config.mjs` の `synsk/e2e-level-tag`）が止める
 * PR の CI（`.github/workflows/ci.yml`）は `--grep-invert @level3` で回す
 * `.github/workflows/e2e-level3.yml` が `--grep @level3` を、main への push と、`tests/e2e/`・`tests/support/`・`playwright.config.ts` を変えた PR で回す。main の回は取り消さない
 
@@ -56,7 +56,7 @@ Chosen option: "影響でレベルに分け、レベル 3 を main へのマー�
 * Good, because PR の CI の E2E から、レベル 3 の分が外れる
 * Good, because 検査は残る。設計原則 3 の「満たすべきことを検査で確かめる」を崩さない
 * Bad, because レベル 3 で見つかる壊れは、main に入り本番へ出た後に分かる。影響は管理画面の細部に限る
-* Bad, because テストを足すたびに、レベルを決める手間が増える。札を付け忘れたテストはレベル 1・2 として PR の CI で回る
+* Bad, because テストを足すたびに、レベルを決める手間が増える
 
 ### Confirmation
 

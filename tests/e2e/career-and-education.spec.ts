@@ -56,43 +56,44 @@ test('職歴を登録・編集・削除できる', { tag: '@level3' }, async ({ 
   await expect(page.getByRole('row').filter({ hasText: editedRole })).toHaveCount(0);
 });
 
-test('同じ職歴を 2 つのタブで開くと、後から保存した側は止まり、違う項目を知らせる。捨てると保存された値で開き直す', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  await page.goto('/dash/careers/new');
-  await fillNewCareer(page, 'E2E の作り物の組織 2', 'E2E の同時編集');
-  await page.getByRole('button', { name: '登録する' }).click();
-  await expect(page.getByRole('status')).toHaveText('保存しました');
-  const editUrl = selectedUrl(page);
+test(
+  '同じ職歴を 2 つのタブで開くと、後から保存した側は止まり、違う項目を知らせる。捨てると保存された値で開き直す',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await page.goto('/dash/careers/new');
+    await fillNewCareer(page, 'E2E の作り物の組織 2', 'E2E の同時編集');
+    await page.getByRole('button', { name: '登録する' }).click();
+    await expect(page.getByRole('status')).toHaveText('保存しました');
+    const editUrl = selectedUrl(page);
 
-  const other = await context.newPage();
-  await other.goto(editUrl);
-  // フォームが動いてから打つ（tests/e2e/dash-operation.spec.ts と同じ）
-  await waitForHydration(other.locator('main form').first());
+    const other = await context.newPage();
+    await other.goto(editUrl);
+    // フォームが動いてから打つ（tests/e2e/dash-operation.spec.ts と同じ）
+    await waitForHydration(other.locator('main form').first());
 
-  // 先の保存が D1 に書き終わるまで待つ。入力の値は保存の前から同じなので、保存のたびに変わる
-  // 更新日時（楽観ロックの隠れた入力）で見分ける。待たずに後の保存を送ると、先の保存より前に
-  // 書き終わることがあり、後の保存が止まらない（2026-11-09 に、20 回のうち 3 回で起きた）
-  const openedUpdatedAt = page.locator('input[name="openedUpdatedAt"]');
-  const updatedAtBeforeSave = await openedUpdatedAt.inputValue();
-  await page.getByRole('textbox', { name: '肩書' }).fill('先に保存した肩書');
-  await page.getByRole('button', { name: '保存する' }).click();
-  await expect(openedUpdatedAt).not.toHaveValue(updatedAtBeforeSave);
-  await expect(page.getByRole('textbox', { name: '肩書' })).toHaveValue('先に保存した肩書');
+    // 先の保存が D1 に書き終わるまで待つ。入力の値は保存の前から同じなので、保存のたびに変わる
+    // 更新日時（楽観ロックの隠れた入力）で見分ける。待たずに後の保存を送ると、先の保存より前に
+    // 書き終わることがあり、後の保存が止まらない（2026-11-09 に、20 回のうち 3 回で起きた）
+    const openedUpdatedAt = page.locator('input[name="openedUpdatedAt"]');
+    const updatedAtBeforeSave = await openedUpdatedAt.inputValue();
+    await page.getByRole('textbox', { name: '肩書' }).fill('先に保存した肩書');
+    await page.getByRole('button', { name: '保存する' }).click();
+    await expect(openedUpdatedAt).not.toHaveValue(updatedAtBeforeSave);
+    await expect(page.getByRole('textbox', { name: '肩書' })).toHaveValue('先に保存した肩書');
 
-  await other.getByRole('textbox', { name: '肩書' }).fill('後から保存した肩書');
-  await other.getByRole('button', { name: '保存する' }).click();
-  await expect(other.getByRole('alert').filter({ hasText: '違う項目' })).toContainText(
-    '違う項目: 肩書',
-  );
-  await expect(other.getByRole('textbox', { name: '肩書' })).toHaveValue('後から保存した肩書');
+    await other.getByRole('textbox', { name: '肩書' }).fill('後から保存した肩書');
+    await other.getByRole('button', { name: '保存する' }).click();
+    await expect(other.getByRole('alert').filter({ hasText: '違う項目' })).toContainText(
+      '違う項目: 肩書',
+    );
+    await expect(other.getByRole('textbox', { name: '肩書' })).toHaveValue('後から保存した肩書');
 
-  await other.getByRole('button', { name: '直しかけを捨てる' }).click();
-  await expect(other.getByRole('textbox', { name: '肩書' })).toHaveValue('先に保存した肩書');
-  await expect(other.getByRole('alert').filter({ hasText: '違う項目' })).toHaveCount(0);
-});
+    await other.getByRole('button', { name: '直しかけを捨てる' }).click();
+    await expect(other.getByRole('textbox', { name: '肩書' })).toHaveValue('先に保存した肩書');
+    await expect(other.getByRole('alert').filter({ hasText: '違う項目' })).toHaveCount(0);
+  },
+);
 
 test('学歴を登録・編集・削除できる', { tag: '@level3' }, async ({ page, context }) => {
   await actAsAuthor(context);

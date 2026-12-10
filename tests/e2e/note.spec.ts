@@ -13,51 +13,55 @@ import {
  * FR-003・FR-011、constitution V）。HTTP の状態コードと D1 の行は結合と workerd の検査が持つ
  */
 
-test('note を作って保存し、公開すると訪問者が読め、識別子が読み取りだけになる', async ({
-  page,
-  context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  const slug = uniqueSlug('publish');
-  // 題は一覧のリンクの名前になる。手元で繰り返し回すと D1 に残った前の回の note と重なるため、
-  // 識別子を含めて重ならない値にする
-  const title = `E2E の note の題 ${slug}`;
-  await createNote(page, { slug, title });
-  await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
-  await expect(textbox(page, '識別子')).toBeEditable();
+test(
+  'note を作って保存し、公開すると訪問者が読め、識別子が読み取りだけになる',
+  { tag: '@level1' },
+  async ({ page, context, browser }) => {
+    await actAsAuthor(context);
+    const slug = uniqueSlug('publish');
+    // 題は一覧のリンクの名前になる。手元で繰り返し回すと D1 に残った前の回の note と重なるため、
+    // 識別子を含めて重ならない値にする
+    const title = `E2E の note の題 ${slug}`;
+    await createNote(page, { slug, title });
+    await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
+    await expect(textbox(page, '識別子')).toBeEditable();
 
-  await textbox(page, '本文').fill('E2E の直した本文');
-  await saveEdit(page);
-  await expect(textbox(page, '本文')).toHaveValue('E2E の直した本文');
+    await textbox(page, '本文').fill('E2E の直した本文');
+    await saveEdit(page);
+    await expect(textbox(page, '本文')).toHaveValue('E2E の直した本文');
 
-  await submitAndWait(page, '最も新しい版を公開する');
-  await expect(page.getByRole('status')).toHaveText('公開しました');
-  await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
-  await expect(textbox(page, '識別子')).toHaveCount(0);
-  await expect(page.getByText(slug, { exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: '訪問者に見せるページを開く' })).toHaveAttribute(
-    'href',
-    `/notes/${slug}`,
-  );
+    await submitAndWait(page, '最も新しい版を公開する');
+    await expect(page.getByRole('status')).toHaveText('公開しました');
+    await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
+    await expect(textbox(page, '識別子')).toHaveCount(0);
+    await expect(page.getByText(slug, { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: '訪問者に見せるページを開く' })).toHaveAttribute(
+      'href',
+      `/notes/${slug}`,
+    );
 
-  const visitor = await openVisitor(browser);
-  expect(await visit(visitor, `/notes/${slug}`)).toBe(200);
-  await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
-  await expect(visitor.getByText('E2E の直した本文')).toBeVisible();
-  await visitor.close();
+    const visitor = await openVisitor(browser);
+    expect(await visit(visitor, `/notes/${slug}`)).toBe(200);
+    await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(visitor.getByText('E2E の直した本文')).toBeVisible();
+    await visitor.close();
 
-  await page.goto('/dash/notes');
-  await expect(page.getByRole('link', { name: title })).toBeVisible();
-});
+    await page.goto('/dash/notes');
+    await expect(page.getByRole('link', { name: title })).toBeVisible();
+  },
+);
 
-test('題が空の note は公開できず、題を入れるよう示される（FR-011）', async ({ page, context }) => {
-  await actAsAuthor(context);
-  await createNote(page, { slug: uniqueSlug('untitled'), title: '' });
-  await submitAndWait(page, '最も新しい版を公開する');
-  await expect(page.getByRole('alert')).toContainText('題が空の版は公開できません');
-  await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
-});
+test(
+  '題が空の note は公開できず、題を入れるよう示される（FR-011）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await createNote(page, { slug: uniqueSlug('untitled'), title: '' });
+    await submitAndWait(page, '最も新しい版を公開する');
+    await expect(page.getByRole('alert')).toContainText('題が空の版は公開できません');
+    await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
+  },
+);
 
 test(
   'キーボードだけで note を作り、保存し、公開できる（constitution V）',
@@ -98,45 +102,48 @@ test(
   },
 );
 
-test('転載先を 2 つ記録でき、同じ URL を別の note に記録すると拒まれる（User Story 7）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  const suffix = crypto.randomUUID().slice(0, 8);
-  const first = `https://example.com/e2e-syndication-${suffix}-1`;
-  const second = `https://example.com/e2e-syndication-${suffix}-2`;
+test(
+  '転載先を 2 つ記録でき、同じ URL を別の note に記録すると拒まれる（User Story 7）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const suffix = crypto.randomUUID().slice(0, 8);
+    const first = `https://example.com/e2e-syndication-${suffix}-1`;
+    const second = `https://example.com/e2e-syndication-${suffix}-2`;
 
-  await createNote(page, { slug: uniqueSlug('syndication-a'), title: 'E2E 転載先 A' });
-  // 2 つ目はスキームとホスト名の大文字とフラグメントを付けて入れる。normalizeWebUrl で揃えた値で
-  // 記録する（ADR-0006、T058）
-  for (const url of [first, `HTTPS://EXAMPLE.com/e2e-syndication-${suffix}-2#top`]) {
-    await textbox(page, '転載先の URL').fill(url);
+    await createNote(page, { slug: uniqueSlug('syndication-a'), title: 'E2E 転載先 A' });
+    // 2 つ目はスキームとホスト名の大文字とフラグメントを付けて入れる。normalizeWebUrl で揃えた値で
+    // 記録する（ADR-0006、T058）
+    for (const url of [first, `HTTPS://EXAMPLE.com/e2e-syndication-${suffix}-2#top`]) {
+      await textbox(page, '転載先の URL').fill(url);
+      await submitAndWait(page, '転載先を記録する');
+      await expect(page.getByRole('status')).toHaveText('転載先を記録しました');
+    }
+    await expect(page.getByText(first, { exact: true })).toBeVisible();
+    await expect(page.getByText(second, { exact: true })).toBeVisible();
+
+    // 揃えると 1 つ目と同じになる URL は、別の note に記録できない（FR-032）
+    const sameAsFirst = `https://Example.COM/e2e-syndication-${suffix}-1#section`;
+    await createNote(page, { slug: uniqueSlug('syndication-b'), title: 'E2E 転載先 B' });
+    await textbox(page, '転載先の URL').fill(sameAsFirst);
+    await submitAndWait(page, '転載先を記録する');
+    await expect(
+      page.getByText('この URL は、この note かほかの note に記録済みです'),
+    ).toBeVisible();
+    await expect(textbox(page, '転載先の URL')).toHaveValue(sameAsFirst);
+
+    // 拒まれた後に別の URL を記録すると、前の知らせと入力が残らない
+    const third = `https://example.com/e2e-syndication-${suffix}-3`;
+    await textbox(page, '転載先の URL').fill(third);
     await submitAndWait(page, '転載先を記録する');
     await expect(page.getByRole('status')).toHaveText('転載先を記録しました');
-  }
-  await expect(page.getByText(first, { exact: true })).toBeVisible();
-  await expect(page.getByText(second, { exact: true })).toBeVisible();
-
-  // 揃えると 1 つ目と同じになる URL は、別の note に記録できない（FR-032）
-  const sameAsFirst = `https://Example.COM/e2e-syndication-${suffix}-1#section`;
-  await createNote(page, { slug: uniqueSlug('syndication-b'), title: 'E2E 転載先 B' });
-  await textbox(page, '転載先の URL').fill(sameAsFirst);
-  await submitAndWait(page, '転載先を記録する');
-  await expect(page.getByText('この URL は、この note かほかの note に記録済みです')).toBeVisible();
-  await expect(textbox(page, '転載先の URL')).toHaveValue(sameAsFirst);
-
-  // 拒まれた後に別の URL を記録すると、前の知らせと入力が残らない
-  const third = `https://example.com/e2e-syndication-${suffix}-3`;
-  await textbox(page, '転載先の URL').fill(third);
-  await submitAndWait(page, '転載先を記録する');
-  await expect(page.getByRole('status')).toHaveText('転載先を記録しました');
-  await expect(page.getByText(third, { exact: true })).toBeVisible();
-  await expect(page.getByText('この URL は、この note かほかの note に記録済みです')).toHaveCount(
-    0,
-  );
-  await expect(textbox(page, '転載先の URL')).toHaveValue('');
-});
+    await expect(page.getByText(third, { exact: true })).toBeVisible();
+    await expect(page.getByText('この URL は、この note かほかの note に記録済みです')).toHaveCount(
+      0,
+    );
+    await expect(textbox(page, '転載先の URL')).toHaveValue('');
+  },
+);
 
 test(
   '続けて保存しても、保存できた書きかけがその端末に残らない（FR-019）',
