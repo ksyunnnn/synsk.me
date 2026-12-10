@@ -14,7 +14,10 @@ const storiesOnlyScan: Plugin = {
   name: 'storybook:stories-only-dep-scan',
   enforce: 'post',
   configResolved(resolved) {
-    for (const optimizeDeps of [resolved.optimizeDeps, resolved.environments.client?.optimizeDeps]) {
+    for (const optimizeDeps of [
+      resolved.optimizeDeps,
+      resolved.environments.client?.optimizeDeps,
+    ]) {
       const entries = optimizeDeps?.entries;
       if (entries === undefined) continue;
       optimizeDeps.entries = (Array.isArray(entries) ? entries : [entries]).filter(
