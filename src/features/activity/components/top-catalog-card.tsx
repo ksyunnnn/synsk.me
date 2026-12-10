@@ -335,7 +335,7 @@ export const TopCatalogCard = ({
       case 'F-01':
         return (
           <span
-            className="flex flex-col gap-[10px] border-t border-[var(--soft-carbon)] pt-[12px]"
+            className="flex flex-col gap-[10px] pt-[12px]"
             style={{ width }}
           >
             <span className={`flex flex-wrap items-center justify-between gap-x-[12px] ${K}`}>
