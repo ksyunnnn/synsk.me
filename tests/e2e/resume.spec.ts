@@ -32,53 +32,54 @@ const registerSources = async (page: Page, tag: string) => {
 const createResume = (page: Page, title: string, tag: string) =>
   createLimitedResume(page, { title, keep: new RegExp(`E2E 職務経歴書の\\S+ ${tag}`) });
 
-test('作成の画面は、すべての職歴・実績・学歴を選んだ状態で始まり、外した行は載らない（キーボードだけで操作する）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  await registerSources(page, '作成');
+test(
+  '作成の画面は、すべての職歴・実績・学歴を選んだ状態で始まり、外した行は載らない（キーボードだけで操作する）',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await registerSources(page, '作成');
 
-  await page.goto('/dash/resumes/new');
-  const checkboxes = page.getByRole('checkbox');
-  const count = await checkboxes.count();
-  expect(count).toBeGreaterThanOrEqual(2);
-  for (let i = 0; i < count; i += 1) await expect(checkboxes.nth(i)).toBeChecked();
-  await expect(page.getByText('限定公開用で作ります')).toBeVisible();
+    await page.goto('/dash/resumes/new');
+    const checkboxes = page.getByRole('checkbox');
+    const count = await checkboxes.count();
+    expect(count).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < count; i += 1) await expect(checkboxes.nth(i)).toBeChecked();
+    await expect(page.getByText('限定公開用で作ります')).toBeVisible();
 
-  // キーボードだけで、題を入れ、学歴を 1 件外し、作る。ほかのテストの行も外す。ほかのテストが
-  // 並行して消す行を選んだまま送ると、作成が止まる（tests/e2e/support/dash.ts）
-  await page.getByRole('textbox', { name: '題' }).focus();
-  await page.keyboard.type('E2E の外す検査');
-  const others = page.getByRole('checkbox', {
-    checked: true,
-    name: /^(?!.*E2E 職務経歴書の\S+ 作成)/,
-  });
-  while ((await others.count()) > 0) {
-    await others.first().focus();
+    // キーボードだけで、題を入れ、学歴を 1 件外し、作る。ほかのテストの行も外す。ほかのテストが
+    // 並行して消す行を選んだまま送ると、作成が止まる（tests/e2e/support/dash.ts）
+    await page.getByRole('textbox', { name: '題' }).focus();
+    await page.keyboard.type('E2E の外す検査');
+    const others = page.getByRole('checkbox', {
+      checked: true,
+      name: /^(?!.*E2E 職務経歴書の\S+ 作成)/,
+    });
+    while ((await others.count()) > 0) {
+      await others.first().focus();
+      await page.keyboard.press('Space');
+    }
+    const school = page.getByRole('checkbox', { name: 'E2E 職務経歴書の学校 作成' });
+    await school.focus();
     await page.keyboard.press('Space');
-  }
-  const school = page.getByRole('checkbox', { name: 'E2E 職務経歴書の学校 作成' });
-  await school.focus();
-  await page.keyboard.press('Space');
-  await expect(school).not.toBeChecked();
-  await page.getByRole('button', { name: '作る' }).focus();
-  await page.keyboard.press('Enter');
+    await expect(school).not.toBeChecked();
+    await page.getByRole('button', { name: '作る' }).focus();
+    await page.keyboard.press('Enter');
 
-  await expect(page.getByRole('status')).toHaveText(
-    '限定公開用の職務経歴書を作りました。非公開です',
-  );
-  await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(
-    /\/resume\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
-  );
-  await page.getByRole('link', { name: '設定の画面へ' }).click();
-  await openResumeTab(page, '写した職歴');
-  await expect(
-    page.getByRole('row').filter({ hasText: 'E2E 職務経歴書の肩書 作成' }),
-  ).toBeVisible();
-  await openResumeTab(page, '写した学歴');
-  await expect(page.getByText('写した学歴はありません', { exact: true })).toBeVisible();
-});
+    await expect(page.getByRole('status')).toHaveText(
+      '限定公開用の職務経歴書を作りました。非公開です',
+    );
+    await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(
+      /\/resume\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    await page.getByRole('link', { name: '設定の画面へ' }).click();
+    await openResumeTab(page, '写した職歴');
+    await expect(
+      page.getByRole('row').filter({ hasText: 'E2E 職務経歴書の肩書 作成' }),
+    ).toBeVisible();
+    await openResumeTab(page, '写した学歴');
+    await expect(page.getByText('写した学歴はありません', { exact: true })).toBeVisible();
+  },
+);
 
 test('写した行を直し、状態を切り替え、訪問者のページで読み、削除できる', async ({
   page,

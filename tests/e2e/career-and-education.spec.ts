@@ -24,7 +24,7 @@ const fillNewCareer = (page: Page, organizationName: string, role: string) =>
     startedOn: '2020-04-01',
   });
 
-test('職歴を登録・編集・削除できる', async ({ page, context }) => {
+test('職歴を登録・編集・削除できる', { tag: '@level3' }, async ({ page, context }) => {
   // 失敗した回の行は消えずに残る。retry と繰り返しで前の回の行を拾わないよう、回ごとに変える
   const editedRole = `E2E で直した肩書 ${crypto.randomUUID()}`;
   await actAsAuthor(context);
@@ -94,7 +94,7 @@ test('同じ職歴を 2 つのタブで開くと、後から保存した側は�
   await expect(other.getByRole('alert').filter({ hasText: '違う項目' })).toHaveCount(0);
 });
 
-test('学歴を登録・編集・削除できる', async ({ page, context }) => {
+test('学歴を登録・編集・削除できる', { tag: '@level3' }, async ({ page, context }) => {
   await actAsAuthor(context);
   await page.goto('/dash/educations/new');
   await page.getByRole('textbox', { name: '学校' }).fill('E2E の作り物大学');

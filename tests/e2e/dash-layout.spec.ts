@@ -11,16 +11,20 @@ import { routes } from '../../src/shared/routes';
 const topLink = (page: Page) => page.getByRole('link', { name: 'サイトのトップへ', exact: true });
 
 for (const path of ['/dash', '/dash/projects/new']) {
-  test(`${path} から、キーボードでサイトのトップへ移れる`, async ({ page, context }) => {
-    await actAsAuthor(context);
-    await page.goto(path);
+  test(
+    `${path} から、キーボードでサイトのトップへ移れる`,
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      await page.goto(path);
 
-    const link = topLink(page);
-    await tabTo(page, link);
-    const outline = await link.evaluate((el) => getComputedStyle(el).outlineStyle);
-    expect(outline).not.toBe('none');
+      const link = topLink(page);
+      await tabTo(page, link);
+      const outline = await link.evaluate((el) => getComputedStyle(el).outlineStyle);
+      expect(outline).not.toBe('none');
 
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(routes.top);
-  });
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(routes.top);
+    },
+  );
 }

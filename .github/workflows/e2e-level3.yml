@@ -1,0 +1,79 @@
+# 影響の小さい E2E（札 @level3）を、main へのマージ後に回す（ADR-0059）。
+#
+# PR の CI（ci.yml）はレベル 1・2 だけを回す。E2E の部品やその設定を変えた PR では、
+# レベル 3 も回す。部品の変更がレベル 3 だけを壊すことがあるため。
+#
+# main の回は取り消さない。ci.yml の concurrency は続けて push すると前の回を
+# 取り消すので、レベル 3 を ci.yml に置くと回らないコミットができる。
+#
+# main の回が落ちたら issue を立てる。開いた issue があれば、そこにコメントを足す。
+# メールの通知は、オーナーの GitHub の通知の設定（System > Actions）で受け取る。
+name: E2E level 3
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'tests/e2e/**'
+      - 'tests/support/**'
+      - 'playwright.config.ts'
+
+concurrency:
+  group: e2e-level3-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  e2e-level3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+
+      - run: npm ci
+
+      - name: binding の型を生成
+        run: npm run cf-typegen
+
+      - name: ビルド
+        run: npm run build
+
+      - name: ブラウザを入れる
+        run: npx playwright install chromium --with-deps
+
+      - name: E2E（レベル 3）
+        run: npm run test:e2e:only -- --grep @level3
+
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-level3
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: main で落ちたら issue に残す
+        if: failure() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: 'main の E2E（レベル 3）が落ちた'
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="コミット ${GITHUB_SHA} の回: ${RUN_URL}"
+          number=$(gh issue list --state open --search "in:title \"${TITLE}\"" --json number,title --jq ".[] | select(.title == \"${TITLE}\") | .number" | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi

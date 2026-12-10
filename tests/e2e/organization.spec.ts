@@ -105,20 +105,24 @@ test('秘匿化した実績が指す組織は、秘匿化した組織名を空�
   ).toBeVisible();
 });
 
-test('どの職歴・実績にも指されなくなった組織は、削除できる', async ({ page, context }) => {
-  await actAsAuthor(context);
-  await registerProject(page, {
-    organizationName: 'E2E 消す組織',
-    title: 'E2E 消す組織の実績',
-    isMasked: false,
-  });
-  await page.getByRole('link', { name: 'この実績を削除する' }).click();
-  await page.getByRole('button', { name: '削除する' }).click();
-  await expect(page.getByRole('status')).toHaveText('実績を削除しました');
+test(
+  'どの職歴・実績にも指されなくなった組織は、削除できる',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await registerProject(page, {
+      organizationName: 'E2E 消す組織',
+      title: 'E2E 消す組織の実績',
+      isMasked: false,
+    });
+    await page.getByRole('link', { name: 'この実績を削除する' }).click();
+    await page.getByRole('button', { name: '削除する' }).click();
+    await expect(page.getByRole('status')).toHaveText('実績を削除しました');
 
-  await openOrganization(page, 'E2E 消す組織');
-  await page.getByRole('link', { name: 'この組織を削除する' }).click();
-  await page.getByRole('button', { name: '削除する' }).click();
-  await expect(page.getByRole('status')).toHaveText('組織を削除しました');
-  await expect(page.getByRole('link', { name: 'E2E 消す組織', exact: true })).toHaveCount(0);
-});
+    await openOrganization(page, 'E2E 消す組織');
+    await page.getByRole('link', { name: 'この組織を削除する' }).click();
+    await page.getByRole('button', { name: '削除する' }).click();
+    await expect(page.getByRole('status')).toHaveText('組織を削除しました');
+    await expect(page.getByRole('link', { name: 'E2E 消す組織', exact: true })).toHaveCount(0);
+  },
+);
