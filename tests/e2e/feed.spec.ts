@@ -17,17 +17,19 @@ for (const javaScriptEnabled of [true, false]) {
   test.describe(`JavaScript ${javaScriptEnabled ? 'あり' : 'なし'}`, () => {
     test.use({ javaScriptEnabled });
 
-    test('最後のページの先は「まだ何もない」でなく 1 ページ目へのリンクを出し、たどると 1 ページ目に移る', async ({
-      page,
-    }) => {
-      const response = await page.goto(BEYOND_LAST);
-      expect(response?.status()).toBe(200);
-      await expect(page.getByText('まだ何もない')).toHaveCount(0);
-      await expect(page.getByRole('link', { name: '次のページ' })).toHaveCount(0);
+    test(
+      '最後のページの先は「まだ何もない」でなく 1 ページ目へのリンクを出し、たどると 1 ページ目に移る',
+      { tag: '@level1' },
+      async ({ page }) => {
+        const response = await page.goto(BEYOND_LAST);
+        expect(response?.status()).toBe(200);
+        await expect(page.getByText('まだ何もない')).toHaveCount(0);
+        await expect(page.getByRole('link', { name: '次のページ' })).toHaveCount(0);
 
-      await page.getByRole('link', { name: '1 ページ目へ' }).click();
-      await expect(page).toHaveURL(new RegExp(`${RegExp.escape(routes.topDraft)}$`));
-      await expect(page.getByRole('link', { name: '1 ページ目へ' })).toHaveCount(0);
-    });
+        await page.getByRole('link', { name: '1 ページ目へ' }).click();
+        await expect(page).toHaveURL(new RegExp(`${RegExp.escape(routes.topDraft)}$`));
+        await expect(page.getByRole('link', { name: '1 ページ目へ' })).toHaveCount(0);
+      },
+    );
   });
 }

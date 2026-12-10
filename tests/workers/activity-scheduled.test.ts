@@ -9,7 +9,7 @@ import { deleteActivityRows, readActivityRows, readFetchResult } from '../suppor
  * 答える。値はすべて作り物
  */
 
-const ZENN_FEED = 'https://zenn.dev/ksyunnnn/feed';
+const ZENN_FEED = 'https://zenn.dev/ksyunnnn/feed?all=1';
 const rss = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>作り物のフィード</title>
 <item><title>作り物の記事</title><link>https://zenn.dev/ksyunnnn/articles/0000000000fake</link><guid isPermaLink="true">https://zenn.dev/ksyunnnn/articles/0000000000fake</guid><pubDate>Tue, 09 Sep 2025 08:02:10 GMT</pubDate></item>
 </channel></rss>`;

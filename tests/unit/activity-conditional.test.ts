@@ -52,7 +52,7 @@ describe('createSourceHttp の 304', () => {
 
 describe('RSS の取得元', () => {
   it('Zenn は Last-Modified を持ち、次の要求に If-Modified-Since を付け、304 なら変わっていないと返す', async () => {
-    const feed = 'https://zenn.dev/ksyunnnn/feed';
+    const feed = 'https://zenn.dev/ksyunnnn/feed?all=1';
     const first = createFakeFetcher({
       [feed]: respond(rss(ITEM), { 'Last-Modified': LAST_MODIFIED }),
     });

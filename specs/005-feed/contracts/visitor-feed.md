@@ -37,7 +37,7 @@ Repository の実装はビュー `activity_feed`（data-model.md）から読み�
 | `isMasked` | `project.is_masked` |
 | `title` | 秘匿化しない行はビューの `title`（元は `project.title`）、秘匿化した行は `title_masked`（元は `project.title_masked`） |
 | `organizationName` | 秘匿化しない行はビューの `organization_name`、秘匿化した行は `organization_name_masked` |
-| `projectKind` | `project.kind` |
+| `projectKind` | `project_kind.kind` のうち `position` が最小のもの（入力した順で最初の種類、ADR-0058） |
 | `period` | `project.started_on`・`project.ended_on` |
 | `slug` | `project.slug`。個別のページ `/projects/{slug}` へのリンクに使う（plan.md の U4） |
 | `imageUrl` | 代表画像を配る経路 `/projects/{slug}/media/{card_storage_key}`（`routes.projectMedia`）。無ければ `null`。秘匿化した実績は常に `null`（plan.md の U5） |

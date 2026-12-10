@@ -42,7 +42,7 @@
 | `organization_name` | 秘匿化しない職歴・実績の `organization.name`。秘匿化した行とほかの種類は `NULL` | M1 |
 | `organization_name_masked` | 秘匿化した職歴・実績の `organization.name_masked`。ほかの行は `NULL` | M1 |
 | `role` | 職歴の肩書 | M1 |
-| `project_kind` | 実績の種類（`project.kind`） | M1 |
+| `project_kind` | 実績の種類のうち、入力した順で最初のもの（`project_kind.kind` の `position` が最小のもの、ADR-0058） | M1 |
 | `started_on`・`ended_on` | 職歴・実績の期間 | M1 |
 | `description` | note の公開した版の説明文、life event の説明 | M2 |
 | `source`・`source_kind` | 外部の activity と life event の取得元と分類（`activity_source.kind`） | M3 |
@@ -53,7 +53,7 @@
 | `card_storage_key` | 代表画像の置き場のキー（`media.storage_key`）。秘匿化しない実績は `project.card_media_id`、note は `card_image = 'media'` のときの `note.card_media_id`、life event は `activity.card_media_id` が指す画像で、その行が持つ media だけを読む。秘匿化した実績・職歴・外部の activity は `NULL`（plan.md の U5） | M7 |
 | `image_url` | 外部の activity の取得元が返した画像の URL（`activity.image_url`）。ほかの行は `NULL`（plan.md の U5） | M7 |
 
-列の名前は `docs/SOFTWARE_DESIGN.md` の「列の名前を意味ごとに1つにする」に従う。種類は `kind` と呼ばない。`project.kind`（実績の種類）と `activity_source.kind`（分類）が別の意味で使っているため。
+列の名前は `docs/SOFTWARE_DESIGN.md` の「列の名前を意味ごとに1つにする」に従う。種類は `kind` と呼ばない。`project_kind.kind`（実績の種類）と `activity_source.kind`（分類）が別の意味で使っているため。
 
 実際の値と秘匿化した値を同じ列に混ぜない。秘匿化した値の列は `_masked` で終える（`docs/SOFTWARE_DESIGN.md` の「列の名前を意味ごとに1つにする」）。秘匿化した行では実際の値の列が `NULL` なので、Repository が `is_masked` を読み違えても実際の値は画面へ渡らない。
 
