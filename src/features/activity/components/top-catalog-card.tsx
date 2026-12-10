@@ -11,17 +11,7 @@ import { sourceSans } from '@/lib/fonts';
  * 焼き込まれた OGP が多く題と二重に読めるため使わない。Spotify のジャケットだけを使う
  */
 export type CatalogVariant =
-  | 'A-01'
-  | 'B-01'
-  | 'B-02'
-  | 'C-01'
-  | 'D-01'
-  | 'E-01'
-  | 'E-02'
-  | 'F-01'
-  | 'F-02'
-  | 'H-01'
-  | 'H-02';
+  'A-01' | 'B-01' | 'B-02' | 'C-01' | 'D-01' | 'E-01' | 'E-02' | 'F-01' | 'F-02' | 'H-01' | 'H-02';
 
 /** カタログの G-03 のアイコン（各サービスの形を黒・21px）。カタログのボードから写した値 */
 const SOURCE_ICONS: Record<string, { height: number; viewBox: string; path: string }> = {
@@ -106,6 +96,35 @@ const M = 'text-[12px] leading-[1.5] text-[var(--soft-carbon)]';
 /** カタログの `.k` */
 const K = `${sourceSans.className} text-[12px] leading-[1.5] tracking-[0.06em] text-[var(--soft-carbon)]`;
 
+/** 題から 1〜997 の数を決める。カードごとの紙の模様の種にする（試し） */
+const seedOf = (text: string) =>
+  [...text].reduce((sum, ch) => (sum * 31 + (ch.codePointAt(0) ?? 0)) % 997, 7) + 1;
+
+/**
+ * カード自身の紙のざらつき（試し）。地の粒（baseFrequency 0.85）より粗い粒にして、手前にあるように
+ * 見せる。粒の縦横の比・模様・タイルの大きさは、カードごとに種から変える。`tone` は面の明暗で、
+ * 明るい面は暗い粒を乗算、暗い面は明るい粒を screen で重ねる
+ */
+const grainOf = (seed: number, tone: 'light' | 'dark'): React.CSSProperties => {
+  const fx = (0.55 + (seed % 7) * 0.03).toFixed(2);
+  const fy = (0.55 + (seed % 5) * 0.05).toFixed(2);
+  const size = 180 + (seed % 4) * 20;
+  const matrix =
+    tone === 'light'
+      ? '0 0 0 0 0.15  0 0 0 0 0.16  0 0 0 0 0.14  0.9 0 0 0 -0.32'
+      : '0 0 0 0 0.86  0 0 0 0 0.83  0 0 0 0 0.77  0.9 0 0 0 -0.38';
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${fx} ${fy}' numOctaves='3' seed='${seed}' stitchTiles='stitch'/><feColorMatrix type='matrix' values='${matrix}'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`;
+  return {
+    backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+    mixBlendMode: tone === 'light' ? 'multiply' : 'screen',
+    opacity: tone === 'light' ? 0.55 : 0.3,
+  };
+};
+
+const GRAIN = 'pointer-events-none absolute inset-0';
+/** カード全体を1枚の紙にする（試し）。画像も文字もこの紙に刷り、重ね合わせをカードの中で閉じる */
+const OWN_PAPER = 'relative isolate bg-[var(--mineral-dust)]';
+
 const Img = ({
   src,
   className,
@@ -153,19 +172,32 @@ export const TopCatalogCard = ({
     );
   const description = item.type === 'note' ? item.description : null;
   const year = date.slice(0, 4);
+  const seed = seedOf(titleOf(item));
 
   const body = (() => {
     switch (variant) {
       case 'A-01': {
         const imageHeight = isSquare(item) ? 225 : 168;
         return (
-          <span className="relative block w-[225px] overflow-hidden" style={{ height: catalogHeightOf(variant, item) ?? 0 }}>
+          <span
+            className="relative block w-[225px]"
+            style={{ height: catalogHeightOf(variant, item) ?? 0 }}
+          >
             {image !== null && (
-              <span className="absolute top-0 left-0 w-[225px] overflow-hidden" style={{ height: imageHeight }}>
-                <Img src={image} className={`absolute inset-0 h-full w-full object-cover ${PRINT}`} />
+              <span
+                className={`absolute top-0 left-0 w-[225px] overflow-hidden`}
+                style={{ height: imageHeight }}
+              >
+                <Img
+                  src={image}
+                  className={`absolute inset-0 h-full w-full object-cover ${PRINT}`}
+                />
               </span>
             )}
-            <span className="absolute left-0 w-[225px] text-[18px] leading-[1.8]" style={{ top: imageHeight + 16 }}>
+            <span
+              className="absolute left-0 w-[225px] text-[18px] leading-[1.8]"
+              style={{ top: imageHeight + 16 }}
+            >
               {title}
             </span>
             <span className={`absolute bottom-0 left-0 ${M}`}>
@@ -180,9 +212,12 @@ export const TopCatalogCard = ({
       case 'B-02': {
         const [height, band, metaLeft] = variant === 'B-01' ? [520, 120, 136] : [640, 140, null];
         return (
-          <span className="relative block w-[225px] overflow-hidden" style={{ height }}>
+          <span className="relative block w-[225px]" style={{ height }}>
             {image !== null && (
-              <span className="absolute top-0 left-0 overflow-hidden" style={{ width: band, height }}>
+              <span
+                className={`absolute top-0 left-0 overflow-hidden`}
+                style={{ width: band, height }}
+              >
                 {/* 横長に置いて 90° 回し、縦の帯にする */}
                 <Img
                   src={image}
@@ -196,7 +231,10 @@ export const TopCatalogCard = ({
                 />
               </span>
             )}
-            <span className={`absolute top-0 right-0 text-[18px] leading-[1.8] ${VERTICAL}`} style={{ height }}>
+            <span
+              className={`absolute top-0 right-0 text-[18px] leading-[1.8] ${VERTICAL}`}
+              style={{ height }}
+            >
               {title}
             </span>
             <span
@@ -210,7 +248,9 @@ export const TopCatalogCard = ({
       }
       case 'C-01':
         return (
-          <span className="relative block h-[340px] w-[225px] overflow-hidden bg-[var(--carbon-ink)]">
+          <span
+            className={`relative isolate block h-[340px] w-[225px] overflow-hidden bg-[var(--carbon-ink)]`}
+          >
             {image !== null && (
               <Img
                 src={image}
@@ -235,7 +275,9 @@ export const TopCatalogCard = ({
             >
               {year}
             </span>
-            <span className={`absolute top-0 right-0 h-[380px] text-[24px] leading-[1.4] ${VERTICAL}`}>
+            <span
+              className={`absolute top-0 right-0 h-[380px] text-[24px] leading-[1.4] ${VERTICAL}`}
+            >
               {title}
             </span>
             <span className={`absolute bottom-0 left-0 ${M}`}>
@@ -247,32 +289,44 @@ export const TopCatalogCard = ({
         );
       case 'E-01':
         return (
-          <span className="relative block h-[300px] w-[474px] overflow-hidden">
-            <span className="absolute top-0 left-0 h-[300px] w-[300px] overflow-hidden bg-[var(--pressed-dust)]">
+          <span className="relative block h-[300px] w-[474px]">
+            <span
+              className={`absolute top-0 left-0 isolate h-[300px] w-[300px] overflow-hidden bg-[var(--pressed-dust)]`}
+            >
               {image !== null && (
-                <Img src={image} className={`absolute inset-0 h-full w-full object-cover ${PRINT}`} />
+                <Img
+                  src={image}
+                  className={`absolute inset-0 h-full w-full object-cover ${PRINT}`}
+                />
               )}
             </span>
             <span className={`absolute top-0 left-[324px] ${K} ${VERTICAL}`}>
               {kind}　{date}
             </span>
-            <span className={`absolute top-0 right-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
+            <span
+              className={`absolute top-0 right-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}
+            >
               {title}
             </span>
           </span>
         );
       case 'E-02':
         return (
-          <span className="relative block h-[168px] w-[474px] bg-[var(--pressed-dust)]">
-            <span className="absolute top-0 left-0 h-[168px] w-[224px] overflow-hidden bg-[var(--mineral-dust)]">
+          <span className={`relative isolate block h-[168px] w-[474px] bg-[var(--pressed-dust)]`}>
+            <span className="absolute top-0 left-0 isolate h-[168px] w-[224px] overflow-hidden bg-[var(--mineral-dust)]">
               {image !== null && (
-                <Img src={image} className={`absolute inset-0 h-full w-full object-cover ${PRINT}`} />
+                <Img
+                  src={image}
+                  className={`absolute inset-0 h-full w-full object-cover ${PRINT}`}
+                />
               )}
             </span>
             <span className="absolute top-[12px] left-[240px] w-[218px] text-[18px] leading-[1.6]">
               {title}
             </span>
-            <span className={`absolute right-[16px] bottom-[12px] left-[240px] flex justify-between ${K}`}>
+            <span
+              className={`absolute right-[16px] bottom-[12px] left-[240px] flex justify-between ${K}`}
+            >
               <span>{kind}</span>
               <span>{date}</span>
             </span>
@@ -290,7 +344,10 @@ export const TopCatalogCard = ({
             </span>
             <span className="text-[24px] leading-[1.45]">{title}</span>
             {description !== null && (
-              <span className="text-[13px] leading-[1.8] text-[var(--soft-carbon)]" style={{ width: Math.min(400, width) }}>
+              <span
+                className="text-[13px] leading-[1.8] text-[var(--soft-carbon)]"
+                style={{ width: Math.min(400, width) }}
+              >
                 {description}
               </span>
             )}
@@ -298,40 +355,58 @@ export const TopCatalogCard = ({
         );
       case 'F-02':
         return (
-          <span className="flex w-[474px] flex-col gap-[10px] bg-[var(--pressed-dust)] p-[20px]">
+          <span
+            className={`relative isolate flex w-[474px] flex-col gap-[10px] bg-[var(--pressed-dust)] p-[20px]`}
+          >
             <span className={K}>{kind}</span>
             <span className="text-[24px] leading-[1.45]">{title}</span>
             {description !== null && (
-              <span className="text-[13px] leading-[1.8] text-[var(--soft-carbon)]">{description}</span>
+              <span className="text-[13px] leading-[1.8] text-[var(--soft-carbon)]">
+                {description}
+              </span>
             )}
             <span className={`mt-[6px] ${K}`}>{date}</span>
           </span>
         );
       case 'H-01':
         return (
-          <span className="relative block h-[300px] w-[225px] overflow-hidden">
-            <span className={`absolute top-0 left-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
+          <span className="relative block h-[300px] w-[225px]">
+            <span
+              className={`absolute top-0 left-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}
+            >
               {title}
             </span>
             <span className={`absolute top-0 left-[36px] ${K} ${VERTICAL}`}>
               {kind}　{date}
             </span>
-            <span className="absolute top-0 right-0 h-[300px] w-[150px] overflow-hidden bg-[var(--pressed-dust)]">
+            <span
+              className={`absolute top-0 right-0 isolate h-[300px] w-[150px] overflow-hidden bg-[var(--pressed-dust)]`}
+            >
               {image !== null && (
-                <Img src={image} className={`absolute inset-0 h-full w-full object-cover ${PRINT}`} />
+                <Img
+                  src={image}
+                  className={`absolute inset-0 h-full w-full object-cover ${PRINT}`}
+                />
               )}
             </span>
           </span>
         );
       case 'H-02':
         return (
-          <span className="relative block h-[300px] w-[225px] overflow-hidden">
-            <span className={`absolute top-0 left-0 h-[300px] text-[24px] leading-[1.4] ${VERTICAL}`}>
+          <span className="relative block h-[300px] w-[225px]">
+            <span
+              className={`absolute top-0 left-0 h-[300px] text-[24px] leading-[1.4] ${VERTICAL}`}
+            >
               {title}
             </span>
-            <span className="absolute top-0 right-0 h-[227px] w-[170px] overflow-hidden bg-[var(--pressed-dust)]">
+            <span
+              className={`absolute top-0 right-0 isolate h-[227px] w-[170px] overflow-hidden bg-[var(--pressed-dust)]`}
+            >
               {image !== null && (
-                <Img src={image} className={`absolute inset-0 h-full w-full object-cover ${PRINT}`} />
+                <Img
+                  src={image}
+                  className={`absolute inset-0 h-full w-full object-cover ${PRINT}`}
+                />
               )}
             </span>
             <span className={`absolute top-[239px] right-0 left-[55px] flex justify-between ${K}`}>
@@ -343,16 +418,26 @@ export const TopCatalogCard = ({
     }
   })();
 
-  const className =
-    'block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--deep-petrol)]';
-  if (link === null) return <div className={className}>{body}</div>;
+  // カードの紙のざらつきは、カード全体に1枚だけかける。暗い地の C-01 は明るい粒
+  const card = (
+    <>
+      {body}
+      <span
+        aria-hidden
+        className={GRAIN}
+        style={grainOf(seed, variant === 'C-01' ? 'dark' : 'light')}
+      />
+    </>
+  );
+  const className = `block ${OWN_PAPER} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--deep-petrol)]`;
+  if (link === null) return <div className={className}>{card}</div>;
   return (
     <a
       href={link.href}
       {...(link.isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
       className={className}
     >
-      {body}
+      {card}
     </a>
   );
 };
