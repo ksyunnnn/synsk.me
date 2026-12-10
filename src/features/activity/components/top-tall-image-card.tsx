@@ -1,0 +1,32 @@
+import type { TopCardView } from '@/features/activity/domain/top-card-view';
+import {
+  CardFrame,
+  CardImage,
+  CardKind,
+  META_LATIN,
+  PRINT,
+  VERTICAL,
+  withMonoEmoji,
+} from '@/features/activity/components/top-card-parts';
+
+/** 縦長の写真のカード（カタログの H-01）。左に縦組みの題と添え書き、右に縦長の画像 */
+export const TopTallImageCard = ({ view }: { view: TopCardView }) => (
+  <CardFrame link={view.link}>
+    <span className="relative block h-[300px] w-[225px] overflow-hidden">
+      <span className={`absolute top-0 left-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
+        {withMonoEmoji(view.title)}
+      </span>
+      <span className={`absolute top-0 left-[36px] ${META_LATIN} ${VERTICAL}`}>
+        <CardKind view={view} />　{view.date}
+      </span>
+      <span className="absolute top-0 right-0 h-[300px] w-[150px] overflow-hidden bg-[var(--pressed-dust)]">
+        {view.image !== null && (
+          <CardImage
+            src={view.image}
+            className={`absolute inset-0 h-full w-full object-cover ${PRINT}`}
+          />
+        )}
+      </span>
+    </span>
+  </CardFrame>
+);

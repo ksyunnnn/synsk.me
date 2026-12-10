@@ -1,7 +1,8 @@
-import { Fragment, type ReactNode } from 'react';
-import { linkOf, titleOf } from '@/features/activity/components/top-card';
+import { Fragment } from 'react';
+import { withMonoEmoji } from '@/features/activity/components/top-card-parts';
 import { sourceLabel } from '@/features/activity/domain/external-activity';
 import type { FeedItem } from '@/features/activity/domain/feed';
+import { linkOf, titleOf } from '@/features/activity/domain/top-card-view';
 import { notoSerifJp } from '@/lib/fonts';
 
 /**
@@ -27,18 +28,6 @@ const phraseOf = (item: FeedItem): [string, string] | null => {
       return null;
   }
 };
-
-/** 絵文字だけを白黒にする（v15 の `.emo`） */
-const withMonoEmoji = (text: string): ReactNode =>
-  text.split(/(\p{Extended_Pictographic}️?)/u).map((part, index) =>
-    /\p{Extended_Pictographic}/u.test(part) ? (
-      <span key={index} className="grayscale-100 contrast-[1.2]">
-        {part}
-      </span>
-    ) : (
-      <Fragment key={index}>{part}</Fragment>
-    ),
-  );
 
 const TITLE =
   'font-semibold tracking-normal text-[var(--carbon-ink)] underline decoration-[var(--tool-grey)] decoration-1 underline-offset-4';
