@@ -48,7 +48,8 @@ const textOnly = (item: FeedItem) => !hasImage(item);
 const fits = (max: number) => (item: FeedItem) => lengthOf(item) <= max;
 /** F-01 の高さの見積もり：添え書き 1 行・題 24px（行の高さ 1.45）・間 10px・上の罫と余白 13px */
 const fitsF01 = (width: number, height: number) => (item: FeedItem) =>
-  textOnly(item) && 13 + 18 + 10 + Math.ceil(lengthOf(item) / Math.floor(width / 24)) * 35 <= height;
+  textOnly(item) &&
+  13 + 18 + 10 + Math.ceil(lengthOf(item) / Math.floor(width / 24)) * 35 <= height;
 /** A-01 の題の欄：画像の下 16px から、添え書き 2 行の上まで。横 225px に 18px の字で 12 字 */
 const fitsA01 = (item: FeedItem) => {
   if (!hasImage(item)) return false;
@@ -56,8 +57,10 @@ const fitsA01 = (item: FeedItem) => {
   const room = (catalogHeightOf('A-01', item) ?? 0) - imageHeight - 16 - 36;
   return Math.ceil(lengthOf(item) / 12) * 32.4 <= room;
 };
-const all = (...tests: ((item: FeedItem) => boolean)[]) => (item: FeedItem) =>
-  tests.every((test) => test(item));
+const all =
+  (...tests: ((item: FeedItem) => boolean)[]) =>
+  (item: FeedItem) =>
+    tests.every((test) => test(item));
 
 const NAME_SLOT: TopSlot = { left: 0, top: 0, width: 225 };
 const NAME_CARD_HEIGHT = 474;
@@ -192,20 +195,30 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-screen bg-[var(--mineral-dust)] font-light text-[var(--carbon-ink)]`}
     >
       <div className="relative mx-auto w-[1440px]">
-        <p className="absolute top-[380px] left-[24px] text-[12px] text-[var(--tool-grey)]">
-          synsk.me
-        </p>
-        <nav
-          aria-label="ページ"
-          className={`${sourceSans.className} absolute top-[340px] right-[64px] flex flex-col items-end gap-[6px] text-[12px] tracking-[0.08em]`}
-        >
-          <a href={routes.about} className="text-[var(--soft-carbon)] hover:text-[var(--carbon-ink)]">
-            ABOUT
-          </a>
-          <a href={routes.contact} className="text-[var(--soft-carbon)] hover:text-[var(--carbon-ink)]">
-            CONTACT
-          </a>
-        </nav>
+        {/* 左右のバーはスクロールについてくる（オーナーのスケッチの説明「両サイドはスクロール追従のイメージ」、
+            #410）。ページの高さいっぱいの列の中で、v9 の位置の高さに貼り付ける */}
+        <div className="absolute inset-y-0 left-[24px] pt-[380px]">
+          <p className="sticky top-[380px] text-[12px] text-[var(--tool-grey)]">synsk.me</p>
+        </div>
+        <div className="absolute inset-y-0 right-[64px] pt-[340px]">
+          <nav
+            aria-label="ページ"
+            className={`${sourceSans.className} sticky top-[340px] flex flex-col items-end gap-[6px] text-[12px] tracking-[0.08em]`}
+          >
+            <a
+              href={routes.about}
+              className="text-[var(--soft-carbon)] hover:text-[var(--carbon-ink)]"
+            >
+              ABOUT
+            </a>
+            <a
+              href={routes.contact}
+              className="text-[var(--soft-carbon)] hover:text-[var(--carbon-ink)]"
+            >
+              CONTACT
+            </a>
+          </nav>
+        </div>
 
         <main className="mx-auto w-[725px] pt-[360px]">
           <TopSlots
@@ -236,14 +249,26 @@ const Page = async () => {
         className="pointer-events-none absolute inset-0 h-full w-full mix-blend-multiply"
       >
         <filter id="grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={3} seed={7} result="n" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.85"
+            numOctaves={3}
+            seed={7}
+            result="n"
+          />
           <feColorMatrix
             in="n"
             type="matrix"
             values="0 0 0 0 0.13  0 0 0 0 0.14  0 0 0 0 0.12  0.75 0 0 0 -0.3"
             result="g"
           />
-          <feTurbulence type="fractalNoise" baseFrequency="0.005" numOctaves={3} seed={31} result="m" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.005"
+            numOctaves={3}
+            seed={31}
+            result="m"
+          />
           <feColorMatrix
             in="m"
             type="matrix"
