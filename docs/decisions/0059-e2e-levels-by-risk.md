@@ -49,7 +49,7 @@ Chosen option: "影響でレベルに分け、レベル 3 を main へのマー�
 
 * すべての E2E のテストは、レベルの Playwright の札（`@level1`・`@level2`・`@level3`）を持つ。札の無いテストは ESLint（`eslint.config.mjs` の `synsk/e2e-level-tag`）が止める
 * PR の CI（`.github/workflows/ci.yml`）は `--grep-invert @level3` で回す
-* `.github/workflows/e2e-level3.yml` が `--grep @level3` を、main への push と、`tests/e2e/`・`tests/support/`・`playwright.config.ts` を変えた PR で回す。main の回は取り消さない
+* `.github/workflows/e2e-level3.yml` が `--grep @level3` を、main への push と、`tests/e2e/support/`・`playwright.config.ts` を変えた PR で回す。main の回は取り消さない
 
 ### Consequences
 

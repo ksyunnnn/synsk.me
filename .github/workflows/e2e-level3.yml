@@ -1,7 +1,8 @@
 # 影響の小さい E2E（札 @level3）を、main へのマージ後に回す（ADR-0059）。
 #
-# PR の CI（ci.yml）はレベル 1・2 だけを回す。E2E の部品やその設定を変えた PR では、
-# レベル 3 も回す。部品の変更がレベル 3 だけを壊すことがあるため。
+# PR の CI（ci.yml）はレベル 1・2 だけを回す。E2E のすべてのテストが使う部品
+# （tests/e2e/support/）と設定を変えた PR では、レベル 3 も回す。部品の変更が
+# レベル 3 だけを壊すことがあるため。spec を変えた PR では回さない。
 #
 # main の回は取り消さない。ci.yml の concurrency は続けて push すると前の回を
 # 取り消すので、レベル 3 を ci.yml に置くと回らないコミットができる。
@@ -15,8 +16,7 @@ on:
     branches: [main]
   pull_request:
     paths:
-      - 'tests/e2e/**'
-      - 'tests/support/**'
+      - 'tests/e2e/support/**'
       - 'playwright.config.ts'
 
 concurrency:
