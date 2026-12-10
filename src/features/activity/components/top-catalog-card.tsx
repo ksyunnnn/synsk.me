@@ -156,10 +156,10 @@ export const TopCatalogCard = ({
   // 外部の activity の種類の欄は G-03：アイコン＋取得元＋↗
   const kind =
     item.type === 'external_activity' ? (
-      <span className="inline-flex items-center gap-[6px]">
+      <span className="inline-flex items-center gap-[5px]">
         {icon !== undefined && (
-          <svg width="21" height={icon.height} viewBox={icon.viewBox} aria-hidden>
-            <path fill="#000000" d={icon.path} />
+          <svg width="13" height="13" viewBox={icon.viewBox} aria-hidden>
+            <path fill="currentColor" d={icon.path} />
           </svg>
         )}
         <span>
