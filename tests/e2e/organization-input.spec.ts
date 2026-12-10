@@ -34,28 +34,36 @@ test.beforeEach(async ({ context }) => {
   await actAsAuthor(context);
 });
 
-test('実績の組織名は、登録した組織を選択肢に出し、キーボードで入力できる', async ({ page }) => {
-  await registerCareer(page, {
-    organizationName: ORGANIZATION,
-    organizationNameMasked: 'E2E 組織名の選択肢の秘匿化した職歴の組織',
-    role: 'E2E 選択肢の肩書',
-  });
+test(
+  '実績の組織名は、登録した組織を選択肢に出し、キーボードで入力できる',
+  { tag: '@level3' },
+  async ({ page }) => {
+    await registerCareer(page, {
+      organizationName: ORGANIZATION,
+      organizationNameMasked: 'E2E 組織名の選択肢の秘匿化した職歴の組織',
+      role: 'E2E 選択肢の肩書',
+    });
 
-  await page.goto('/dash/projects/new');
-  expect(await optionsOf(page)).toContain(ORGANIZATION);
-  const input = await typeByKeyboard(page, ORGANIZATION);
-  await expect(input).toHaveValue(ORGANIZATION);
-});
+    await page.goto('/dash/projects/new');
+    expect(await optionsOf(page)).toContain(ORGANIZATION);
+    const input = await typeByKeyboard(page, ORGANIZATION);
+    await expect(input).toHaveValue(ORGANIZATION);
+  },
+);
 
-test('職歴の組織名も、登録した組織を選択肢に出し、選択肢に無い名前も書ける', async ({ page }) => {
-  await registerProject(page, {
-    organizationName: `${ORGANIZATION} 実績`,
-    organizationNameMasked: 'E2E 組織名の選択肢の秘匿化した組織',
-    title: 'E2E 組織名の選択肢の実績',
-  });
+test(
+  '職歴の組織名も、登録した組織を選択肢に出し、選択肢に無い名前も書ける',
+  { tag: '@level3' },
+  async ({ page }) => {
+    await registerProject(page, {
+      organizationName: `${ORGANIZATION} 実績`,
+      organizationNameMasked: 'E2E 組織名の選択肢の秘匿化した組織',
+      title: 'E2E 組織名の選択肢の実績',
+    });
 
-  await page.goto('/dash/careers/new');
-  expect(await optionsOf(page)).toContain(`${ORGANIZATION} 実績`);
-  const input = await typeByKeyboard(page, 'E2E 選択肢に無い新しい組織');
-  await expect(input).toHaveValue('E2E 選択肢に無い新しい組織');
-});
+    await page.goto('/dash/careers/new');
+    expect(await optionsOf(page)).toContain(`${ORGANIZATION} 実績`);
+    const input = await typeByKeyboard(page, 'E2E 選択肢に無い新しい組織');
+    await expect(input).toHaveValue('E2E 選択肢に無い新しい組織');
+  },
+);

@@ -37,29 +37,30 @@ const keepOf = (tag: string) => new RegExp(`E2E 限定公開の\\S+ ${tag}`);
 
 const UID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-test('URL を出し直すと、知らせが出て、設定の画面に新しい uid の URL を示す。HTTP の 404 / 200 は結合が確かめる（FR-040）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  await registerSourceCareer(page, '出し直し');
-  const { url, settingsUrl } = await createLimitedResume(page, {
-    title: 'E2E 出し直しの職務経歴書',
-    keep: keepOf('出し直し'),
-  });
-  await page.goto(settingsUrl);
-  await setResumeVisible(page, true);
-  const oldPath = new URL(url).pathname;
+test(
+  'URL を出し直すと、知らせが出て、設定の画面に新しい uid の URL を示す。HTTP の 404 / 200 は結合が確かめる（FR-040）',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await registerSourceCareer(page, '出し直し');
+    const { url, settingsUrl } = await createLimitedResume(page, {
+      title: 'E2E 出し直しの職務経歴書',
+      keep: keepOf('出し直し'),
+    });
+    await page.goto(settingsUrl);
+    await setResumeVisible(page, true);
+    const oldPath = new URL(url).pathname;
 
-  await page.getByRole('button', { name: 'URL を出し直す' }).click();
-  await expect(page.getByRole('status')).toHaveText('URL を出し直しました');
-  const fresh = await page.getByRole('textbox', { name: '限定公開用の URL' }).inputValue();
-  const freshPath = new URL(fresh).pathname;
-  expect(freshPath).not.toBe(oldPath);
-  expect(freshPath.split('/')[2]).toMatch(UID);
-  // 状態は出し直しで変わらない
-  await expect(page.getByText('公開中', { exact: true })).toBeVisible();
-});
+    await page.getByRole('button', { name: 'URL を出し直す' }).click();
+    await expect(page.getByRole('status')).toHaveText('URL を出し直しました');
+    const fresh = await page.getByRole('textbox', { name: '限定公開用の URL' }).inputValue();
+    const freshPath = new URL(fresh).pathname;
+    expect(freshPath).not.toBe(oldPath);
+    expect(freshPath.split('/')[2]).toMatch(UID);
+    // 状態は出し直しで変わらない
+    await expect(page.getByText('公開中', { exact: true })).toBeVisible();
+  },
+);
 
 test('作成の画面で公開すると、URL を示したまま、その URL が 200 で開き、知らせが「公開中です」に変わる。非公開の間は URL に「公開すると開けます」と添える', async ({
   page,

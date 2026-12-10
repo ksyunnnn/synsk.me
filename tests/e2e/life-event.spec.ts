@@ -85,41 +85,42 @@ test('題の無い life event は作れず、題を消した保存もできな�
   await expect(page.getByRole('status')).toHaveText('life event を削除しました');
 });
 
-test('オーナーはキーボードだけで life event を作り・書き換え・消せる（constitution V）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  await page.goto('/dash/life-events');
+test(
+  'オーナーはキーボードだけで life event を作り・書き換え・消せる（constitution V）',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await page.goto('/dash/life-events');
 
-  await tabTo(page, page.getByRole('link', { name: 'life event を作る' }));
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/dash\/life-events\/new$/);
-  await tabTo(page, page.getByRole('textbox', { name: '題', exact: true }));
-  await page.keyboard.type('E2E キーボードの出来事');
-  const happenedOn = page.getByRole('textbox', { name: '起きた日', exact: true });
-  await tabTo(page, happenedOn);
-  await typeDate(page, happenedOn, '2019-09-13');
-  await tabTo(page, page.getByRole('button', { name: '作る' }));
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('status')).toHaveText('保存しました');
+    await tabTo(page, page.getByRole('link', { name: 'life event を作る' }));
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/dash\/life-events\/new$/);
+    await tabTo(page, page.getByRole('textbox', { name: '題', exact: true }));
+    await page.keyboard.type('E2E キーボードの出来事');
+    const happenedOn = page.getByRole('textbox', { name: '起きた日', exact: true });
+    await tabTo(page, happenedOn);
+    await typeDate(page, happenedOn, '2019-09-13');
+    await tabTo(page, page.getByRole('button', { name: '作る' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toHaveText('保存しました');
 
-  await tabTo(page, page.getByRole('textbox', { name: '題', exact: true }));
-  await page.keyboard.press('ControlOrMeta+a');
-  await page.keyboard.type('E2E キーボードの出来事（直した）');
-  await tabTo(page, page.getByRole('button', { name: '保存する' }));
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('status')).toHaveText('保存しました');
-  await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
-    'E2E キーボードの出来事（直した）',
-  );
+    await tabTo(page, page.getByRole('textbox', { name: '題', exact: true }));
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('E2E キーボードの出来事（直した）');
+    await tabTo(page, page.getByRole('button', { name: '保存する' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toHaveText('保存しました');
+    await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
+      'E2E キーボードの出来事（直した）',
+    );
 
-  await tabTo(page, page.getByRole('link', { name: 'この life event を削除する' }));
-  await page.keyboard.press('Enter');
-  await tabTo(page, page.getByRole('button', { name: '削除する' }));
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('status')).toHaveText('life event を削除しました');
-});
+    await tabTo(page, page.getByRole('link', { name: 'この life event を削除する' }));
+    await page.keyboard.press('Enter');
+    await tabTo(page, page.getByRole('button', { name: '削除する' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toHaveText('life event を削除しました');
+  },
+);
 
 test('代表画像を登録して訪問者のページに出し、形式の違うファイルを拒み、外せる（FR-028・FR-029）', async ({
   page,

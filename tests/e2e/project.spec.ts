@@ -221,88 +221,90 @@ test('同じ実績を 2 つのタブで開くと、後から保存した側は�
   );
 });
 
-test('使ったスキルを全部外して保存せずに別の実績を選び、戻ると、外したままになっている', async ({
-  page,
-  context,
-}) => {
-  const id = crypto.randomUUID().slice(0, 8);
-  const skill = `E2E-Skill-Remove-${id}`;
-  const first = `E2E 実績の題 スキルを外す ${id}`;
-  const second = `E2E 実績の題 別の実績 ${id}`;
-  await actAsAuthor(context);
-  await registerSkill(page, skill);
-  const { editUrl } = await registerProject(page, {
-    organizationName: 'E2E 実績の組織 スキルを外す',
-    title: first,
-    skills: [skill],
-    isMasked: false,
-  });
-  await registerProject(page, {
-    organizationName: 'E2E 実績の組織 スキルを外す',
-    title: second,
-    isMasked: false,
-  });
+test(
+  '使ったスキルを全部外して保存せずに別の実績を選び、戻ると、外したままになっている',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    const id = crypto.randomUUID().slice(0, 8);
+    const skill = `E2E-Skill-Remove-${id}`;
+    const first = `E2E 実績の題 スキルを外す ${id}`;
+    const second = `E2E 実績の題 別の実績 ${id}`;
+    await actAsAuthor(context);
+    await registerSkill(page, skill);
+    const { editUrl } = await registerProject(page, {
+      organizationName: 'E2E 実績の組織 スキルを外す',
+      title: first,
+      skills: [skill],
+      isMasked: false,
+    });
+    await registerProject(page, {
+      organizationName: 'E2E 実績の組織 スキルを外す',
+      title: second,
+      isMasked: false,
+    });
 
-  await page.goto(editUrl);
-  const heading = page.getByRole('region', { name: '選んだ実績' }).getByRole('heading', {
-    level: 2,
-  });
-  await expect(heading).toHaveText(first);
-  const remove = page.getByRole('button', { name: `${skill}を外す`, exact: true });
-  await waitForHydration(remove);
-  await remove.click();
-  await expect(remove).toHaveCount(0);
+    await page.goto(editUrl);
+    const heading = page.getByRole('region', { name: '選んだ実績' }).getByRole('heading', {
+      level: 2,
+    });
+    await expect(heading).toHaveText(first);
+    const remove = page.getByRole('button', { name: `${skill}を外す`, exact: true });
+    await waitForHydration(remove);
+    await remove.click();
+    await expect(remove).toHaveCount(0);
 
-  await page.getByRole('link', { name: second, exact: true }).click();
-  await expect(heading).toHaveText(second);
-  await page.getByRole('link', { name: first, exact: true }).click();
-  await expect(heading).toHaveText(first);
-  await expect(remove).toHaveCount(0);
-});
+    await page.getByRole('link', { name: second, exact: true }).click();
+    await expect(heading).toHaveText(second);
+    await page.getByRole('link', { name: first, exact: true }).click();
+    await expect(heading).toHaveText(first);
+    await expect(remove).toHaveCount(0);
+  },
+);
 
-test('実績の詳細は、保存のボタンがフォームの外にあっても、欄で Enter か ⌘S（Ctrl+S）を押すと保存できる', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  const skill = `E2E-Skill-Keyboard-${crypto.randomUUID().slice(0, 8)}`;
-  await registerSkill(page, skill);
-  const { editUrl } = await registerProject(page, {
-    organizationName: 'E2E 実績の組織 キーで保存',
-    title: 'E2E 実績の題 キーで保存',
-    skills: [skill],
-    isMasked: false,
-  });
-  await page.goto(editUrl);
-  const title = page.getByRole('textbox', { name: '題', exact: true });
-  await waitForHydration(title);
-  // 送った Server Action の応答を待つ。登録の後の「保存しました」が画面に残っているため
-  const saveWith = async (key: string) => {
-    await Promise.all([
-      page.waitForResponse((res) => res.request().method() === 'POST'),
-      page.keyboard.press(key),
-    ]);
-    await expect(page.getByRole('status')).toHaveText('保存しました');
-  };
+test(
+  '実績の詳細は、保存のボタンがフォームの外にあっても、欄で Enter か ⌘S（Ctrl+S）を押すと保存できる',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const skill = `E2E-Skill-Keyboard-${crypto.randomUUID().slice(0, 8)}`;
+    await registerSkill(page, skill);
+    const { editUrl } = await registerProject(page, {
+      organizationName: 'E2E 実績の組織 キーで保存',
+      title: 'E2E 実績の題 キーで保存',
+      skills: [skill],
+      isMasked: false,
+    });
+    await page.goto(editUrl);
+    const title = page.getByRole('textbox', { name: '題', exact: true });
+    await waitForHydration(title);
+    // 送った Server Action の応答を待つ。登録の後の「保存しました」が画面に残っているため
+    const saveWith = async (key: string) => {
+      await Promise.all([
+        page.waitForResponse((res) => res.request().method() === 'POST'),
+        page.keyboard.press(key),
+      ]);
+      await expect(page.getByRole('status')).toHaveText('保存しました');
+    };
 
-  // 1 行の欄は、フォームの外の保存のボタン（`form` 属性）で Enter の送信が働く
-  await title.fill('E2E 実績の題 Enter で保存');
-  await saveWith('Enter');
-  await expect(title).toHaveValue('E2E 実績の題 Enter で保存');
+    // 1 行の欄は、フォームの外の保存のボタン（`form` 属性）で Enter の送信が働く
+    await title.fill('E2E 実績の題 Enter で保存');
+    await saveWith('Enter');
+    await expect(title).toHaveValue('E2E 実績の題 Enter で保存');
 
-  // トークンの欄も、候補を開いていなければ Enter で送る
-  await page.getByRole('combobox', { name: '使ったスキル', exact: true }).focus();
-  await saveWith('Enter');
+    // トークンの欄も、候補を開いていなければ Enter で送る
+    await page.getByRole('combobox', { name: '使ったスキル', exact: true }).focus();
+    await saveWith('Enter');
 
-  // 本文は Enter で改行するので、⌘S（Ctrl+S）で送る
-  const description = page.getByRole('textbox', { name: '本文', exact: true });
-  await description.fill('E2E ⌘S で保存した本文');
-  await saveWith('ControlOrMeta+S');
-  await page.reload();
-  await waitForHydration(description);
-  await expect(description).toHaveValue('E2E ⌘S で保存した本文');
-});
+    // 本文は Enter で改行するので、⌘S（Ctrl+S）で送る
+    const description = page.getByRole('textbox', { name: '本文', exact: true });
+    await description.fill('E2E ⌘S で保存した本文');
+    await saveWith('ControlOrMeta+S');
+    await page.reload();
+    await waitForHydration(description);
+    await expect(description).toHaveValue('E2E ⌘S で保存した本文');
+  },
+);
 
 test('オーナーはキーボードだけで実績を登録・編集・削除できる（constitution V）', async ({
   page,
@@ -365,124 +367,130 @@ test('オーナーはキーボードだけで実績を登録・編集・削除�
   await visitor.close();
 });
 
-test('一覧を組織で絞り込み、種類と組み合わせられる（issue #330）', async ({ page, context }) => {
-  await actAsAuthor(context);
-  const organization = {
-    organizationName: 'E2E 実績の組織 絞り込み',
-    organizationNameMasked: 'E2E 実績の秘匿化した組織 絞り込み',
-  };
-  await registerProject(page, { ...organization, title: 'E2E 実績の題 絞り込み 開発' });
-  await registerProject(page, {
-    ...organization,
-    title: 'E2E 実績の題 絞り込み 登壇',
-    kinds: ['talk'],
-  });
+test(
+  '一覧を組織で絞り込み、種類と組み合わせられる（issue #330）',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const organization = {
+      organizationName: 'E2E 実績の組織 絞り込み',
+      organizationNameMasked: 'E2E 実績の秘匿化した組織 絞り込み',
+    };
+    await registerProject(page, { ...organization, title: 'E2E 実績の題 絞り込み 開発' });
+    await registerProject(page, {
+      ...organization,
+      title: 'E2E 実績の題 絞り込み 登壇',
+      kinds: ['talk'],
+    });
 
-  await page.goto('/dash/projects');
-  await chooseFilter(page, '組織', organization.organizationName);
-  await expect(page).toHaveURL(/[?&]org=[0-9a-f]{32}/);
-  await expect(
-    page.getByText(`2 件・${organization.organizationName}`, { exact: true }),
-  ).toBeVisible();
+    await page.goto('/dash/projects');
+    await chooseFilter(page, '組織', organization.organizationName);
+    await expect(page).toHaveURL(/[?&]org=[0-9a-f]{32}/);
+    await expect(
+      page.getByText(`2 件・${organization.organizationName}`, { exact: true }),
+    ).toBeVisible();
 
-  // 種類を足して絞る。選んだ組織を保つ
-  await chooseFilter(page, '種類', PROJECT_KIND_LABELS.talk);
-  await expect(page).toHaveURL(/kind=talk&org=[0-9a-f]{32}/);
-  await expect(
-    page.getByText(`1 件・${organization.organizationName}・${PROJECT_KIND_LABELS.talk}`, {
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'E2E 実績の題 絞り込み 登壇' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'E2E 実績の題 絞り込み 開発' })).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: `組織: ${organization.organizationName}` }),
-  ).toBeVisible();
+    // 種類を足して絞る。選んだ組織を保つ
+    await chooseFilter(page, '種類', PROJECT_KIND_LABELS.talk);
+    await expect(page).toHaveURL(/kind=talk&org=[0-9a-f]{32}/);
+    await expect(
+      page.getByText(`1 件・${organization.organizationName}・${PROJECT_KIND_LABELS.talk}`, {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'E2E 実績の題 絞り込み 登壇' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'E2E 実績の題 絞り込み 開発' })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: `組織: ${organization.organizationName}` }),
+    ).toBeVisible();
 
-  // 形の違う組織の値では、組織で絞らない
-  await page.goto('/dash/projects?kind=talk&org=1');
-  await expect(page.getByRole('button', { name: '組織', exact: true })).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: `種類: ${PROJECT_KIND_LABELS.talk}`, exact: true }),
-  ).toBeVisible();
-});
+    // 形の違う組織の値では、組織で絞らない
+    await page.goto('/dash/projects?kind=talk&org=1');
+    await expect(page.getByRole('button', { name: '組織', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: `種類: ${PROJECT_KIND_LABELS.talk}`, exact: true }),
+    ).toBeVisible();
+  },
+);
 
-test('一覧の札でサイトに載せるかと秘匿化するかが分かり、その 2 つでも絞り込める（issue #330）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  const organization = {
-    organizationName: 'E2E 実績の組織 状態',
-    organizationNameMasked: 'E2E 実績の秘匿化した組織 状態',
-  };
-  await registerProject(page, {
-    ...organization,
-    title: 'E2E 実績の題 状態 載せる',
-    onSite: true,
-    isMasked: false,
-  });
-  await registerProject(page, { ...organization, title: 'E2E 実績の題 状態 載せない' });
+test(
+  '一覧の札でサイトに載せるかと秘匿化するかが分かり、その 2 つでも絞り込める（issue #330）',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const organization = {
+      organizationName: 'E2E 実績の組織 状態',
+      organizationNameMasked: 'E2E 実績の秘匿化した組織 状態',
+    };
+    await registerProject(page, {
+      ...organization,
+      title: 'E2E 実績の題 状態 載せる',
+      onSite: true,
+      isMasked: false,
+    });
+    await registerProject(page, { ...organization, title: 'E2E 実績の題 状態 載せない' });
 
-  await page.goto('/dash/projects');
-  // 列は 題・期間・状態。組織と種類は題の下に添える
-  const cells = (title: string) =>
-    page
-      .getByRole('row')
-      .filter({ has: page.getByRole('link', { name: title, exact: true }) })
-      .getByRole('cell');
-  await expect(cells('E2E 実績の題 状態 載せる')).toHaveText([
-    new RegExp(
-      `^E2E 実績の題 状態 載せる${organization.organizationName}・${PROJECT_KIND_LABELS.develop}`,
-    ),
-    /^2021-04-01 〜継続中$/,
-    'サイトに載せる秘匿化しない',
-  ]);
-  await expect(cells('E2E 実績の題 状態 載せない')).toHaveText([
-    new RegExp(
-      `^E2E 実績の題 状態 載せない${organization.organizationName}・${PROJECT_KIND_LABELS.develop}`,
-    ),
-    /^2021-04-01 〜継続中$/,
-    '載せない秘匿化する',
-  ]);
+    await page.goto('/dash/projects');
+    // 列は 題・期間・状態。組織と種類は題の下に添える
+    const cells = (title: string) =>
+      page
+        .getByRole('row')
+        .filter({ has: page.getByRole('link', { name: title, exact: true }) })
+        .getByRole('cell');
+    await expect(cells('E2E 実績の題 状態 載せる')).toHaveText([
+      new RegExp(
+        `^E2E 実績の題 状態 載せる${organization.organizationName}・${PROJECT_KIND_LABELS.develop}`,
+      ),
+      /^2021-04-01 〜継続中$/,
+      'サイトに載せる秘匿化しない',
+    ]);
+    await expect(cells('E2E 実績の題 状態 載せない')).toHaveText([
+      new RegExp(
+        `^E2E 実績の題 状態 載せない${organization.organizationName}・${PROJECT_KIND_LABELS.develop}`,
+      ),
+      /^2021-04-01 〜継続中$/,
+      '載せない秘匿化する',
+    ]);
 
-  await chooseFilter(page, 'サイト', 'サイトに載せない');
-  await chooseFilter(page, '秘匿化', '秘匿化する');
-  await expect(page).toHaveURL(/status=draft&masked=true/);
-  // 選んでいる条件を件数の横に出す
-  await expect(page.getByText(/^\d+ 件・サイトに載せない・秘匿化する$/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せない' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せる' })).toHaveCount(0);
+    await chooseFilter(page, 'サイト', 'サイトに載せない');
+    await chooseFilter(page, '秘匿化', '秘匿化する');
+    await expect(page).toHaveURL(/status=draft&masked=true/);
+    // 選んでいる条件を件数の横に出す
+    await expect(page.getByText(/^\d+ 件・サイトに載せない・秘匿化する$/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せない' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せる' })).toHaveCount(0);
 
-  // 「すべて」を選ぶと条件が外れる
-  await chooseFilter(page, 'サイト', 'すべて');
-  await chooseFilter(page, '秘匿化', 'すべて');
-  await expect(page).toHaveURL(/\/dash\/projects$/);
-  await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せる' })).toBeVisible();
-});
+    // 「すべて」を選ぶと条件が外れる
+    await chooseFilter(page, 'サイト', 'すべて');
+    await chooseFilter(page, '秘匿化', 'すべて');
+    await expect(page).toHaveURL(/\/dash\/projects$/);
+    await expect(page.getByRole('link', { name: 'E2E 実績の題 状態 載せる' })).toBeVisible();
+  },
+);
 
-test('実績の編集の画面で画像を選び、代表画像にして足すと、代表画像の枠と画像の一覧に出る（FR-027・FR-028）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  await registerProject(page, {
-    organizationName: 'E2E 画像の組織',
-    organizationNameMasked: 'E2E 画像の秘匿化した組織',
-    title: 'E2E 画像を足す実績',
-  });
-  const detail = page.getByRole('region', { name: '選んだ実績' });
-  await expect(detail.getByText('代表画像はありません')).toBeVisible();
+test(
+  '実績の編集の画面で画像を選び、代表画像にして足すと、代表画像の枠と画像の一覧に出る（FR-027・FR-028）',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await registerProject(page, {
+      organizationName: 'E2E 画像の組織',
+      organizationNameMasked: 'E2E 画像の秘匿化した組織',
+      title: 'E2E 画像を足す実績',
+    });
+    const detail = page.getByRole('region', { name: '選んだ実績' });
+    await expect(detail.getByText('代表画像はありません')).toBeVisible();
 
-  await detail
-    .getByLabel(/画像を足す/)
-    .setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
-  await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
-  await detail.getByRole('button', { name: '足す', exact: true }).click();
+    await detail
+      .getByLabel(/画像を足す/)
+      .setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
+    await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
+    await detail.getByRole('button', { name: '足す', exact: true }).click();
 
-  const card = detail.getByRole('img', { name: '代表画像', exact: true });
-  await expect(card).toBeVisible();
-  // 置き場から読めた画像だけが、幅を持って描かれる
-  await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
-  await expect(detail.getByRole('img', { name: '画像 1', exact: true })).toBeVisible();
-});
+    const card = detail.getByRole('img', { name: '代表画像', exact: true });
+    await expect(card).toBeVisible();
+    // 置き場から読めた画像だけが、幅を持って描かれる
+    await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+    await expect(detail.getByRole('img', { name: '画像 1', exact: true })).toBeVisible();
+  },
+);
