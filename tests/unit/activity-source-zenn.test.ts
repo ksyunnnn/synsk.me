@@ -8,7 +8,7 @@ import { asListing, createFakeFetcher, xmlResponse } from '../support/activity-f
  * PR #47 の検証記録（docs/scraps/external-api-verification.md、2026-09-02 実測）に合わせた作り物
  */
 
-const FEED = 'https://zenn.dev/ksyunnnn/feed';
+const FEED = 'https://zenn.dev/ksyunnnn/feed?all=1';
 const LIMITS: FetchLimits = { maxRequests: 1, timeoutMs: 1000, maxBytes: 1_000_000 };
 
 const rss = `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0"><channel><title><![CDATA[作り物のフィード]]></title><link>https://zenn.dev/ksyunnnn</link>
@@ -31,7 +31,7 @@ describe('Zenn', () => {
     ]);
   });
 
-  it('RSS は 20 件で打ち切るので、すべて取ったことにしない（FR-018）', async () => {
+  it('?all=1 は公式の文書に無く 20 件になりうるので、すべて取ったことにしない（FR-018）', async () => {
     const { fetcher } = createFakeFetcher({ [FEED]: xmlResponse(rss) });
 
     expect(asListing(await fetchListing(fetcher, LIMITS)).isComplete).toBe(false);
