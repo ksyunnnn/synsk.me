@@ -1,8 +1,14 @@
 // トップ（#410）。骨組みは刷り込み v9（https://claude.ai/artifact/DRjLaPyqtPGK1J8P5YrLQd#artboard-Redo9 ）の
 // 寸法を写した仮のもの。カードはオーナーが選んだ行（ADR-0057）で、一覧の前と後ろに分けて並べる
 import type { CSSProperties } from 'react';
-import { type AreaAVariant, TopAreaACard } from '@/features/activity/components/top-area-a-card';
 import { imageOf } from '@/features/activity/components/top-card';
+import { TopActivityList } from '@/features/activity/components/top-activity-list';
+import {
+  CATALOG_HEIGHTS,
+  type CatalogVariant,
+  TopCatalogCard,
+  hasSourceIcon,
+} from '@/features/activity/components/top-catalog-card';
 import { TopColumns } from '@/features/activity/components/top-columns';
 import { TopNameCard } from '@/features/activity/components/top-name-card';
 import { type TopSlot, TopSlots } from '@/features/activity/components/top-slots';
@@ -25,28 +31,46 @@ const COLORS = {
   '--tool-grey': '#65675D',
 } as CSSProperties;
 
-/** A エリア（一覧の前）の枠。刷り込み v9 の A-01〜A-06 の位置と大きさ。A-01 は名前のカード */
-const AREA_A_HEIGHT = 862;
-const AREA_A_SLOTS: readonly TopSlot[] = [
-  { left: 0, top: 0, width: 225, height: 474 },
-  { left: 249, top: 0, width: 474, height: 198 },
-  { left: 249, top: 222, width: 225, height: 640 },
-  { left: 498, top: 222, width: 225, height: 340 },
-  { left: 0, top: 498, width: 225, height: 364 },
-  { left: 498, top: 586, width: 225, height: 276 },
+/**
+ * A エリア（一覧の前）。枠の位置と幅は刷り込み v9 の A-01〜A-06、枠ごとのカードの型はカタログの型。
+ * `accepts` はその型で文字が読める行か
+ */
+type AreaASlot = TopSlot & { variant: CatalogVariant; accepts: (item: FeedItem) => boolean };
+const NAME_SLOT: TopSlot = { left: 0, top: 0, width: 225 };
+const NAME_CARD_HEIGHT = 474;
+const hasImage = (item: FeedItem) => imageOf(item) !== null;
+const isProjectWithImage = (item: FeedItem) => item.type === 'project' && hasImage(item);
+const AREA_A_SLOTS: readonly AreaASlot[] = [
+  { left: 249, top: 0, width: 474, variant: 'F-01', accepts: (item) => !hasImage(item) },
+  { left: 249, top: 222, width: 225, variant: 'B-02', accepts: isProjectWithImage },
+  { left: 498, top: 222, width: 225, variant: 'C-01', accepts: isProjectWithImage },
+  { left: 0, top: 498, width: 225, variant: 'G-03', accepts: hasSourceIcon },
+  { left: 498, top: 586, width: 225, variant: 'G-03', accepts: hasSourceIcon },
 ];
-const CARDS_BEFORE_LIST = AREA_A_SLOTS.length - 1;
+/** F-01 は高さが中身で決まるので、A エリアの高さの計算では v9 の枠の高さを使う */
+const F01_HEIGHT = 198;
 
 /**
- * A エリアの A-02〜A-06 に行を割り当てる。A-02 は文字だけの組み方なので、画像の無い行を先に入れる。
- * ほかの枠には、残りの行を並びの順で入れる
+ * 選ばれた行を、並びの順に見て、受け入れる枠のうち空いている最初の枠に入れる。どの枠にも入らない行は
+ * 一覧の後ろに回す
  */
-const AREA_A_VARIANTS: readonly AreaAVariant[] = ['A-02', 'A-03', 'A-04', 'A-05', 'A-06'];
-const assignAreaA = (items: FeedItem[]): FeedItem[] => {
-  const textIndex = items.findIndex((item) => imageOf(item) === null);
-  if (textIndex <= 0) return items;
-  return [items[textIndex], ...items.filter((_, index) => index !== textIndex)];
+const assignAreaA = (items: FeedItem[]) => {
+  const placed: (FeedItem | undefined)[] = AREA_A_SLOTS.map(() => undefined);
+  const rest: FeedItem[] = [];
+  for (const item of items) {
+    const index = AREA_A_SLOTS.findIndex(
+      (slot, slotIndex) => placed[slotIndex] === undefined && slot.accepts(item),
+    );
+    if (index === -1) rest.push(item);
+    else placed[index] = item;
+  }
+  return { placed, rest };
 };
+
+const AREA_A_HEIGHT = Math.max(
+  NAME_CARD_HEIGHT,
+  ...AREA_A_SLOTS.map((slot) => slot.top + (CATALOG_HEIGHTS[slot.variant] ?? F01_HEIGHT)),
+);
 
 const COLUMN_COUNT = 3;
 
@@ -66,11 +90,12 @@ const intoColumns = (items: FeedItem[], initial: number[]): FeedItem[][] => {
 };
 
 const Page = async () => {
-  const [featured, { items: recent }] = await Promise.all([
+  const [featured, { items: recent, hasNextPage: hasMore }] = await Promise.all([
     listFeaturedFeedItems(),
     listFeedItems(1),
   ]);
-  const after = intoColumns(featured.slice(CARDS_BEFORE_LIST), Array(COLUMN_COUNT).fill(0));
+  const { placed, rest } = assignAreaA(featured);
+  const after = intoColumns(rest, Array(COLUMN_COUNT).fill(0));
   return (
     <div
       style={COLORS}
@@ -93,28 +118,20 @@ const Page = async () => {
         </nav>
 
         <main className="mx-auto w-[725px] pt-[360px]">
-          <TopSlots height={AREA_A_HEIGHT} slots={AREA_A_SLOTS}>
+          <TopSlots height={AREA_A_HEIGHT} slots={[NAME_SLOT, ...AREA_A_SLOTS]}>
             {[
               <TopNameCard key="name" />,
-              ...assignAreaA(featured.slice(0, CARDS_BEFORE_LIST)).map((item, index) => (
-                <TopAreaACard key={index} variant={AREA_A_VARIANTS[index]} item={item} />
-              )),
+              ...placed.map((item, index) =>
+                item === undefined ? null : (
+                  <TopCatalogCard key={index} variant={AREA_A_SLOTS[index].variant} item={item} />
+                ),
+              ),
             ]}
           </TopSlots>
 
-          {/* 直近のアクティビティ一覧。v15 の見た目は次の段階で入れる */}
-          <section aria-label="直近のアクティビティ" className="mt-[96px] text-[13px] leading-[1.9]">
-            {recent.map((item, index) => (
-              <span key={index}>
-                {index > 0 && ' ／ '}
-                {item.type === 'external_activity'
-                  ? (item.title ?? item.url)
-                  : item.type === 'career'
-                    ? item.organizationName
-                    : item.title}
-              </span>
-            ))}
-          </section>
+          <div className="mt-[96px]">
+            <TopActivityList items={recent} hasMore={hasMore} />
+          </div>
 
           <div className="mt-[96px]">
             <TopColumns columns={after} />
