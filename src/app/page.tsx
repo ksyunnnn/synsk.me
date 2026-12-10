@@ -4,7 +4,7 @@
 import { ArrowDownRightIcon as ArrowDownRight } from '@phosphor-icons/react/dist/ssr/ArrowDownRight';
 import type { Viewport } from 'next';
 import { ActivityLinks } from '@/features/activity/components/activity-links';
-import { listFeedItems } from '@/features/activity/server/queries';
+import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { notoSerifJp, sourceSans, tinos } from '@/lib/fonts';
 import { PaperCanvas, paperCanvasViewport } from '@/shared/components/paper-canvas';
 import { PaperFiber } from '@/shared/components/paper-fiber';
@@ -33,7 +33,7 @@ const SOCIAL_LINKS = [
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 const Page = async () => {
-  const { items } = await listFeedItems(1);
+  const [{ items }, featuredItems] = await Promise.all([listFeedItems(1), listFeaturedFeedItems()]);
   return (
     <>
       <PaperCanvas />
@@ -155,6 +155,11 @@ const Page = async () => {
             SHUNSUKE KOBASHI
           </p>
         </PaperFiber>
+
+        {/* オーナーが選んだ行（ADR-0057）。見た目を決める前のため、スタイルを付けずにデータのまま出す */}
+        <section aria-label="featured">
+          <pre>{JSON.stringify(featuredItems, null, 2)}</pre>
+        </section>
       </main>
     </>
   );
