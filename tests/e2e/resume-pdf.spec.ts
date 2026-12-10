@@ -22,45 +22,45 @@ import {
  * テストは同じ手元の D1 を並行して使う。名前は、ほかのテストと重ならない値にする。
  */
 
-test('訪問者のページの「PDF で保存」は、ブラウザの印刷の画面を開き、印刷の見た目ではボタンを出さずに中身を出す', async ({
-  page,
-  context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  await registerCareer(page, {
-    organizationName: 'E2E PDF の組織',
-    organizationNameMasked: 'E2E PDF の秘匿化した組織',
-    role: 'E2E PDF の肩書',
-    description: 'E2E PDF の本文',
-  });
-  const { url } = await createLimitedResume(page, {
-    title: 'E2E PDF の職務経歴書',
-    keep: /E2E PDF の組織/,
-  });
-  await setResumeVisible(page, true);
+test(
+  '訪問者のページの「PDF で保存」は、ブラウザの印刷の画面を開き、印刷の見た目ではボタンを出さずに中身を出す',
+  { tag: '@level1' },
+  async ({ page, context, browser }) => {
+    await actAsAuthor(context);
+    await registerCareer(page, {
+      organizationName: 'E2E PDF の組織',
+      organizationNameMasked: 'E2E PDF の秘匿化した組織',
+      role: 'E2E PDF の肩書',
+      description: 'E2E PDF の本文',
+    });
+    const { url } = await createLimitedResume(page, {
+      title: 'E2E PDF の職務経歴書',
+      keep: /E2E PDF の組織/,
+    });
+    await setResumeVisible(page, true);
 
-  const visitor = await openVisitor(browser);
-  // 印刷の画面の代わりに、呼ばれた回数を数える
-  await visitor.addInitScript(() => {
-    const counter = window as unknown as { printCalls: number };
-    counter.printCalls = 0;
-    window.print = () => {
-      counter.printCalls += 1;
-    };
-  });
-  expect(await visit(visitor, new URL(url).pathname)).toBe(200);
-  // ボタンはクライアントの部品。ハイドレーションの前に押しても何も起きない
-  await visitor.waitForLoadState('networkidle');
-  const button = visitor.getByRole('button', { name: 'PDF で保存' });
-  await button.click();
-  await expect
-    .poll(() => visitor.evaluate(() => (window as unknown as { printCalls: number }).printCalls))
-    .toBe(1);
+    const visitor = await openVisitor(browser);
+    // 印刷の画面の代わりに、呼ばれた回数を数える
+    await visitor.addInitScript(() => {
+      const counter = window as unknown as { printCalls: number };
+      counter.printCalls = 0;
+      window.print = () => {
+        counter.printCalls += 1;
+      };
+    });
+    expect(await visit(visitor, new URL(url).pathname)).toBe(200);
+    // ボタンはクライアントの部品。ハイドレーションの前に押しても何も起きない
+    await visitor.waitForLoadState('networkidle');
+    const button = visitor.getByRole('button', { name: 'PDF で保存' });
+    await button.click();
+    await expect
+      .poll(() => visitor.evaluate(() => (window as unknown as { printCalls: number }).printCalls))
+      .toBe(1);
 
-  await visitor.emulateMedia({ media: 'print' });
-  await expect(button).toBeHidden();
-  await expect(visitor.getByRole('heading', { name: 'E2E PDF の組織' })).toBeVisible();
-  await expect(visitor.getByText('E2E PDF の本文')).toBeVisible();
-  await visitor.close();
-});
+    await visitor.emulateMedia({ media: 'print' });
+    await expect(button).toBeHidden();
+    await expect(visitor.getByRole('heading', { name: 'E2E PDF の組織' })).toBeVisible();
+    await expect(visitor.getByText('E2E PDF の本文')).toBeVisible();
+    await visitor.close();
+  },
+);

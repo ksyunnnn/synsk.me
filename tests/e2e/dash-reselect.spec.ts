@@ -315,16 +315,17 @@ test.describe('職歴', () => {
     },
   );
 
-  test('画像を足せなかった知らせと選んだファイルを残して別の 1 件を選ぶと、後に選んだ職歴には残らない', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerCareerPair(page);
-    const expected = await readOpened(page, CAREERS, b);
-    await reselect(page, CAREERS, a, b, () => leaveMediaResult(page, CAREERS));
-    await expect.poll(() => readDetail(page, CAREERS.region)).toEqual(expected);
-  });
+  test(
+    '画像を足せなかった知らせと選んだファイルを残して別の 1 件を選ぶと、後に選んだ職歴には残らない',
+    { tag: '@level2' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerCareerPair(page);
+      const expected = await readOpened(page, CAREERS, b);
+      await reselect(page, CAREERS, a, b, () => leaveMediaResult(page, CAREERS));
+      await expect.poll(() => readDetail(page, CAREERS.region)).toEqual(expected);
+    },
+  );
 });
 
 test.describe('組織', () => {

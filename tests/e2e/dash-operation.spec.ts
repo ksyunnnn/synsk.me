@@ -171,69 +171,71 @@ test.describe('失敗の位置', () => {
     },
   );
 
-  test('別の画面で先に保存されていて保存できないと、理由の文言へフォーカスが移る', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { editUrl } = await registerProject(page, {
-      organizationName: 'E2E 失敗の位置の先の保存の組織',
-      organizationNameMasked: 'E2E 失敗の位置の先の保存の秘匿化した組織名',
-      title: uniqueTitle('失敗の位置の先の保存'),
-    });
-    await page.goto(editUrl);
-    await waitForHydration(page.locator('main form').first());
+  test(
+    '別の画面で先に保存されていて保存できないと、理由の文言へフォーカスが移る',
+    { tag: '@level2' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { editUrl } = await registerProject(page, {
+        organizationName: 'E2E 失敗の位置の先の保存の組織',
+        organizationNameMasked: 'E2E 失敗の位置の先の保存の秘匿化した組織名',
+        title: uniqueTitle('失敗の位置の先の保存'),
+      });
+      await page.goto(editUrl);
+      await waitForHydration(page.locator('main form').first());
 
-    const other = await context.newPage();
-    await other.goto(editUrl);
-    await waitForHydration(other.locator('main form').first());
-    await textbox(other, '題').fill(uniqueTitle('先に保存した題'));
-    await other.getByRole('button', { name: '保存する', exact: true }).click();
-    await expect(other.getByRole('status')).toHaveText('保存しました');
-    await other.close();
+      const other = await context.newPage();
+      await other.goto(editUrl);
+      await waitForHydration(other.locator('main form').first());
+      await textbox(other, '題').fill(uniqueTitle('先に保存した題'));
+      await other.getByRole('button', { name: '保存する', exact: true }).click();
+      await expect(other.getByRole('status')).toHaveText('保存しました');
+      await other.close();
 
-    await page.getByRole('button', { name: '保存する', exact: true }).click();
-    await expect(page.getByRole('alert')).toBeFocused();
-  });
+      await page.getByRole('button', { name: '保存する', exact: true }).click();
+      await expect(page.getByRole('alert')).toBeFocused();
+    },
+  );
 });
 
 test.describe('保存の知らせ', () => {
-  test('保存すると知らせへフォーカスが移り、次の保存に失敗すると知らせが消え、再読み込みでも出ない', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { editUrl } = await registerProject(page, {
-      organizationName: 'E2E 保存の知らせの組織',
-      organizationNameMasked: 'E2E 保存の知らせの秘匿化した組織名',
-      title: uniqueTitle('保存の知らせ'),
-    });
-    await page.goto(editUrl);
-    await waitForHydration(page.locator('main form').first());
-    await textbox(page, '題').fill(uniqueTitle('保存の知らせの書き換えた題'));
-    await page.getByRole('button', { name: '保存する', exact: true }).click();
-    const notice = page.getByRole('status');
-    await expect(notice).toHaveText('保存しました');
-    await expect(notice).toBeFocused();
-    await expect(page).toHaveURL(editUrl);
+  test(
+    '保存すると知らせへフォーカスが移り、次の保存に失敗すると知らせが消え、再読み込みでも出ない',
+    { tag: '@level2' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { editUrl } = await registerProject(page, {
+        organizationName: 'E2E 保存の知らせの組織',
+        organizationNameMasked: 'E2E 保存の知らせの秘匿化した組織名',
+        title: uniqueTitle('保存の知らせ'),
+      });
+      await page.goto(editUrl);
+      await waitForHydration(page.locator('main form').first());
+      await textbox(page, '題').fill(uniqueTitle('保存の知らせの書き換えた題'));
+      await page.getByRole('button', { name: '保存する', exact: true }).click();
+      const notice = page.getByRole('status');
+      await expect(notice).toHaveText('保存しました');
+      await expect(notice).toBeFocused();
+      await expect(page).toHaveURL(editUrl);
 
-    // 続けて保存しても、知らせが出てフォーカスが移る
-    await waitForHydration(page.locator('main form').first());
-    await page.getByRole('button', { name: '保存する', exact: true }).click();
-    await expect(page).toHaveURL(editUrl);
-    await expect(page.getByRole('status')).toBeFocused();
+      // 続けて保存しても、知らせが出てフォーカスが移る
+      await waitForHydration(page.locator('main form').first());
+      await page.getByRole('button', { name: '保存する', exact: true }).click();
+      await expect(page).toHaveURL(editUrl);
+      await expect(page.getByRole('status')).toBeFocused();
 
-    await waitForHydration(page.locator('main form').first());
-    await textbox(page, '題').fill('');
-    await page.getByRole('button', { name: '保存する', exact: true }).click();
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
-    await expect(page.getByRole('status')).toHaveCount(0);
+      await waitForHydration(page.locator('main form').first());
+      await textbox(page, '題').fill('');
+      await page.getByRole('button', { name: '保存する', exact: true }).click();
+      await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+      await expect(page.getByRole('status')).toHaveCount(0);
 
-    // 保存していない入力があるので、再読み込みの前の確かめを受け入れる
-    page.once('dialog', (dialog) => dialog.accept());
-    await page.reload();
-    await expect(page.getByRole('status')).toHaveCount(0);
-  });
+      // 保存していない入力があるので、再読み込みの前の確かめを受け入れる
+      page.once('dialog', (dialog) => dialog.accept());
+      await page.reload();
+      await expect(page.getByRole('status')).toHaveCount(0);
+    },
+  );
 });
 
 test.describe('動く前の入力', () => {
@@ -325,27 +327,37 @@ test.describe('戻る道', () => {
 });
 
 test.describe('404 の画面', () => {
-  test('無いページを開くと、日本語の説明とトップへ戻るリンクが出る', async ({ browser }) => {
-    const visitor = await openVisitor(browser);
-    for (const path of [
-      `/projects/e2e-no-such-${crypto.randomUUID().slice(0, 8)}`,
-      `/notes/e2e-no-such-${crypto.randomUUID().slice(0, 8)}`,
-    ]) {
-      expect(await visit(visitor, path)).toBe(404);
-      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('ページが見つかりません');
+  test(
+    '無いページを開くと、日本語の説明とトップへ戻るリンクが出る',
+    { tag: '@level1' },
+    async ({ browser }) => {
+      const visitor = await openVisitor(browser);
+      for (const path of [
+        `/projects/e2e-no-such-${crypto.randomUUID().slice(0, 8)}`,
+        `/notes/e2e-no-such-${crypto.randomUUID().slice(0, 8)}`,
+      ]) {
+        expect(await visit(visitor, path)).toBe(404);
+        await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(
+          'ページが見つかりません',
+        );
+        await visitor.getByRole('link', { name: 'トップへ戻る', exact: true }).click();
+        await expect(visitor).toHaveURL(routes.top);
+      }
+      await visitor.close();
+    },
+  );
+
+  test(
+    'オーナーでない人が管理画面を開くと、トップへ戻るリンクが出る',
+    { tag: '@level1' },
+    async ({ browser }) => {
+      const visitor = await openVisitor(browser);
+      expect(await visit(visitor, '/dash')).toBe(403);
       await visitor.getByRole('link', { name: 'トップへ戻る', exact: true }).click();
       await expect(visitor).toHaveURL(routes.top);
-    }
-    await visitor.close();
-  });
-
-  test('オーナーでない人が管理画面を開くと、トップへ戻るリンクが出る', async ({ browser }) => {
-    const visitor = await openVisitor(browser);
-    expect(await visit(visitor, '/dash')).toBe(403);
-    await visitor.getByRole('link', { name: 'トップへ戻る', exact: true }).click();
-    await expect(visitor).toHaveURL(routes.top);
-    await visitor.close();
-  });
+      await visitor.close();
+    },
+  );
 });
 
 test.describe('狭い画面のシート', () => {

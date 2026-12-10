@@ -56,58 +56,60 @@ test(
   },
 );
 
-test('日付の無い登録は保存されず、日付を入れるよう示され、入力が残る（FR-011）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  await page.goto('/dash/activities/new');
-  await page.getByRole('combobox', { name: '取得元', exact: true }).selectOption('codepen');
-  await page
-    .getByRole('textbox', { name: 'URL', exact: true })
-    .fill('https://codepen.io/fake/pen/e2e-no-date');
-  await page.getByRole('textbox', { name: '題', exact: true }).fill('E2E 日付の無いペン');
-  await page.getByRole('button', { name: '登録する' }).click();
-  await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
-  await expect(page.getByText('日付を入力してください')).toBeVisible();
-  await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
-    'E2E 日付の無いペン',
-  );
-});
-
-test('登録していないサイトの記事を登録でき、同じ URL は拒む（FR-005）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  const register = async () => {
+test(
+  '日付の無い登録は保存されず、日付を入れるよう示され、入力が残る（FR-011）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
     await page.goto('/dash/activities/new');
-    await page.getByRole('combobox', { name: '取得元', exact: true }).selectOption('unlisted');
+    await page.getByRole('combobox', { name: '取得元', exact: true }).selectOption('codepen');
     await page
       .getByRole('textbox', { name: 'URL', exact: true })
-      .fill('https://example.com/e2e-unlisted');
-    await page
-      .getByRole('textbox', { name: '題', exact: true })
-      .fill('E2E 登録していないサイトの記事');
-    await page.getByRole('textbox', { name: '日付', exact: true }).fill('2018-01-01');
+      .fill('https://codepen.io/fake/pen/e2e-no-date');
+    await page.getByRole('textbox', { name: '題', exact: true }).fill('E2E 日付の無いペン');
     await page.getByRole('button', { name: '登録する' }).click();
-  };
+    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(page.getByText('日付を入力してください')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
+      'E2E 日付の無いペン',
+    );
+  },
+);
 
-  await register();
-  await expect(page.getByRole('status')).toHaveText('保存しました');
-  await expect(
-    page.getByRole('row').filter({ hasText: 'E2E 登録していないサイトの記事' }),
-  ).toContainText('登録していないサイト');
+test(
+  '登録していないサイトの記事を登録でき、同じ URL は拒む（FR-005）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const register = async () => {
+      await page.goto('/dash/activities/new');
+      await page.getByRole('combobox', { name: '取得元', exact: true }).selectOption('unlisted');
+      await page
+        .getByRole('textbox', { name: 'URL', exact: true })
+        .fill('https://example.com/e2e-unlisted');
+      await page
+        .getByRole('textbox', { name: '題', exact: true })
+        .fill('E2E 登録していないサイトの記事');
+      await page.getByRole('textbox', { name: '日付', exact: true }).fill('2018-01-01');
+      await page.getByRole('button', { name: '登録する' }).click();
+    };
 
-  await register();
-  await expect(page.getByText('この URL は登録してあります')).toBeVisible();
+    await register();
+    await expect(page.getByRole('status')).toHaveText('保存しました');
+    await expect(
+      page.getByRole('row').filter({ hasText: 'E2E 登録していないサイトの記事' }),
+    ).toContainText('登録していないサイト');
 
-  await page.goto('/dash/activities');
-  await page.getByRole('link', { name: 'E2E 登録していないサイトの記事', exact: true }).click();
-  await page.getByRole('link', { name: 'この activity を削除する' }).click();
-  await page.getByRole('button', { name: '削除する' }).click();
-  await expect(page.getByRole('status')).toHaveText('activity を削除しました');
-});
+    await register();
+    await expect(page.getByText('この URL は登録してあります')).toBeVisible();
+
+    await page.goto('/dash/activities');
+    await page.getByRole('link', { name: 'E2E 登録していないサイトの記事', exact: true }).click();
+    await page.getByRole('link', { name: 'この activity を削除する' }).click();
+    await page.getByRole('button', { name: '削除する' }).click();
+    await expect(page.getByRole('status')).toHaveText('activity を削除しました');
+  },
+);
 
 test(
   '切り替えただけでは保存せず、今回の変更を確かめて反映するとトップに表示している行に出る（#418）',

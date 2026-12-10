@@ -64,36 +64,37 @@ test(
   },
 );
 
-test('保存を止められたとき、書きかけが消えない（spec の Edge Cases）', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  const editUrl = await createNote(page, {
-    slug: uniqueNoteSlug('conflict-draft'),
-    title: 'E2E 止められた書きかけ',
-  });
-  await openNoteEditor(page, editUrl);
-  const other = await context.newPage();
-  await openNoteEditor(other, editUrl);
-  await textbox(other, '本文').fill('先に保存した本文');
-  await saveEdit(other);
-  await other.close();
+test(
+  '保存を止められたとき、書きかけが消えない（spec の Edge Cases）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const editUrl = await createNote(page, {
+      slug: uniqueNoteSlug('conflict-draft'),
+      title: 'E2E 止められた書きかけ',
+    });
+    await openNoteEditor(page, editUrl);
+    const other = await context.newPage();
+    await openNoteEditor(other, editUrl);
+    await textbox(other, '本文').fill('先に保存した本文');
+    await saveEdit(other);
+    await other.close();
 
-  await fillUntilDrafted(page, 'E2E 止められる前の書きかけ');
-  await page.getByRole('button', { name: '保存する' }).click();
-  await expect(page.getByRole('alert')).toContainText('別の画面で保存されていました');
+    await fillUntilDrafted(page, 'E2E 止められる前の書きかけ');
+    await page.getByRole('button', { name: '保存する' }).click();
+    await expect(page.getByRole('alert')).toContainText('別の画面で保存されていました');
 
-  // 書きかけは、開いたときの版の名前のまま持ち続ける。開き直しても自動では戻さない（R10）
-  await page.reload();
-  const drafts = await page.evaluate(() =>
-    Object.entries(window.localStorage)
-      .filter(([key]) => key.startsWith('synsk:draft:note:'))
-      .map(([, value]) => value),
-  );
-  expect(drafts.some((value) => value.includes('E2E 止められる前の書きかけ'))).toBe(true);
-  await expect(textbox(page, '本文')).toHaveValue('先に保存した本文');
-});
+    // 書きかけは、開いたときの版の名前のまま持ち続ける。開き直しても自動では戻さない（R10）
+    await page.reload();
+    const drafts = await page.evaluate(() =>
+      Object.entries(window.localStorage)
+        .filter(([key]) => key.startsWith('synsk:draft:note:'))
+        .map(([, value]) => value),
+    );
+    expect(drafts.some((value) => value.includes('E2E 止められる前の書きかけ'))).toBe(true);
+    await expect(textbox(page, '本文')).toHaveValue('先に保存した本文');
+  },
+);
 
 /** 前の版から書いた書きかけの知らせ。編集の画面のフォームの上に出る */
 const staleNotice = (page: Page) => page.getByRole('region', { name: '前の版の書きかけ' });
@@ -365,42 +366,43 @@ test(
   },
 );
 
-test('送信が応答を返さずに失敗した後、別の note の保存の知らせへ戻っても、書きかけが残る', async ({
-  page,
-  context,
-}) => {
-  await actAsAuthor(context);
-  // 別の note を作り、保存の知らせのある画面の URL を控える
-  await createNote(page, { slug: uniqueNoteSlug('back-saved'), title: 'E2E 戻る先の note' });
-  const savedUrl = page.url();
-  const editUrl = await createNote(page, {
-    slug: uniqueNoteSlug('back-failed'),
-    title: 'E2E 送れなかった note',
-  });
-  // 保存の知らせのある画面を履歴に残してから、書きかけを送る画面へ移る
-  await page.goto(savedUrl);
-  await waitForHydration(textbox(page, '本文'));
-  await openNoteEditor(page, editUrl);
-  await fillUntilDrafted(page, 'E2E 送れなかった本文');
-  // Server Action の送信を切る。失敗の結果は来ない
-  const editPath = `**${new URL(editUrl).pathname}`;
-  await page.route(editPath, (route) =>
-    route.request().method() === 'POST' ? route.abort() : route.continue(),
-  );
-  const aborted = page.waitForEvent('requestfailed', (req) => req.method() === 'POST');
-  await page.getByRole('button', { name: '保存する' }).click();
-  await aborted;
-  await page.unroute(editPath);
+test(
+  '送信が応答を返さずに失敗した後、別の note の保存の知らせへ戻っても、書きかけが残る',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    // 別の note を作り、保存の知らせのある画面の URL を控える
+    await createNote(page, { slug: uniqueNoteSlug('back-saved'), title: 'E2E 戻る先の note' });
+    const savedUrl = page.url();
+    const editUrl = await createNote(page, {
+      slug: uniqueNoteSlug('back-failed'),
+      title: 'E2E 送れなかった note',
+    });
+    // 保存の知らせのある画面を履歴に残してから、書きかけを送る画面へ移る
+    await page.goto(savedUrl);
+    await waitForHydration(textbox(page, '本文'));
+    await openNoteEditor(page, editUrl);
+    await fillUntilDrafted(page, 'E2E 送れなかった本文');
+    // Server Action の送信を切る。失敗の結果は来ない
+    const editPath = `**${new URL(editUrl).pathname}`;
+    await page.route(editPath, (route) =>
+      route.request().method() === 'POST' ? route.abort() : route.continue(),
+    );
+    const aborted = page.waitForEvent('requestfailed', (req) => req.method() === 'POST');
+    await page.getByRole('button', { name: '保存する' }).click();
+    await aborted;
+    await page.unroute(editPath);
 
-  // ブラウザの「戻る」で、別の note の保存の知らせのある画面へ戻る
-  await page.goBack();
-  await expect(page).toHaveURL(savedUrl);
-  await expect(page.getByRole('status')).toHaveText('保存しました');
-  await waitForHydration(textbox(page, '本文'));
+    // ブラウザの「戻る」で、別の note の保存の知らせのある画面へ戻る
+    await page.goBack();
+    await expect(page).toHaveURL(savedUrl);
+    await expect(page.getByRole('status')).toHaveText('保存しました');
+    await waitForHydration(textbox(page, '本文'));
 
-  await openNoteEditor(page, editUrl);
-  await expect(textbox(page, '本文')).toHaveValue('E2E 送れなかった本文');
-});
+    await openNoteEditor(page, editUrl);
+    await expect(textbox(page, '本文')).toHaveValue('E2E 送れなかった本文');
+  },
+);
 
 /*
  * JavaScript が動く前（hydration の前）に打った本文が、hydration の後も残ること。react-dom の

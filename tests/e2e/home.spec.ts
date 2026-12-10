@@ -18,20 +18,20 @@ import { expect, test } from '@playwright/test';
  */
 
 test.describe('トップ', () => {
-  test('題と見出しが表示される', async ({ page }) => {
+  test('題と見出しが表示される', { tag: '@level1' }, async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/synsk\.me/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
-  test('アーカイブへのリンクがサブドメインを指す', async ({ page }) => {
+  test('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
     await page.goto('/');
     const link = page.getByRole('link', { name: /2024/ });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', 'https://2024.synsk.me');
   });
 
-  test('ハイドレーションが警告なく終わる', async ({ page }) => {
+  test('ハイドレーションが警告なく終わる', { tag: '@level1' }, async ({ page }) => {
     // React のハイドレーション不一致は pageerror ではなく console.error に出る
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));

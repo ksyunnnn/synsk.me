@@ -62,137 +62,137 @@ test(
   },
 );
 
-test('作成の画面で公開すると、URL を示したまま、その URL が 200 で開き、知らせが「公開中です」に変わる。非公開の間は URL に「公開すると開けます」と添える', async ({
-  page,
-  context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  await registerSourceCareer(page, '作成の画面');
-  const url = await submitLimitedResume(page, {
-    title: 'E2E 作成の画面の職務経歴書',
-    keep: keepOf('作成の画面'),
-  });
-  const path = new URL(url).pathname;
-  const note = page.getByText('公開すると開けます', { exact: true });
-  await expect(note).toBeVisible();
-  const visitor = await openVisitor(browser);
-  expect(await visit(visitor, path)).toBe(404);
+test(
+  '作成の画面で公開すると、URL を示したまま、その URL が 200 で開き、知らせが「公開中です」に変わる。非公開の間は URL に「公開すると開けます」と添える',
+  { tag: '@level1' },
+  async ({ page, context, browser }) => {
+    await actAsAuthor(context);
+    await registerSourceCareer(page, '作成の画面');
+    const url = await submitLimitedResume(page, {
+      title: 'E2E 作成の画面の職務経歴書',
+      keep: keepOf('作成の画面'),
+    });
+    const path = new URL(url).pathname;
+    const note = page.getByText('公開すると開けます', { exact: true });
+    await expect(note).toBeVisible();
+    const visitor = await openVisitor(browser);
+    expect(await visit(visitor, path)).toBe(404);
 
-  const notice = page.getByRole('status');
-  await setResumeVisible(page, true);
-  await expect(notice).toHaveText('限定公開用の職務経歴書を作りました。公開中です');
-  await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
-  await expect(note).toHaveCount(0);
-  expect(await visit(visitor, path)).toBe(200);
-  await expect(
-    visitor.getByRole('heading', { name: 'E2E 限定公開の組織 作成の画面' }),
-  ).toBeVisible();
+    const notice = page.getByRole('status');
+    await setResumeVisible(page, true);
+    await expect(notice).toHaveText('限定公開用の職務経歴書を作りました。公開中です');
+    await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
+    await expect(note).toHaveCount(0);
+    expect(await visit(visitor, path)).toBe(200);
+    await expect(
+      visitor.getByRole('heading', { name: 'E2E 限定公開の組織 作成の画面' }),
+    ).toBeVisible();
 
-  // 切り替えた後の更新日時で、続けて非公開にできる
-  await setResumeVisible(page, false);
-  await expect(notice).toHaveText('限定公開用の職務経歴書を作りました。非公開です');
-  await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
-  await expect(note).toBeVisible();
-  expect(await visit(visitor, path)).toBe(404);
-  await visitor.close();
-});
+    // 切り替えた後の更新日時で、続けて非公開にできる
+    await setResumeVisible(page, false);
+    await expect(notice).toHaveText('限定公開用の職務経歴書を作りました。非公開です');
+    await expect(page.getByRole('textbox', { name: '限定公開用の URL' })).toHaveValue(url);
+    await expect(note).toBeVisible();
+    expect(await visit(visitor, path)).toBe(404);
+    await visitor.close();
+  },
+);
 
-test('期限を過ぎると 404 になり、設定の画面に過ぎていると出る。期限を先に延ばすと同じ URL で読める', async ({
-  page,
-  context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  await registerSourceCareer(page, '期限');
-  const { url } = await createLimitedResume(page, {
-    title: 'E2E 期限の職務経歴書',
-    keep: keepOf('期限'),
-    expires: '2099-12-31T23:59',
-  });
-  await expect(page.getByText('限定公開用・期限 2099-12-31 23:59（日本時間）')).toBeVisible();
-  await setResumeVisible(page, true);
-  const path = new URL(url).pathname;
-  const visitor = await openVisitor(browser);
-  expect(await visit(visitor, path)).toBe(200);
+test(
+  '期限を過ぎると 404 になり、設定の画面に過ぎていると出る。期限を先に延ばすと同じ URL で読める',
+  { tag: '@level1' },
+  async ({ page, context, browser }) => {
+    await actAsAuthor(context);
+    await registerSourceCareer(page, '期限');
+    const { url } = await createLimitedResume(page, {
+      title: 'E2E 期限の職務経歴書',
+      keep: keepOf('期限'),
+      expires: '2099-12-31T23:59',
+    });
+    await expect(page.getByText('限定公開用・期限 2099-12-31 23:59（日本時間）')).toBeVisible();
+    await setResumeVisible(page, true);
+    const path = new URL(url).pathname;
+    const visitor = await openVisitor(browser);
+    expect(await visit(visitor, path)).toBe(200);
 
-  await setResumeExpires(page, '2020-01-01T00:00');
-  await expect(
-    page.getByText('過ぎています。訪問者には中身を返しません', { exact: false }),
-  ).toBeVisible();
-  expect(await visit(visitor, path)).toBe(404);
-  expect(await visitor.content()).not.toContain('E2E 限定公開の組織 期限');
-  // 期限が切れても職務経歴書は消えず、オーナーは読める（Edge Cases）
-  await openResumeTab(page, 'プレビュー');
-  await expect(page.getByRole('heading', { name: 'E2E 限定公開の組織 期限' })).toBeVisible();
-  await openResumeTab(page, '設定');
+    await setResumeExpires(page, '2020-01-01T00:00');
+    await expect(
+      page.getByText('過ぎています。訪問者には中身を返しません', { exact: false }),
+    ).toBeVisible();
+    expect(await visit(visitor, path)).toBe(404);
+    expect(await visitor.content()).not.toContain('E2E 限定公開の組織 期限');
+    // 期限が切れても職務経歴書は消えず、オーナーは読める（Edge Cases）
+    await openResumeTab(page, 'プレビュー');
+    await expect(page.getByRole('heading', { name: 'E2E 限定公開の組織 期限' })).toBeVisible();
+    await openResumeTab(page, '設定');
 
-  await setResumeExpires(page, '2099-12-31T23:59');
-  expect(await visit(visitor, path)).toBe(200);
-  await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の組織 期限' })).toBeVisible();
+    await setResumeExpires(page, '2099-12-31T23:59');
+    expect(await visit(visitor, path)).toBe(200);
+    await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の組織 期限' })).toBeVisible();
 
-  await setResumeExpires(page, '');
-  await expect(page.getByText('限定公開用・期限なし')).toBeVisible();
-  expect(await visit(visitor, path)).toBe(200);
-  await visitor.close();
-});
+    await setResumeExpires(page, '');
+    await expect(page.getByText('限定公開用・期限なし')).toBeVisible();
+    expect(await visit(visitor, path)).toBe(200);
+    await visitor.close();
+  },
+);
 
-test('秘匿化した・サイトに載せない職歴と実績も、限定公開用には実際の組織名・題・本文・関連 URL で載り、公開用の経路には出ない', async ({
-  page,
-  context,
-  browser,
-}) => {
-  await actAsAuthor(context);
-  await registerCareer(page, {
-    organizationName: 'E2E 限定公開の組織 実名',
-    organizationNameMasked: 'E2E 限定公開の秘匿化した組織 実名',
-    role: 'E2E 限定公開の肩書 実名',
-    description: 'E2E 限定公開の職歴の本文 実名',
-    url: 'https://example.com/e2e-limited-career',
-  });
-  await registerProject(page, {
-    organizationName: 'E2E 限定公開の組織 実名',
-    title: 'E2E 限定公開の題 実名',
-    titleMasked: 'E2E 限定公開の秘匿化した題 実名',
-    description: 'E2E 限定公開の実績の本文 実名',
-    url: 'https://example.com/e2e-limited-project',
-  });
+test(
+  '秘匿化した・サイトに載せない職歴と実績も、限定公開用には実際の組織名・題・本文・関連 URL で載り、公開用の経路には出ない',
+  { tag: '@level1' },
+  async ({ page, context, browser }) => {
+    await actAsAuthor(context);
+    await registerCareer(page, {
+      organizationName: 'E2E 限定公開の組織 実名',
+      organizationNameMasked: 'E2E 限定公開の秘匿化した組織 実名',
+      role: 'E2E 限定公開の肩書 実名',
+      description: 'E2E 限定公開の職歴の本文 実名',
+      url: 'https://example.com/e2e-limited-career',
+    });
+    await registerProject(page, {
+      organizationName: 'E2E 限定公開の組織 実名',
+      title: 'E2E 限定公開の題 実名',
+      titleMasked: 'E2E 限定公開の秘匿化した題 実名',
+      description: 'E2E 限定公開の実績の本文 実名',
+      url: 'https://example.com/e2e-limited-project',
+    });
 
-  // サイトに載せない行も、作成の画面で選ばれた状態で出る（User Story 1 の 5）
-  await page.goto('/dash/resumes/new');
-  await expect(
-    page.getByRole('checkbox', { name: 'E2E 限定公開の組織 実名・E2E 限定公開の肩書 実名' }),
-  ).toBeChecked();
-  await expect(page.getByRole('checkbox', { name: 'E2E 限定公開の題 実名' })).toBeChecked();
+    // サイトに載せない行も、作成の画面で選ばれた状態で出る（User Story 1 の 5）
+    await page.goto('/dash/resumes/new');
+    await expect(
+      page.getByRole('checkbox', { name: 'E2E 限定公開の組織 実名・E2E 限定公開の肩書 実名' }),
+    ).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'E2E 限定公開の題 実名' })).toBeChecked();
 
-  const { url } = await createLimitedResume(page, {
-    title: 'E2E 実名の職務経歴書',
-    keep: keepOf('実名'),
-  });
-  await setResumeVisible(page, true);
+    const { url } = await createLimitedResume(page, {
+      title: 'E2E 実名の職務経歴書',
+      keep: keepOf('実名'),
+    });
+    await setResumeVisible(page, true);
 
-  const visitor = await openVisitor(browser);
-  expect(await visit(visitor, new URL(url).pathname)).toBe(200);
-  await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の組織 実名' })).toBeVisible();
-  await expect(visitor.getByText('E2E 限定公開の肩書 実名')).toBeVisible();
-  await expect(visitor.getByText('E2E 限定公開の職歴の本文 実名')).toBeVisible();
-  await expect(
-    visitor.getByRole('link', { name: 'https://example.com/e2e-limited-career' }),
-  ).toBeVisible();
-  await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の題 実名' })).toBeVisible();
-  await expect(visitor.getByText('E2E 限定公開の実績の本文 実名')).toBeVisible();
-  await expect(
-    visitor.getByRole('link', { name: 'https://example.com/e2e-limited-project' }),
-  ).toBeVisible();
-  const html = await visitor.content();
-  expect(html).not.toContain('E2E 限定公開の秘匿化した題 実名');
-  expect(html).not.toContain('E2E 限定公開の秘匿化した組織 実名');
-  await expect(visitor).toHaveTitle('職務経歴書 | synsk.me');
+    const visitor = await openVisitor(browser);
+    expect(await visit(visitor, new URL(url).pathname)).toBe(200);
+    await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の組織 実名' })).toBeVisible();
+    await expect(visitor.getByText('E2E 限定公開の肩書 実名')).toBeVisible();
+    await expect(visitor.getByText('E2E 限定公開の職歴の本文 実名')).toBeVisible();
+    await expect(
+      visitor.getByRole('link', { name: 'https://example.com/e2e-limited-career' }),
+    ).toBeVisible();
+    await expect(visitor.getByRole('heading', { name: 'E2E 限定公開の題 実名' })).toBeVisible();
+    await expect(visitor.getByText('E2E 限定公開の実績の本文 実名')).toBeVisible();
+    await expect(
+      visitor.getByRole('link', { name: 'https://example.com/e2e-limited-project' }),
+    ).toBeVisible();
+    const html = await visitor.content();
+    expect(html).not.toContain('E2E 限定公開の秘匿化した題 実名');
+    expect(html).not.toContain('E2E 限定公開の秘匿化した組織 実名');
+    await expect(visitor).toHaveTitle('職務経歴書 | synsk.me');
 
-  await visitor.goto('/resume');
-  const publicHtml = await visitor.content();
-  for (const value of ['E2E 限定公開の組織 実名', 'E2E 限定公開の題 実名']) {
-    expect(publicHtml, value).not.toContain(value);
-  }
-  await visitor.close();
-});
+    await visitor.goto('/resume');
+    const publicHtml = await visitor.content();
+    for (const value of ['E2E 限定公開の組織 実名', 'E2E 限定公開の題 実名']) {
+      expect(publicHtml, value).not.toContain(value);
+    }
+    await visitor.close();
+  },
+);
