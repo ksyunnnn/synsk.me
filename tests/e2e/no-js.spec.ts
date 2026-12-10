@@ -16,13 +16,13 @@ import { expect, test } from '@playwright/test';
 test.describe('JavaScript なし', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('トップの題と見出しが表示される', async ({ page }) => {
+  test('トップの題と見出しが表示される', { tag: '@level1' }, async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/synsk\.me/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
-  test('アーカイブへのリンクがサブドメインを指す', async ({ page }) => {
+  test('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('link', { name: /2024/ }).first()).toHaveAttribute(
       'href',

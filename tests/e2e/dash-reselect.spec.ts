@@ -230,107 +230,115 @@ const SAME = '2026-01-01T00:00:00.000Z';
 const LATER = '2026-01-02T00:00:00.000Z';
 
 test.describe('実績', () => {
-  test('更新日時が同じ 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ実績の値になる', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerProjectPair(page, '同じ更新日時');
-    setUpdatedAt('project', [a.uid, b.uid], SAME);
-    const expected = await readOpened(page, PROJECTS, b, SAME);
-    await reselect(page, PROJECTS, a, b);
-    await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
-  });
+  test(
+    '更新日時が同じ 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ実績の値になる',
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerProjectPair(page, '同じ更新日時');
+      setUpdatedAt('project', [a.uid, b.uid], SAME);
+      const expected = await readOpened(page, PROJECTS, b, SAME);
+      await reselect(page, PROJECTS, a, b);
+      await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
+    },
+  );
 
-  test('更新日時が違う 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ実績の値になる', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerProjectPair(page, '違う更新日時');
-    setUpdatedAt('project', [a.uid], SAME);
-    setUpdatedAt('project', [b.uid], LATER);
-    const expected = await readOpened(page, PROJECTS, b, LATER);
-    await reselect(page, PROJECTS, a, b);
-    await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
-  });
+  test(
+    '更新日時が違う 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ実績の値になる',
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerProjectPair(page, '違う更新日時');
+      setUpdatedAt('project', [a.uid], SAME);
+      setUpdatedAt('project', [b.uid], LATER);
+      const expected = await readOpened(page, PROJECTS, b, LATER);
+      await reselect(page, PROJECTS, a, b);
+      await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
+    },
+  );
 
-  test('更新日時が同じ 2 件で、選び直した後にそのまま保存しても、後に選んだ実績は前の実績の値にならない', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerProjectPair(page, '保存');
-    setUpdatedAt('project', [a.uid, b.uid], SAME);
-    const expected = await readOpened(page, PROJECTS, b, SAME);
-    await reselect(page, PROJECTS, a, b);
-    await saveEdit(page);
-    const saved = await readOpened(page, PROJECTS, b);
-    expect(withoutSaveStamp(saved)).toEqual(withoutSaveStamp(expected));
-  });
+  test(
+    '更新日時が同じ 2 件で、選び直した後にそのまま保存しても、後に選んだ実績は前の実績の値にならない',
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerProjectPair(page, '保存');
+      setUpdatedAt('project', [a.uid, b.uid], SAME);
+      const expected = await readOpened(page, PROJECTS, b, SAME);
+      await reselect(page, PROJECTS, a, b);
+      await saveEdit(page);
+      const saved = await readOpened(page, PROJECTS, b);
+      expect(withoutSaveStamp(saved)).toEqual(withoutSaveStamp(expected));
+    },
+  );
 
-  test('更新日時が同じ 2 件で、画像を選んでプレビューと「代表画像にする」の印を残して別の 1 件を選ぶと、後に選んだ実績には残らない', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerProjectPair(page, '画像');
-    setUpdatedAt('project', [a.uid, b.uid], SAME);
-    const expected = await readOpened(page, PROJECTS, b, SAME);
-    await reselect(page, PROJECTS, a, b, () => leaveProjectMediaSelection(page));
-    await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
-  });
+  test(
+    '更新日時が同じ 2 件で、画像を選んでプレビューと「代表画像にする」の印を残して別の 1 件を選ぶと、後に選んだ実績には残らない',
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerProjectPair(page, '画像');
+      setUpdatedAt('project', [a.uid, b.uid], SAME);
+      const expected = await readOpened(page, PROJECTS, b, SAME);
+      await reselect(page, PROJECTS, a, b, () => leaveProjectMediaSelection(page));
+      await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
+    },
+  );
 });
 
 test.describe('職歴', () => {
-  test('更新日時が同じ 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ職歴の値になる', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerCareerPair(page);
-    setUpdatedAt('career', [a.uid, b.uid], SAME);
-    const expected = await readOpened(page, CAREERS, b, SAME);
-    await reselect(page, CAREERS, a, b);
-    await expect.poll(() => readDetail(page, CAREERS.region)).toEqual(expected);
-  });
+  test(
+    '更新日時が同じ 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ職歴の値になる',
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerCareerPair(page);
+      setUpdatedAt('career', [a.uid, b.uid], SAME);
+      const expected = await readOpened(page, CAREERS, b, SAME);
+      await reselect(page, CAREERS, a, b);
+      await expect.poll(() => readDetail(page, CAREERS.region)).toEqual(expected);
+    },
+  );
 
-  test('更新日時が同じ 2 件で、選び直した後にそのまま保存しても、後に選んだ職歴は前の職歴の値にならない', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerCareerPair(page);
-    setUpdatedAt('career', [a.uid, b.uid], SAME);
-    const expected = await readOpened(page, CAREERS, b, SAME);
-    await reselect(page, CAREERS, a, b);
-    await saveEdit(page);
-    const saved = await readOpened(page, CAREERS, b);
-    expect(withoutSaveStamp(saved)).toEqual(withoutSaveStamp(expected));
-  });
+  test(
+    '更新日時が同じ 2 件で、選び直した後にそのまま保存しても、後に選んだ職歴は前の職歴の値にならない',
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerCareerPair(page);
+      setUpdatedAt('career', [a.uid, b.uid], SAME);
+      const expected = await readOpened(page, CAREERS, b, SAME);
+      await reselect(page, CAREERS, a, b);
+      await saveEdit(page);
+      const saved = await readOpened(page, CAREERS, b);
+      expect(withoutSaveStamp(saved)).toEqual(withoutSaveStamp(expected));
+    },
+  );
 
-  test('画像を足せなかった知らせと選んだファイルを残して別の 1 件を選ぶと、後に選んだ職歴には残らない', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerCareerPair(page);
-    const expected = await readOpened(page, CAREERS, b);
-    await reselect(page, CAREERS, a, b, () => leaveMediaResult(page, CAREERS));
-    await expect.poll(() => readDetail(page, CAREERS.region)).toEqual(expected);
-  });
+  test(
+    '画像を足せなかった知らせと選んだファイルを残して別の 1 件を選ぶと、後に選んだ職歴には残らない',
+    { tag: '@level2' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerCareerPair(page);
+      const expected = await readOpened(page, CAREERS, b);
+      await reselect(page, CAREERS, a, b, () => leaveMediaResult(page, CAREERS));
+      await expect.poll(() => readDetail(page, CAREERS.region)).toEqual(expected);
+    },
+  );
 });
 
 test.describe('組織', () => {
-  test('更新日時が同じ 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ組織の値になる', async ({
-    page,
-    context,
-  }) => {
-    await actAsAuthor(context);
-    const { a, b } = await registerOrganizationPair(page);
-    setUpdatedAt('organization', [a.uid, b.uid], SAME);
-    const expected = await readOpened(page, ORGANIZATIONS, b, SAME);
-    await reselect(page, ORGANIZATIONS, a, b);
-    await expect.poll(() => readDetail(page, ORGANIZATIONS.region)).toEqual(expected);
-  });
+  test(
+    '更新日時が同じ 2 件で、一覧で 1 件を選んでから別の 1 件を選ぶと、詳細のすべての欄が後に選んだ組織の値になる',
+    { tag: '@level3' },
+    async ({ page, context }) => {
+      await actAsAuthor(context);
+      const { a, b } = await registerOrganizationPair(page);
+      setUpdatedAt('organization', [a.uid, b.uid], SAME);
+      const expected = await readOpened(page, ORGANIZATIONS, b, SAME);
+      await reselect(page, ORGANIZATIONS, a, b);
+      await expect.poll(() => readDetail(page, ORGANIZATIONS.region)).toEqual(expected);
+    },
+  );
 });

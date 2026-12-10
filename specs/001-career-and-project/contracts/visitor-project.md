@@ -20,7 +20,7 @@ Repository の実装は `status` が `published` の行だけを読み、`is_mas
 |---|---|
 | `isMasked` | `false` |
 | `slug` | `project.slug` |
-| `kind` | `project.kind` |
+| `kind` | `project_kind.kind` のうち `position` が最小のもの（入力した順で最初の種類、ADR-0058） |
 | `title` | `project.title` |
 | `organizationName` | `organization.name` |
 | `period` | `project.started_on`・`project.ended_on` |
@@ -36,7 +36,7 @@ Repository の実装は `status` が `published` の行だけを読み、`is_mas
 |---|---|
 | `isMasked` | `true` |
 | `slug` | `project.slug`（uid） |
-| `kind` | `project.kind` |
+| `kind` | `project_kind.kind` のうち `position` が最小のもの（入力した順で最初の種類、ADR-0058） |
 | `title` | `project.title_masked` |
 | `organizationName` | `organization.name_masked` |
 | `period` | `project.started_on`・`project.ended_on` |

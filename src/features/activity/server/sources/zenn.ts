@@ -18,11 +18,12 @@ import { isText, shapeError, toIsoDateTime } from '@/features/activity/server/so
 
 /**
  * Zenn（#168「外部の取得の仕組みを作り、Zenn を取り込む」）。公式の RSS を読む。guid は URL と
- * 同じなので ID を持たず、URL で同じ項目を判定する。RSS は 20 件で打ち切るので、すべて取った
- * ことにしない（specs/004-external-activity/research.md の R7）
+ * 同じなので ID を持たず、URL で同じ項目を判定する。RSS は引数なしで 20 件、`?all=1` で全件を
+ * 返す。`?all=1` は公式の文書に無く、効かないときは 20 件になるので、すべて取ったことにしない
+ * （specs/004-external-activity/research.md の R7）
  */
 
-const FEED = 'https://zenn.dev/ksyunnnn/feed';
+const FEED = 'https://zenn.dev/ksyunnnn/feed?all=1';
 const NAME = 'Zenn';
 
 export const fetchListing = async (
