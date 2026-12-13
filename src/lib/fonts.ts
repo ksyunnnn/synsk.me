@@ -1,6 +1,6 @@
 // トップの下書き・lab・訪問者に見せる職務経歴書で使う書体（英語 Source Sans 3、日本語 Noto Sans JP）。読み込みはこのファイルだけで行う。
 // 同じ組み合わせを複数のファイルで読み込むと、ビルドの前もって作る段階で書体のファイルが見つからずに失敗した（2026-11-04）
-import { Noto_Sans_JP, Noto_Serif_JP, Source_Sans_3, Tinos } from 'next/font/google';
+import { Noto_Sans_JP, Noto_Serif_JP, Source_Sans_3 } from 'next/font/google';
 
 export const sourceSans = Source_Sans_3({
   subsets: ['latin'],
@@ -10,6 +10,5 @@ export const notoSansJp = Noto_Sans_JP({ weight: ['300', '400', '600'], preload:
 
 export const fontFamily = `${sourceSans.style.fontFamily}, ${notoSansJp.style.fontFamily}, sans-serif`;
 
-export const tinos = Tinos({ subsets: ['latin'], weight: ['400'] });
 // トップの直近のアクティビティ一覧の書体（#410 の刷り込み v15）
 export const notoSerifJp = Noto_Serif_JP({ weight: ['400', '600'], preload: false });
