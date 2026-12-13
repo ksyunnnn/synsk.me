@@ -1,55 +1,61 @@
-import type { FeedItem } from '@/features/activity/domain/feed';
-import { toTokyoCalendarDate } from '@/features/activity/domain/feed';
-import { PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
-import { formatPeriod } from '@/shared/domain/period';
-import { routes } from '@/shared/routes';
+import type { TopCardView } from '@/features/activity/domain/top-card-view';
+import { TopBandCard } from '@/features/activity/components/top-band-card';
+import { TopCaptionedImageCard } from '@/features/activity/components/top-captioned-image-card';
+import { TopDarkCard } from '@/features/activity/components/top-dark-card';
+import { TopFilledTextCard } from '@/features/activity/components/top-filled-text-card';
+import { TopPhotoCard } from '@/features/activity/components/top-photo-card';
+import { TopRuledTextCard } from '@/features/activity/components/top-ruled-text-card';
+import { TopTallImageCard } from '@/features/activity/components/top-tall-image-card';
+import { TopWideBandCard } from '@/features/activity/components/top-wide-band-card';
+import { TopWideImageCard } from '@/features/activity/components/top-wide-image-card';
+import { TopYearCard } from '@/features/activity/components/top-year-card';
 
-/** トップのカードと一覧が使う、行の行き先・題・添え書き・画像（#410） */
+/** カードの形。枠の決まり（top-layout.ts）が枠ごとに選ぶ */
+export type TopCardShape =
+  | 'photo'
+  | 'shortBand'
+  | 'tallBand'
+  | 'dark'
+  | 'year'
+  | 'wideImage'
+  | 'wideBand'
+  | 'ruledText'
+  | 'filledText'
+  | 'tallImage'
+  | 'captionedImage';
 
-export const linkOf = (item: FeedItem): { href: string; isExternal: boolean } | null => {
-  switch (item.type) {
-    case 'career':
-      return null;
-    case 'project':
-      return { href: routes.project(item.slug), isExternal: false };
-    case 'note':
-      return { href: routes.note(item.slug), isExternal: false };
-    case 'external_activity':
-      return { href: item.url, isExternal: true };
-    case 'life_event':
-      return { href: routes.lifeEvent(item.slug), isExternal: false };
+/** 形の名前から、その形のカードを出す。`width` は高さが中身で決まる形（罫の上の文字）が使う */
+export const TopCard = ({
+  shape,
+  view,
+  width,
+}: {
+  shape: TopCardShape;
+  view: TopCardView;
+  width: number;
+}) => {
+  switch (shape) {
+    case 'photo':
+      return <TopPhotoCard view={view} />;
+    case 'shortBand':
+      return <TopBandCard view={view} size="short" />;
+    case 'tallBand':
+      return <TopBandCard view={view} size="tall" />;
+    case 'dark':
+      return <TopDarkCard view={view} />;
+    case 'year':
+      return <TopYearCard view={view} />;
+    case 'wideImage':
+      return <TopWideImageCard view={view} />;
+    case 'wideBand':
+      return <TopWideBandCard view={view} />;
+    case 'ruledText':
+      return <TopRuledTextCard view={view} width={width} />;
+    case 'filledText':
+      return <TopFilledTextCard view={view} />;
+    case 'tallImage':
+      return <TopTallImageCard view={view} />;
+    case 'captionedImage':
+      return <TopCaptionedImageCard view={view} />;
   }
 };
-
-export const titleOf = (item: FeedItem): string => {
-  switch (item.type) {
-    case 'career':
-      return item.organizationName;
-    case 'external_activity':
-      return item.title ?? item.url;
-    default:
-      return item.title;
-  }
-};
-
-/** 添え書きの 2 段（種類／日付か期間） */
-export const notesOf = (item: FeedItem): [string, string] => {
-  switch (item.type) {
-    case 'career':
-      return [item.role, formatPeriod(item.period)];
-    case 'project':
-      return [
-        `${item.organizationName} · ${PROJECT_KIND_LABELS[item.projectKind]}`,
-        formatPeriod(item.period),
-      ];
-    case 'note':
-      return ['note', toTokyoCalendarDate(item.createdAt)];
-    case 'external_activity':
-      return [item.source, toTokyoCalendarDate(item.publishedAt)];
-    case 'life_event':
-      return ['life event', item.happenedOn];
-  }
-};
-
-export const imageOf = (item: FeedItem): string | null =>
-  item.type === 'career' ? null : item.imageUrl;

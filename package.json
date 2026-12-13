@@ -25,7 +25,8 @@
     "test:e2e": "vinext build && playwright test",
     "test:integration:only": "vitest run --config vitest.integration.config.ts",
     "test:e2e:only": "playwright test",
-    "knip": "knip"
+    "knip": "knip",
+    "storybook": "storybook dev -p 6006 --no-open"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -50,6 +51,7 @@
     "@cloudflare/vite-plugin": "^1.68.0",
     "@cloudflare/vitest-plugin": "^1.4.9",
     "@playwright/test": "^1.65.0",
+    "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
@@ -68,6 +70,7 @@
     "knip": "^6.45.1",
     "postcss": "^8",
     "prettier": "3.9.6",
+    "storybook": "^10.6.9",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
     "vite": "^8.2.4",
