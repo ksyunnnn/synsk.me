@@ -8,7 +8,7 @@ import {
 
 /** 暗い地のカード（カタログの C-01）。墨の地に画像を明るく重ね、左上に添え書き、左下に題 */
 export const TopDarkCard = ({ view }: { view: TopCardView }) => (
-  <CardFrame link={view.link}>
+  <CardFrame view={view} tone="dark">
     <span className="relative block h-[340px] w-[225px] overflow-hidden bg-[var(--carbon-ink)]">
       {view.image !== null && (
         <CardImage

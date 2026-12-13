@@ -17,7 +17,7 @@ export const photoCardImageHeightOf = (view: TopCardView) => (view.isSquareImage
 export const TopPhotoCard = ({ view }: { view: TopCardView }) => {
   const imageHeight = photoCardImageHeightOf(view);
   return (
-    <CardFrame link={view.link}>
+    <CardFrame view={view}>
       <span
         className="relative block w-[225px] overflow-hidden"
         style={{ height: photoCardHeightOf(view) }}

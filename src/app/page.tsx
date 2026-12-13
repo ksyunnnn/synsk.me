@@ -31,6 +31,8 @@ const Page = async () => {
       style={TOP_COLORS}
       className={`${notoSansJp.className} relative min-h-screen bg-[var(--mineral-dust)] font-light text-[var(--carbon-ink)]`}
     >
+      {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
+      <TopGrain />
       <div className="relative mx-auto w-[1440px]">
         <main className="mx-auto w-[725px] pt-[360px]">
           <TopSlots
@@ -56,7 +58,6 @@ const Page = async () => {
         </main>
       </div>
       <TopSideBars />
-      <TopGrain />
     </div>
   );
 };

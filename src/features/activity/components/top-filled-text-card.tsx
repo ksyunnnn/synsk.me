@@ -8,7 +8,7 @@ import {
 
 /** 地色の箱の文字のカード（カタログの F-02）。地色の箱に、種類・題・説明文・日付を縦に積む */
 export const TopFilledTextCard = ({ view }: { view: TopCardView }) => (
-  <CardFrame link={view.link}>
+  <CardFrame view={view}>
     <span className="flex w-[474px] flex-col gap-[10px] bg-[var(--pressed-dust)] p-[20px]">
       <span className={META_LATIN}>
         <CardKind view={view} />

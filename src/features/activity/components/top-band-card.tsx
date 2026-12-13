@@ -22,7 +22,7 @@ const SIZES = {
 export const TopBandCard = ({ view, size }: { view: TopCardView; size: keyof typeof SIZES }) => {
   const { height, band, metaLeft } = SIZES[size];
   return (
-    <CardFrame link={view.link}>
+    <CardFrame view={view}>
       <span className="relative block w-[225px] overflow-hidden" style={{ height }}>
         {view.image !== null && (
           <span className="absolute top-0 left-0 overflow-hidden" style={{ width: band, height }}>

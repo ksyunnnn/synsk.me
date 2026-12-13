@@ -11,11 +11,8 @@ import {
  * 中身で決まる。幅は枠の幅（カタログは 474、G-03 の例は 225）
  */
 export const TopRuledTextCard = ({ view, width }: { view: TopCardView; width: number }) => (
-  <CardFrame link={view.link}>
-    <span
-      className="flex flex-col gap-[10px] border-t border-[var(--soft-carbon)] pt-[12px]"
-      style={{ width }}
-    >
+  <CardFrame view={view}>
+    <span className="flex flex-col gap-[10px] pt-[12px]" style={{ width }}>
       <span className={`flex flex-wrap items-center justify-between gap-x-[12px] ${META_LATIN}`}>
         <span>
           <CardKind view={view} />

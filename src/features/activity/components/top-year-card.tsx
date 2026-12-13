@@ -10,7 +10,7 @@ import { sourceSans } from '@/lib/fonts';
 
 /** 大きな年のカード（カタログの D-01）。左上に年を大きく、右端に縦組みの題、左下に添え書き */
 export const TopYearCard = ({ view }: { view: TopCardView }) => (
-  <CardFrame link={view.link}>
+  <CardFrame view={view}>
     <span className="relative block h-[380px] w-[225px] overflow-hidden">
       <span
         className={`${sourceSans.className} absolute top-[-8px] left-[-6px] text-[112px] leading-none tracking-[0.02em] text-[var(--pressed-dust)] ${VERTICAL}`}
