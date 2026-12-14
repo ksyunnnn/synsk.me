@@ -22,32 +22,6 @@ type CardSlot = TopSlot & {
   accepts: (view: TopCardView) => boolean;
 };
 
-/** 形ごとの高さ（px）。罫の上の文字・地色の箱の文字は中身で決まるので無い */
-const cardHeightOf = (shape: TopCardShape, view: TopCardView): number | null => {
-  switch (shape) {
-    case 'photo':
-      return photoCardHeightOf(view);
-    case 'shortBand':
-      return 520;
-    case 'tallBand':
-      return 640;
-    case 'dark':
-      return 340;
-    case 'year':
-      return 380;
-    case 'wideImage':
-      return 300;
-    case 'wideBand':
-      return 168;
-    case 'tallImage':
-    case 'captionedImage':
-      return 300;
-    case 'ruledText':
-    case 'filledText':
-      return null;
-  }
-};
-
 const lengthOf = (view: TopCardView) => [...view.title].length;
 const hasImage = (view: TopCardView) => view.image !== null;
 const isProjectWithImage = (view: TopCardView) => view.type === 'project' && hasImage(view);
@@ -68,10 +42,6 @@ const all =
   (...tests: ((view: TopCardView) => boolean)[]) =>
   (view: TopCardView) =>
     tests.every((test) => test(view));
-
-/** 名前のカードの枠。A エリアの左上に固定で置く */
-export const NAME_SLOT: TopSlot = { left: 0, top: 0, width: 225 };
-const NAME_CARD_HEIGHT = 474;
 
 /** A エリア（一覧の前）。v9 の A-02〜A-06 */
 const AREA_A: readonly CardSlot[] = [
@@ -216,24 +186,64 @@ const assign = (views: readonly TopCardView[], slots: readonly CardSlot[]) => {
 /** 枠に入ったカード 1 枚 */
 export type PlacedCard = { slot: TopSlot; shape: TopCardShape; view: TopCardView };
 
-/** エリア 1 つ。高さはカードの下端のうち、いちばん下（`min` より低くしない） */
-const areaOf = (slots: readonly CardSlot[], placed: (TopCardView | undefined)[], min = 0) => {
-  const cards: PlacedCard[] = [];
-  let height = min;
-  slots.forEach(({ left, top, width, height: slotHeight, shape }, index) => {
-    const view = placed[index];
-    if (view === undefined) return;
-    cards.push({ slot: { left, top, width }, shape, view });
-    height = Math.max(height, top + (cardHeightOf(shape, view) ?? slotHeight));
-  });
-  return { height, cards };
+/**
+ * 積み方（試し）。列ごとの縦の積み（`stack`）と横の並び（`row`）の入れ子で、v9 の枠の並びを表す。
+ * 間はどれも 24px で、カードの位置は描画のときに中身の高さで決まる。葉は枠の番号か名前のカード
+ */
+type Tree<Leaf> = { leaf: Leaf } | { stack: Tree<Leaf>[]; width: number } | { row: Tree<Leaf>[] };
+type Spec = Tree<number | 'name'>;
+export type TopArrangement = Tree<PlacedCard | 'name'>;
+
+const slot = (index: number): Spec => ({ leaf: index });
+const column = (width: number, ...children: Spec[]): Spec => ({ stack: children, width });
+const row = (...children: Spec[]): Spec => ({ row: children });
+
+/** A エリア：左の列（名前・A-05）と、右の 2 列（A-02 の下に A-03 と、A-04・A-06 の列） */
+const TREE_A: Spec = row(
+  column(225, { leaf: 'name' }, slot(3)),
+  column(474, slot(0), row(column(225, slot(1)), column(225, slot(2), slot(4)))),
+);
+
+/** B エリア：左の列（B-01・05・07・09・13）と右の 2 列を並べ、最後に B-14 を左の 2 列にまたがせる */
+const TREE_B: Spec = column(
+  723,
+  row(
+    column(225, slot(0), slot(4), slot(6), slot(8), slot(12)),
+    column(
+      474,
+      slot(1),
+      row(column(225, slot(2)), column(225, slot(3))),
+      slot(5),
+      slot(7),
+      row(column(225, slot(9)), column(225, slot(10), slot(11))),
+    ),
+  ),
+  column(474, slot(13)),
+);
+
+/** 枠の番号をカードに置き換える。行が入らなかった枠は落とす（列の幅は残る） */
+const resolve = (
+  spec: Spec,
+  slots: readonly CardSlot[],
+  placed: (TopCardView | undefined)[],
+): TopArrangement | null => {
+  if ('leaf' in spec) {
+    if (spec.leaf === 'name') return { leaf: 'name' };
+    const view = placed[spec.leaf];
+    const { left, top, width, shape } = slots[spec.leaf];
+    return view === undefined ? null : { leaf: { slot: { left, top, width }, shape, view } };
+  }
+  const children = ('stack' in spec ? spec.stack : spec.row)
+    .map((child) => resolve(child, slots, placed))
+    .filter((child) => child !== null);
+  return 'stack' in spec ? { stack: children, width: spec.width } : { row: children };
 };
 
-/** 選ばれた行を A・B のエリアの枠に割り当て、エリアごとのカードと高さを返す */
+/** 選ばれた行を A・B のエリアの枠に割り当て、エリアごとの積み方を返す */
 export const layoutTop = (views: readonly TopCardView[]) => {
   const placed = assign(views, [...AREA_A, ...AREA_B]);
   return {
-    areaA: areaOf(AREA_A, placed.slice(0, AREA_A.length), NAME_CARD_HEIGHT),
-    areaB: areaOf(AREA_B, placed.slice(AREA_A.length)),
+    areaA: resolve(TREE_A, AREA_A, placed.slice(0, AREA_A.length)),
+    areaB: resolve(TREE_B, AREA_B, placed.slice(AREA_A.length)),
   };
 };
