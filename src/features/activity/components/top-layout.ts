@@ -184,7 +184,7 @@ const assign = (views: readonly TopCardView[], slots: readonly CardSlot[]) => {
 };
 
 /** 枠に入ったカード 1 枚 */
-export type PlacedCard = { slot: TopSlot; shape: TopCardShape; view: TopCardView };
+type PlacedCard = { slot: TopSlot; shape: TopCardShape; view: TopCardView };
 
 /**
  * 積み方（試し）。列ごとの縦の積み（`stack`）と横の並び（`row`）の入れ子で、v9 の枠の並びを表す。
