@@ -8,12 +8,12 @@ import type { TopSlot } from '@/features/activity/components/top-page';
 
 /**
  * トップの配置の計算（#410）。骨組みは刷り込み v9（https://claude.ai/artifact/DRjLaPyqtPGK1J8P5YrLQd#artboard-Redo9 ）
- * の寸法を写したもの。カードはオーナーが選んだ行（ADR-0057）で、承認したカードの型のカタログの型で出す。
+ * の寸法を写したもの。カードはオーナーが選んだ行（ADR-0057）で、カードの形（top-card.tsx の `TopCardShape`）で出す。
  * 読み書きをしない計算だけを置き、ページは読んだ行を渡して結果を描く
  */
 
 /**
- * 枠ごとのカード。枠の位置と幅は刷り込み v9、形はカタログの型。`accepts` はその形で文字が読める行か。
+ * 枠ごとのカード。枠の位置と幅は刷り込み v9、形は `TopCardShape`。`accepts` はその形で文字が読める行か。
  * `height` は v9 の枠の高さで、高さが中身で決まる形の上限とエリアの高さに使う
  */
 type CardSlot = TopSlot & {

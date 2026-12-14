@@ -7,8 +7,8 @@ import {
 } from '@/features/activity/components/top-card-parts';
 
 /**
- * Text の Plain のカード（カタログの F-01）。罫を引かず、添え書き・題・説明文を縦に積む。高さは
- * 中身で決まる。幅は枠の幅（カタログは 474、G-03 の例は 225）
+ * Text の Plain のカード。罫を引かず、添え書き・題・説明文を縦に積む。高さは
+ * 中身で決まる。幅は枠の幅（474 か 225）
  */
 export const TopCardTextPlain = ({ view, width }: { view: TopCardView; width: number }) => (
   <CardFrame view={view}>

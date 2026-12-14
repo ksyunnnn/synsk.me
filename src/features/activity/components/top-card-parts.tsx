@@ -2,20 +2,17 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
 import { sourceSans } from '@/lib/fonts';
 
-/**
- * トップのカードが共有する部品と組みの指定（#410）。カードの型は、承認したカードの型のカタログ
- * （https://claude.ai/artifact/DRjLaPyqtPGK1J8P5YrLQd#artboard-Catalog ）の指定を写す
- */
+/** トップのカードが共有する部品と組みの指定（#410） */
 
 /** 画像を刷る：白黒にして、乗算で地に重ねる */
 export const PRINT = 'max-w-none grayscale contrast-125 brightness-[1.04] mix-blend-multiply';
 export const VERTICAL = '[writing-mode:vertical-rl] [text-orientation:mixed]';
-/** カタログの `.m`：和文の添え書き */
+/** 和文の添え書き */
 export const META = 'text-[12px] leading-[1.5] text-[var(--soft-carbon)]';
-/** カタログの `.k`：欧文の書体の添え書き */
+/** 欧文の書体の添え書き */
 export const META_LATIN = `${sourceSans.className} text-[12px] leading-[1.5] tracking-[0.06em] text-[var(--soft-carbon)]`;
 
-/** 絵文字だけを白黒にする（カタログの題の絵文字の指定、刷り込み v15 の `.emo`） */
+/** 絵文字だけを白黒にする（刷り込み v15 の `.emo`） */
 export const withMonoEmoji = (text: string): ReactNode =>
   text.split(/(\p{Extended_Pictographic}️?)/u).map((part, index) =>
     /\p{Extended_Pictographic}/u.test(part) ? (
@@ -40,7 +37,7 @@ export const CardImage = ({
   <img src={src} alt="" className={className} style={style} />
 );
 
-/** カタログの G-03 のアイコン（各サービスの形を黒・21px）。カタログのボードから写した値 */
+/** 取得元のサービスのアイコン（各サービスの形を黒・21px） */
 const SOURCE_ICONS: Record<string, { height: number; viewBox: string; path: string }> = {
   spotify: {
     height: 20,
@@ -70,8 +67,8 @@ const SOURCE_ICONS: Record<string, { height: number; viewBox: string; path: stri
 };
 
 /**
- * 添え書きの種類の欄。外部の activity は G-03（アイコン＋取得元＋↗）。アイコンは添え書きの文字の高さと
- * 色にそろえる（試し。カタログの G-03 の 21px・黒からは外れる）
+ * 添え書きの種類の欄。外部の activity は、アイコン＋取得元＋↗。アイコンは添え書きの文字の
+ * 高さと色にそろえる（試し。アイコンの 21px・黒の指定からは外れる）
  */
 export const CardKind = ({ view }: { view: TopCardView }) => {
   if (view.source === null) return view.kind;

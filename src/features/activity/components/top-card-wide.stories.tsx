@@ -3,7 +3,6 @@ import { TopCardWideBand } from '@/features/activity/components/top-card-wide-ba
 import { TopCardWideSpread } from '@/features/activity/components/top-card-wide-spread';
 import { SAMPLE, StateList } from '@/features/activity/components/top-story-samples';
 
-// 決まりはカードの型のカタログ（top-card-parts.tsx の冒頭）に置く。ここには書き写さない
 const meta = { title: 'Top/Components/Card/Wide' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

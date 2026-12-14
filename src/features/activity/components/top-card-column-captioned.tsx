@@ -9,7 +9,7 @@ import {
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** Column の Captioned のカード（カタログの H-02）。左に縦組みの題、右上に画像、その下に添え書き */
+/** Column の Captioned のカード。左に縦組みの題、右上に画像、その下に添え書き */
 export const TopCardColumnCaptioned = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[300px] w-[225px] overflow-hidden">

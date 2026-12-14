@@ -16,7 +16,7 @@ const SIZES = {
 } as const;
 
 /**
- * Strip のカード（カタログの B-01 が `short`、B-02 が `tall`）。左に縦の帯にした画像、右端に
+ * Strip のカード。丈は `short` と `tall` の 2 つ。左に縦の帯にした画像、右端に
  * 縦組みの題、下に縦組みの添え書き
  */
 export const TopCardStrip = ({ view, size }: { view: TopCardView; size: keyof typeof SIZES }) => {

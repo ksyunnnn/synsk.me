@@ -8,7 +8,7 @@ import {
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** Wide の Band のカード（カタログの E-02）。地色の帯の左に画像、右に横組みの題、右下に添え書き */
+/** Wide の Band のカード。地色の帯の左に画像、右に横組みの題、右下に添え書き */
 export const TopCardWideBand = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[168px] w-[474px] bg-[var(--pressed-dust)]">

@@ -6,7 +6,7 @@ import {
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** Text の Filled のカード（カタログの F-02）。地色の箱に、種類・題・説明文・日付を縦に積む */
+/** Text の Filled のカード。地色の箱に、種類・題・説明文・日付を縦に積む */
 export const TopCardTextFilled = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="flex w-[474px] flex-col gap-[10px] bg-[var(--pressed-dust)] p-[20px]">

@@ -13,7 +13,7 @@ export const stackedCardHeightOf = (view: TopCardView) => (view.isSquareImage ? 
 /** 画像の高さ。題は画像の下 16px から置く */
 export const stackedCardImageHeightOf = (view: TopCardView) => (view.isSquareImage ? 225 : 168);
 
-/** Stacked のカード（カタログの A-01）。画像の下に横組みの題、下端に添え書き */
+/** Stacked のカード。画像の下に横組みの題、下端に添え書き */
 export const TopCardStacked = ({ view }: { view: TopCardView }) => {
   const imageHeight = stackedCardImageHeightOf(view);
   return (

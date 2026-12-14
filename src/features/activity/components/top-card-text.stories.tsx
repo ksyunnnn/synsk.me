@@ -3,7 +3,6 @@ import { TopCardTextFilled } from '@/features/activity/components/top-card-text-
 import { TopCardTextPlain } from '@/features/activity/components/top-card-text-plain';
 import { SAMPLE, StateList } from '@/features/activity/components/top-story-samples';
 
-// 決まりはカードの型のカタログ（top-card-parts.tsx の冒頭）に置く。ここには書き写さない
 const meta = { title: 'Top/Components/Card/Text' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

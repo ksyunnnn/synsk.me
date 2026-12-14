@@ -9,7 +9,7 @@ import {
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** Wide の Spread のカード（カタログの E-01）。左に正方形の画像、右に縦組みの添え書きと題 */
+/** Wide の Spread のカード。左に正方形の画像、右に縦組みの添え書きと題 */
 export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[300px] w-[474px] overflow-hidden">
