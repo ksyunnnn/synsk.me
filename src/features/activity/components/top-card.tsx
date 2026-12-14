@@ -1,30 +1,30 @@
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
-import { TopBandCard } from '@/features/activity/components/top-band-card';
-import { TopCaptionedImageCard } from '@/features/activity/components/top-captioned-image-card';
-import { TopDarkCard } from '@/features/activity/components/top-dark-card';
-import { TopFilledTextCard } from '@/features/activity/components/top-filled-text-card';
-import { TopPhotoCard } from '@/features/activity/components/top-photo-card';
-import { TopRuledTextCard } from '@/features/activity/components/top-ruled-text-card';
-import { TopTallImageCard } from '@/features/activity/components/top-tall-image-card';
-import { TopWideBandCard } from '@/features/activity/components/top-wide-band-card';
-import { TopWideImageCard } from '@/features/activity/components/top-wide-image-card';
-import { TopYearCard } from '@/features/activity/components/top-year-card';
+import { TopCardStrip } from '@/features/activity/components/top-card-strip';
+import { TopCardColumnCaptioned } from '@/features/activity/components/top-card-column-captioned';
+import { TopCardDark } from '@/features/activity/components/top-card-dark';
+import { TopCardTextFilled } from '@/features/activity/components/top-card-text-filled';
+import { TopCardStacked } from '@/features/activity/components/top-card-stacked';
+import { TopCardTextPlain } from '@/features/activity/components/top-card-text-plain';
+import { TopCardColumnPortrait } from '@/features/activity/components/top-card-column-portrait';
+import { TopCardWideBand } from '@/features/activity/components/top-card-wide-band';
+import { TopCardWideSpread } from '@/features/activity/components/top-card-wide-spread';
+import { TopCardYear } from '@/features/activity/components/top-card-year';
 
 /** カードの形。枠の決まり（top-layout.ts）が枠ごとに選ぶ */
 export type TopCardShape =
-  | 'photo'
-  | 'shortBand'
-  | 'tallBand'
+  | 'stacked'
+  | 'shortStrip'
+  | 'tallStrip'
   | 'dark'
   | 'year'
-  | 'wideImage'
+  | 'wideSpread'
   | 'wideBand'
-  | 'ruledText'
-  | 'filledText'
-  | 'tallImage'
-  | 'captionedImage';
+  | 'textPlain'
+  | 'textFilled'
+  | 'columnPortrait'
+  | 'columnCaptioned';
 
-/** 形の名前から、その形のカードを出す。`width` は高さが中身で決まる形（罫の上の文字）が使う */
+/** 形の名前から、その形のカードを出す。`width` は高さが中身で決まる形（Text の Plain）が使う */
 export const TopCard = ({
   shape,
   view,
@@ -35,27 +35,27 @@ export const TopCard = ({
   width: number;
 }) => {
   switch (shape) {
-    case 'photo':
-      return <TopPhotoCard view={view} />;
-    case 'shortBand':
-      return <TopBandCard view={view} size="short" />;
-    case 'tallBand':
-      return <TopBandCard view={view} size="tall" />;
+    case 'stacked':
+      return <TopCardStacked view={view} />;
+    case 'shortStrip':
+      return <TopCardStrip view={view} size="short" />;
+    case 'tallStrip':
+      return <TopCardStrip view={view} size="tall" />;
     case 'dark':
-      return <TopDarkCard view={view} />;
+      return <TopCardDark view={view} />;
     case 'year':
-      return <TopYearCard view={view} />;
-    case 'wideImage':
-      return <TopWideImageCard view={view} />;
+      return <TopCardYear view={view} />;
+    case 'wideSpread':
+      return <TopCardWideSpread view={view} />;
     case 'wideBand':
-      return <TopWideBandCard view={view} />;
-    case 'ruledText':
-      return <TopRuledTextCard view={view} width={width} />;
-    case 'filledText':
-      return <TopFilledTextCard view={view} />;
-    case 'tallImage':
-      return <TopTallImageCard view={view} />;
-    case 'captionedImage':
-      return <TopCaptionedImageCard view={view} />;
+      return <TopCardWideBand view={view} />;
+    case 'textPlain':
+      return <TopCardTextPlain view={view} width={width} />;
+    case 'textFilled':
+      return <TopCardTextFilled view={view} />;
+    case 'columnPortrait':
+      return <TopCardColumnPortrait view={view} />;
+    case 'columnCaptioned':
+      return <TopCardColumnCaptioned view={view} />;
   }
 };

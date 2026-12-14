@@ -8,8 +8,8 @@ import {
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** 横長の帯のカード（カタログの E-02）。地色の帯の左に画像、右に横組みの題、右下に添え書き */
-export const TopWideBandCard = ({ view }: { view: TopCardView }) => (
+/** Wide の Band のカード（カタログの E-02）。地色の帯の左に画像、右に横組みの題、右下に添え書き */
+export const TopCardWideBand = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[168px] w-[474px] bg-[var(--pressed-dust)]">
       <span className="absolute top-0 left-0 h-[168px] w-[224px] overflow-hidden bg-[var(--mineral-dust)]">

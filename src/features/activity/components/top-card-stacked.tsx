@@ -9,18 +9,18 @@ import {
 } from '@/features/activity/components/top-card-parts';
 
 /** カードの高さ。正方形の画像（ジャケット）は画像が高いぶん、カードを低くする */
-export const photoCardHeightOf = (view: TopCardView) => (view.isSquareImage ? 330 : 390);
+export const stackedCardHeightOf = (view: TopCardView) => (view.isSquareImage ? 330 : 390);
 /** 画像の高さ。題は画像の下 16px から置く */
-export const photoCardImageHeightOf = (view: TopCardView) => (view.isSquareImage ? 225 : 168);
+export const stackedCardImageHeightOf = (view: TopCardView) => (view.isSquareImage ? 225 : 168);
 
-/** 写真が上のカード（カタログの A-01）。画像の下に横組みの題、下端に添え書き */
-export const TopPhotoCard = ({ view }: { view: TopCardView }) => {
-  const imageHeight = photoCardImageHeightOf(view);
+/** Stacked のカード（カタログの A-01）。画像の下に横組みの題、下端に添え書き */
+export const TopCardStacked = ({ view }: { view: TopCardView }) => {
+  const imageHeight = stackedCardImageHeightOf(view);
   return (
     <CardFrame view={view}>
       <span
         className="relative block w-[225px] overflow-hidden"
-        style={{ height: photoCardHeightOf(view) }}
+        style={{ height: stackedCardHeightOf(view) }}
       >
         {view.image !== null && (
           <span

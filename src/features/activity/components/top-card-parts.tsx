@@ -115,7 +115,7 @@ const grainOf = (seed: number, tone: CardTone): CSSProperties => {
   };
 };
 
-/** カードの地の明暗。暗い地のカードだけ `dark` */
+/** カードの地の明暗。Dark のカードだけ `dark` */
 export type CardTone = 'light' | 'dark';
 
 /**

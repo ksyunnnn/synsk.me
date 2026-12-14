@@ -1,10 +1,10 @@
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
 import type { TopCardShape } from '@/features/activity/components/top-card';
 import {
-  photoCardHeightOf,
-  photoCardImageHeightOf,
-} from '@/features/activity/components/top-photo-card';
-import type { TopSlot } from '@/features/activity/components/top-slots';
+  stackedCardHeightOf,
+  stackedCardImageHeightOf,
+} from '@/features/activity/components/top-card-stacked';
+import type { TopSlot } from '@/features/activity/components/top-page';
 
 /**
  * トップの配置の計算（#410）。骨組みは刷り込み v9（https://claude.ai/artifact/DRjLaPyqtPGK1J8P5YrLQd#artboard-Redo9 ）
@@ -28,14 +28,14 @@ const isProjectWithImage = (view: TopCardView) => view.type === 'project' && has
 const textOnly = (view: TopCardView) => !hasImage(view);
 /** 縦組み・横組みの題が、その形の題の欄に収まる字数か */
 const fits = (max: number) => (view: TopCardView) => lengthOf(view) <= max;
-/** 罫の上の文字の高さの見積もり：添え書き 1 行・題 24px（行の高さ 1.45）・間 10px・上の罫と余白 13px */
-const fitsRuledText = (width: number, height: number) => (view: TopCardView) =>
+/** Text の Plain の高さの見積もり：添え書き 1 行・題 24px（行の高さ 1.45）・間 10px・上の余白 13px（余白は 12px。消した罫の 1px が残っている） */
+const fitsTextPlain = (width: number, height: number) => (view: TopCardView) =>
   textOnly(view) &&
   13 + 18 + 10 + Math.ceil(lengthOf(view) / Math.floor(width / 24)) * 35 <= height;
-/** 写真が上の題の欄：画像の下 16px から、添え書き 2 行の上まで。横 225px に 18px の字で 12 字 */
-const fitsPhoto = (view: TopCardView) => {
+/** Stacked の題の欄：画像の下 16px から、添え書き 2 行の上まで。横 225px に 18px の字で 12 字 */
+const fitsStacked = (view: TopCardView) => {
   if (!hasImage(view)) return false;
-  const room = photoCardHeightOf(view) - photoCardImageHeightOf(view) - 16 - 36;
+  const room = stackedCardHeightOf(view) - stackedCardImageHeightOf(view) - 16 - 36;
   return Math.ceil(lengthOf(view) / 12) * 32.4 <= room;
 };
 const all =
@@ -50,15 +50,15 @@ const AREA_A: readonly CardSlot[] = [
     top: 0,
     width: 474,
     height: 198,
-    shape: 'ruledText',
-    accepts: fitsRuledText(474, 198),
+    shape: 'textPlain',
+    accepts: fitsTextPlain(474, 198),
   },
   {
     left: 249,
     top: 222,
     width: 225,
     height: 640,
-    shape: 'tallBand',
+    shape: 'tallStrip',
     accepts: all(isProjectWithImage, fits(35)),
   },
   {
@@ -69,8 +69,8 @@ const AREA_A: readonly CardSlot[] = [
     shape: 'dark',
     accepts: all(isProjectWithImage, fits(60)),
   },
-  { left: 0, top: 498, width: 225, height: 364, shape: 'photo', accepts: fitsPhoto },
-  { left: 498, top: 586, width: 225, height: 276, shape: 'photo', accepts: fitsPhoto },
+  { left: 0, top: 498, width: 225, height: 364, shape: 'stacked', accepts: fitsStacked },
+  { left: 498, top: 586, width: 225, height: 276, shape: 'stacked', accepts: fitsStacked },
 ];
 
 /** B エリア（一覧の後ろ）。v9 の B-01〜B-14 */
@@ -81,7 +81,7 @@ const AREA_B: readonly CardSlot[] = [
     top: 0,
     width: 474,
     height: 300,
-    shape: 'wideImage',
+    shape: 'wideSpread',
     accepts: all(isProjectWithImage, fits(50)),
   },
   {
@@ -89,24 +89,24 @@ const AREA_B: readonly CardSlot[] = [
     top: 324,
     width: 225,
     height: 240,
-    shape: 'ruledText',
-    accepts: fitsRuledText(225, 240),
+    shape: 'textPlain',
+    accepts: fitsTextPlain(225, 240),
   },
   {
     left: 498,
     top: 324,
     width: 225,
     height: 200,
-    shape: 'ruledText',
-    accepts: fitsRuledText(225, 200),
+    shape: 'textPlain',
+    accepts: fitsTextPlain(225, 200),
   },
-  { left: 0, top: 404, width: 225, height: 420, shape: 'photo', accepts: fitsPhoto },
+  { left: 0, top: 404, width: 225, height: 420, shape: 'stacked', accepts: fitsStacked },
   {
     left: 249,
     top: 588,
     width: 474,
     height: 360,
-    shape: 'wideImage',
+    shape: 'wideSpread',
     accepts: all(isProjectWithImage, fits(50)),
   },
   {
@@ -114,7 +114,7 @@ const AREA_B: readonly CardSlot[] = [
     top: 848,
     width: 225,
     height: 300,
-    shape: 'tallImage',
+    shape: 'columnPortrait',
     accepts: all(isProjectWithImage, fits(16)),
   },
   {
@@ -130,17 +130,17 @@ const AREA_B: readonly CardSlot[] = [
     top: 1172,
     width: 225,
     height: 260,
-    shape: 'ruledText',
-    accepts: fitsRuledText(225, 260),
+    shape: 'textPlain',
+    accepts: fitsTextPlain(225, 260),
   },
-  { left: 249, top: 1256, width: 225, height: 280, shape: 'photo', accepts: fitsPhoto },
+  { left: 249, top: 1256, width: 225, height: 280, shape: 'stacked', accepts: fitsStacked },
   {
     left: 498,
     top: 1256,
     width: 225,
     height: 160,
-    shape: 'ruledText',
-    accepts: fitsRuledText(225, 160),
+    shape: 'textPlain',
+    accepts: fitsTextPlain(225, 160),
   },
   {
     left: 498,
@@ -155,16 +155,16 @@ const AREA_B: readonly CardSlot[] = [
     top: 1456,
     width: 225,
     height: 180,
-    shape: 'ruledText',
-    accepts: fitsRuledText(225, 180),
+    shape: 'textPlain',
+    accepts: fitsTextPlain(225, 180),
   },
   {
     left: 0,
     top: 1660,
     width: 474,
     height: 160,
-    shape: 'ruledText',
-    accepts: fitsRuledText(474, 160),
+    shape: 'textPlain',
+    accepts: fitsTextPlain(474, 160),
   },
 ];
 
@@ -188,7 +188,7 @@ type PlacedCard = { slot: TopSlot; shape: TopCardShape; view: TopCardView };
 
 /**
  * 積み方（試し）。列ごとの縦の積み（`stack`）と横の並び（`row`）の入れ子で、v9 の枠の並びを表す。
- * 間はどれも 24px で、カードの位置は描画のときに中身の高さで決まる。葉は枠の番号か名前のカード
+ * 間はどれも 24px で、カードの位置は描画のときに中身の高さで決まる。葉は枠の番号か名前
  */
 type Tree<Leaf> = { leaf: Leaf } | { stack: Tree<Leaf>[]; width: number } | { row: Tree<Leaf>[] };
 type Spec = Tree<number | 'name'>;
