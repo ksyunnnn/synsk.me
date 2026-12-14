@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
-import { TOP_COLORS } from '@/features/activity/components/top-colors';
+import { TOP_COLORS } from '@/app/_top/colors';
 import { notoSansJp } from '@/lib/fonts';
 
 import '../src/app/globals.css';

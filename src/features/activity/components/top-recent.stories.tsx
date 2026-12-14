@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TopActivityList } from '@/features/activity/components/top-activity-list';
+import { TopRecent } from '@/features/activity/components/top-recent';
 import { SAMPLE_ITEMS, StateList } from '@/features/activity/components/top-story-samples';
 
-const meta = { title: 'トップ/直近の一覧' } satisfies Meta;
+const meta = { title: 'Top/Components/Recent' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -16,20 +16,19 @@ const items = [
   SAMPLE_ITEMS.noteWithEmoji,
 ];
 
-export const States: Story = {
-  name: '状態',
+export const Recent: Story = {
   render: () => (
     <div className="w-[725px]">
       <StateList
         states={{
           続きあり: (
             <div className="w-[725px] py-[40px]">
-              <TopActivityList items={items} hasMore />
+              <TopRecent items={items} hasMore />
             </div>
           ),
           続きなし: (
             <div className="w-[725px] py-[40px]">
-              <TopActivityList items={items.slice(0, 3)} hasMore={false} />
+              <TopRecent items={items.slice(0, 3)} hasMore={false} />
             </div>
           ),
         }}

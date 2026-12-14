@@ -9,8 +9,8 @@ import {
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** 横長・大きな写真のカード（カタログの E-01）。左に正方形の画像、右に縦組みの添え書きと題 */
-export const TopWideImageCard = ({ view }: { view: TopCardView }) => (
+/** Wide の Spread のカード。左に正方形の画像、右に縦組みの添え書きと題 */
+export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[300px] w-[474px] overflow-hidden">
       <span className="absolute top-0 left-0 h-[300px] w-[300px] overflow-hidden bg-[var(--pressed-dust)]">

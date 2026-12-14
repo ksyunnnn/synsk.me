@@ -9,8 +9,8 @@ import {
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** 写真と添え書きのカード（カタログの H-02）。左に縦組みの題、右上に画像、その下に添え書き */
-export const TopCaptionedImageCard = ({ view }: { view: TopCardView }) => (
+/** Column の Captioned のカード。左に縦組みの題、右上に画像、その下に添え書き */
+export const TopCardColumnCaptioned = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[300px] w-[225px] overflow-hidden">
       <span className={`absolute top-0 left-0 h-[300px] text-[24px] leading-[1.4] ${VERTICAL}`}>

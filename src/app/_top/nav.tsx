@@ -6,7 +6,7 @@ import { routes } from '@/shared/routes';
  * スクロール追従のイメージ」、#410）。ページの高さいっぱいの列の中で、v9 の位置の高さに貼り付ける。
  * 置いた箱は `relative` にする
  */
-export const TopSideBars = () => (
+export const TopNav = () => (
   <>
     <div className="absolute inset-y-0 left-[24px] pt-[380px]">
       <p className="sticky top-[380px] text-[12px] text-[var(--tool-grey)]">synsk.me</p>

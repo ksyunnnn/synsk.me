@@ -39,7 +39,7 @@ const PHRASE = 'mx-[2px] text-[11px] font-normal text-[var(--soft-carbon)]';
 const MARKS =
   'before:absolute before:-top-[18px] before:left-[calc(50%-12px)] before:h-px before:w-[24px] before:bg-[var(--tool-grey)] after:absolute after:-bottom-[18px] after:left-[calc(50%-12px)] after:h-px after:w-[24px] after:bg-[var(--tool-grey)]';
 
-export const TopActivityList = ({ items, hasMore }: { items: FeedItem[]; hasMore: boolean }) => (
+export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: boolean }) => (
   <section
     aria-label="直近のアクティビティ"
     className={`${notoSerifJp.className} relative text-justify text-[13px] leading-[1.9] ${MARKS}`}

@@ -1,18 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TopGrain } from '@/features/activity/components/top-grain';
+import { TopGrain } from '@/app/_top/grain';
 import { SAMPLE } from '@/features/activity/components/top-story-samples';
-import { TopWideImageCard } from '@/features/activity/components/top-wide-image-card';
+import { TopCardWideSpread } from '@/features/activity/components/top-card-wide-spread';
 
-const meta = { title: 'トップ/紙のざらつき' } satisfies Meta;
+const meta = { title: 'Top/Styles/Grain' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 地の上に重ねたところ。カードも一緒に刷る */
-export const States: Story = {
-  name: '状態',
+export const Grain: Story = {
   render: () => (
     <div className="relative h-[480px] w-[725px] p-[40px]">
-      <TopWideImageCard view={SAMPLE.project} />
+      <TopCardWideSpread view={SAMPLE.project} />
       <TopGrain />
     </div>
   ),

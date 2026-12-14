@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { TopName } from '@/app/_top/name';
 import { layoutTop } from '@/features/activity/components/top-layout';
-import { TopSlots } from '@/features/activity/components/top-slots';
+import { TopPage } from '@/features/activity/components/top-page';
 import { SAMPLE, StateList } from '@/features/activity/components/top-story-samples';
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
 
 // 枠の位置と、どの行をどの枠に入れるかの決まりは top-layout.ts にある。ここには書き写さない
-const meta = { title: 'トップ/配置' } satisfies Meta;
+const meta = { title: 'Top/Page' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -33,15 +34,14 @@ const Areas = ({ views }: { views: TopCardView[] }) => {
   const { areaA, areaB } = layoutTop(views);
   return (
     <div className="w-[725px]">
-      <TopSlots arrangement={areaA} />
+      <TopPage arrangement={areaA} name={<TopName />} />
       <p className="my-[48px] text-center text-[11px] text-[var(--tool-grey)]">（直近の一覧）</p>
-      <TopSlots arrangement={areaB} />
+      <TopPage arrangement={areaB} name={<TopName />} />
     </div>
   );
 };
 
-export const States: Story = {
-  name: '状態',
+export const Page: Story = {
   render: () => (
     <StateList
       states={{

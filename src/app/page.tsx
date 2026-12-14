@@ -1,10 +1,11 @@
 // トップ（#410）。配置の決まりは src/features/activity/components/top-layout.ts にある
-import { TopActivityList } from '@/features/activity/components/top-activity-list';
-import { TOP_COLORS } from '@/features/activity/components/top-colors';
-import { TopGrain } from '@/features/activity/components/top-grain';
+import { TOP_COLORS } from '@/app/_top/colors';
+import { TopGrain } from '@/app/_top/grain';
+import { TopName } from '@/app/_top/name';
+import { TopNav } from '@/app/_top/nav';
 import { layoutTop } from '@/features/activity/components/top-layout';
-import { TopSideBars } from '@/features/activity/components/top-side-bars';
-import { TopSlots } from '@/features/activity/components/top-slots';
+import { TopPage } from '@/features/activity/components/top-page';
+import { TopRecent } from '@/features/activity/components/top-recent';
 import { toTopCardView } from '@/features/activity/domain/top-card-view';
 import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp } from '@/lib/fonts';
@@ -28,14 +29,14 @@ const Page = async () => {
       <TopGrain />
       <div className="relative mx-auto w-[1440px]">
         <main className="mx-auto w-[725px] pt-[360px]">
-          <TopSlots arrangement={areaA} />
+          <TopPage arrangement={areaA} name={<TopName />} />
 
           <div className="mt-[96px]">
-            <TopActivityList items={recent} hasMore={hasMore} />
+            <TopRecent items={recent} hasMore={hasMore} />
           </div>
 
           <div className="mt-[96px]">
-            <TopSlots arrangement={areaB} />
+            <TopPage arrangement={areaB} name={<TopName />} />
           </div>
 
           <footer className="pt-[120px] pb-[120px] text-[12px] text-[var(--tool-grey)]">
@@ -43,7 +44,7 @@ const Page = async () => {
           </footer>
         </main>
       </div>
-      <TopSideBars />
+      <TopNav />
     </div>
   );
 };
