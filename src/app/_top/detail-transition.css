@@ -128,19 +128,20 @@ html:active-view-transition-type(back) {
     opacity: 1;
   }
 }
-/* 窓の地：広がる途中は 35% の暗い層、広がりきると詳細ページの白 */
+/* 窓の地：広がる途中は 35% の暗い層、広がりきると詳細ページの地（トップと同じ --mineral-dust。
+   疑似要素は変数の届かない html に付くので、値で書く） */
 @keyframes vt-glass-open {
   0%,
   40% {
     background-color: rgb(0 0 0 / 0.35);
   }
   100% {
-    background-color: #fff;
+    background-color: #d8d1c2;
   }
 }
 @keyframes vt-glass-close {
   0% {
-    background-color: #fff;
+    background-color: #d8d1c2;
   }
   40%,
   100% {

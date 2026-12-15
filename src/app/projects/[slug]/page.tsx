@@ -5,6 +5,8 @@ import { getVisitorProject } from '@/features/project/server/queries';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
+import { TOP_COLORS } from '@/app/_top/colors';
+import { TopGrain } from '@/app/_top/grain';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
@@ -32,9 +34,11 @@ const Page = async ({ params }: Props) => {
   if (!project) notFound();
 
   return (
-    <div className="vt-page min-h-svh">
+    // 背景はトップと同じ地の色とざらつき（#410）
+    <div style={TOP_COLORS} className="vt-page relative min-h-svh bg-[var(--mineral-dust)]">
       <DetailTransition />
-      <main className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
+      <TopGrain />
+      <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorProjectView project={project} />
       </main>
