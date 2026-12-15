@@ -29,24 +29,27 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-screen bg-[var(--mineral-dust)] font-light text-[var(--carbon-ink)]`}
     >
       <DetailTransition />
-      {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
-      <TopGrain />
-      <div className="relative mx-auto w-[1440px]">
-        <main className="top-field mx-auto w-[725px] pt-[360px]">
-          <TopPage arrangement={areaA} name={<TopName />} />
+      {/* 視界の層：開いた瞬間のぼけをこの層全体にかける。左右の文字（TopNav）は外に置き、ぼかさない（motion.css） */}
+      <div className="top-view relative min-h-screen">
+        {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
+        <TopGrain />
+        <div className="relative mx-auto w-[1440px]">
+          <main className="top-field mx-auto w-[725px] pt-[360px]">
+            <TopPage arrangement={areaA} name={<TopName />} />
 
-          <div className="mt-[96px]">
-            <TopRecent items={recent} hasMore={hasMore} />
-          </div>
+            <div className="mt-[96px]">
+              <TopRecent items={recent} hasMore={hasMore} />
+            </div>
 
-          <div className="mt-[96px]">
-            <TopPage arrangement={areaB} name={<TopName />} />
-          </div>
+            <div className="mt-[96px]">
+              <TopPage arrangement={areaB} name={<TopName />} />
+            </div>
 
-          <footer className="pt-[120px] pb-[120px] text-[12px] text-[var(--tool-grey)]">
-            （フッター：中身は決まっていない）
-          </footer>
-        </main>
+            <footer className="pt-[120px] pb-[120px] text-[12px] text-[var(--tool-grey)]">
+              （フッター：中身は決まっていない）
+            </footer>
+          </main>
+        </div>
       </div>
       <TopNav />
     </div>

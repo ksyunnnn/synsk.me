@@ -2,7 +2,7 @@ import { sourceSans } from '@/lib/fonts';
 
 /** トップの名前（#410 の刷り込み v9）。空押しの SHUNSUKE KOBASHI と、右下の縦組みの小橋俊介 */
 export const TopName = () => (
-  <div className="top-name relative h-[474px] w-[225px] overflow-hidden" aria-label="小橋俊介">
+  <div className="relative h-[474px] w-[225px] overflow-hidden" aria-label="小橋俊介">
     {/* 空押し：地と同じ色の字に、右下の明るい影と左上の暗い影を付ける */}
     <div className="absolute top-[124.5px] left-[-124.5px] h-[225px] w-[474px] rotate-90">
       <span
