@@ -45,10 +45,11 @@ const SLIP_TOLERANCE = 2;
 /** 流れの速さに対する見え方の落ち方の指数。Demer & Amjadi 1993 */
 const SLIP_EXPONENT = 0.6;
 
-/** 輪の境目（度）。中心の内側は流れのぼけだけが変わるので粗く、外側は細かく切る */
-const RING_EDGES = [0, 2.5, 5, 7.5, 9, 10.5, 12, 13.5, 15, 16.5, 18, 20, 90];
-/** 輪の境目をにじませる幅（度）。境目が線に見えないようにする */
-const FEATHER = 0.4;
+/** 輪の境目（度）。画面いっぱいのぼかしは重いので、輪は少なくする（13 枚でスクロールがカクついた、#410）。
+    ぼけが 0 の輪は描かない */
+const RING_EDGES = [0, 7.5, 10.5, 14, 18, 90];
+/** 輪の境目をにじませる幅（度）。輪が少なく段差が大きいので、広めににじませる */
+const FEATHER = 1;
 
 /** レンズの外のぼけ（標準偏差、px）。近視 −2D・瞳孔 4mm と仮に置き、ぼけの円 ≈ 瞳孔の径 × 度数 ≈ 27.5′（直径）
     を、1px = 0.0213° で直径約 21.5px とし、その 1/4 を標準偏差とした。Claude が置いた仮の値 */
@@ -88,7 +89,7 @@ const rings = RING_EDGES.slice(0, -1).map((from, i) => {
   const inner = i === 0 ? '#000 0' : `transparent ${a - f}px, #000 ${a + f}px`;
   return {
     /** 輪の代表の角度（度）。中ほどの値 */
-    e: (from + Math.min(to, 25)) / 2,
+    e: (from + Math.min(to, 22)) / 2,
     mask: `radial-gradient(circle at 50% var(--lens-y, 50%), ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
   };
 });
@@ -111,9 +112,14 @@ export const TopUnfocus = () => {
   // レンズの中心を、スクロールの位置に合わせて動かす
   useEffect(() => {
     let frame = 0;
+    let last = '';
     const place = () => {
       frame = 0;
-      layer.current?.style.setProperty('--lens-y', `${lensY().toFixed(1)}px`);
+      // 値が変わらない間は書き換えない。書き換えるたびに、膜のぼかしをすべて描き直すため
+      const value = `${Math.round(lensY())}px`;
+      if (value === last) return;
+      last = value;
+      layer.current?.style.setProperty('--lens-y', value);
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(place);
@@ -132,7 +138,10 @@ export const TopUnfocus = () => {
     const elements = [...(layer.current?.querySelectorAll<HTMLElement>('[data-ring]') ?? [])];
     const apply = (m: number) =>
       elements.forEach((element, i) => {
-        element.style.backdropFilter = filterFor(blurAt(rings[i].e, m));
+        const filter = filterFor(blurAt(rings[i].e, m));
+        element.style.backdropFilter = filter;
+        // ぼけない輪は描かない。マスクの付いた層が残るだけでも描き直しの手間がかかるため
+        element.style.display = filter === 'none' ? 'none' : '';
       });
     // 止まっているときの周辺のぼけ（第 1 項）は、動きではないので、動きを減らす設定でも出す
     apply(1);
