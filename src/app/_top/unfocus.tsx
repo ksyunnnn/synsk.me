@@ -4,8 +4,15 @@ import { useEffect } from 'react';
 
 /** ぼけの上限（px）。提案 A の仮の値（#410） */
 const MAX_BLUR = 3.4;
-/** この速さ（px/ms）で、ぼけが上限になる。Claude が置いた仮の値 */
-const FULL_SPEED = 3;
+/*
+ * 速さは「1 秒に何画面分動いたか」で測る。トップは 4 画面分ほど（1440×900 で 3574px）あり、5〜8 秒で
+ * 見て回ると 1 秒に 0.5〜0.8 画面分になる。読みながら少し送る動きではぼかさず、見て回る速さで上限にする。
+ * どちらも Claude が置いた仮の値（#410）
+ */
+/** これより遅いとぼかさない（画面/秒） */
+const START_SPEED = 0.15;
+/** この速さでぼけが上限になる（画面/秒） */
+const FULL_SPEED = 0.6;
 /** 1 こまで、今のぼけを目標へ寄せる割合。止まってからピントが戻る速さになる。Claude が置いた仮の値 */
 const EASE = 0.2;
 /** 測った速さを、1 こまごとにこの割合でならす。スクロールの位置は 1 こまおきにしか変わらないことがあり、
@@ -37,7 +44,9 @@ export const TopUnfocus = () => {
       lastY = scrollY;
       lastT = now;
       speed = dy > JUMP ? 0 : Math.max(dy / dt, speed * SPEED_DECAY);
-      const target = MAX_BLUR * Math.min(speed / FULL_SPEED, 1);
+      const screensPerSecond = (speed * 1000) / innerHeight;
+      const target =
+        MAX_BLUR * Math.min(Math.max((screensPerSecond - START_SPEED) / (FULL_SPEED - START_SPEED), 0), 1);
       blur += (target - blur) * EASE;
       if (blur < 0.05 && target < 0.05) {
         blur = 0;
