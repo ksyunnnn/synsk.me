@@ -9,11 +9,12 @@
  *   https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7727442050 にある（コミット 27c2ea70）
  * 後ろ：暗く沈めず、トップのピント送りと同じ割合でぼけを深くする（ぼけ 4px、コントラスト −0.03/px）
  */
-/* ページの下地もトップの地の色にする。速いスクロールで描画が追いつかない所と、ページの端を越えて引っ張った
-   所に、body の白が見えないようにする（#410） */
+/* ページの下地を、一段沈んだ地の色（pressed-dust）にする。速いスクロールで描画が追いつかない所と、ページの端を
+   越えて引っ張った所に、body の白が見えないようにする。端を越えた所は、ページの地（ざらつき）と同じにはできない
+   ので、一段沈んだ色で見せる（#410） */
 html:has(.top-view),
 html:has(.vt-page) {
-  background-color: #d8d1c2;
+  background-color: #c9c1b0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
