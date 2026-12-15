@@ -23,6 +23,23 @@
   initial-value: 0;
 }
 
+/* 開いた瞬間のぼけ。1 で全部ぼけ（焦点面の外側と同じ 3.4）、0 で焦点面のとおり。上の余白を、
+   ピントが合う前の間にする（#410 の試し。宣言 https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7728274598 ） */
+@property --top-arrive {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes top-arrive {
+  from {
+    --top-arrive: 1;
+  }
+  to {
+    --top-arrive: 0;
+  }
+}
+
 @keyframes top-breath {
   from {
     --top-breath: 0;
@@ -62,11 +79,24 @@
 }
 
 .top-field {
+  animation:
+    top-breath 21s ease-in-out infinite alternate,
+    top-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* カードから開いた詳細から戻ったときは、押したカードへ閉じる動きを優先する（detail-transition.tsx が付ける） */
+html[data-vt-back] .top-field {
   animation: top-breath 21s ease-in-out infinite alternate;
 }
 
+.top-field .top-name {
+  filter: blur(calc(var(--top-arrive) * 3.4px));
+}
+
 .top-field .isolate {
-  --top-depth: calc(var(--top-blur) * var(--top-pull));
+  --top-depth: calc(
+    var(--top-blur) * var(--top-pull) + var(--top-arrive) * (3.4 - var(--top-blur) * var(--top-pull))
+  );
   animation: top-focal-plane linear both;
   animation-timeline: view();
   animation-range: cover 0% cover 100%;
@@ -98,5 +128,9 @@
 
   .top-field .isolate:hover img {
     animation: none;
+  }
+
+  .top-field .top-name {
+    filter: none;
   }
 }
