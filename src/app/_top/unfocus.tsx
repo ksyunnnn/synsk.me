@@ -60,8 +60,9 @@ const LENS_EDGE = 40;
 /** ページの上端・下端でのレンズの中心の高さ（画面の高さに対する割合）。Claude が置いた仮の値 */
 const LENS_TOP = 0.3;
 const LENS_BOTTOM = 0.7;
-/** 上端・下端から、レンズの中心がまん中へ移り終えるまでのスクロールの長さ（画面の高さに対する割合）。Claude が置いた仮の値 */
-const LENS_SHIFT_SPAN = 0.5;
+/** 上端・下端から、通常の見え方（レンズの中心がまん中、係数 1、縁のぼけ 0）へ移り終えるまでのスクロールの長さ（px）。
+    スクロールし始めたらすぐ移るように（オーナー、#410）。上の余白 80px が画面の外へ出て、最初のカードが上端に来るあたり */
+const LENS_SHIFT = 120;
 /** 上端・下端にいるときに、ぼけの強さに掛ける係数。中ほどは 1。オーナーが 3 案から選んだ「大」（#410） */
 const END_BLUR = 0.25;
 /** 最上段・最下段で、レンズの中心に近い側の画面の縁に足す帯のぼけ。人の眼の視界は、どの方向でも縁がぼやけるため
@@ -107,7 +108,7 @@ const rings = RING_EDGES.slice(0, -1).map((from, i) => {
 const lensAt = () => {
   const h = innerHeight;
   const max = Math.max(document.documentElement.scrollHeight - h, 0);
-  const span = h * LENS_SHIFT_SPAN;
+  const span = LENS_SHIFT;
   const nearTop = 1 - Math.min(scrollY / span, 1);
   const nearBottom = 1 - Math.min((max - scrollY) / span, 1);
   return {
