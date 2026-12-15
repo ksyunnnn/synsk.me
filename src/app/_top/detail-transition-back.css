@@ -1,7 +1,0 @@
-/* トップが読む。詳細ページから戻ったときに「閉じる」の動きを選ぶ（detail-transition.css） */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-    types: back;
-  }
-}

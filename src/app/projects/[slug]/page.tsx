@@ -4,7 +4,7 @@ import { VisitorProjectView } from '@/features/project/components/visitor-projec
 import { getVisitorProject } from '@/features/project/server/queries';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/detail-transition.css';
-import '@/app/_top/detail-transition-open.css';
+import { DetailTransition } from '@/app/_top/detail-transition';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
@@ -33,6 +33,7 @@ const Page = async ({ params }: Props) => {
 
   return (
     <div className="vt-page min-h-svh">
+      <DetailTransition />
       <main className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorProjectView project={project} />

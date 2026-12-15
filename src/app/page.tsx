@@ -11,7 +11,6 @@ import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server
 import { notoSansJp } from '@/lib/fonts';
 import '@/app/_top/motion.css';
 import '@/app/_top/detail-transition.css';
-import '@/app/_top/detail-transition-back.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す。D1 から読めない

@@ -1,14 +1,20 @@
 /*
  * トップのカードから詳細ページへのつなぎ（#410 の案 B-1、試し）。動きと値は
  * https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7721663337 の仮の値。
- * トップと実績の詳細ページの両方が読む。トップの側の名前は detail-transition.tsx が付ける。
- * 開く（詳細へ）と閉じる（トップへ）は、行き先のページの `@view-transition` の types で分ける
+ * トップと実績の詳細ページの両方が読む。トップの側の名前と、開く（open）・閉じる（back）の種類は
+ * detail-transition.tsx が付ける
  *
  * 窓：押したカードの外枠から広がる。途中は透けるガラスで、下に 35% の暗い層を敷き、広がりきると
  * 不透明な詳細ページになる（HIG の Materials の clear と dimming layer）
  * 後ろ：暗く沈めず、トップのピント送りと同じ割合でぼけを深くする（ぼけ 4px、コントラスト −0.03/px、
  * 不透明度 −0.07/px）
  */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 .vt-page {
   view-transition-name: vt-window;
 }
