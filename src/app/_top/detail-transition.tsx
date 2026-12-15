@@ -3,10 +3,14 @@
  * 閉じて戻る。押したカード、または戻ってきた先のカードの外枠・画像・題に、ページを移る間だけ共有の
  * 名前を付ける。詳細ページの側の名前と動きは detail-transition.css にある。
  *
- * トップと詳細ページの両方に置き、1 つの文書で 1 回だけ登録する。「トップへ戻る」（`<Link>`）は
- * ページを読み直さないので、詳細ページで登録したものが、戻った後のトップでも働く。
- * 開く（open）と閉じる（back）は、移る前と後の URL で決める。カードの外枠は CardFrame の
- * `.isolate`。試しのあいだはこの選び方で当てる
+ * 閉じる動きは、カードから開いた詳細ページの履歴の項目からだけ出す。直接開いた詳細ページや、
+ * カード以外から開いた詳細ページからは、ふつうに移る。カードから開いたことは、履歴の項目の鍵
+ * （`navigation.currentEntry.key`）に結びつけて `sessionStorage` に残す。
+ *
+ * トップと詳細ページ（実績・note）の両方に置き、1 つの文書で 1 回だけ登録する。「トップへ戻る」
+ * （`<Link>`）はページを読み直さないので、詳細ページで登録したものが、戻った後のトップでも働く。
+ * 開く（open）と閉じる（back）は、移る前と後の URL で決める。Navigation API が無いブラウザでは
+ * 動きを出さない。カードの外枠は CardFrame の `.isolate`。試しのあいだはこの選び方で当てる
  */
 function install() {
   const flag = '__detailTransition';
@@ -17,7 +21,12 @@ function install() {
   const TOP = '/';
   const CARD = '.top-field a.isolate';
   const BACK_LINK = '.vt-page a[href="/"]';
-  const isDetail = (path: string) => path.startsWith('/projects/');
+  const isDetail = (path: string) => path.startsWith('/projects/') || path.startsWith('/notes/');
+  const supported = 'navigation' in window && typeof document.startViewTransition === 'function';
+  /** カードから開いた詳細ページの履歴の項目に、そのカードの行き先を結びつける */
+  const OPENING = 'vt-opening';
+  const originKey = (entryKey: string | undefined) => `vt-card:${entryKey ?? ''}`;
+  const cardOrigin = (entryKey: string | undefined) => (entryKey ? sessionStorage.getItem(originKey(entryKey)) : null);
   const pathOf = (url: string | null | undefined) => (url ? new URL(url, location.href).pathname : null);
   const scrollKey = (path: string) => `vt-scroll:${path}`;
 
@@ -67,10 +76,12 @@ function install() {
 
       // 詳細の「トップへ戻る」：同じ文書の中の切り替えで包み、押したカードへ閉じる
       const link = target?.closest<HTMLAnchorElement>(BACK_LINK);
-      if (!link || bypass) return;
+      if (!link || bypass || !supported) return;
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const from = location.pathname;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // カードから開いた詳細ページでなければ、手を出さずにふつうに移る
+      const from = cardOrigin(navigation.currentEntry?.key);
+      if (!from) return;
       event.preventDefault();
       event.stopPropagation();
       document.startViewTransition({
@@ -104,15 +115,21 @@ function install() {
 
   // ページを移る前：トップから詳細へは、押したカードから開く。詳細からトップへは、詳細の側の名前を CSS が付ける
   window.addEventListener('pageswap', (event) => {
-    if (!event.viewTransition) return;
-    const here = location.pathname;
-    const to = pathOf(event.activation?.entry?.url);
     const card = pressed;
     pressed = null;
-    if (here === TOP && to && isDetail(to) && card?.getAttribute('href') === to) {
+    if (!supported) {
+      event.viewTransition?.skipTransition();
+      return;
+    }
+    const here = location.pathname;
+    const to = pathOf(event.activation?.entry?.url);
+    const opening = here === TOP && to !== null && isDetail(to) && card?.getAttribute('href') === to;
+    if (opening) sessionStorage.setItem(OPENING, to);
+    if (!event.viewTransition) return;
+    if (opening && card) {
       nameCard(card);
       event.viewTransition.types.add('open');
-    } else if (isDetail(here) && to === TOP) {
+    } else if (isDetail(here) && to === TOP && cardOrigin(navigation.currentEntry?.key)) {
       event.viewTransition.types.add('back');
     } else {
       event.viewTransition.skipTransition();
@@ -120,14 +137,23 @@ function install() {
   });
   // ページを移った後：動きの種類を決め、トップへ戻ったときは来た先のカードへ閉じる
   window.addEventListener('pagereveal', (event) => {
-    if (!event.viewTransition) return;
+    if (!supported) {
+      event.viewTransition?.skipTransition();
+      return;
+    }
     const here = location.pathname;
-    const from = pathOf(navigation.activation?.from?.url);
-    if (isDetail(here) && from === TOP) {
+    // カードを押して移ってきた詳細ページなら、今の履歴の項目にそのカードを結びつける
+    const opening = sessionStorage.getItem(OPENING);
+    sessionStorage.removeItem(OPENING);
+    const fromCard = opening === here && isDetail(here);
+    if (fromCard) sessionStorage.setItem(originKey(navigation.currentEntry?.key), here);
+    if (!event.viewTransition) return;
+    if (fromCard) {
       event.viewTransition.types.add('open');
       return;
     }
-    const card = here === TOP && from && isDetail(from) ? cardFor(from) : null;
+    // トップへ戻ったとき：来た項目がカードから開いたものなら、そのカードへ閉じる
+    const card = here === TOP ? cardFor(cardOrigin(navigation.activation?.from?.key)) : null;
     if (!card) {
       event.viewTransition.skipTransition();
       return;
