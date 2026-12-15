@@ -4,14 +4,9 @@
  * トップと実績の詳細ページの両方が読む。トップの側の名前と、開く（open）・閉じる（back）の種類は
  * detail-transition.tsx が付ける
  *
- * 窓：押したカードの外枠から広がる。clear の Liquid Glass として作る。値は公式にあるものだけを使う
- * - 暗い層：ガラスの下に 35% の暗い層を敷く（窓の枠 group に塗る）。「If the underlying content is
- *   bright, consider adding a dark dimming layer of 35% opacity」「add a dimming layer behind components
- *   with clear Liquid Glass」（https://developer.apple.com/design/human-interface-guidelines/materials）
- * - ガラス：clear は「highly translucent」（同上）。ぼかし・屈折の量は公式に数値が無いので足さない
- * - 不透明になる：広がる間ずっと少しずつ不透明になり、広がりきると詳細ページの地になる（窓の中身の
- *   image-pair に塗る）。「the glass background gradually transitions, becoming opaque」
- *   （https://developer.apple.com/videos/play/wwdc2025/323/）
+ * 窓：押したカードの外枠から広がる。透けさせず、最初から詳細ページの地（トップと同じ --mineral-dust）で
+ *   塗る。広がる途中を透けるガラスにした版と、その公式の根拠は
+ *   https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7727442050 にある（コミット 27c2ea70）
  * 後ろ：暗く沈めず、トップのピント送りと同じ割合でぼけを深くする（ぼけ 4px、コントラスト −0.03/px）
  */
 @media (prefers-reduced-motion: no-preference) {
@@ -28,6 +23,11 @@
 }
 .vt-page h1 {
   view-transition-name: vt-title;
+}
+
+/* 窓の地：疑似要素は変数の届かない html に付くので、値で書く */
+::view-transition-image-pair(vt-window) {
+  background-color: #d8d1c2;
 }
 
 ::view-transition-group(*) {
@@ -51,12 +51,6 @@ html:active-view-transition-type(open) {
   }
   &::view-transition-new(root) {
     animation: 0.6s steps(1, jump-end) both vt-show-at-end;
-  }
-  &::view-transition-group(vt-window) {
-    background-color: rgb(0 0 0 / 0.35);
-  }
-  &::view-transition-image-pair(vt-window) {
-    animation: 0.6s linear both vt-glass-open;
   }
   &::view-transition-old(vt-window) {
     animation: 0.6s linear both vt-out-0-35;
@@ -85,12 +79,6 @@ html:active-view-transition-type(back) {
   }
   &::view-transition-new(root) {
     animation: 0.5s linear both vt-field-clear;
-  }
-  &::view-transition-group(vt-window) {
-    background-color: rgb(0 0 0 / 0.35);
-  }
-  &::view-transition-image-pair(vt-window) {
-    animation: 0.5s linear both vt-glass-close;
   }
   &::view-transition-old(vt-window) {
     animation: 0.5s linear both vt-out-0-25;
@@ -133,24 +121,6 @@ html:active-view-transition-type(back) {
   }
   to {
     opacity: 1;
-  }
-}
-/* ガラス：透けた状態から、詳細ページの地（トップと同じ --mineral-dust）へ少しずつ不透明になる。
-   疑似要素は変数の届かない html に付くので、値で書く */
-@keyframes vt-glass-open {
-  from {
-    background-color: rgb(216 209 194 / 0);
-  }
-  to {
-    background-color: rgb(216 209 194 / 1);
-  }
-}
-@keyframes vt-glass-close {
-  from {
-    background-color: rgb(216 209 194 / 1);
-  }
-  to {
-    background-color: rgb(216 209 194 / 0);
   }
 }
 @keyframes vt-out-0-25 {
