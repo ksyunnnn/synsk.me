@@ -1,41 +1,92 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
-/** ぼけの上限（px）。提案 A の仮の値（#410） */
-const MAX_BLUR = 3.4;
 /*
- * 速さは「1 秒に何画面分動いたか」で測る。トップは 4 画面分ほど（1440×900 で 3574px）あり、5〜8 秒で
- * 見て回ると 1 秒に 0.5〜0.8 画面分になる。読みながら少し送る動きではぼかさず、見て回る速さで上限にする。
- * どちらも Claude が置いた仮の値（#410）
+ * unfocus（design/DESIGN.md の Overview）。人の眼の見え方の研究にもとづき、止まっていても視界の端は
+ * わずかにぼけ、スクロールで景色が流れるとぼけが強まる。根拠と式は #410 の宣言
+ * https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7729849022 にある。
+ *
+ * 画面の中心を見ている点とみなし、中心からの角度 E（度）と景色が流れる速さ v（度/秒）から、
+ * ぼけ（ガウスの標準偏差、分角）を決める：
+ *   σ(E, v) = 1′ × max(0, E − 7.5) ＋ 1′ × (1 + E / 2.6) × (M(v) − 1)
+ *   M(v) = 1（v ≤ 2）、(v / 2)^0.6（v > 2）
+ * 第 1 項は Patney et al. 2016 の「ほとんど区別できない」周辺のぼけ（7.5° より外で 1° ごとに 1′）。
+ * 第 2 項は、中心の細かさ 1′（Strasburger 2020）に中心からの落ち方（E2 = 2.6°、Strasburger et al. 2011）
+ * を掛け、流れによる落ち（Demer & Amjadi 1993）で増えた分。組み合わせ方は Claude が決めた。
+ * 角度と画素は、CSS の基準の画素 1px = 0.0213°（W3C、腕の長さ 28 インチ）で換算する。
+ *
+ * 画面に固定した透明な膜を中心からの角度で輪に分け、輪ごとに後ろをぼかす（backdrop-filter）。
+ * 膜は視界の上・左右の文字の下に置く
  */
-/** これより遅いとぼかさない（画面/秒） */
-const START_SPEED = 0.15;
-/** この速さでぼけが上限になる（画面/秒） */
-const FULL_SPEED = 0.6;
-/** 1 こまで、今のぼけを目標へ寄せる割合。止まってからピントが戻る速さになる。Claude が置いた仮の値 */
-const EASE = 0.2;
-/** 測った速さを、1 こまごとにこの割合でならす。スクロールの位置は 1 こまおきにしか変わらないことがあり、
-    そのままでは速さが 0 と大きな値を行き来するため。Claude が置いた仮の値 */
+
+/** CSS の基準の画素 1px の視角（度） */
+const DEG_PER_PX = 0.0213;
+/** 周辺のぼけが始まる角度（度）。Patney et al. 2016 の desktop の central foveal radius */
+const FOVEAL_RADIUS = 7.5;
+/** 中心の外で、1° ごとに増える周辺のぼけ（分角）。Patney et al. 2016 */
+const PERIPHERAL_RATE = 1;
+/** 中心の見分けられる細かさ（分角）。Strasburger 2020 の S0 = 1′ */
+const MAR0 = 1;
+/** 見分けられる細かさが中心の 2 倍になる角度（度）。grating acuity、Strasburger et al. 2011 の Table 4 */
+const E2 = 2.6;
+/** これ以下の流れでは見え方が落ちない（度/秒）。Demer & Amjadi 1993 */
+const SLIP_TOLERANCE = 2;
+/** 流れの速さに対する見え方の落ち方の指数。Demer & Amjadi 1993 */
+const SLIP_EXPONENT = 0.6;
+
+/** 輪の境目（度）。中心の内側は流れのぼけだけが変わるので粗く、外側は細かく切る */
+const RING_EDGES = [0, 2.5, 5, 7.5, 9, 10.5, 12, 13.5, 15, 16.5, 18, 20, 90];
+/** 輪の境目をにじませる幅（度）。境目が線に見えないようにする */
+const FEATHER = 0.4;
+
+/** 速さのならし。スクロールの位置は 1 こまおきにしか変わらないことがあるため。Claude が置いた仮の値 */
 const SPEED_DECAY = 0.85;
-/** 1 こまでこれより大きく動いたら、位置の復元などの飛びとみなし、ぼかさない */
+/** 1 こまで、流れによる落ち M を目標へ寄せる割合。止まってから戻る速さ。Claude が置いた仮の値 */
+const EASE = 0.2;
+/** 1 こまでこれより大きく動いたら、位置の復元などの飛びとみなす（px） */
 const JUMP = 200;
 
-/**
- * unfocus（design/DESIGN.md の Overview）。スクロールで動いている間は、視界の層（`.top-view`）の
- * ピントが外れ、立ち止まるとピントが合う。ぼけは動く速さに応じて深くなる。左右の文字は層の外にあり、
- * ぼけない（#410 の試し。宣言 https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7728989750 ）
- */
+const arcminToPx = (arcmin: number) => arcmin / 60 / DEG_PER_PX;
+
+/** 中心からの角度 E（度）と流れによる落ち M での、ぼけの標準偏差（px） */
+const blurAt = (e: number, m: number) =>
+  arcminToPx(PERIPHERAL_RATE * Math.max(0, e - FOVEAL_RADIUS) + MAR0 * (1 + e / E2) * (m - 1));
+
+/** 流れの速さ v（度/秒）での見え方の落ち（中心の何倍の細かさしか見分けられないか） */
+const slipLoss = (v: number) => (v <= SLIP_TOLERANCE ? 1 : (v / SLIP_TOLERANCE) ** SLIP_EXPONENT);
+
+const rings = RING_EDGES.slice(0, -1).map((from, i) => {
+  const to = RING_EDGES[i + 1];
+  const [a, b] = [from / DEG_PER_PX, to / DEG_PER_PX];
+  const f = FEATHER / DEG_PER_PX;
+  const inner = i === 0 ? '#000 0' : `transparent ${a - f}px, #000 ${a + f}px`;
+  return {
+    /** 輪の代表の角度（度）。中ほどの値 */
+    e: (from + Math.min(to, 25)) / 2,
+    mask: `radial-gradient(circle at 50% 50%, ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
+  };
+});
+
+const filterFor = (px: number) => (px < 0.05 ? 'none' : `blur(${px.toFixed(2)}px)`);
+
 export const TopUnfocus = () => {
+  const layer = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    const elements = [...(layer.current?.children ?? [])] as HTMLElement[];
+    const apply = (m: number) =>
+      elements.forEach((element, i) => {
+        element.style.backdropFilter = filterFor(blurAt(rings[i].e, m));
+      });
+    // 止まっているときの周辺のぼけ（第 1 項）は、動きではないので、動きを減らす設定でも出す
+    apply(1);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const view = document.querySelector<HTMLElement>('.top-view');
-    if (!view) return;
 
     let lastY = scrollY;
     let lastT = performance.now();
     let speed = 0;
-    let blur = 0;
+    let m = 1;
     let frame = 0;
     const tick = (now: number) => {
       const dy = Math.abs(scrollY - lastY);
@@ -44,18 +95,16 @@ export const TopUnfocus = () => {
       lastY = scrollY;
       lastT = now;
       speed = dy > JUMP ? 0 : Math.max(dy / dt, speed * SPEED_DECAY);
-      const screensPerSecond = (speed * 1000) / innerHeight;
-      const target =
-        MAX_BLUR * Math.min(Math.max((screensPerSecond - START_SPEED) / (FULL_SPEED - START_SPEED), 0), 1);
-      blur += (target - blur) * EASE;
-      if (blur < 0.05 && target < 0.05) {
-        blur = 0;
+      const target = slipLoss(speed * 1000 * DEG_PER_PX);
+      m += (target - m) * EASE;
+      if (m - 1 < 0.01 && target - 1 < 0.01) {
+        m = 1;
         speed = 0;
-        view.style.filter = '';
+        apply(1);
         frame = 0;
         return;
       }
-      view.style.filter = `blur(${blur.toFixed(2)}px)`;
+      apply(m);
       frame = requestAnimationFrame(tick);
     };
     const onScroll = () => {
@@ -67,9 +116,14 @@ export const TopUnfocus = () => {
     return () => {
       removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
-      view.style.filter = '';
     };
   }, []);
 
-  return null;
+  return (
+    <div ref={layer} aria-hidden className="pointer-events-none fixed inset-0">
+      {rings.map(({ mask }) => (
+        <div key={mask} className="absolute inset-0" style={{ maskImage: mask }} />
+      ))}
+    </div>
+  );
 };

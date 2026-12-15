@@ -30,8 +30,7 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-screen bg-[var(--mineral-dust)] font-light text-[var(--carbon-ink)]`}
     >
       <DetailTransition />
-      <TopUnfocus />
-      {/* 視界の層：動いている間のぼけ（unfocus.tsx）をこの層全体にかける。左右の文字（TopNav）は外に置き、ぼかさない */}
+      {/* 視界の層。その上に unfocus のぼけの膜（TopUnfocus）を重ね、左右の文字（TopNav）は膜の上に置く */}
       <div className="top-view relative min-h-screen">
         {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
         <TopGrain />
@@ -53,6 +52,7 @@ const Page = async () => {
           </main>
         </div>
       </div>
+      <TopUnfocus />
       <TopNav />
     </div>
   );
