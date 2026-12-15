@@ -64,6 +64,10 @@ const LENS_BOTTOM = 0.7;
 const LENS_SHIFT_SPAN = 0.5;
 /** 上端・下端にいるときに、ぼけの強さに掛ける係数。中ほどは 1。オーナーが 3 案から選んだ「大」（#410） */
 const END_BLUR = 0.25;
+/** 最上段・最下段で、レンズの中心に近い側の画面の縁に足す帯のぼけ。人の眼の視界は、どの方向でも縁がぼやけるため
+    （#410）。幅は上の余白 80px と、カードに 40px ほどかかる分。どちらも Claude が置いた仮の値 */
+const EDGE_BAND = 120;
+const EDGE_BLUR = 2;
 
 /** 流れによるぼけ（第 2 項）を出すか。オーナーに見せるため、止めている（#410、判断を待っている） */
 const SLIP_ENABLED = false;
@@ -106,6 +110,8 @@ const lensAt = () => {
   return {
     y: h * (0.5 - (0.5 - LENS_TOP) * nearTop + (LENS_BOTTOM - 0.5) * nearBottom),
     k: 1 - (1 - END_BLUR) * Math.max(nearTop, nearBottom),
+    nearTop,
+    nearBottom,
   };
 };
 
@@ -123,12 +129,20 @@ export const TopUnfocus = () => {
     const place = () => {
       frame = 0;
       // 値が変わらない間は書き換えない。書き換えるたびに、膜のぼかしをすべて描き直すため
-      const { y, k } = lensAt();
-      const value = `${Math.round(y)}px ${k.toFixed(2)}`;
+      const { y, k, nearTop, nearBottom } = lensAt();
+      const value = `${Math.round(y)}px ${k.toFixed(2)} ${nearTop.toFixed(2)} ${nearBottom.toFixed(2)}`;
       if (value === last) return;
       last = value;
-      layer.current?.style.setProperty('--lens-y', `${Math.round(y)}px`);
-      layer.current?.style.setProperty('--blur-k', k.toFixed(2));
+      const root = layer.current;
+      if (!root) return;
+      root.style.setProperty('--lens-y', `${Math.round(y)}px`);
+      root.style.setProperty('--blur-k', k.toFixed(2));
+      // 縁の帯：中ほど（0）では描かない
+      root.querySelectorAll<HTMLElement>('[data-edge]').forEach((band) => {
+        const near = band.dataset.edge === 'top' ? nearTop : nearBottom;
+        band.style.display = near > 0.01 ? '' : 'none';
+        band.style.backdropFilter = `blur(${(EDGE_BLUR * near).toFixed(2)}px)`;
+      });
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(place);
@@ -197,6 +211,17 @@ export const TopUnfocus = () => {
     <div ref={layer} aria-hidden className="pointer-events-none fixed inset-0">
       {rings.map(({ mask }) => (
         <div key={mask} data-ring className="absolute inset-0" style={{ maskImage: mask }} />
+      ))}
+      {(['top', 'bottom'] as const).map((edge) => (
+        <div
+          key={edge}
+          data-edge={edge}
+          className="absolute inset-0"
+          style={{
+            display: 'none',
+            maskImage: `linear-gradient(to ${edge === 'top' ? 'bottom' : 'top'}, #000 0, transparent ${EDGE_BAND}px)`,
+          }}
+        />
       ))}
       {/* 眼鏡のレンズの外：画面の幅と高さの楕円（中心はレンズの中心）の外を、矯正されない視界としてぼかす */}
       <div
