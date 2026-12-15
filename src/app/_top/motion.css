@@ -1,0 +1,102 @@
+/*
+ * トップの動き（#410 の提案 A ピント送り、試し）。値は https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7547233785 の 4 節の仮の値。
+ * カードの外枠は CardFrame の `.isolate`。試しのあいだはこの選び方で当てる
+ */
+
+@property --top-blur {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* 指したときのピントの寄り。1 で場のぼけのまま、0 で鮮明 */
+@property --top-pull {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* 場の揺らぎ。0〜1 を 21 秒で往復し、ぼけの量を ×0.85〜1.15 にする */
+@property --top-breath {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes top-breath {
+  from {
+    --top-breath: 0;
+  }
+  to {
+    --top-breath: 1;
+  }
+}
+
+/* lens breathing：ピントが寄るとき、像がわずかに膨らんで戻る */
+@keyframes top-lens {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.022);
+  }
+  100% {
+    transform: scale(1.009);
+  }
+}
+
+/* 焦点面：カードが画面を横切る道のりの 36〜64% で鮮明、外へ向かってぼける */
+@keyframes top-focal-plane {
+  0% {
+    --top-blur: 3.4;
+  }
+  36% {
+    --top-blur: 0;
+  }
+  64% {
+    --top-blur: 0;
+  }
+  100% {
+    --top-blur: 3.4;
+  }
+}
+
+.top-field {
+  animation: top-breath 21s ease-in-out infinite alternate;
+}
+
+.top-field .isolate {
+  --top-depth: calc(var(--top-blur) * var(--top-pull));
+  animation: top-focal-plane linear both;
+  animation-timeline: view();
+  animation-range: cover 0% cover 100%;
+  transition: --top-pull 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: blur(calc(var(--top-depth) * (0.85 + 0.3 * var(--top-breath)) * 1px))
+    contrast(calc(1 - var(--top-depth) * 0.03));
+  opacity: calc(1 - var(--top-depth) * 0.07);
+}
+
+.top-field .isolate:hover,
+.top-field .isolate:focus-visible {
+  --top-pull: 0;
+}
+
+.top-field .isolate:hover img {
+  animation: top-lens 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-field {
+    animation: none;
+  }
+
+  .top-field .isolate {
+    animation: none;
+    filter: none;
+    opacity: 1;
+  }
+
+  .top-field .isolate:hover img {
+    animation: none;
+  }
+}
