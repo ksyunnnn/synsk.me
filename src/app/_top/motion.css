@@ -1,10 +1,10 @@
 /*
- * トップの動き（#410、試し）。ぼけるのは物ではなく視界（design/DESIGN.md の Overview の「ピントを外した
+ * トップの動き（#410）。ぼけるのは物ではなく視界（design/DESIGN.md の Overview の「ピントを外した
  * ときのぼやけた視界」）。人の眼の見え方にもとづく unfocus のぼけは unfocus.tsx が、視界の層
  * （`.top-view`）の上に重ねる膜で出す。左右の文字は膜の上にあり、ぼけない
  */
 
-/* lens breathing：指したとき、画像がわずかに膨らんで戻る。カードの外枠は CardFrame の `.isolate` */
+/* lens breathing：指したとき、画像がわずかに膨らんで戻る。カードの外枠は CardFrame の data-top-card */
 @keyframes top-lens {
   0% {
     transform: scale(1);
@@ -17,12 +17,12 @@
   }
 }
 
-.top-field .isolate:hover img {
+.top-field [data-top-card]:hover img {
   animation: top-lens 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .top-field .isolate:hover img {
+  .top-field [data-top-card]:hover img {
     animation: none;
   }
 }

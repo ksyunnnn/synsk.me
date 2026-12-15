@@ -1,16 +1,15 @@
 /*
- * トップのカードと詳細ページのつなぎ（#410 の案 B-1、試し）。押したカードから開き、押したカードへ
- * 閉じて戻る。押したカード、または戻ってきた先のカードの外枠・画像・題に、ページを移る間だけ共有の
- * 名前を付ける。詳細ページの側の名前と動きは detail-transition.css にある。
+ * トップのカードと詳細ページ（実績・note）のつなぎ。押したカードから開き、押したカードへ閉じて戻る。押したカード、
+ * または戻ってきた先のカードの外枠・画像・題に、ページを移る間だけ共有の名前を付ける。詳細ページの側の名前と動きは
+ * detail-transition.css にある。動きはブラウザのページ切り替えの動き（cross-document view transition）で出す。
  *
- * 閉じる動きは、カードから開いた詳細ページの履歴の項目からだけ出す。直接開いた詳細ページや、
- * カード以外から開いた詳細ページからは、ふつうに移る。カードから開いたことは、履歴の項目の鍵
- * （`navigation.currentEntry.key`）に結びつけて `sessionStorage` に残す。
+ * 閉じる動きは、カードから開いた詳細ページからだけ出す。カードから開いたことは、履歴の項目の鍵
+ * （`navigation.currentEntry.key`）に結びつけて `sessionStorage` に残す。直接開いた・カード以外から開いた詳細
+ * ページからは、ふつうに移る。カードから開いた詳細ページの「トップへ戻る」は、ひとつ前の履歴（そのカードのある
+ * トップ）へ戻る。閉じる動きとスクロールの位置は、ブラウザの「戻る」と同じ仕組みで出る。
  *
- * トップと詳細ページ（実績・note）の両方に置き、1 つの文書で 1 回だけ登録する。「トップへ戻る」
- * （`<Link>`）はページを読み直さないので、詳細ページで登録したものが、戻った後のトップでも働く。
- * 開く（open）と閉じる（back）は、移る前と後の URL で決める。Navigation API が無いブラウザでは
- * 動きを出さない。カードの外枠は CardFrame の `.isolate`。試しのあいだはこの選び方で当てる
+ * Navigation API と、切り替えの種類（ViewTransition の types）が無いブラウザでは、動きを出さない。
+ * トップと詳細ページの両方に置き、1 つの文書で 1 回だけ登録する。
  */
 function install() {
   const flag = '__detailTransition';
@@ -19,16 +18,18 @@ function install() {
   w[flag] = true;
 
   const TOP = '/';
-  const CARD = '.top-field a.isolate';
-  const BACK_LINK = '.vt-page a[href="/"]';
+  /** カードの外枠（CardFrame の data-top-card） */
+  const CARD = '.top-field [data-top-card]';
+  /** 「トップへ戻る」（BackToTopLink の data-back-to-top） */
+  const BACK_LINK = '[data-back-to-top]';
   const isDetail = (path: string) => path.startsWith('/projects/') || path.startsWith('/notes/');
-  const supported = 'navigation' in window && typeof document.startViewTransition === 'function';
+  const supported =
+    'navigation' in window && typeof ViewTransition !== 'undefined' && 'types' in ViewTransition.prototype;
   /** カードから開いた詳細ページの履歴の項目に、そのカードの行き先を結びつける */
   const OPENING = 'vt-opening';
   const originKey = (entryKey: string | undefined) => `vt-card:${entryKey ?? ''}`;
   const cardOrigin = (entryKey: string | undefined) => (entryKey ? sessionStorage.getItem(originKey(entryKey)) : null);
   const pathOf = (url: string | null | undefined) => (url ? new URL(url, location.href).pathname : null);
-  const scrollKey = (path: string) => `vt-scroll:${path}`;
 
   const named: HTMLElement[] = [];
   const clear = () => {
@@ -65,50 +66,21 @@ function install() {
     path ? ([...document.querySelectorAll<HTMLElement>(CARD)].find((card) => card.getAttribute('href') === path) ?? null) : null;
 
   let pressed: HTMLElement | null = null;
-  let bypass = false;
   document.addEventListener(
     'click',
     (event) => {
       const target = event.target as Element | null;
       pressed = target?.closest<HTMLElement>(CARD) ?? null;
-      // カードを押したときの位置を覚え、戻ったときにその位置でトップを見せる
-      if (pressed) sessionStorage.setItem(scrollKey(pressed.getAttribute('href') ?? ''), String(scrollY));
 
-      // 詳細の「トップへ戻る」：同じ文書の中の切り替えで包み、押したカードへ閉じる
-      const link = target?.closest<HTMLAnchorElement>(BACK_LINK);
-      if (!link || bypass || !supported) return;
+      // カードから開いた詳細ページの「トップへ戻る」：ひとつ前の履歴（そのカードのあるトップ）へ戻る
+      if (!target?.closest(BACK_LINK) || !supported) return;
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      // カードから開いた詳細ページでなければ、手を出さずにふつうに移る
-      const from = cardOrigin(navigation.currentEntry?.key);
-      if (!from) return;
+      const current = navigation.currentEntry;
+      const previous = current ? navigation.entries()[current.index - 1] : undefined;
+      if (!cardOrigin(current?.key) || pathOf(previous?.url) !== TOP) return;
       event.preventDefault();
       event.stopPropagation();
-      document.startViewTransition({
-        types: ['back'],
-        update: () =>
-          new Promise<void>((resolve) => {
-            bypass = true;
-            link.click();
-            bypass = false;
-            const started = performance.now();
-            const wait = () => {
-              const card = location.pathname === TOP ? cardFor(from) : null;
-              if (card) {
-                const y = Number(sessionStorage.getItem(scrollKey(from)));
-                if (Number.isFinite(y)) scrollTo(0, y);
-                nameCard(card);
-                resolve();
-              } else if (performance.now() - started > 3000) {
-                resolve();
-              } else {
-                setTimeout(wait, 16);
-              }
-            };
-            // 切り替えの更新の間は描画が止まり requestAnimationFrame が来ないので、時間で待つ
-            setTimeout(wait, 16);
-          }),
-      }).finished.finally(clear);
+      navigation.back();
     },
     true,
   );
@@ -165,6 +137,7 @@ function install() {
 }
 
 export const DetailTransition = () => (
-  // 移った先のページの描画の前に動かすため、ページの中に置く。中身はこのファイルの関数だけ
+  // 移った先のページの描画の前に名前を付けるため（pagereveal）、ページの中の <script> として置く。
+  // 中身はこのファイルの関数だけで、外の値を読まない
   <script dangerouslySetInnerHTML={{ __html: `(${install.toString()})()` }} />
 );
