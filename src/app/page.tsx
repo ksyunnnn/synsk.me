@@ -1,5 +1,5 @@
 // トップ（#410）。配置の決まりは src/features/activity/components/top-layout.ts にある
-import { TOP_COLORS } from '@/app/_top/colors';
+import { TOP_COLORS, TOP_VIEWPORT } from '@/app/_top/colors';
 import { TopGrain } from '@/app/_top/grain';
 import { TopName } from '@/app/_top/name';
 import { TopNav } from '@/app/_top/nav';
@@ -17,6 +17,9 @@ import { TopUnfocus } from '@/app/_top/unfocus';
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す。D1 から読めない
 // ときに 500 を返すため、`loading.tsx` を置かない。キャッシュしない（specs/005-feed/research.md の R9）
 export const instant = false;
+
+// 端を越えて引っ張った所の色（Safari 15〜18）。#410
+export const viewport = TOP_VIEWPORT;
 
 const Page = async () => {
   const [featured, { items: recent, hasNextPage: hasMore }] = await Promise.all([

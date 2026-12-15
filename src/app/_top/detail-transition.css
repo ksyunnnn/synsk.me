@@ -11,9 +11,12 @@
  */
 /* ページの下地を、暗い色（carbon-ink）にする。速いスクロールで描画が追いつかない所と、ページの端を越えて
    引っ張った所に、body の白が見えないようにする。端を越えた所は、ページの地（ざらつき）と同じにはできないので、
-   暗い色で見せる（オーナーの指示、#410） */
+   暗い色で見せる（オーナーの指示、#410）。Chromium・Firefox は html の背景、Safari 26 は html と body の背景を
+   使うので、両方に塗る。Safari 15〜18 は theme-color を使う（colors.ts の TOP_VIEWPORT） */
 html:has(.top-view),
-html:has(.vt-page) {
+html:has(.vt-page),
+html:has(.top-view) body,
+html:has(.vt-page) body {
   background-color: #252c29;
 }
 
