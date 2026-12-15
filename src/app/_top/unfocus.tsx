@@ -68,6 +68,9 @@ const END_BLUR = 0.25;
     （#410）。幅は上の余白 80px と、カードに 80px ほどかかる分。どちらも Claude が置いた仮の値 */
 const EDGE_BAND = 160;
 const EDGE_BLUR = 2;
+/** 最上段では、上の縁の帯のかわりに、右上の角を中心にした楕円でぼかす（オーナーの指示、#410）。最初のカードの右上に
+    かかる大きさ（横の半径は画面の幅の 60%、縦の半径は 320px）。Claude が置いた仮の値 */
+const TOP_CORNER = 'radial-gradient(60% 320px at 100% 0, #000 0, transparent 100%)';
 
 /** 流れによるぼけ（第 2 項）を出すか。オーナーに見せるため、止めている（#410、判断を待っている） */
 const SLIP_ENABLED = false;
@@ -219,7 +222,8 @@ export const TopUnfocus = () => {
           className="absolute inset-0"
           style={{
             display: 'none',
-            maskImage: `linear-gradient(to ${edge === 'top' ? 'bottom' : 'top'}, #000 0, transparent ${EDGE_BAND}px)`,
+            maskImage:
+              edge === 'top' ? TOP_CORNER : `linear-gradient(to top, #000 0, transparent ${EDGE_BAND}px)`,
           }}
         />
       ))}
