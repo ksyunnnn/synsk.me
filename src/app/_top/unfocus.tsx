@@ -18,6 +18,11 @@ import { useEffect, useRef } from 'react';
  *
  * 画面に固定した透明な膜を中心からの角度で輪に分け、輪ごとに後ろをぼかす（backdrop-filter）。
  * 膜は視界の上・左右の文字の下に置く
+ *
+ * 眼鏡（試し、https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7730661976 ）：上の眼の見え方に、
+ * レンズを足す。画面に内接する楕円をレンズの縁とし、その外（画面の四隅）は矯正されない視界として一定の強さで
+ * ぼかす。縮尺とぼけの量は Claude が置いた仮の値で、論文に無い。基準の距離では画面全体がレンズのぼけない
+ * 範囲（目を 30° 回しても非点収差 0、Dürsteler 2016）に入るので、事実どおりでは何も変わらないため
  */
 
 /** CSS の基準の画素 1px の視角（度） */
@@ -39,6 +44,12 @@ const SLIP_EXPONENT = 0.6;
 const RING_EDGES = [0, 2.5, 5, 7.5, 9, 10.5, 12, 13.5, 15, 16.5, 18, 20, 90];
 /** 輪の境目をにじませる幅（度）。境目が線に見えないようにする */
 const FEATHER = 0.4;
+
+/** レンズの外のぼけ（標準偏差、px）。近視 −2D・瞳孔 4mm と仮に置き、ぼけの円 ≈ 瞳孔の径 × 度数 ≈ 27.5′（直径）
+    を、1px = 0.0213° で直径約 21.5px とし、その 1/4 を標準偏差とした。Claude が置いた仮の値 */
+const UNCORRECTED_BLUR = 5.4;
+/** レンズの縁のにじみの幅（px）。眼の近くのフレームはピントが合わないので線にしない。Claude が置いた仮の値 */
+const LENS_EDGE = 40;
 
 /** 速さのならし。スクロールの位置は 1 こまおきにしか変わらないことがあるため。Claude が置いた仮の値 */
 const SPEED_DECAY = 0.85;
@@ -74,7 +85,7 @@ export const TopUnfocus = () => {
   const layer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const elements = [...(layer.current?.children ?? [])] as HTMLElement[];
+    const elements = [...(layer.current?.querySelectorAll<HTMLElement>('[data-ring]') ?? [])];
     const apply = (m: number) =>
       elements.forEach((element, i) => {
         element.style.backdropFilter = filterFor(blurAt(rings[i].e, m));
@@ -122,8 +133,16 @@ export const TopUnfocus = () => {
   return (
     <div ref={layer} aria-hidden className="pointer-events-none fixed inset-0">
       {rings.map(({ mask }) => (
-        <div key={mask} className="absolute inset-0" style={{ maskImage: mask }} />
+        <div key={mask} data-ring className="absolute inset-0" style={{ maskImage: mask }} />
       ))}
+      {/* 眼鏡のレンズの外：画面に内接する楕円の外を、矯正されない視界としてぼかす */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backdropFilter: `blur(${UNCORRECTED_BLUR}px)`,
+          maskImage: `radial-gradient(closest-side ellipse at 50% 50%, transparent calc(100% - ${LENS_EDGE}px), #000 100%)`,
+        }}
+      />
     </div>
   );
 };
