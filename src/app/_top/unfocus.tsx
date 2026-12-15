@@ -73,8 +73,13 @@ const EDGE_BLUR = 2;
     かかる大きさ（横の半径は画面の幅の 60%、縦の半径は 320px）。Claude が置いた仮の値 */
 const TOP_CORNER = 'radial-gradient(60% 320px at 100% 0, #000 0, transparent 100%)';
 
-/** 流れによるぼけ（第 2 項）を出すか。オーナーに見せるため、止めている（#410、判断を待っている） */
-const SLIP_ENABLED = false;
+/** 流れによるぼけ（第 2 項）を出すか */
+const SLIP_ENABLED = true;
+/** 流れによるぼけを控えめにする係数（オーナー：「流れによるぼけ、控えめで試してみようか」、#410）。Claude が置いた仮の値 */
+const SLIP_SCALE = 0.2;
+/** 流れによって足されるぼけの上限（分角）。止まっているときの見え方は変えず、足される分だけを抑える
+    （オーナー：「ぼけの上限を設定しましょう」「ギリギリ気づくくらい」、#410）。1px 相当。Claude が置いた仮の値 */
+const SLIP_MAX = 1 * 60 * DEG_PER_PX;
 
 /** 速さのならし。スクロールの位置は 1 こまおきにしか変わらないことがあるため。Claude が置いた仮の値 */
 const SPEED_DECAY = 0.85;
@@ -87,7 +92,9 @@ const arcminToPx = (arcmin: number) => arcmin / 60 / DEG_PER_PX;
 
 /** 中心からの角度 E（度）と流れによる落ち M での、ぼけの標準偏差（px） */
 const blurAt = (e: number, m: number) =>
-  arcminToPx(PERIPHERAL_RATE * Math.max(0, e - FOVEAL_RADIUS) + MAR0 * (1 + e / E2) * (m - 1));
+  arcminToPx(
+    PERIPHERAL_RATE * Math.max(0, e - FOVEAL_RADIUS) + Math.min(SLIP_SCALE * MAR0 * (1 + e / E2) * (m - 1), SLIP_MAX),
+  );
 
 /** 流れの速さ v（度/秒）での見え方の落ち（中心の何倍の細かさしか見分けられないか） */
 const slipLoss = (v: number) => (v <= SLIP_TOLERANCE ? 1 : (v / SLIP_TOLERANCE) ** SLIP_EXPONENT);
