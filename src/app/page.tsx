@@ -35,7 +35,7 @@ const Page = async () => {
         {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
         <TopGrain />
         <div className="relative mx-auto w-[1440px]">
-          <main className="top-field mx-auto w-[725px] pt-[360px]">
+          <main className="top-field mx-auto w-[725px] pt-[80px]">
             <TopPage arrangement={areaA} name={<TopName />} />
 
             <div className="mt-[96px]">
