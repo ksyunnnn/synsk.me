@@ -62,6 +62,8 @@ const LENS_TOP = 0.3;
 const LENS_BOTTOM = 0.7;
 /** 上端・下端から、レンズの中心がまん中へ移り終えるまでのスクロールの長さ（画面の高さに対する割合）。Claude が置いた仮の値 */
 const LENS_SHIFT_SPAN = 0.5;
+/** 上端・下端にいるときに、ぼけの強さに掛ける係数。中ほどは 1。オーナーが 3 案から選んだ「大」（#410） */
+const END_BLUR = 0.25;
 
 /** 流れによるぼけ（第 2 項）を出すか。オーナーに見せるため、止めている（#410、判断を待っている） */
 const SLIP_ENABLED = false;
@@ -94,17 +96,22 @@ const rings = RING_EDGES.slice(0, -1).map((from, i) => {
   };
 });
 
-/** スクロールの位置での、レンズの中心の高さ（px） */
-const lensY = () => {
+/** スクロールの位置での、レンズの中心の高さ（px）と、ぼけの強さに掛ける係数 */
+const lensAt = () => {
   const h = innerHeight;
   const max = Math.max(document.documentElement.scrollHeight - h, 0);
   const span = h * LENS_SHIFT_SPAN;
-  const fromTop = Math.min(scrollY / span, 1);
-  const fromBottom = Math.min((max - scrollY) / span, 1);
-  return h * (0.5 - (0.5 - LENS_TOP) * (1 - fromTop) + (LENS_BOTTOM - 0.5) * (1 - fromBottom));
+  const nearTop = 1 - Math.min(scrollY / span, 1);
+  const nearBottom = 1 - Math.min((max - scrollY) / span, 1);
+  return {
+    y: h * (0.5 - (0.5 - LENS_TOP) * nearTop + (LENS_BOTTOM - 0.5) * nearBottom),
+    k: 1 - (1 - END_BLUR) * Math.max(nearTop, nearBottom),
+  };
 };
 
-const filterFor = (px: number) => (px < 0.05 ? 'none' : `blur(${px.toFixed(2)}px)`);
+/** ぼけ（px）を、上端・下端の係数（`--blur-k`）を掛けた backdrop-filter の値にする */
+const filterFor = (px: number) =>
+  px < 0.05 ? 'none' : `blur(calc(${px.toFixed(2)}px * var(--blur-k, 1)))`;
 
 export const TopUnfocus = () => {
   const layer = useRef<HTMLDivElement>(null);
@@ -116,10 +123,12 @@ export const TopUnfocus = () => {
     const place = () => {
       frame = 0;
       // 値が変わらない間は書き換えない。書き換えるたびに、膜のぼかしをすべて描き直すため
-      const value = `${Math.round(lensY())}px`;
+      const { y, k } = lensAt();
+      const value = `${Math.round(y)}px ${k.toFixed(2)}`;
       if (value === last) return;
       last = value;
-      layer.current?.style.setProperty('--lens-y', value);
+      layer.current?.style.setProperty('--lens-y', `${Math.round(y)}px`);
+      layer.current?.style.setProperty('--blur-k', k.toFixed(2));
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(place);
@@ -193,7 +202,7 @@ export const TopUnfocus = () => {
       <div
         className="absolute inset-0"
         style={{
-          backdropFilter: `blur(${UNCORRECTED_BLUR}px)`,
+          backdropFilter: filterFor(UNCORRECTED_BLUR),
           maskImage: `radial-gradient(50% 50% at 50% var(--lens-y, 50%), transparent calc(100% - ${LENS_EDGE}px), #000 100%)`,
         }}
       />
