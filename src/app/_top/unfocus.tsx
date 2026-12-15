@@ -23,6 +23,11 @@ import { useEffect, useRef } from 'react';
  * レンズを足す。画面に内接する楕円をレンズの縁とし、その外（画面の四隅）は矯正されない視界として一定の強さで
  * ぼかす。縮尺とぼけの量は Claude が置いた仮の値で、論文に無い。基準の距離では画面全体がレンズのぼけない
  * 範囲（目を 30° 回しても非点収差 0、Dürsteler 2016）に入るので、事実どおりでは何も変わらないため
+ *
+ * レンズの中心は、訪問者の視線についていく（https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7731275509 ）。
+ * 眼鏡をかけた人は、読みたい所へ頭を向け、レンズの中心を通して見る（Dürsteler 2016：左右 30° ほどより外は
+ * 「the majority of persons have already rotated the head」）。ページの上のほうでは画面の上寄り、いちばん下では
+ * 下寄り、その間はまん中に、眼の輪とレンズの楕円の中心を置く。ページの上端と下端も読めるようにするため
  */
 
 /** CSS の基準の画素 1px の視角（度） */
@@ -51,6 +56,15 @@ const UNCORRECTED_BLUR = 5.4;
 /** レンズの縁のにじみの幅（px）。眼の近くのフレームはピントが合わないので線にしない。Claude が置いた仮の値 */
 const LENS_EDGE = 40;
 
+/** ページの上端・下端でのレンズの中心の高さ（画面の高さに対する割合）。Claude が置いた仮の値 */
+const LENS_TOP = 0.3;
+const LENS_BOTTOM = 0.7;
+/** 上端・下端から、レンズの中心がまん中へ移り終えるまでのスクロールの長さ（画面の高さに対する割合）。Claude が置いた仮の値 */
+const LENS_SHIFT_SPAN = 0.5;
+
+/** 流れによるぼけ（第 2 項）を出すか。オーナーに見せるため、止めている（#410、判断を待っている） */
+const SLIP_ENABLED = false;
+
 /** 速さのならし。スクロールの位置は 1 こまおきにしか変わらないことがあるため。Claude が置いた仮の値 */
 const SPEED_DECAY = 0.85;
 /** 1 こまで、流れによる落ち M を目標へ寄せる割合。止まってから戻る速さ。Claude が置いた仮の値 */
@@ -75,14 +89,44 @@ const rings = RING_EDGES.slice(0, -1).map((from, i) => {
   return {
     /** 輪の代表の角度（度）。中ほどの値 */
     e: (from + Math.min(to, 25)) / 2,
-    mask: `radial-gradient(circle at 50% 50%, ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
+    mask: `radial-gradient(circle at 50% var(--lens-y, 50%), ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
   };
 });
+
+/** スクロールの位置での、レンズの中心の高さ（px） */
+const lensY = () => {
+  const h = innerHeight;
+  const max = Math.max(document.documentElement.scrollHeight - h, 0);
+  const span = h * LENS_SHIFT_SPAN;
+  const fromTop = Math.min(scrollY / span, 1);
+  const fromBottom = Math.min((max - scrollY) / span, 1);
+  return h * (0.5 - (0.5 - LENS_TOP) * (1 - fromTop) + (LENS_BOTTOM - 0.5) * (1 - fromBottom));
+};
 
 const filterFor = (px: number) => (px < 0.05 ? 'none' : `blur(${px.toFixed(2)}px)`);
 
 export const TopUnfocus = () => {
   const layer = useRef<HTMLDivElement>(null);
+
+  // レンズの中心を、スクロールの位置に合わせて動かす
+  useEffect(() => {
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      layer.current?.style.setProperty('--lens-y', `${lensY().toFixed(1)}px`);
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+    place();
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', request);
+    return () => {
+      removeEventListener('scroll', request);
+      removeEventListener('resize', request);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     const elements = [...(layer.current?.querySelectorAll<HTMLElement>('[data-ring]') ?? [])];
@@ -92,6 +136,7 @@ export const TopUnfocus = () => {
       });
     // 止まっているときの周辺のぼけ（第 1 項）は、動きではないので、動きを減らす設定でも出す
     apply(1);
+    if (!SLIP_ENABLED) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let lastY = scrollY;
@@ -135,12 +180,12 @@ export const TopUnfocus = () => {
       {rings.map(({ mask }) => (
         <div key={mask} data-ring className="absolute inset-0" style={{ maskImage: mask }} />
       ))}
-      {/* 眼鏡のレンズの外：画面に内接する楕円の外を、矯正されない視界としてぼかす */}
+      {/* 眼鏡のレンズの外：画面の幅と高さの楕円（中心はレンズの中心）の外を、矯正されない視界としてぼかす */}
       <div
         className="absolute inset-0"
         style={{
           backdropFilter: `blur(${UNCORRECTED_BLUR}px)`,
-          maskImage: `radial-gradient(closest-side ellipse at 50% 50%, transparent calc(100% - ${LENS_EDGE}px), #000 100%)`,
+          maskImage: `radial-gradient(50% 50% at 50% var(--lens-y, 50%), transparent calc(100% - ${LENS_EDGE}px), #000 100%)`,
         }}
       />
     </div>
