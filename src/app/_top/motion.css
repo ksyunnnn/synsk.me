@@ -1,33 +1,8 @@
 /*
- * トップの動き（#410、試し）。宣言は https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7728771252
- *
- * ぼけるのは物ではなく視界（design/DESIGN.md の Overview の「ピントを外したときのぼやけた視界」）。
- * 「何かにピントを合わせると、視界のほかはぼける」という 1 つの見え方で通す。
- * - 開いた瞬間：視界の層（`.top-view`。地・ざらつき・名前・カード・一覧・フッター）全体がぼけていて、
- *   0.9 秒でピントが合う。上の余白は、ピントが合う前の間になる
- * - カードを押したとき：後ろの視界がぼける（detail-transition.css）
- * - 左右の文字は操作の層として視界の上に乗り、ぼけない（`.top-view` の外に置く）
- * ぼけの量 3.4px と時間・緩急は、提案 A の仮の値（https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7547233785 の 4 節）
+ * トップの動き（#410、試し）。ぼけるのは物ではなく視界（design/DESIGN.md の Overview の「ピントを外した
+ * ときのぼやけた視界」）。スクロールで動いている間に視界のピントが外れる unfocus は、unfocus.tsx が
+ * 視界の層（`.top-view`）に当てる。左右の文字は層の外にあり、ぼけない
  */
-
-@keyframes top-unfocus {
-  from {
-    filter: blur(3.4px);
-  }
-  to {
-    filter: blur(0);
-  }
-}
-
-/* ぼけは始まりにだけ当て、終わったらフィルターを外す（backwards） */
-.top-view {
-  animation: top-unfocus 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
-
-/* カードから開いた詳細から戻ったときは、押したカードへ閉じる動きを優先する（detail-transition.tsx が付ける） */
-html[data-vt-back] .top-view {
-  animation: none;
-}
 
 /* lens breathing：指したとき、画像がわずかに膨らんで戻る。カードの外枠は CardFrame の `.isolate` */
 @keyframes top-lens {
@@ -47,7 +22,6 @@ html[data-vt-back] .top-view {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .top-view,
   .top-field .isolate:hover img {
     animation: none;
   }

@@ -82,8 +82,6 @@ function install() {
       // カードから開いた詳細ページでなければ、手を出さずにふつうに移る
       const from = cardOrigin(navigation.currentEntry?.key);
       if (!from) return;
-      // 戻った先のトップで、開いた瞬間のぼけ（motion.css の top-arrive）を出さない
-      document.documentElement.dataset.vtBack = '';
       event.preventDefault();
       event.stopPropagation();
       document.startViewTransition({
@@ -160,7 +158,6 @@ function install() {
       event.viewTransition.skipTransition();
       return;
     }
-    document.documentElement.dataset.vtBack = '';
     nameCard(card);
     event.viewTransition.types.add('back');
     event.viewTransition.finished.then(clear);

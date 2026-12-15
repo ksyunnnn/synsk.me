@@ -12,6 +12,7 @@ import { notoSansJp } from '@/lib/fonts';
 import '@/app/_top/motion.css';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
+import { TopUnfocus } from '@/app/_top/unfocus';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す。D1 から読めない
 // ときに 500 を返すため、`loading.tsx` を置かない。キャッシュしない（specs/005-feed/research.md の R9）
@@ -29,7 +30,8 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-screen bg-[var(--mineral-dust)] font-light text-[var(--carbon-ink)]`}
     >
       <DetailTransition />
-      {/* 視界の層：開いた瞬間のぼけをこの層全体にかける。左右の文字（TopNav）は外に置き、ぼかさない（motion.css） */}
+      <TopUnfocus />
+      {/* 視界の層：動いている間のぼけ（unfocus.tsx）をこの層全体にかける。左右の文字（TopNav）は外に置き、ぼかさない */}
       <div className="top-view relative min-h-screen">
         {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
         <TopGrain />
