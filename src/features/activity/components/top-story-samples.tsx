@@ -70,8 +70,8 @@ export const SAMPLE_ITEMS = {
   },
   spotify: {
     type: 'external_activity',
-    title: '作業の合間に聴くアルバム 🎧',
-    url: 'https://open.spotify.com/album/example',
+    title: '作業の合間に聴くプレイリスト 🎧',
+    url: 'https://open.spotify.com/playlist/example',
     publishedAt: '2026-10-10T00:00:00.000Z',
     source: 'spotify',
     sourceKind: 'embed',

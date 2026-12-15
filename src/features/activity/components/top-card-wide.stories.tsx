@@ -24,7 +24,7 @@ export const Band: Story = {
     <StateList
       states={{
         画像あり: <TopCardWideBand view={SAMPLE.project} />,
-        '外部（取得元のアイコン）': <TopCardWideBand view={SAMPLE.spotify} />,
+        '外部（1 文）': <TopCardWideBand view={SAMPLE.spotify} />,
         画像なし: <TopCardWideBand view={SAMPLE.maskedProject} />,
       }}
     />

@@ -2,14 +2,17 @@ import type { TopCardView } from '@/features/activity/domain/top-card-view';
 import {
   CardFrame,
   CardImage,
-  CardKind,
+  CardExternal,
   META_LATIN,
   PRINT,
   VERTICAL,
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
-/** Wide の Spread のカード。左に正方形の画像、右に縦組みの添え書きと題 */
+/**
+ * Wide の Spread のカード。左に正方形の画像、右端に縦組みの題。画像と題の間は空けておき、外部の
+ * activity だけ、そこに縦組みの 1 文を添える
+ */
 export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[300px] w-[474px] overflow-hidden">
@@ -21,9 +24,10 @@ export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (
           />
         )}
       </span>
-      <span className={`absolute top-0 left-[324px] ${META_LATIN} ${VERTICAL}`}>
-        <CardKind view={view} />　{view.date}
-      </span>
+      <CardExternal
+        view={view}
+        className={`absolute top-0 left-[324px] ${META_LATIN} ${VERTICAL}`}
+      />
       <span className={`absolute top-0 right-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
         {withMonoEmoji(view.title)}
       </span>

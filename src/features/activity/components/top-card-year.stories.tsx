@@ -13,7 +13,7 @@ export const Year: Story = {
         note: <TopCardYear view={SAMPLE.note} />,
         秘匿化した実績: <TopCardYear view={SAMPLE.maskedProject} />,
         'life event': <TopCardYear view={SAMPLE.lifeEvent} />,
-        '外部（取得元のアイコン）': <TopCardYear view={SAMPLE.github} />,
+        '外部（1 文）': <TopCardYear view={SAMPLE.github} />,
       }}
     />
   ),

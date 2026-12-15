@@ -6,6 +6,7 @@ import {
   isHostOf,
   isOwnedSourceName,
   SOURCES,
+  type ExternalSourceName,
   type ListSourceName,
   type OwnedSourceName,
 } from '@/features/activity/domain/sources';
@@ -73,6 +74,36 @@ export const sourceLabel = (source: string): string =>
   (LIST_SOURCE_LABELS as Record<string, string>)[source] ??
   (OWNED_SOURCE_LABELS as Record<string, string>)[source] ??
   source;
+
+/**
+ * トップのカードに添える、外部の activity の 1 文（#410）。動詞と名詞は各サービスの公式の文書の
+ * 言い方に寄せ、場所はドメインで書く。表に無い取得元は、URL のホストで書く
+ */
+const ACTIVITY_SENTENCES: Partial<Record<ExternalSourceName, string>> = {
+  zenn: 'Published a post on zenn.dev',
+  qiita: 'Published a post on qiita.com',
+  devto: 'Published a post on dev.to',
+  medium: 'Published a story on medium.com',
+  speakerdeck: 'Published a deck on speakerdeck.com',
+  github: 'Created a repository on github.com',
+  spotify: 'Created a playlist on spotify.com',
+  youtube: 'Published a video on youtube.com',
+  x: 'Posted on x.com',
+  codepen: 'Created a Pen on codepen.io',
+  codesandbox: 'Created a sandbox on codesandbox.io',
+};
+
+const hostOf = (url: string): string | null => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+};
+
+export const activitySentenceOf = (source: string, url: string): string =>
+  (ACTIVITY_SENTENCES as Record<string, string>)[source] ??
+  `Published on ${hostOf(url) ?? sourceLabel(source)}`;
 
 export const EXTERNAL_ACTIVITY_FIELDS = ['source', 'url', 'title', 'publishedOn'] as const;
 export type ExternalActivityField = (typeof EXTERNAL_ACTIVITY_FIELDS)[number];

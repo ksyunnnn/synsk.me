@@ -1,7 +1,5 @@
-import { sourceLabel } from '@/features/activity/domain/external-activity';
+import { activitySentenceOf } from '@/features/activity/domain/external-activity';
 import { type FeedItem, toTokyoCalendarDate } from '@/features/activity/domain/feed';
-import { formatPeriod } from '@/shared/domain/period';
-import { PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
 import { routes } from '@/shared/routes';
 
 /** トップのカードと一覧の行き先。外部の activity は取得元へ別のタブで開く */
@@ -15,10 +13,13 @@ export type TopCardView = {
   /** 一覧の 1 件の種類。どの枠に入れるかの決まりが読む */
   type: FeedItem['type'];
   title: string;
-  /** 添え書きの種類の欄。外部の activity は取得元の名前 */
-  kind: string;
-  /** 添え書きの日付か期間 */
-  date: string;
+  /** 年（4 桁）。Year のカードが大きく出す。期間を持つ行は始まりの年 */
+  year: string;
+  /**
+   * 外部の activity に添える 1 文（例：Published a post on zenn.dev）。ほかの種類は null。
+   * カードは種類・日付の添え書きを持たず、外部へ出ることだけをこの 1 文で示す
+   */
+  external: string | null;
   /** note の説明文。ほかの種類と、説明文の無い note は null */
   description: string | null;
   /** カードに出す画像。外部の activity は Spotify のジャケットだけ */
@@ -26,8 +27,6 @@ export type TopCardView = {
   /** 画像が正方形（Spotify のジャケット）か */
   isSquareImage: boolean;
   link: TopLink | null;
-  /** 外部の activity の取得元（`spotify`・`github` など）。種類の欄をアイコン＋取得元＋↗にする */
-  source: string | null;
 };
 
 export const linkOf = (item: FeedItem): TopLink | null => {
@@ -56,22 +55,17 @@ export const titleOf = (item: FeedItem): string => {
   }
 };
 
-/** 添え書きの 2 段（種類／日付か期間） */
-const notesOf = (item: FeedItem): [string, string] => {
+const dateOf = (item: FeedItem): string => {
   switch (item.type) {
     case 'career':
-      return [item.role, formatPeriod(item.period)];
     case 'project':
-      return [
-        `${item.organizationName} · ${PROJECT_KIND_LABELS[item.projectKind]}`,
-        formatPeriod(item.period),
-      ];
+      return item.period.startedOn;
     case 'note':
-      return ['note', toTokyoCalendarDate(item.createdAt)];
+      return toTokyoCalendarDate(item.createdAt);
     case 'external_activity':
-      return [sourceLabel(item.source), toTokyoCalendarDate(item.publishedAt)];
+      return toTokyoCalendarDate(item.publishedAt);
     case 'life_event':
-      return ['life event', item.happenedOn];
+      return item.happenedOn;
   }
 };
 
@@ -86,17 +80,15 @@ const imageOf = (item: FeedItem): string | null => {
 };
 
 export const toTopCardView = (item: FeedItem): TopCardView => {
-  const [kind, date] = notesOf(item);
   const isExternal = item.type === 'external_activity';
   return {
     type: item.type,
     title: titleOf(item),
-    kind,
-    date,
+    year: dateOf(item).slice(0, 4),
+    external: isExternal ? activitySentenceOf(item.source, item.url) : null,
     description: item.type === 'note' ? item.description : null,
     image: imageOf(item),
     isSquareImage: isExternal && item.source === 'spotify',
     link: linkOf(item),
-    source: isExternal ? item.source : null,
   };
 };

@@ -12,7 +12,7 @@ export const Plain: Story = {
     <StateList
       states={{
         '広い・説明文あり': <TopCardTextPlain view={SAMPLE.note} width={474} />,
-        '狭い・外部（取得元のアイコン）': <TopCardTextPlain view={SAMPLE.github} width={225} />,
+        '狭い・外部（1 文）': <TopCardTextPlain view={SAMPLE.github} width={225} />,
         '狭い・絵文字': <TopCardTextPlain view={SAMPLE.noteWithEmoji} width={225} />,
         '狭い・行き先なし（職歴）': <TopCardTextPlain view={SAMPLE.career} width={225} />,
       }}
@@ -25,7 +25,7 @@ export const Filled: Story = {
     <StateList
       states={{
         説明文あり: <TopCardTextFilled view={SAMPLE.note} />,
-        '外部（取得元のアイコン）': <TopCardTextFilled view={SAMPLE.github} />,
+        '外部（1 文）': <TopCardTextFilled view={SAMPLE.github} />,
       }}
     />
   ),

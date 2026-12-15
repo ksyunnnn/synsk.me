@@ -2,8 +2,8 @@ import type { TopCardView } from '@/features/activity/domain/top-card-view';
 import {
   CardFrame,
   CardImage,
-  CardKind,
-  META,
+  CardExternal,
+  META_LATIN,
   PRINT,
   VERTICAL,
   withMonoEmoji,
@@ -17,7 +17,7 @@ const SIZES = {
 
 /**
  * Strip のカード。丈は `short` と `tall` の 2 つ。左に縦の帯にした画像、右端に
- * 縦組みの題、下に縦組みの添え書き
+ * 縦組みの題。外部の activity は下に縦組みの 1 文を添える
  */
 export const TopCardStrip = ({ view, size }: { view: TopCardView; size: keyof typeof SIZES }) => {
   const { height, band, metaLeft } = SIZES[size];
@@ -45,12 +45,11 @@ export const TopCardStrip = ({ view, size }: { view: TopCardView; size: keyof ty
         >
           {withMonoEmoji(view.title)}
         </span>
-        <span
-          className={`absolute bottom-0 ${META} ${VERTICAL}`}
+        <CardExternal
+          view={view}
+          className={`absolute bottom-0 ${META_LATIN} ${VERTICAL}`}
           style={metaLeft === null ? { right: 40 } : { left: metaLeft }}
-        >
-          <CardKind view={view} />　{view.date}
-        </span>
+        />
       </span>
     </CardFrame>
   );
