@@ -10,6 +10,9 @@ import { toTopCardView } from '@/features/activity/domain/top-card-view';
 import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp } from '@/lib/fonts';
 import '@/app/_top/motion.css';
+import '@/app/_top/detail-transition.css';
+import '@/app/_top/detail-transition-back.css';
+import { DetailTransition } from '@/app/_top/detail-transition';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す。D1 から読めない
 // ときに 500 を返すため、`loading.tsx` を置かない。キャッシュしない（specs/005-feed/research.md の R9）
@@ -26,6 +29,7 @@ const Page = async () => {
       style={TOP_COLORS}
       className={`${notoSansJp.className} relative min-h-screen bg-[var(--mineral-dust)] font-light text-[var(--carbon-ink)]`}
     >
+      <DetailTransition />
       {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
       <TopGrain />
       <div className="relative mx-auto w-[1440px]">

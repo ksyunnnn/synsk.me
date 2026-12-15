@@ -1,0 +1,7 @@
+/* 実績の詳細ページが読む。トップから来たときに「開く」の動きを選ぶ（detail-transition.css） */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: open;
+  }
+}
