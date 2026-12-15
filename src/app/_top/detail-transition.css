@@ -4,10 +4,15 @@
  * トップと実績の詳細ページの両方が読む。トップの側の名前と、開く（open）・閉じる（back）の種類は
  * detail-transition.tsx が付ける
  *
- * 窓：押したカードの外枠から広がる。途中は透けるガラスで、下に 35% の暗い層を敷き、広がりきると
- * 不透明な詳細ページになる（HIG の Materials の clear と dimming layer）
- * 後ろ：暗く沈めず、トップのピント送りと同じ割合でぼけを深くする（ぼけ 4px、コントラスト −0.03/px、
- * 不透明度 −0.07/px）
+ * 窓：押したカードの外枠から広がる。clear の Liquid Glass として作る。値は公式にあるものだけを使う
+ * - 暗い層：ガラスの下に 35% の暗い層を敷く（窓の枠 group に塗る）。「If the underlying content is
+ *   bright, consider adding a dark dimming layer of 35% opacity」「add a dimming layer behind components
+ *   with clear Liquid Glass」（https://developer.apple.com/design/human-interface-guidelines/materials）
+ * - ガラス：clear は「highly translucent」（同上）。ぼかし・屈折の量は公式に数値が無いので足さない
+ * - 不透明になる：広がる間ずっと少しずつ不透明になり、広がりきると詳細ページの地になる（窓の中身の
+ *   image-pair に塗る）。「the glass background gradually transitions, becoming opaque」
+ *   （https://developer.apple.com/videos/play/wwdc2025/323/）
+ * 後ろ：暗く沈めず、トップのピント送りと同じ割合でぼけを深くする（ぼけ 4px、コントラスト −0.03/px）
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -48,7 +53,10 @@ html:active-view-transition-type(open) {
     animation: 0.6s steps(1, jump-end) both vt-show-at-end;
   }
   &::view-transition-group(vt-window) {
-    animation-name: -ua-view-transition-group-anim-vt-window, vt-glass-open;
+    background-color: rgb(0 0 0 / 0.35);
+  }
+  &::view-transition-image-pair(vt-window) {
+    animation: 0.6s linear both vt-glass-open;
   }
   &::view-transition-old(vt-window) {
     animation: 0.6s linear both vt-out-0-35;
@@ -79,7 +87,10 @@ html:active-view-transition-type(back) {
     animation: 0.5s linear both vt-field-clear;
   }
   &::view-transition-group(vt-window) {
-    animation-name: -ua-view-transition-group-anim-vt-window, vt-glass-close;
+    background-color: rgb(0 0 0 / 0.35);
+  }
+  &::view-transition-image-pair(vt-window) {
+    animation: 0.5s linear both vt-glass-close;
   }
   &::view-transition-old(vt-window) {
     animation: 0.5s linear both vt-out-0-25;
@@ -101,23 +112,19 @@ html:active-view-transition-type(back) {
 @keyframes vt-field-blur {
   0% {
     filter: none;
-    opacity: 1;
   }
   60%,
   100% {
     filter: blur(4px) contrast(0.88);
-    opacity: 0.72;
   }
 }
 @keyframes vt-field-clear {
   0%,
   75% {
     filter: blur(4px) contrast(0.88);
-    opacity: 0.72;
   }
   100% {
     filter: none;
-    opacity: 1;
   }
 }
 @keyframes vt-show-at-end {
@@ -128,24 +135,22 @@ html:active-view-transition-type(back) {
     opacity: 1;
   }
 }
-/* 窓の地：広がる途中は 35% の暗い層、広がりきると詳細ページの地（トップと同じ --mineral-dust。
-   疑似要素は変数の届かない html に付くので、値で書く） */
+/* ガラス：透けた状態から、詳細ページの地（トップと同じ --mineral-dust）へ少しずつ不透明になる。
+   疑似要素は変数の届かない html に付くので、値で書く */
 @keyframes vt-glass-open {
-  0%,
-  40% {
-    background-color: rgb(0 0 0 / 0.35);
+  from {
+    background-color: rgb(216 209 194 / 0);
   }
-  100% {
-    background-color: #d8d1c2;
+  to {
+    background-color: rgb(216 209 194 / 1);
   }
 }
 @keyframes vt-glass-close {
-  0% {
-    background-color: #d8d1c2;
+  from {
+    background-color: rgb(216 209 194 / 1);
   }
-  40%,
-  100% {
-    background-color: rgb(0 0 0 / 0.35);
+  to {
+    background-color: rgb(216 209 194 / 0);
   }
 }
 @keyframes vt-out-0-25 {
