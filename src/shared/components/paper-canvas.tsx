@@ -1,5 +1,5 @@
 // 画面の外側（iPhone の Safari のステータスバーとツールバーの後ろ、引っぱったときに見える部分）も、
-// 画面と同じ灰色のざらつきにする。サイトの body は bg-background（白）なので、この地を使う画面の間だけ html に地を敷き、
+// 画面と同じ灰色のざらつきにする。サイトの body は地を敷かない（白）ので、この地を使う画面の間だけ html に地を敷き、
 // body を透かす。ルート要素の背景はキャンバス全体に広がる（CSS Backgrounds and Borders Module Level 3 の 2.11.1）。
 // 使う画面: src/app/lab/delay-visuals/v5/layout.tsx、src/app/page.tsx
 import type { Viewport } from 'next';

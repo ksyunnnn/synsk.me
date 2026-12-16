@@ -497,7 +497,7 @@ const NarrowSheet = ({
       snapPoint={snapPoint}
       onSnapPointChange={setSnapPoint}
     >
-      <Drawer.Portal>
+      <Drawer.Portal className="palette-dash">
         <Drawer.Viewport className="pointer-events-none fixed inset-0 z-30 flex items-end">
           <Drawer.Popup
             ref={popupRef}

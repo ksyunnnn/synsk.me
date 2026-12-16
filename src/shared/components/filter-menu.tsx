@@ -33,7 +33,7 @@ export const FilterMenu = ({
         {active && `: ${current.label}`}
         <span aria-hidden>▾</span>
       </Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal className="palette-dash">
         <Menu.Positioner sideOffset={6} align="start" className="z-50">
           <Menu.Popup className="glass max-h-[60dvh] min-w-44 overflow-y-auto rounded-2xl p-1.5 text-small outline-none">
             {options.map((option) => (

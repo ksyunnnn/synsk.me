@@ -177,7 +177,7 @@ export const TokenField = ({
             )}
           </Combobox.Value>
         </Combobox.Chips>
-        <Combobox.Portal>
+        <Combobox.Portal className="palette-dash">
           <Combobox.Positioner anchor={anchorRef} sideOffset={6} align="start" className="z-50">
             {/* 半分の高さのガラスのシートの上にも出るので、ガラスにせず塗りにする（glass on glass を避ける） */}
             <Combobox.Popup className="max-h-[min(60dvh,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto rounded-2xl border border-dash-separator bg-dash-surface p-1.5 text-small outline-none">
