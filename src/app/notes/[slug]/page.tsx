@@ -6,11 +6,18 @@ import { getVisitorNote } from '@/features/note/server/queries';
 import { routes } from '@/shared/routes';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
+import '@/app/_top/detail-transition.css';
+import { DetailTransition } from '@/app/_top/detail-transition';
+import { TOP_COLORS, TOP_VIEWPORT } from '@/app/_top/colors';
+import { TopGrain } from '@/app/_top/grain';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
 // （specs/003-note/research.md の R9）
 export const instant = false;
+
+// 端を越えて引っ張った所の色（Safari 15〜18）
+export const viewport = TOP_VIEWPORT;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -69,10 +76,15 @@ const Page = async ({ params }: Props) => {
   if (!note) notFound();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
-      <BackToTopLink />
-      <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
-    </main>
+    // 背景はトップと同じ地の色とざらつき
+    <div style={TOP_COLORS} className="vt-page relative min-h-svh bg-[var(--mineral-dust)]">
+      <DetailTransition />
+      <TopGrain />
+      <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
+        <BackToTopLink />
+        <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
+      </main>
+    </div>
   );
 };
 

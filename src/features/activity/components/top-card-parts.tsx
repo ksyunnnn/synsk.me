@@ -141,9 +141,16 @@ export const CardFrame = ({
       />
     </>
   );
-  if (link === null) return <div className={className}>{card}</div>;
+  // data-top-card：詳細ページへのつなぎと、指したときの動きが、カードの外枠を見分ける印（src/app/_top/）
+  if (link === null)
+    return (
+      <div data-top-card className={className}>
+        {card}
+      </div>
+    );
   return (
     <a
+      data-top-card
       href={link.href}
       {...(link.isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
       className={className}

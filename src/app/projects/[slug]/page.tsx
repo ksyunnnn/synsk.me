@@ -3,11 +3,18 @@ import { notFound } from 'next/navigation';
 import { VisitorProjectView } from '@/features/project/components/visitor-project';
 import { getVisitorProject } from '@/features/project/server/queries';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
+import '@/app/_top/detail-transition.css';
+import { DetailTransition } from '@/app/_top/detail-transition';
+import { TOP_COLORS, TOP_VIEWPORT } from '@/app/_top/colors';
+import { TopGrain } from '@/app/_top/grain';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
 // （specs/001-career-and-project/research.md の R12）
 export const instant = false;
+
+// 端を越えて引っ張った所の色（Safari 15〜18）
+export const viewport = TOP_VIEWPORT;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,10 +37,15 @@ const Page = async ({ params }: Props) => {
   if (!project) notFound();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
-      <BackToTopLink />
-      <VisitorProjectView project={project} />
-    </main>
+    // 背景はトップと同じ地の色とざらつき
+    <div style={TOP_COLORS} className="vt-page relative min-h-svh bg-[var(--mineral-dust)]">
+      <DetailTransition />
+      <TopGrain />
+      <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
+        <BackToTopLink />
+        <VisitorProjectView project={project} />
+      </main>
+    </div>
   );
 };
 
