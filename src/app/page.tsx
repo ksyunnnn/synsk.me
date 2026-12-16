@@ -18,7 +18,7 @@ import { TopUnfocus } from '@/app/_top/unfocus';
 // ときに 500 を返すため、`loading.tsx` を置かない。キャッシュしない（specs/005-feed/research.md の R9）
 export const instant = false;
 
-// 端を越えて引っ張った所の色（Safari 15〜18）。#410
+// 端を越えて引っ張った所の色（Safari 15〜18）
 export const viewport = TOP_VIEWPORT;
 
 const Page = async () => {

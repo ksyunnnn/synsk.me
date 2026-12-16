@@ -16,7 +16,7 @@ import { TopGrain } from '@/app/_top/grain';
 // （specs/003-note/research.md の R9）
 export const instant = false;
 
-// 端を越えて引っ張った所の色（Safari 15〜18）。#410
+// 端を越えて引っ張った所の色（Safari 15〜18）
 export const viewport = TOP_VIEWPORT;
 
 type Props = { params: Promise<{ slug: string }> };
@@ -76,7 +76,7 @@ const Page = async ({ params }: Props) => {
   if (!note) notFound();
 
   return (
-    // 背景はトップと同じ地の色とざらつき（#410）
+    // 背景はトップと同じ地の色とざらつき
     <div style={TOP_COLORS} className="vt-page relative min-h-svh bg-[var(--mineral-dust)]">
       <DetailTransition />
       <TopGrain />

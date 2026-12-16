@@ -1,5 +1,5 @@
 /*
- * トップの動き（#410）。ぼけるのは物ではなく視界（design/DESIGN.md の Overview の「ピントを外した
+ * トップの動き。経緯と判断は https://github.com/ksyunnnn/synsk.me/pull/453 にある。ぼけるのは物ではなく視界（design/DESIGN.md の Overview の「ピントを外した
  * ときのぼやけた視界」）。人の眼の見え方にもとづく unfocus のぼけは unfocus.tsx が、視界の層
  * （`.top-view`）の上に重ねる膜で出す。左右の文字は膜の上にあり、ぼけない
  */
