@@ -16,7 +16,7 @@ export const EducationDetail = async ({
 }) => {
   const education = await getEducationForEdit(uid);
   if (!education)
-    return <p className="py-12 text-center text-muted-foreground">この学歴はありません</p>;
+    return <p className="py-12 text-center text-dash-text-secondary">この学歴はありません</p>;
   const saved = flags.saved || null;
   return (
     <DetailBody

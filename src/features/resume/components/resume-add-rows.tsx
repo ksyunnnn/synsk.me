@@ -42,7 +42,7 @@ export const ResumeAddRows = ({
       title={<>{label}を足す</>}
       headingLevel={2}
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-dash-text-secondary">
         選んだ{label}を、元の値で写します。写した後に元を直しても変わりません
       </p>
       <ResumeAddRowsForm

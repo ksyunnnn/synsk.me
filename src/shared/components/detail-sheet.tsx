@@ -78,7 +78,7 @@ export const useDetailForm = (pending: boolean) => {
 const DetailSubmit = ({ form }: { form: string }) => (
   <SubmitButton
     form={form}
-    className="hidden rounded-full bg-tint px-4 py-1.5 text-small font-medium text-tint-foreground group-has-[[data-detail-form]]/detail:block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    className="hidden rounded-full bg-dash-accent px-4 py-1.5 text-small font-medium text-dash-on-accent group-has-[[data-detail-form]]/detail:block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
   >
     保存する
   </SubmitButton>
@@ -336,11 +336,11 @@ export const DetailSheet = ({
       className={cn(
         // 留めたツールバーの下に、フォーカスを移した入力が隠れないようにする（WCAG 2.2 SC 2.4.11）
         'group/detail min-w-0 lg:sticky lg:top-4 lg:block lg:max-h-[calc(100dvh-var(--pane-top,1rem)-1rem)] lg:scroll-pt-20 lg:overflow-y-auto lg:rounded-3xl lg:p-0',
-        peek ? 'glass' : 'lg:border-0 lg:bg-background lg:shadow-none lg:backdrop-filter-none',
+        peek ? 'glass' : 'lg:border-0 lg:bg-dash-surface lg:shadow-none lg:backdrop-filter-none',
         // 狭い画面でこの形が出るのは、URL を直接開いたときだけ。全体の高さで一覧を覆う。広い画面では
         // fixed を外して sticky に戻し、ページをスクロールしてもペインの上端のツールバーを見せる
         open
-          ? 'fixed inset-x-0 bottom-0 z-30 flex h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-t-3xl max-lg:bg-background lg:sticky lg:inset-x-auto lg:bottom-auto lg:h-auto lg:flex-none lg:overflow-y-auto'
+          ? 'fixed inset-x-0 bottom-0 z-30 flex h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-t-3xl max-lg:bg-dash-surface lg:sticky lg:inset-x-auto lg:bottom-auto lg:h-auto lg:flex-none lg:overflow-y-auto'
           : 'hidden',
         // 詳細の列を隠しているときは、選んだ 1 件が無ければ出さない
         hiddenPane && !open && 'lg:hidden',
@@ -373,7 +373,7 @@ export const DetailSheet = ({
               setCovered(false);
             }}
             className={cn(
-              'absolute top-2 rounded-full px-3 py-1 text-small text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring',
+              'absolute top-2 rounded-full px-3 py-1 text-small text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
               actions ? CLOSE_BESIDE_SUBMIT : 'right-3',
             )}
           >
@@ -387,7 +387,7 @@ export const DetailSheet = ({
       <div
         className={cn(
           'z-10 hidden shrink-0 items-center justify-end gap-2 px-4 pt-3 pb-2 lg:flex',
-          peek ? 'relative' : 'sticky top-0 bg-background',
+          peek ? 'relative' : 'sticky top-0 bg-dash-surface',
         )}
       >
         {/* ドロワーでは、見せ方の操作を先頭にまとめ、末尾には主な操作だけを置く（HIG Toolbars の
@@ -406,7 +406,7 @@ export const DetailSheet = ({
               }}
               aria-label="閉じる"
               title="閉じる"
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus"
             >
               <svg
                 aria-hidden
@@ -497,7 +497,7 @@ const NarrowSheet = ({
       snapPoint={snapPoint}
       onSnapPointChange={setSnapPoint}
     >
-      <Drawer.Portal>
+      <Drawer.Portal className="palette-dash">
         <Drawer.Viewport className="pointer-events-none fixed inset-0 z-30 flex items-end">
           <Drawer.Popup
             ref={popupRef}
@@ -519,7 +519,7 @@ const NarrowSheet = ({
               'transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none data-swiping:select-none',
               'data-ending-style:[transform:translateY(100%)] data-starting-style:[transform:translateY(100%)]',
               // 広げると不透明にし、本文を読みやすくする（Adopting Liquid Glass）
-              expanded ? 'bg-background' : 'glass',
+              expanded ? 'bg-dash-surface' : 'glass',
             )}
           >
             <div
@@ -533,9 +533,9 @@ const NarrowSheet = ({
                 type="button"
                 onClick={() => setSnapPoint(expanded ? HALF : FULL)}
                 aria-expanded={expanded}
-                className="flex h-6 w-16 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex h-6 w-16 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-dash-focus"
               >
-                <span aria-hidden className="h-1.5 w-10 rounded-full bg-foreground/25" />
+                <span aria-hidden className="h-1.5 w-10 rounded-full bg-dash-text/25" />
                 <span className="sr-only">
                   {expanded ? '半分の高さにする' : '全体の高さにする'}
                 </span>
@@ -543,7 +543,7 @@ const NarrowSheet = ({
               {/* 主な操作が出るときは、閉じるを先頭に、主な操作を末尾に置く */}
               <Drawer.Close
                 className={cn(
-                  'absolute top-2 rounded-full px-3 py-1 text-small text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring',
+                  'absolute top-2 rounded-full px-3 py-1 text-small text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
                   actions ? CLOSE_BESIDE_SUBMIT : 'right-3',
                 )}
               >

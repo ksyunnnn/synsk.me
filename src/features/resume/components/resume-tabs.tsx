@@ -32,10 +32,10 @@ export const ResumeTabs = ({ uid }: { uid: string }) => {
                 href={tab.href}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                  'block rounded-full px-3 py-1.5 text-small whitespace-nowrap focus-visible:outline-2 focus-visible:outline-ring',
+                  'block rounded-full px-3 py-1.5 text-small whitespace-nowrap focus-visible:outline-2 focus-visible:outline-dash-focus',
                   current
-                    ? 'bg-foreground/8 font-medium'
-                    : 'text-muted-foreground hover:bg-foreground/5',
+                    ? 'bg-dash-text/8 font-medium'
+                    : 'text-dash-text-secondary hover:bg-dash-text/5',
                 )}
               >
                 {tab.label}

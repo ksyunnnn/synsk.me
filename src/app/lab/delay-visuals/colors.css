@@ -1,0 +1,45 @@
+/*
+ * delay-visualsの色（名前空間 delay-visuals）。design/DESIGN.md から切り出し、DESIGN.md の色が変わっても
+ * 見た目を変えない（#410）。1 層目は値の名前、2 層目は役割の名前で、部品は役割の名前
+ * （bg-delay-visuals-surface など）を使う。根の要素に palette-delay-visuals を付けると、文字と境界線の色が決まる。
+ * 値は shadcn/ui の初期値（neutral）と、主な操作の青（HIG Color の Blue の Increased contrast (light)）
+ */
+:root {
+  --delay-visuals-neutral-100: hsl(0 0% 100%);
+  --delay-visuals-neutral-98: hsl(0 0% 98%);
+  --delay-visuals-neutral-96: hsl(0 0% 96.1%);
+  --delay-visuals-neutral-90: hsl(0 0% 89.8%);
+  --delay-visuals-neutral-45: hsl(0 0% 45.1%);
+  --delay-visuals-neutral-9: hsl(0 0% 9%);
+  --delay-visuals-neutral-4: hsl(0 0% 3.9%);
+  --delay-visuals-red: hsl(0 84.2% 60.2%);
+  --delay-visuals-blue: hsl(218 91% 54%);
+}
+
+@theme inline {
+  --color-delay-visuals-surface: var(--delay-visuals-neutral-100);
+  --color-delay-visuals-surface-secondary: var(--delay-visuals-neutral-96);
+  --color-delay-visuals-text: var(--delay-visuals-neutral-4);
+  --color-delay-visuals-text-secondary: var(--delay-visuals-neutral-45);
+  --color-delay-visuals-separator: var(--delay-visuals-neutral-90);
+  --color-delay-visuals-focus: var(--delay-visuals-neutral-4);
+  --color-delay-visuals-accent: var(--delay-visuals-blue);
+  --color-delay-visuals-on-accent: var(--delay-visuals-neutral-100);
+  --color-delay-visuals-accent-secondary: var(--delay-visuals-neutral-9);
+  --color-delay-visuals-on-accent-secondary: var(--delay-visuals-neutral-98);
+  --color-delay-visuals-danger: var(--delay-visuals-red);
+  --color-delay-visuals-on-danger: var(--delay-visuals-neutral-98);
+}
+
+@layer base {
+  .palette-delay-visuals {
+    color: var(--color-delay-visuals-text);
+  }
+  .palette-delay-visuals *,
+  .palette-delay-visuals ::after,
+  .palette-delay-visuals ::before,
+  .palette-delay-visuals ::backdrop,
+  .palette-delay-visuals ::file-selector-button {
+    border-color: var(--color-delay-visuals-separator);
+  }
+}

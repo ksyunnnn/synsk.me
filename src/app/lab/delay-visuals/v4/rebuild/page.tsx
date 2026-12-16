@@ -10,11 +10,11 @@ const Page = () => (
     <div className="mx-auto grid max-w-[560px] gap-2 px-6 pt-16 pb-4">
       <Link
         href={routes.labPage('delay-visuals', 'v4')}
-        className="w-fit text-sm text-muted-foreground underline underline-offset-4"
+        className="w-fit text-sm text-delay-visuals-text-secondary underline underline-offset-4"
       >
         v4
       </Link>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         v4 の表現を記事ページにかけた。本文は夏目漱石『吾輩は猫である』の冒頭（青空文庫）。
       </p>
     </div>

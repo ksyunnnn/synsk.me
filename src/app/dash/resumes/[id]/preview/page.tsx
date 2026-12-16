@@ -22,11 +22,11 @@ const Page = async ({ params }: Props) => {
   if (!resume) notFound();
 
   return (
-    <main className="overflow-hidden rounded-3xl bg-background">
+    <main className="overflow-hidden rounded-3xl bg-dash-surface">
       <VisitorResumeView
         resume={resume}
         toolbarStart={
-          <span className="text-small text-muted-foreground">訪問者に見せたときの見た目</span>
+          <span className="text-small text-dash-text-secondary">訪問者に見せたときの見た目</span>
         }
       />
     </main>

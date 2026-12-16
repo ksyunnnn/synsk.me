@@ -141,9 +141,9 @@ export const ResumeCreateForm = ({
         error={errorOf('title')}
       />
       <input type="hidden" name="audience" value="limited" />
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-dash-text-secondary">
         限定公開用で作ります。限定公開用か公開用かは、作った後に変えられません
-        {errorOf('audience') && <span className="text-destructive">。{errorOf('audience')}</span>}
+        {errorOf('audience') && <span className="text-dash-danger">。{errorOf('audience')}</span>}
       </p>
       <InputField
         type="datetime-local"
@@ -153,7 +153,7 @@ export const ResumeCreateForm = ({
         defaultValue={values?.expires ?? ''}
         error={errorOf('expires')}
       />
-      {errorOf('selection') && <p className="text-sm text-destructive">{errorOf('selection')}</p>}
+      {errorOf('selection') && <p className="text-sm text-dash-danger">{errorOf('selection')}</p>}
       <SourceFieldset
         legend="職歴"
         name={SELECTION_FIELDS.careerIds}
@@ -173,7 +173,7 @@ export const ResumeCreateForm = ({
         selected={values?.educationIds ?? null}
       />
       <FormActions>
-        <SubmitButton className="rounded-full bg-tint px-5 py-2 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           作る
         </SubmitButton>
       </FormActions>

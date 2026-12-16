@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const focusRing =
-  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-delay-visuals-focus';
 
 const isLab = (pathname: string | null) => pathname?.startsWith('/lab/') ?? false;
 
@@ -16,7 +16,7 @@ export const LabBackLink = () => {
   return (
     <Link
       href="/lab/delay-visuals"
-      className={`w-fit text-sm text-muted-foreground underline underline-offset-4 ${focusRing}`}
+      className={`w-fit text-sm text-delay-visuals-text-secondary underline underline-offset-4 ${focusRing}`}
     >
       delay-visuals
     </Link>
@@ -30,7 +30,7 @@ const TWITTER_URL = 'http://twitter.com/ksyunnnn';
 export const Credit = () => {
   if (isLab(usePathname())) return null;
   return (
-    <footer className="pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] text-xs text-muted-foreground">
+    <footer className="pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] text-xs text-delay-visuals-text-secondary">
       つくった人{' '}
       <a
         href={TWITTER_URL}
