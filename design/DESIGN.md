@@ -2,24 +2,24 @@
 version: alpha
 name: synsk.me
 colors:
-  deep-petrol: "#235350"
-  mineral-dust: "#D8D1C2"
-  pressed-dust: "#C9C1B0"
-  carbon-ink: "#252C29"
-  soft-carbon: "#465049"
-  tool-grey: "#65675D"
-  oxide-red: "#832E2B"
-  primary: "{colors.deep-petrol}"
-  surface: "{colors.mineral-dust}"
-  surface-secondary: "{colors.pressed-dust}"
-  text: "{colors.carbon-ink}"
-  text-secondary: "{colors.soft-carbon}"
-  separator: "{colors.tool-grey}"
-  focus: "{colors.deep-petrol}"
-  accent: "{colors.deep-petrol}"
-  on-accent: "{colors.mineral-dust}"
-  danger: "{colors.oxide-red}"
-  on-danger: "{colors.mineral-dust}"
+  arch-light: "#EFEDEA"
+  lit-wall: "#DCD9D5"
+  wall-shadow: "#23201F"
+  beam-brown: "#584A44"
+  grey-line: "#92887D"
+  vermilion: "#B34C43"
+  deep-red: "#612824"
+  primary: "{colors.vermilion}"
+  surface: "{colors.arch-light}"
+  surface-secondary: "{colors.lit-wall}"
+  text: "{colors.wall-shadow}"
+  text-secondary: "{colors.beam-brown}"
+  separator: "{colors.grey-line}"
+  focus: "{colors.vermilion}"
+  accent: "{colors.vermilion}"
+  on-accent: "{colors.arch-light}"
+  danger: "{colors.deep-red}"
+  on-danger: "{colors.arch-light}"
 ---
 
 ## Overview
@@ -50,12 +50,12 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 
 色は公開ページのために決める。管理画面は、この色をそのまま使う。
 
-役目を終えた工場の、乾いた土間の色を地にする。文字は炭のインク、線は使い込まれた道具の灰。そこに深い青緑を 1 つだけ置き、作り手に声をかける場所の印にする。
+天井の高い建物に、高い窓から入る白い光を地にする。文字は、梁と壁の影の色で刷る。差し色は朱を 1 つだけ置き、作り手に声をかける所の印にする。
 
-- **深い青緑 (deep-petrol, #235350):** `primary`・`accent`・`focus` が参照する中心の色。連絡するリンク、送信ボタン、フォーカスの輪に使う。声をかける場所にだけ置き、面として広げない。
-- **鉱物の粉 (mineral-dust, #D8D1C2):** `surface` が参照するページの地。乾いた土間のように、ページ全体を同じ色で続ける。`on-accent`・`on-danger` も参照し、色の面の上の文字に使う。
-- **踏み固めた粉 (pressed-dust, #C9C1B0):** `surface-secondary` が参照する、一段沈んだ地。入力欄やカードのように、地から一段下げたい面に使う。
-- **炭のインク (carbon-ink, #252C29):** `text` が参照する。題・本文・入力した文字に使う。
-- **薄い炭 (soft-carbon, #465049):** `text-secondary` が参照する。日付や補足に使う。透明度で薄くしない。
-- **道具の灰 (tool-grey, #65675D):** `separator` が参照する。区切りの線と、入力欄の枠に使う。
-- **酸化した赤 (oxide-red, #832E2B):** `danger` が参照する。入力の誤りを示す文字に使う。
+- **窓の光 (arch-light, #EFEDEA):** `surface` が参照するページの地。カードの紙も同じ色にし、ページ全体を同じ光で続ける。`on-accent`・`on-danger` も参照し、色の面の上の文字に使う。
+- **光の当たる壁 (lit-wall, #DCD9D5):** `surface-secondary` が参照する、地より一段沈んだ面。画像の下地、文字だけのカードの面、地に押した名前や年号に使う。地との差は小さく保ち、強い面にしない。
+- **壁の影 (wall-shadow, #23201F):** `text` が参照する。題と本文の文字に使う。暗いカードの面や、ページの端を越えた所の下地にも使う。
+- **梁の茶 (beam-brown, #584A44):** `text-secondary` が参照する。分類・日付・補足と、移動のリンクの文字に使う。透明度で薄くしない。
+- **灰の線 (grey-line, #92887D):** `separator` が参照する。区切りの線・罫・下線に使う。
+- **朱 (vermilion, #B34C43):** `primary`・`accent`・`focus` が参照する、ただ 1 つの差し色。声をかける所とフォーカスの輪に使う。面として広げず、文字の題や飾りには使わない。
+- **暗い赤 (deep-red, #612824):** `danger` が参照する。入力の誤りを示す文字に使う。
