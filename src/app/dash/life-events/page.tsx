@@ -33,7 +33,7 @@ const Page = async ({ searchParams }: Props) => {
               <TextLink href={routes.dash.lifeEvents.row(lifeEvent.uid)}>
                 {lifeEvent.title}
               </TextLink>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-dash-text-secondary">
                 <time dateTime={lifeEvent.happenedOn}>{lifeEvent.happenedOn}</time>・ /life-events/
                 {lifeEvent.slug}
               </span>

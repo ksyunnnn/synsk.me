@@ -16,7 +16,7 @@ export const INVALID_INPUT_MESSAGE = '入力を確かめてください';
  * 読み上げる（WCAG 2.2 SC 4.1.3）。使い手は各機能の管理画面のフォーム
  */
 export const FormAlert = ({ children }: { children: ReactNode }) => (
-  <p role="alert" className="text-destructive">
+  <p role="alert" className="text-dash-danger">
     {children}
   </p>
 );

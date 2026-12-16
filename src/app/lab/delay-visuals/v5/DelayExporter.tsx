@@ -85,7 +85,7 @@ type ExportState =
   | { kind: 'error'; message: string };
 
 const focusRing =
-  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-delay-visuals-focus';
 
 // 秒を 0:12 の形にする
 const clock = (seconds: number) => {
@@ -159,7 +159,7 @@ const Slider = ({
     <div className="grid gap-1">
       <div className="flex items-baseline justify-between gap-4 text-sm">
         <label htmlFor={id}>{label}</label>
-        <output htmlFor={id} className="text-muted-foreground tabular-nums">
+        <output htmlFor={id} className="text-delay-visuals-text-secondary tabular-nums">
           {display}
         </output>
       </div>
@@ -173,7 +173,7 @@ const Slider = ({
         aria-valuetext={display}
         disabled={disabled}
         onChange={(event) => onChange(Number(event.target.value))}
-        className={`h-11 w-full accent-foreground disabled:opacity-50 ${focusRing}`}
+        className={`h-11 w-full accent-delay-visuals-text disabled:opacity-50 ${focusRing}`}
       />
     </div>
   );
@@ -332,11 +332,14 @@ export const DelayExporter = () => {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(exportState.done * 100)}
-          className="h-1 w-16 overflow-hidden rounded-full bg-foreground/10"
+          className="h-1 w-16 overflow-hidden rounded-full bg-delay-visuals-text/10"
         >
-          <div className="h-full bg-foreground" style={{ width: `${exportState.done * 100}%` }} />
+          <div
+            className="h-full bg-delay-visuals-text"
+            style={{ width: `${exportState.done * 100}%` }}
+          />
         </div>
-        <span className="w-9 text-right text-xs text-muted-foreground tabular-nums">
+        <span className="w-9 text-right text-xs text-delay-visuals-text-secondary tabular-nums">
           {Math.round(exportState.done * 100)}%
         </span>
         <button
@@ -362,7 +365,7 @@ export const DelayExporter = () => {
         <a
           href={exportState.result.url}
           download={exportState.result.file.name}
-          className={`flex h-11 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm text-background active:opacity-70 ${focusRing}`}
+          className={`flex h-11 items-center gap-1.5 rounded-full bg-delay-visuals-text px-4 text-sm text-delay-visuals-surface active:opacity-70 ${focusRing}`}
         >
           <DownloadSimple aria-hidden size={18} />
           {COPY.download}
@@ -373,7 +376,7 @@ export const DelayExporter = () => {
         type="button"
         disabled={!picked}
         onClick={() => void startExport()}
-        className={`h-11 rounded-full bg-foreground px-5 text-sm text-background disabled:opacity-50 active:opacity-70 ${focusRing}`}
+        className={`h-11 rounded-full bg-delay-visuals-text px-5 text-sm text-delay-visuals-surface disabled:opacity-50 active:opacity-70 ${focusRing}`}
       >
         {COPY.export}
       </button>
@@ -393,7 +396,7 @@ export const DelayExporter = () => {
       <div inert={adjustOpen} className="grid gap-6 pb-16">
         {/* 画面の上に留める帯。左にアプリの名前、右に書き出しの操作だけを置く。書き出しの段階に応じて、同じ場所で中身が入れ替わる */}
         <div className="sticky top-0 z-10 -mx-4 px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
-          <div className="flex h-14 items-center justify-between gap-3 rounded-full bg-background/70 pr-1.5 pl-5 backdrop-blur-xl">
+          <div className="flex h-14 items-center justify-between gap-3 rounded-full bg-delay-visuals-surface/70 pr-1.5 pl-5 backdrop-blur-xl">
             {/* アプリの名前。大文字は CSS で見せるだけで、文字は小文字の 2 語のまま（読み上げで 1 文字ずつにならないように）。
                 書体と字間は design/foundations.pen の「ラベル、ナビゲーション 0.08–0.1em · uppercase」 */}
             <h1
@@ -405,7 +408,7 @@ export const DelayExporter = () => {
           </div>
           {outputMessage && (
             <p
-              className={`absolute inset-x-4 top-full mt-2 rounded-2xl bg-background/70 px-4 py-2 text-xs backdrop-blur-xl ${exportState.kind === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}
+              className={`absolute inset-x-4 top-full mt-2 rounded-2xl bg-delay-visuals-surface/70 px-4 py-2 text-xs backdrop-blur-xl ${exportState.kind === 'error' ? 'text-delay-visuals-danger' : 'text-delay-visuals-text-secondary'}`}
               role={exportState.kind === 'error' ? 'alert' : undefined}
             >
               {outputMessage}
@@ -413,7 +416,7 @@ export const DelayExporter = () => {
           )}
         </div>
         <LabBackLink />
-        <p className="text-sm text-muted-foreground">{COPY.tagline}</p>
+        <p className="text-sm text-delay-visuals-text-secondary">{COPY.tagline}</p>
         <input
           ref={inputRef}
           type="file"
@@ -429,7 +432,7 @@ export const DelayExporter = () => {
 
         <section className="grid gap-3" aria-label="プレビュー">
           {/* 写真の有無で高さを変えない。読み込みの後に下の要素の位置をずらさない */}
-          <div className="relative grid h-[44svh] place-items-center overflow-hidden rounded-sm bg-foreground/5">
+          <div className="relative grid h-[44svh] place-items-center overflow-hidden rounded-sm bg-delay-visuals-text/5">
             {picked ? (
               <canvas
                 ref={canvasRef}
@@ -455,15 +458,15 @@ export const DelayExporter = () => {
                   aria-hidden
                   size={40}
                   weight="light"
-                  className="text-muted-foreground"
+                  className="text-delay-visuals-text-secondary"
                 />
                 <span className="text-base">{COPY.choose}</span>
-                <span className="text-sm text-muted-foreground">{COPY.chooseHint}</span>
+                <span className="text-sm text-delay-visuals-text-secondary">{COPY.chooseHint}</span>
               </button>
             )}
           </div>
           {pickError && (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-delay-visuals-danger">
               {pickError}
             </p>
           )}
@@ -476,7 +479,7 @@ export const DelayExporter = () => {
                 if (step >= STEPS) setStep(0);
                 setPlaying((value) => !value);
               }}
-              className={`grid size-11 shrink-0 place-items-center rounded-full bg-foreground/5 disabled:opacity-50 active:opacity-70 ${focusRing}`}
+              className={`grid size-11 shrink-0 place-items-center rounded-full bg-delay-visuals-text/5 disabled:opacity-50 active:opacity-70 ${focusRing}`}
             >
               {playing ? (
                 <Pause aria-hidden size={20} weight="fill" />
@@ -496,9 +499,9 @@ export const DelayExporter = () => {
                 setPlaying(false);
                 setStep(Number(event.target.value));
               }}
-              className={`h-11 min-w-0 flex-1 accent-foreground disabled:opacity-50 ${focusRing}`}
+              className={`h-11 min-w-0 flex-1 accent-delay-visuals-text disabled:opacity-50 ${focusRing}`}
             />
-            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            <span className="shrink-0 text-sm text-delay-visuals-text-secondary tabular-nums">
               {clock((step / STEPS) * seconds)} / {clock(seconds)}
             </span>
           </div>
@@ -513,13 +516,13 @@ export const DelayExporter = () => {
               >
                 {COPY.change}
               </button>
-              <label className="flex h-11 cursor-pointer items-center gap-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
+              <label className="flex h-11 cursor-pointer items-center gap-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-delay-visuals-focus">
                 <input
                   type="checkbox"
                   role="switch"
                   checked={guides}
                   onChange={(event) => setGuides(event.target.checked)}
-                  className="size-4 accent-foreground outline-none"
+                  className="size-4 accent-delay-visuals-text outline-none"
                 />
                 {COPY.guides}
               </label>
@@ -530,11 +533,11 @@ export const DelayExporter = () => {
         <fieldset className="grid gap-3" disabled={running}>
           {/* 文字のラベルを持つセグメントには見出しを出さない（HIG の Segmented controls）。読み上げには残す */}
           <legend className="sr-only">{COPY.direction}</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-full bg-foreground/5 p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-delay-visuals-text/5 p-1">
             {DIRECTIONS.map(({ value, label }) => (
               <label
                 key={value}
-                className="grid h-11 cursor-pointer place-items-center rounded-full text-sm has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+                className="grid h-11 cursor-pointer place-items-center rounded-full text-sm has-[:checked]:bg-delay-visuals-text has-[:checked]:text-delay-visuals-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-delay-visuals-focus"
               >
                 <input
                   type="radio"

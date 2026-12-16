@@ -250,7 +250,12 @@ export const DraftConflict = ({
   if (!conflict) return null;
   if (conflict.labels.length === 0)
     return (
-      <p ref={ref} tabIndex={-1} role="alert" className="rounded-2xl bg-tint/10 p-4 text-small">
+      <p
+        ref={ref}
+        tabIndex={-1}
+        role="alert"
+        className="rounded-2xl bg-dash-accent/10 p-4 text-small"
+      >
         保存する前に、別の画面でこの{noun}
         を含む内容が保存されていたため、保存していません。この画面の項目に違いはありません。もう一度保存してください
       </p>
@@ -265,27 +270,27 @@ export const DraftConflict = ({
       ref={ref}
       tabIndex={-1}
       role="alert"
-      className="flex flex-col gap-3 rounded-2xl bg-tint/10 p-4 text-small"
+      className="flex flex-col gap-3 rounded-2xl bg-dash-accent/10 p-4 text-small"
     >
       <p>
         直しかけを始めた後に、別の画面でこの{noun}が保存されました。違う項目:{' '}
         {conflict.labels.join('・')}
       </p>
-      <p className="text-muted-foreground">
+      <p className="text-dash-text-secondary">
         続けて保存すると、これらの項目は直しかけの値になります。捨てると、別の画面で保存された内容で開き直します。
       </p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={run(conflict.keep)}
-          className="rounded-full bg-tint px-4 py-1.5 font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-full bg-dash-accent px-4 py-1.5 font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
         >
           直しかけを続ける
         </button>
         <button
           type="button"
           onClick={run(conflict.discard)}
-          className="rounded-full px-4 py-1.5 font-medium ring-1 ring-border hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-full px-4 py-1.5 font-medium ring-1 ring-dash-separator hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
         >
           直しかけを捨てる
         </button>
@@ -302,8 +307,8 @@ export const DraftMark = ({ draftKey }: { draftKey: string }) => {
   const store = useContext(DraftContext);
   if (!store?.drafts.has(draftKey)) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-caption font-medium text-tint">
-      <span aria-hidden className="size-1.5 rounded-full bg-tint" />
+    <span className="inline-flex items-center gap-1 text-caption font-medium text-dash-accent">
+      <span aria-hidden className="size-1.5 rounded-full bg-dash-accent" />
       直しかけ
     </span>
   );

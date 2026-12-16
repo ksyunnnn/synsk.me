@@ -23,15 +23,17 @@ export const FilterMenu = ({
     <Menu.Root>
       <Menu.Trigger
         className={cn(
-          'flex items-center gap-1 rounded-full px-3 py-1 text-small focus-visible:outline-2 focus-visible:outline-ring',
-          active ? 'bg-tint/12 font-medium text-tint' : 'bg-foreground/6 text-muted-foreground',
+          'flex items-center gap-1 rounded-full px-3 py-1 text-small focus-visible:outline-2 focus-visible:outline-dash-focus',
+          active
+            ? 'bg-dash-accent/12 font-medium text-dash-accent'
+            : 'bg-dash-text/6 text-dash-text-secondary',
         )}
       >
         {label}
         {active && `: ${current.label}`}
         <span aria-hidden>▾</span>
       </Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal className="palette-dash">
         <Menu.Positioner sideOffset={6} align="start" className="z-50">
           <Menu.Popup className="glass max-h-[60dvh] min-w-44 overflow-y-auto rounded-2xl p-1.5 text-small outline-none">
             {options.map((option) => (
@@ -39,7 +41,7 @@ export const FilterMenu = ({
                 key={option.label}
                 closeOnClick
                 render={<Link href={option.href} scroll={false} />}
-                className="flex items-center gap-2 rounded-xl px-3 py-1.5 outline-none data-[highlighted]:bg-tint data-[highlighted]:text-tint-foreground"
+                className="flex items-center gap-2 rounded-xl px-3 py-1.5 outline-none data-[highlighted]:bg-dash-accent data-[highlighted]:text-dash-on-accent"
               >
                 <span aria-hidden className="w-3">
                   {option.current ? '✓' : ''}

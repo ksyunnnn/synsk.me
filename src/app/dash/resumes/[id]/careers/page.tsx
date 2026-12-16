@@ -139,7 +139,7 @@ const Page = async ({ params, searchParams }: Props) => {
       }
     />
   ) : (
-    <p className="py-12 text-center text-muted-foreground">この職歴はありません</p>
+    <p className="py-12 text-center text-dash-text-secondary">この職歴はありません</p>
   );
 
   return (

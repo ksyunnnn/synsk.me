@@ -26,7 +26,7 @@ export const CareerDetail = async ({
 }) => {
   const career = await getCareerForEdit(uid);
   if (!career)
-    return <p className="py-12 text-center text-muted-foreground">この職歴はありません</p>;
+    return <p className="py-12 text-center text-dash-text-secondary">この職歴はありません</p>;
   const [organizationNames, { projects, organizations }] = await Promise.all([
     listOrganizationNames(),
     listProjects(NO_PROJECT_FILTER),

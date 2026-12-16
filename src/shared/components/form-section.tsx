@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-const SEPARATED = 'flex flex-col gap-4 border-t border-border pt-8';
+const SEPARATED = 'flex flex-col gap-4 border-t border-dash-separator pt-8';
 
 /**
  * 管理画面の 1 つの画面に並ぶ、別々に送るフォームの区切り。上に線と余白を置き、どの操作が

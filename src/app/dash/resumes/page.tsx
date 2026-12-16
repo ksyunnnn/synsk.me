@@ -28,7 +28,7 @@ const Page = async ({ searchParams }: Props) => {
   const now = new Date();
 
   return (
-    <main className="relative rounded-3xl bg-background pb-4">
+    <main className="relative rounded-3xl bg-dash-surface pb-4">
       <CollectionToolbar
         title="職務経歴書"
         summary={`${resumes.length} 件`}

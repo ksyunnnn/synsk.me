@@ -30,7 +30,7 @@ export const OrganizationDetail = async ({
 }) => {
   const found = await getOrganizationForEdit(uid);
   if (!found)
-    return <p className="py-12 text-center text-muted-foreground">この組織はありません</p>;
+    return <p className="py-12 text-center text-dash-text-secondary">この組織はありません</p>;
   const { organization, references } = found;
   const own = careers
     .filter((c) => c.organizationName === organization.name)
@@ -76,7 +76,7 @@ export const OrganizationDetail = async ({
                         <TextLink href={routes.dash.careers.selected(career.uid)}>
                           {career.role}
                         </TextLink>
-                        <span className="text-muted-foreground">
+                        <span className="text-dash-text-secondary">
                           {' '}
                           {formatPeriod(career.period)}・実績{' '}
                           {projectsOfCareer(career, ownProjects).length} 件

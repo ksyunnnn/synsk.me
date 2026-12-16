@@ -21,7 +21,7 @@ export const TextLink = ({
     {...props}
     prefetch={prefetch}
     className={cn(
-      'underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      'underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus',
       className,
     )}
   />

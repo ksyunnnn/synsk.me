@@ -31,7 +31,7 @@ const MESSAGES = {
 } as const;
 
 const BUTTON =
-  'rounded-md border border-input px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'rounded-md border border-dash-separator px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 const messageOf = (result: NoteFormResult | null) => {
   if (!result || result.status === 'saved') return null;

@@ -41,7 +41,7 @@ const messageOf = (result: Result | null) =>
   result === null ? null : MESSAGES[result.status === 'rejected' ? result.reason : result.status];
 
 const buttonClass =
-  'rounded-md px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'rounded-md px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 export const LifeEventImageForm = ({ uid, cardImageUrl, register, remove }: Props) => {
   const [registerResult, registerAction] = useActionState(register, null);
@@ -73,11 +73,13 @@ export const LifeEventImageForm = ({ uid, cardImageUrl, register, remove }: Prop
           accept={MEDIA_TYPES.join(',')}
           aria-describedby="life-event-image-hint"
         />
-        <p id="life-event-image-hint" className="text-sm text-muted-foreground">
+        <p id="life-event-image-hint" className="text-sm text-dash-text-secondary">
           JPEG・PNG・WebP・GIF の 1 枚 10 MB まで。登録すると前の画像を消します
         </p>
         <div>
-          <SubmitButton className={`${buttonClass} bg-primary text-primary-foreground`}>
+          <SubmitButton
+            className={`${buttonClass} bg-dash-accent-secondary text-dash-on-accent-secondary`}
+          >
             画像を登録する
           </SubmitButton>
         </div>
@@ -85,7 +87,7 @@ export const LifeEventImageForm = ({ uid, cardImageUrl, register, remove }: Prop
       {cardImageUrl && (
         <form action={removeAction}>
           <input type="hidden" name={LIFE_EVENT_UID_FIELD} value={uid} />
-          <SubmitButton className={`${buttonClass} border border-input`}>
+          <SubmitButton className={`${buttonClass} border border-dash-separator`}>
             代表画像を外す
           </SubmitButton>
         </form>
