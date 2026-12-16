@@ -64,7 +64,7 @@ export const DashSidebar = () => {
       <div className="flex shrink-0 items-center justify-between">
         <Link
           href={routes.dash.index}
-          className="shrink-0 rounded-xl px-3 py-1.5 font-semibold focus-visible:outline-2 focus-visible:outline-ring md:py-2"
+          className="shrink-0 rounded-xl px-3 py-1.5 font-semibold focus-visible:outline-2 focus-visible:outline-dash-focus md:py-2"
         >
           管理画面
         </Link>
@@ -74,7 +74,7 @@ export const DashSidebar = () => {
       {GROUPS.map((group) => (
         <div key={group.label} className="flex shrink-0 flex-col gap-1">
           {/* 狭い画面では、まとまりの名前を省いて横に並べる */}
-          <p className="hidden px-3 text-caption font-medium text-muted-foreground md:block">
+          <p className="hidden px-3 text-caption font-medium text-dash-text-secondary md:block">
             {group.label}
           </p>
           <ul className="flex md:flex-col">
@@ -86,13 +86,13 @@ export const DashSidebar = () => {
                     href={href}
                     aria-current={current ? 'page' : undefined}
                     className={cn(
-                      'block rounded-xl px-3 py-1.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
-                      current ? 'bg-foreground/8 font-medium' : 'hover:bg-foreground/5',
+                      'block rounded-xl px-3 py-1.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-dash-focus motion-reduce:transition-none',
+                      current ? 'bg-dash-text/8 font-medium' : 'hover:bg-dash-text/5',
                     )}
                   >
                     {label}
                     {drafted.has(href) && (
-                      <span className="ml-1.5 text-caption text-tint">
+                      <span className="ml-1.5 text-caption text-dash-accent">
                         <span aria-hidden>●</span>
                         <span className="sr-only">直しかけあり</span>
                       </span>
@@ -106,7 +106,7 @@ export const DashSidebar = () => {
       ))}
       <Link
         href={routes.top}
-        className="hidden rounded-xl px-3 py-2 text-muted-foreground md:mt-auto md:block hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring"
+        className="hidden rounded-xl px-3 py-2 text-dash-text-secondary md:mt-auto md:block hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus"
       >
         サイトのトップへ
       </Link>

@@ -147,7 +147,7 @@ export const CareerForm = ({ action, initialValues, organizationNames, career }:
             error={errorOf('endedOn')}
           />
         </div>
-        <p className="-mt-2 text-caption text-muted-foreground">
+        <p className="-mt-2 text-caption text-dash-text-secondary">
           終わりの日は、所属が続いているなら空にします
         </p>
       </FormGroup>
@@ -170,7 +170,7 @@ export const CareerForm = ({ action, initialValues, organizationNames, career }:
       </FormGroup>
       {!detailForm && (
         <FormActions>
-          <SubmitButton className="rounded-full bg-tint px-5 py-2 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
             {career ? '保存する' : '登録する'}
           </SubmitButton>
         </FormActions>

@@ -534,7 +534,7 @@ type StaleOutcome =
   | { kind: 'discarded' };
 
 const STALE_BUTTON_CLASS =
-  'rounded-md border border-border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'rounded-md border border-dash-separator px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 /**
  * 前の版の書きかけの知らせ。フォームの上に置き、モーダルにしない。開いた画面に出す知らせは、
@@ -568,7 +568,7 @@ const StaleDraftNotice = ({
   return (
     <section
       aria-label="前の版の書きかけ"
-      className="flex flex-col gap-3 rounded-md border border-border p-4"
+      className="flex flex-col gap-3 rounded-md border border-dash-separator p-4"
     >
       <p aria-live="polite" className="text-sm">
         {outcome === 'restoredChanges'

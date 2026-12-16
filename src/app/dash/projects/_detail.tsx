@@ -46,7 +46,7 @@ export const ProjectDetail = async ({
 }) => {
   const project = await getProjectForEdit(uid);
   if (!project)
-    return <p className="py-12 text-center text-muted-foreground">この実績はありません</p>;
+    return <p className="py-12 text-center text-dash-text-secondary">この実績はありません</p>;
   const [skills, organizationNames, careers, copiedTo, resumesUsingMedia] = await Promise.all([
     listSkills(),
     listOrganizationNames(),

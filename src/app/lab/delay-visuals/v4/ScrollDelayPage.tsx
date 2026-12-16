@@ -145,18 +145,18 @@ export const ScrollDelayPage = ({
       )}
 
       <div
-        className="border-t border-border px-4 py-3 text-sm"
+        className="border-t border-delay-visuals-separator px-4 py-3 text-sm"
         style={{
           position: 'fixed',
           left: 0,
           right: 0,
           bottom: 0,
           zIndex: 10,
-          background: 'hsl(var(--background))',
+          background: 'var(--color-delay-visuals-surface)',
         }}
       >
         <details className="mx-auto max-w-[640px]">
-          <summary className="cursor-pointer text-muted-foreground">
+          <summary className="cursor-pointer text-delay-visuals-text-secondary">
             設定（スクロールすると表示の境目が進む）
           </summary>
           <div className="grid gap-2 pt-2">

@@ -11,8 +11,8 @@ const NOISE =
 const CANVAS = `
 html {
   min-height: 100%;
-  background-color: hsl(var(--border));
-  background-image: ${NOISE}, linear-gradient(165deg, hsl(var(--muted)), hsl(var(--border)));
+  background-color: var(--color-delay-visuals-separator);
+  background-image: ${NOISE}, linear-gradient(165deg, var(--color-delay-visuals-surface-secondary), var(--color-delay-visuals-separator));
   background-size: 256px 256px, 100% 100%;
   background-repeat: repeat, no-repeat;
   background-blend-mode: multiply, normal;

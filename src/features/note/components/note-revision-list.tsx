@@ -33,7 +33,7 @@ export const NoteRevisionList = ({
         <TextLink href={routes.dash.notes.revision(noteUid, revision.uid)}>
           <time dateTime={revision.createdAt}>{formatSavedAt(revision.createdAt)}</time>
         </TextLink>
-        <span className="text-sm text-muted-foreground">
+        <span className="text-sm text-dash-text-secondary">
           {revision.title || '（題なし）'}
           {revision.isLatest && '・最も新しい版'}
           {isNoteVisibleToVisitors && revision.isPublished && '・公開した版'}

@@ -66,7 +66,7 @@ export const ResumeStatusFields = ({
       <p className="flex flex-wrap items-baseline gap-x-2">
         <strong>{status === 'draft' ? '非公開' : '公開中'}</strong>
         {status === 'draft' && draftNote && (
-          <span className="text-sm text-muted-foreground">{draftNote}</span>
+          <span className="text-sm text-dash-text-secondary">{draftNote}</span>
         )}
       </p>
       <input type="hidden" name={STATUS_FIELD} value={next} />

@@ -102,7 +102,7 @@ export const LifeEventForm = ({ action, initialValues, uid }: Props) => {
         error={errorOf('slug')}
       />
       <FormActions>
-        <SubmitButton className="rounded-md bg-primary px-4 py-2 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <SubmitButton className="rounded-md bg-dash-accent-secondary px-4 py-2 text-dash-on-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           {uid ? '保存する' : '作る'}
         </SubmitButton>
       </FormActions>

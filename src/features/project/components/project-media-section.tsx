@@ -69,9 +69,10 @@ type Props = {
   ) => Promise<DeleteMediaFormResult>;
 };
 
-const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 const BUTTON = cn(
-  'rounded-full px-4 py-1.5 text-small font-medium ring-1 ring-border hover:bg-foreground/5 disabled:opacity-50',
+  'rounded-full px-4 py-1.5 text-small font-medium ring-1 ring-dash-separator hover:bg-dash-text/5 disabled:opacity-50',
   FOCUS,
 );
 const MAX_MB = MEDIA_MAX_BYTES / 1024 / 1024;
@@ -114,16 +115,16 @@ const CardImageSlot = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <h5 className="text-caption font-medium text-muted-foreground">代表画像</h5>
+      <h5 className="text-caption font-medium text-dash-text-secondary">代表画像</h5>
       {cardMediaKey ? (
         // eslint-disable-next-line @next/next/no-img-element -- オーナーにだけ返す経路で、最適化の経路を通さない
         <img
           src={mediaUrls[cardMediaKey]}
           alt="代表画像"
-          className="aspect-video w-full max-w-sm rounded-xl bg-muted object-cover"
+          className="aspect-video w-full max-w-sm rounded-xl bg-dash-surface-secondary object-cover"
         />
       ) : (
-        <div className="flex aspect-video w-full max-w-sm items-center justify-center rounded-xl border border-dashed border-border text-small text-muted-foreground">
+        <div className="flex aspect-video w-full max-w-sm items-center justify-center rounded-xl border border-dashed border-dash-separator text-small text-dash-text-secondary">
           代表画像はありません
         </div>
       )}
@@ -148,7 +149,7 @@ const CardImageSlot = ({
         )}
       </div>
       {mediaStorageKeys.length === 0 && (
-        <p className="text-caption text-muted-foreground">
+        <p className="text-caption text-dash-text-secondary">
           画像を足すと、その中から代表画像を設定できます
         </p>
       )}
@@ -179,7 +180,7 @@ const CardImagePicker = ({
     </Popover.Trigger>
     <Popover.Portal>
       <Popover.Positioner sideOffset={6} align="start" className="z-50">
-        <Popover.Popup className="flex max-h-[60dvh] w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-2xl bg-background p-3 shadow-lg ring-1 ring-border outline-none">
+        <Popover.Popup className="flex max-h-[60dvh] w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-2xl bg-dash-surface p-3 shadow-lg ring-1 ring-dash-separator outline-none">
           <Popover.Title className="text-small font-medium">代表画像にする画像を選ぶ</Popover.Title>
           <ul className="grid grid-cols-3 gap-2">
             {mediaStorageKeys.map((key, index) => (
@@ -188,7 +189,7 @@ const CardImagePicker = ({
                   onClick={() => choose(key)}
                   aria-current={key === cardMediaKey ? 'true' : undefined}
                   className={cn(
-                    'block w-full overflow-hidden rounded-lg ring-offset-2 aria-[current]:ring-2 aria-[current]:ring-tint',
+                    'block w-full overflow-hidden rounded-lg ring-offset-2 aria-[current]:ring-2 aria-[current]:ring-dash-accent',
                     FOCUS,
                   )}
                 >
@@ -196,7 +197,7 @@ const CardImagePicker = ({
                   <img
                     src={mediaUrls[key]}
                     alt={`画像 ${index + 1}`}
-                    className="aspect-square w-full bg-muted object-cover"
+                    className="aspect-square w-full bg-dash-surface-secondary object-cover"
                   />
                 </Popover.Close>
               </li>
@@ -219,7 +220,7 @@ const MediaGrid = ({
   addMedia,
 }: Props) => (
   <div className="flex flex-col gap-3">
-    <h5 className="text-caption font-medium text-muted-foreground">この実績の画像</h5>
+    <h5 className="text-caption font-medium text-dash-text-secondary">この実績の画像</h5>
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {mediaStorageKeys.map((key, index) => (
         <MediaItem
@@ -237,7 +238,7 @@ const MediaGrid = ({
       <AddMediaTile projectUid={projectUid} addMedia={addMedia} />
     </ul>
     {mediaStorageKeys.length === 0 && (
-      <p className="text-caption text-muted-foreground">
+      <p className="text-caption text-dash-text-secondary">
         本文の入力に画像を落とすか貼っても、ここに足されます
       </p>
     )}
@@ -301,7 +302,7 @@ const MediaItem = ({
             src={url}
             alt={label}
             loading="lazy"
-            className="aspect-video w-full rounded-xl bg-muted object-contain ring-1 ring-border"
+            className="aspect-video w-full rounded-xl bg-dash-surface-secondary object-contain ring-1 ring-dash-separator"
           />
         </a>
         <Menu.Root>
@@ -322,7 +323,7 @@ const MediaItem = ({
                 </Menu.Item>
                 <Menu.Item
                   onClick={() => setDeleting(true)}
-                  className={cn(MENU_ITEM, 'text-destructive')}
+                  className={cn(MENU_ITEM, 'text-dash-danger')}
                 >
                   削除…
                 </Menu.Item>
@@ -344,14 +345,14 @@ const MediaItem = ({
       </div>
       <div className="flex flex-wrap items-center gap-1 text-caption">
         {isCard && (
-          <span className="rounded-full bg-tint/12 px-2 py-0.5 font-medium text-tint">
+          <span className="rounded-full bg-dash-accent/12 px-2 py-0.5 font-medium text-dash-accent">
             代表画像
           </span>
         )}
         <span
           className={cn(
             'rounded-full px-2 py-0.5',
-            inBody ? 'bg-foreground/6' : 'text-muted-foreground ring-1 ring-border',
+            inBody ? 'bg-dash-text/6' : 'text-dash-text-secondary ring-1 ring-dash-separator',
           )}
         >
           {inBody ? '本文で使用中' : '本文で未使用'}
@@ -371,7 +372,7 @@ const MediaItem = ({
 };
 
 const MENU_ITEM =
-  'flex cursor-default items-center rounded-xl px-3 py-1.5 outline-none select-none data-[highlighted]:bg-tint data-[highlighted]:text-tint-foreground';
+  'flex cursor-default items-center rounded-xl px-3 py-1.5 outline-none select-none data-[highlighted]:bg-dash-accent data-[highlighted]:text-dash-on-accent';
 
 /**
  * 画像を 1 枚消す確認。画像のメニューの「削除…」で開く。確認は AlertDialog で出し、初めのフォーカスは
@@ -410,15 +411,15 @@ const DeleteMediaDialog = ({
     <>
       <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
         <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-foreground/20" />
+          <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-dash-text/20" />
           <AlertDialog.Popup
             initialFocus={cancelRef}
-            className="fixed top-1/2 left-1/2 z-50 flex w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-background p-4 shadow-lg ring-1 ring-border outline-none"
+            className="fixed top-1/2 left-1/2 z-50 flex w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-dash-surface p-4 shadow-lg ring-1 ring-dash-separator outline-none"
           >
             <AlertDialog.Title className="text-small font-medium">
               {label}を削除しますか
             </AlertDialog.Title>
-            <AlertDialog.Description className="text-small text-muted-foreground">
+            <AlertDialog.Description className="text-small text-dash-text-secondary">
               削除すると戻せません。
               {resumeTitles.length > 0 &&
                 `次の職務経歴書の本文で使っています: ${resumeTitles.join('、')}`}
@@ -436,7 +437,7 @@ const DeleteMediaDialog = ({
                     [DELETE_MEDIA_FIELD]: storageKey,
                   })
                 }
-                className={cn(BUTTON, 'text-destructive')}
+                className={cn(BUTTON, 'text-dash-danger')}
               >
                 {pending ? PENDING_LABEL : '削除する'}
               </button>
@@ -529,9 +530,9 @@ const AddMediaTile = ({
             <img
               src={previewUrl}
               alt={`足す画像: ${file.name}`}
-              className="aspect-video w-full rounded-xl bg-muted object-contain ring-2 ring-tint"
+              className="aspect-video w-full rounded-xl bg-dash-surface-secondary object-contain ring-2 ring-dash-accent"
             />
-            <p className="truncate text-caption text-muted-foreground" title={file.name}>
+            <p className="truncate text-caption text-dash-text-secondary" title={file.name}>
               {file.name}
             </p>
             <label className="flex items-center gap-2 text-small">
@@ -544,7 +545,7 @@ const AddMediaTile = ({
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') event.preventDefault();
                 }}
-                className={cn('size-4 accent-tint', FOCUS)}
+                className={cn('size-4 accent-dash-accent', FOCUS)}
               />
               代表画像にする
             </label>
@@ -559,7 +560,10 @@ const AddMediaTile = ({
                     ...(asCard ? { [AS_CARD_IMAGE_FIELD]: '1' } : {}),
                   })
                 }
-                className={cn(BUTTON, 'bg-tint text-tint-foreground ring-0 hover:bg-tint/90')}
+                className={cn(
+                  BUTTON,
+                  'bg-dash-accent text-dash-on-accent ring-0 hover:bg-dash-accent/90',
+                )}
               >
                 {pending ? PENDING_LABEL : '足す'}
               </button>
@@ -578,9 +582,9 @@ const AddMediaTile = ({
             onDragLeave={() => setDragging(false)}
             onDrop={drop}
             className={cn(
-              'flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-border px-2 text-center text-muted-foreground hover:bg-foreground/5',
-              'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring',
-              dragging && 'border-tint bg-tint/8 text-tint',
+              'flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-dash-separator px-2 text-center text-dash-text-secondary hover:bg-dash-text/5',
+              'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-dash-focus',
+              dragging && 'border-dash-accent bg-dash-accent/8 text-dash-accent',
             )}
           >
             <span aria-hidden className="text-heading-2 leading-none">

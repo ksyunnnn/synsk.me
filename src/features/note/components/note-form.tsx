@@ -106,12 +106,12 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
         // 読み取りだけの欄から直せないまま送られる。送る値は隠しフィールドで、書きかけに持たない
         <div className="flex flex-col gap-1">
           <p className="font-bold">識別子</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-dash-text-secondary">
             一度でも公開した note の識別子は変えられません
           </p>
           <p>{initialValues.slug}</p>
           <input type="hidden" name="slug" value={initialValues.slug} />
-          {errorOf('slug') && <p className="text-sm text-destructive">{errorOf('slug')}</p>}
+          {errorOf('slug') && <p className="text-sm text-dash-danger">{errorOf('slug')}</p>}
         </div>
       ) : (
         <InputField
@@ -165,7 +165,7 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
       />
 
       <FormActions>
-        <SubmitButton className="rounded-md bg-primary px-4 py-2 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <SubmitButton className="rounded-md bg-dash-accent-secondary px-4 py-2 text-dash-on-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           {note ? '保存する' : '作る'}
         </SubmitButton>
       </FormActions>

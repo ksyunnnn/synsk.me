@@ -227,7 +227,7 @@ export const ProjectForm = ({
             error={errorOf('endedOn')}
           />
         </div>
-        <p className="-mt-2 text-caption text-muted-foreground">
+        <p className="-mt-2 text-caption text-dash-text-secondary">
           終わりの日は、続いているなら空にします
         </p>
       </FormGroup>
@@ -283,12 +283,12 @@ export const ProjectForm = ({
         {skillOptions.length === 0 ? (
           <div className="flex flex-col gap-1">
             <p className="text-small font-medium">使ったスキル</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-dash-text-secondary">
               スキルは、スキルの画面で登録するとここで選べます
             </p>
             {/* 選べるスキルが無いときも、送ったスキルを受け付けなかった（選んだ後に消えたスキル）ことを知らせる */}
             {errorOf('skillIds') && (
-              <p className="text-sm text-destructive">{errorOf('skillIds')}</p>
+              <p className="text-sm text-dash-danger">{errorOf('skillIds')}</p>
             )}
           </div>
         ) : (
@@ -337,7 +337,7 @@ export const ProjectForm = ({
 
       {!detailForm && (
         <FormActions>
-          <SubmitButton className="rounded-full bg-tint px-5 py-2 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
             {project ? '保存する' : '登録する'}
           </SubmitButton>
         </FormActions>

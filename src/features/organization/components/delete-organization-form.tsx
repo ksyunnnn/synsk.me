@@ -29,7 +29,7 @@ export const DeleteOrganizationForm = ({
       <input type="hidden" name={ORGANIZATION_UID_FIELD} value={organizationUid} />
       {result && <FormAlert>{MESSAGES[result.status]}</FormAlert>}
       <div>
-        <SubmitButton className="rounded-md bg-destructive px-4 py-2 text-destructive-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <SubmitButton className="rounded-md bg-dash-danger px-4 py-2 text-dash-on-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           削除する
         </SubmitButton>
       </div>

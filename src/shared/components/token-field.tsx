@@ -45,7 +45,7 @@ const renderItem = (item: Item) => (
   <Combobox.Item
     key={item.created ? `created:${item.value}` : item.value}
     value={item}
-    className="flex cursor-default items-center gap-2 rounded-xl px-3 py-1.5 outline-none data-[highlighted]:bg-tint data-[highlighted]:text-tint-foreground"
+    className="flex cursor-default items-center gap-2 rounded-xl px-3 py-1.5 outline-none data-[highlighted]:bg-dash-accent data-[highlighted]:text-dash-on-accent"
   >
     <span aria-hidden className="w-3">
       <Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
@@ -122,7 +122,7 @@ export const TokenField = ({
         {label}
       </label>
       {hint && (
-        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-dash-text-secondary">
           {hint}
         </p>
       )}
@@ -144,8 +144,8 @@ export const TokenField = ({
         <Combobox.Chips
           ref={anchorRef}
           className={cn(
-            'flex flex-wrap items-center gap-1.5 rounded-xl border border-transparent bg-muted px-2 py-1.5 transition-colors focus-within:border-input focus-within:bg-background motion-reduce:transition-none',
-            error && 'border-destructive',
+            'flex flex-wrap items-center gap-1.5 rounded-xl border border-transparent bg-dash-surface-secondary px-2 py-1.5 transition-colors focus-within:border-dash-separator focus-within:bg-dash-surface motion-reduce:transition-none',
+            error && 'border-dash-danger',
           )}
         >
           <Combobox.Value>
@@ -155,12 +155,12 @@ export const TokenField = ({
                   <Combobox.Chip
                     key={item.value}
                     aria-label={item.label}
-                    className="flex items-center gap-1 rounded-full bg-background py-0.5 pr-1 pl-3 text-small shadow-sm outline-none data-[highlighted]:outline-2 data-[highlighted]:outline-ring"
+                    className="flex items-center gap-1 rounded-full bg-dash-surface py-0.5 pr-1 pl-3 text-small shadow-sm outline-none data-[highlighted]:outline-2 data-[highlighted]:outline-dash-focus"
                   >
                     {item.label}
                     <Combobox.ChipRemove
                       aria-label={`${item.label}を外す`}
-                      className="flex size-5 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5"
+                      className="flex size-5 items-center justify-center rounded-full text-dash-text-secondary hover:bg-dash-text/5"
                     >
                       <span aria-hidden>×</span>
                     </Combobox.ChipRemove>
@@ -180,15 +180,15 @@ export const TokenField = ({
         <Combobox.Portal>
           <Combobox.Positioner anchor={anchorRef} sideOffset={6} align="start" className="z-50">
             {/* 半分の高さのガラスのシートの上にも出るので、ガラスにせず塗りにする（glass on glass を避ける） */}
-            <Combobox.Popup className="max-h-[min(60dvh,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto rounded-2xl border border-border bg-background p-1.5 text-small outline-none">
-              <Combobox.Empty className="px-3 py-1.5 text-muted-foreground empty:hidden">
+            <Combobox.Popup className="max-h-[min(60dvh,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto rounded-2xl border border-dash-separator bg-dash-surface p-1.5 text-small outline-none">
+              <Combobox.Empty className="px-3 py-1.5 text-dash-text-secondary empty:hidden">
                 {empty}
               </Combobox.Empty>
               <Combobox.List>
                 {groups
                   ? (group: OptionGroup) => (
                       <Combobox.Group key={group.value} items={group.items}>
-                        <Combobox.GroupLabel className="sticky -top-1.5 z-10 bg-background px-3 pt-2 pb-1 text-caption font-medium text-muted-foreground">
+                        <Combobox.GroupLabel className="sticky -top-1.5 z-10 bg-dash-surface px-3 pt-2 pb-1 text-caption font-medium text-dash-text-secondary">
                           {group.value}
                         </Combobox.GroupLabel>
                         <Combobox.Collection>{renderItem}</Combobox.Collection>
@@ -211,7 +211,7 @@ export const TokenField = ({
         )}
       </span>
       {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="text-sm text-dash-danger">
           {error}
         </p>
       )}

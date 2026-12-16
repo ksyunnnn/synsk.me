@@ -63,7 +63,7 @@ export const ResumeAddRowsForm = ({
       <ResumeFormHidden resumeUid={resumeUid} updatedAt={updatedAt} />
       <input type="hidden" name={ROW_KIND_FIELD} value={kind} />
       {message && <FormAlert>{message}</FormAlert>}
-      {error && <p className="text-sm text-destructive">{errorText(error, legend)}</p>}
+      {error && <p className="text-sm text-dash-danger">{errorText(error, legend)}</p>}
       <SourceFieldset
         legend={legend}
         name={SELECTION_FIELDS[SELECTION_KEY_OF_KIND[kind]]}
