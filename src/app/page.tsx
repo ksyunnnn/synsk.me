@@ -1,5 +1,5 @@
 // トップ（#410）。配置の決まりは src/features/activity/components/top-layout.ts にある
-import { TOP_VIEWPORT } from '@/app/_top/colors';
+import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
 import { TopName } from '@/app/_top/name';
 import { TopNav } from '@/app/_top/nav';
@@ -19,7 +19,7 @@ import { TopUnfocus } from '@/app/_top/unfocus';
 export const instant = false;
 
 // 端を越えて引っ張った所の色（Safari 15〜18）
-export const viewport = TOP_VIEWPORT;
+export const viewport = PUBLIC_VIEWPORT;
 
 const Page = async () => {
   const [featured, { items: recent, hasNextPage: hasMore }] = await Promise.all([
