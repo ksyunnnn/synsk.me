@@ -1,0 +1,20 @@
+@theme {
+  --color-arch-light: #efedea;
+  --color-lit-wall: #dcd9d5;
+  --color-wall-shadow: #23201f;
+  --color-beam-brown: #584a44;
+  --color-grey-line: #92887d;
+  --color-vermilion: #b34c43;
+  --color-deep-red: #612824;
+  --color-primary: #b34c43;
+  --color-surface: #efedea;
+  --color-surface-secondary: #dcd9d5;
+  --color-text: #23201f;
+  --color-text-secondary: #584a44;
+  --color-separator: #92887d;
+  --color-focus: #b34c43;
+  --color-accent: #b34c43;
+  --color-on-accent: #efedea;
+  --color-danger: #612824;
+  --color-on-danger: #efedea;
+}

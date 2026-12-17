@@ -13,7 +13,7 @@ import {
 export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[300px] w-[474px] overflow-hidden">
-      <span className="absolute top-0 left-0 h-[300px] w-[300px] overflow-hidden bg-[var(--pressed-dust)]">
+      <span className="absolute top-0 left-0 h-[300px] w-[300px] overflow-hidden bg-surface-secondary">
         {view.image !== null && (
           <CardImage
             src={view.image}

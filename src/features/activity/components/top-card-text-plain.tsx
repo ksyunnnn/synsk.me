@@ -22,7 +22,7 @@ export const TopCardTextPlain = ({ view, width }: { view: TopCardView; width: nu
       <span className="text-[24px] leading-[1.45]">{withMonoEmoji(view.title)}</span>
       {view.description !== null && (
         <span
-          className="text-[13px] leading-[1.8] text-[var(--soft-carbon)]"
+          className="text-[13px] leading-[1.8] text-text-secondary"
           style={{ width: Math.min(400, width) }}
         >
           {view.description}

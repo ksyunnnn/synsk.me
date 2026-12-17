@@ -30,14 +30,14 @@ const phraseOf = (item: FeedItem): [string, string] | null => {
 };
 
 const TITLE =
-  'font-semibold tracking-normal text-[var(--carbon-ink)] underline decoration-[var(--tool-grey)] decoration-1 underline-offset-4';
+  'font-semibold tracking-normal text-text underline decoration-separator decoration-1 underline-offset-4';
 /** 実績の題を囲む罫。行をまたぐときは行ごとに囲む */
 const BOX =
-  'border border-[var(--carbon-ink)] px-[5px] py-[1px] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]';
-const PHRASE = 'mx-[2px] text-[11px] font-normal text-[var(--soft-carbon)]';
+  'border border-text px-[5px] py-[1px] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]';
+const PHRASE = 'mx-[2px] text-[11px] font-normal text-text-secondary';
 /** 上下の印：中央に、24px の短い罫を文字から 18px 離して置く */
 const MARKS =
-  'before:absolute before:-top-[18px] before:left-[calc(50%-12px)] before:h-px before:w-[24px] before:bg-[var(--tool-grey)] after:absolute after:-bottom-[18px] after:left-[calc(50%-12px)] after:h-px after:w-[24px] after:bg-[var(--tool-grey)]';
+  'before:absolute before:-top-[18px] before:left-[calc(50%-12px)] before:h-px before:w-[24px] before:bg-separator after:absolute after:-bottom-[18px] after:left-[calc(50%-12px)] after:h-px after:w-[24px] after:bg-separator';
 
 export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: boolean }) => (
   <section
@@ -51,7 +51,7 @@ export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: bool
       const titleClass = `${TITLE} ${item.type === 'project' ? BOX : ''}`;
       return (
         <Fragment key={index}>
-          {index > 0 && <span className="mx-[4px] text-[var(--tool-grey)]">／</span>}
+          {index > 0 && <span className="mx-[4px] text-separator">／</span>}
           <span>
             {phrase !== null && <span className={PHRASE}>{phrase[0]}</span>}
             {link === null ? (
@@ -60,7 +60,7 @@ export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: bool
               <a
                 href={link.href}
                 {...(link.isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
-                className={`${titleClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--deep-petrol)]`}
+                className={`${titleClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
               >
                 {title}
               </a>
@@ -72,7 +72,7 @@ export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: bool
     })}
     {/* 行き先の一覧のページが無いため、リンクにしない */}
     {hasMore && (
-      <span className="ml-[4px] text-[12px] whitespace-nowrap text-[var(--soft-carbon)]">
+      <span className="ml-[4px] text-[12px] whitespace-nowrap text-text-secondary">
         … もっと見る
       </span>
     )}

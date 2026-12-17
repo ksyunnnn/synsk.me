@@ -2,18 +2,18 @@
  * トップのカードから詳細ページ（実績・note）へのつなぎ。トップと詳細ページの両方が読む。トップの側の名前と、
  * 開く（open）・閉じる（back）の種類は detail-transition.tsx が付ける。経緯と判断は https://github.com/ksyunnnn/synsk.me/pull/453 にある
  *
- * 窓：押したカードの外枠から広がる。透けさせず、最初から詳細ページの地（トップと同じ --mineral-dust）で塗る
+ * 窓：押したカードの外枠から広がる。透けさせず、最初から詳細ページの地（トップと同じ --color-surface）で塗る
  * 後ろ：暗く沈めず、トップ全体をぼかす（ぼけ 4px、コントラスト 0.88）
  */
-/* ページの下地を、暗い色（carbon-ink）にする。速いスクロールで描画が追いつかない所と、ページの端を越えて
+/* ページの下地を、暗い色（--color-text）にする。速いスクロールで描画が追いつかない所と、ページの端を越えて
    引っ張った所に、body の白が見えないようにする。端を越えた所は、ページの地（ざらつき）と同じにはできないので、
    暗い色で見せる。Chromium・Firefox は html の背景、Safari 26 は html と body の背景を
-   使うので、両方に塗る。Safari 15〜18 は theme-color を使う（colors.ts の TOP_VIEWPORT） */
+   使うので、両方に塗る。Safari 15〜18 は theme-color を使う（viewport.ts の PUBLIC_VIEWPORT） */
 html:has(.top-view),
 html:has(.vt-page),
 html:has(.top-view) body,
 html:has(.vt-page) body {
-  background-color: #252c29;
+  background-color: var(--color-text);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -33,9 +33,9 @@ html:has(.vt-page) body {
   view-transition-name: vt-title;
 }
 
-/* 窓の地：疑似要素は変数の届かない html に付くので、値で書く */
+/* 窓の地。色の変数は :root にあるので、html に付く疑似要素にも届く */
 ::view-transition-image-pair(vt-window) {
-  background-color: #d8d1c2;
+  background-color: var(--color-surface);
 }
 
 ::view-transition-group(*) {

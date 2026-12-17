@@ -35,7 +35,7 @@ const Areas = ({ views }: { views: TopCardView[] }) => {
   return (
     <div className="w-[725px]">
       <TopPage arrangement={areaA} name={<TopName />} />
-      <p className="my-[48px] text-center text-[11px] text-[var(--tool-grey)]">（直近の一覧）</p>
+      <p className="my-[48px] text-center text-[11px] text-separator">（直近の一覧）</p>
       <TopPage arrangement={areaB} name={<TopName />} />
     </div>
   );

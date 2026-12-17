@@ -10,20 +10,19 @@ import { routes } from '@/shared/routes';
 export const TopNav = () => (
   <>
     <div className="absolute inset-y-0 left-[24px] pt-[380px]">
-      <p className="sticky top-[380px] [view-transition-name:top-nav-left] text-[12px] text-[var(--tool-grey)]">synsk.me</p>
+      <p className="sticky top-[380px] [view-transition-name:top-nav-left] text-[12px] text-text-secondary">
+        synsk.me
+      </p>
     </div>
     <div className="absolute inset-y-0 right-[64px] pt-[340px]">
       <nav
         aria-label="ページ"
         className={`${sourceSans.className} sticky top-[340px] [view-transition-name:top-nav-right] flex flex-col items-end gap-[6px] text-[12px] tracking-[0.08em]`}
       >
-        <a href={routes.about} className="text-[var(--soft-carbon)] hover:text-[var(--carbon-ink)]">
+        <a href={routes.about} className="text-text-secondary hover:text-text">
           ABOUT
         </a>
-        <a
-          href={routes.contact}
-          className="text-[var(--soft-carbon)] hover:text-[var(--carbon-ink)]"
-        >
+        <a href={routes.contact} className="text-text-secondary hover:text-text">
           CONTACT
         </a>
       </nav>

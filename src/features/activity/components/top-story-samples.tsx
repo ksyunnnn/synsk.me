@@ -105,7 +105,7 @@ export const StateList = ({ states }: { states: Record<string, ReactNode> }) => 
   <div className="flex flex-wrap items-start gap-[40px]">
     {Object.entries(states).map(([label, node]) => (
       <div key={label}>
-        <p className="mb-[8px] text-[11px] text-[var(--tool-grey)]">{label}</p>
+        <p className="mb-[8px] text-[11px] text-separator">{label}</p>
         {node}
       </div>
     ))}

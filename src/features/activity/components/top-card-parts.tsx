@@ -8,9 +8,9 @@ import { sourceSans } from '@/lib/fonts';
 export const PRINT = 'max-w-none grayscale contrast-125 brightness-[1.04] mix-blend-multiply';
 export const VERTICAL = '[writing-mode:vertical-rl] [text-orientation:mixed]';
 /** 和文の添え書き */
-export const META = 'text-[12px] leading-[1.5] text-[var(--soft-carbon)]';
+export const META = 'text-[12px] leading-[1.5] text-text-secondary';
 /** 欧文の書体の添え書き */
-export const META_LATIN = `${sourceSans.className} text-[12px] leading-[1.5] tracking-[0.06em] text-[var(--soft-carbon)]`;
+export const META_LATIN = `${sourceSans.className} text-[12px] leading-[1.5] tracking-[0.06em] text-text-secondary`;
 
 /** 絵文字だけを白黒にする（刷り込み v15 の `.emo`） */
 export const withMonoEmoji = (text: string): ReactNode =>
@@ -102,8 +102,8 @@ const grainOf = (seed: number, tone: CardTone): CSSProperties => {
   const size = 180 + (seed % 4) * 20;
   const matrix =
     tone === 'light'
-      ? '0 0 0 0 0.15  0 0 0 0 0.16  0 0 0 0 0.14  0.9 0 0 0 -0.32'
-      : '0 0 0 0 0.86  0 0 0 0 0.83  0 0 0 0 0.77  0.9 0 0 0 -0.38';
+      ? '0 0 0 0 0.137  0 0 0 0 0.125  0 0 0 0 0.122  0.9 0 0 0 -0.32'
+      : '0 0 0 0 0.937  0 0 0 0 0.929  0 0 0 0 0.918  0.9 0 0 0 -0.38';
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${fx} ${fy}' numOctaves='3' seed='${seed}' stitchTiles='stitch'/><feColorMatrix type='matrix' values='${matrix}'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`;
   return {
     backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
@@ -130,7 +130,7 @@ export const CardFrame = ({
 }) => {
   const { link } = view;
   const className =
-    'relative isolate block bg-[var(--mineral-dust)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--deep-petrol)]';
+    'relative isolate block bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus';
   const card = (
     <>
       {children}

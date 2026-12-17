@@ -19,7 +19,7 @@ export const TopCardColumnPortrait = ({ view }: { view: TopCardView }) => (
       <span className={`absolute top-0 left-[36px] ${META_LATIN} ${VERTICAL}`}>
         <CardKind view={view} />　{view.date}
       </span>
-      <span className="absolute top-0 right-0 h-[300px] w-[150px] overflow-hidden bg-[var(--pressed-dust)]">
+      <span className="absolute top-0 right-0 h-[300px] w-[150px] overflow-hidden bg-surface-secondary">
         {view.image !== null && (
           <CardImage
             src={view.image}
