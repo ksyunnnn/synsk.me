@@ -53,6 +53,7 @@ type VisitorRow = {
   card_image: NoteCardImage;
   card_media_storage_key: string | null;
   is_first_paragraph_as_description: 0 | 1;
+  clap_count: number;
 };
 
 /** 見た目の確認で読む行。一度も公開していない note は初めて公開した日時を持たない */
@@ -74,6 +75,7 @@ const VISITOR_FROM = `
   FROM note n
   JOIN note_revision r ON r.id = n.published_revision_id AND r.note_id = n.id
   LEFT JOIN media m ON m.id = n.card_media_id AND m.note_id = n.id
+  LEFT JOIN note_clap c ON c.note_id = n.id
   WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL`;
 
 /** 最も新しい版の uid。版は書き換えず消さないため、id の最も大きい版が最も新しい（R4） */
@@ -164,6 +166,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       cardImage: toCardImage(row.card_image, row.card_media_storage_key),
       media,
       linkPreviews,
+      clapCount: row.clap_count,
     };
   };
 
@@ -172,7 +175,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       const row = await db
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
-             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description
+             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
+             coalesce(c.count, 0) AS clap_count
            ${VISITOR_FROM}`,
         )
         .bind(slug)
@@ -187,11 +191,13 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       const row = await db
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
-             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description
+             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
+             coalesce(c.count, 0) AS clap_count
            FROM note n
            JOIN note_revision r
              ON r.id = (SELECT max(id) FROM note_revision WHERE note_id = n.id)
            LEFT JOIN media m ON m.id = n.card_media_id AND m.note_id = n.id
+           LEFT JOIN note_clap c ON c.note_id = n.id
            WHERE n.id = ?`,
         )
         .bind(id)
@@ -524,10 +530,11 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       // の冒頭）ため、指す先を空にせずにこの順で消せる。公開したことのある note の
       // published_revision_id は CHECK とトリガが空にさせない（research.md の R6）。消す画像の
       // キーは、同じ batch() の最初の文で読む
-      const [mediaResult, , , , noteResult] = await db.batch<{ storage_key: string }>([
+      const [mediaResult, , , , , noteResult] = await db.batch<{ storage_key: string }>([
         db.prepare('SELECT storage_key FROM media WHERE note_id = ? ORDER BY id').bind(id),
         db.prepare('DELETE FROM media WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM syndication WHERE note_id = ?').bind(id),
+        db.prepare('DELETE FROM note_clap WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM note_revision WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM note WHERE id = ?').bind(id),
       ]);
@@ -536,6 +543,20 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         ok: true,
         storageKeys: (mediaResult?.results ?? []).map((row) => row.storage_key),
       };
+    },
+
+    addClap: async (slug) => {
+      // 公開で削除していない note にだけ足す（FR-035・FR-036）。行の無い note には 1 の行を作る
+      const row = await db
+        .prepare(
+          `INSERT INTO note_clap (note_id, count)
+           SELECT id, 1 FROM note WHERE slug = ? AND status = 'published' AND deleted_at IS NULL
+           ON CONFLICT (note_id) DO UPDATE SET count = note_clap.count + 1
+           RETURNING count`,
+        )
+        .bind(slug)
+        .first<{ count: number }>();
+      return row ? { ok: true, clapCount: row.count } : { ok: false };
     },
 
     findLinkPreviews: async (urls) => {

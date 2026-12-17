@@ -97,6 +97,10 @@ export const insertSyndication = async (db: D1Database, noteId: number, url: str
   return row.id;
 };
 
+/** note に拍手の数の行を置く。状態を問わずに置くため、Repository を通さない */
+export const insertNoteClap = (db: D1Database, noteId: number, count: number) =>
+  db.prepare('INSERT INTO note_clap (note_id, count) VALUES (?, ?)').bind(noteId, count).run();
+
 export const insertLinkPreview = async (
   db: D1Database,
   {
@@ -125,6 +129,7 @@ export const deleteNoteRows = async (db: D1Database) => {
     [
       'DELETE FROM media WHERE note_id IS NOT NULL',
       'DELETE FROM syndication',
+      'DELETE FROM note_clap',
       'DELETE FROM link_preview',
       'DELETE FROM note_revision',
       'DELETE FROM note',
