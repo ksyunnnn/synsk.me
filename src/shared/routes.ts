@@ -77,9 +77,8 @@ const projects = dashCollection('projects', ['kind', 'org', 'status', 'masked', 
 
 export const routes = {
   home: '/',
-  // 「トップへ戻る」などのリンクの行き先。新しいトップの下書きは `routes.topDraft` に置く（specs/005-feed の U1）
+  // 「トップへ戻る」などのリンクの行き先
   top: '/',
-  topDraft: '/top-draft',
   about: '/about',
   contact: '/contact',
   resumes: '/resume',

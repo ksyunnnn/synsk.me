@@ -1,4 +1,4 @@
-import { MockPage, mockMetadata } from '@/app/top-draft/MockPage';
+import { MockPage, mockMetadata } from '@/app/_mock/MockPage';
 
 export const metadata = mockMetadata('引用による自己紹介');
 
