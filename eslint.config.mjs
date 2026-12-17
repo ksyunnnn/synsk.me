@@ -5,7 +5,7 @@ import boundaries from 'eslint-plugin-boundaries';
 import { globSync, readFileSync } from 'node:fs';
 
 /** 依存の向きの規則（ADR-0026）と `react/no-multi-comp` の対象から外す試作の置き場。 */
-const boundariesIgnore = ['src/app/lab/**', 'src/app/top-draft/**'];
+const boundariesIgnore = ['src/app/lab/**'];
 
 /**
  * 先頭に `'use client'` を書いたファイル。boundaries はファイルの中身で選べない
