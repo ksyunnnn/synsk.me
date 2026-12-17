@@ -20,6 +20,65 @@ colors:
   on-accent: "{colors.arch-light}"
   danger: "{colors.deep-red}"
   on-danger: "{colors.arch-light}"
+typography:
+  headline-lg:
+    fontFamily: Noto Sans JP
+    fontSize: 32px
+    fontWeight: 300
+    lineHeight: 1.3
+    letterSpacing: -0.01em
+  headline-md:
+    fontFamily: Noto Sans JP
+    fontSize: 24px
+    fontWeight: 300
+    lineHeight: 1.4
+    letterSpacing: -0.01em
+  headline-sm:
+    fontFamily: Noto Sans JP
+    fontSize: 20px
+    fontWeight: 300
+    lineHeight: 1.4
+  body-md:
+    fontFamily: Noto Sans JP
+    fontSize: 18px
+    fontWeight: 300
+    lineHeight: 1.8
+  body-md-quote:
+    fontFamily: Noto Sans JP
+    fontSize: 18px
+    fontWeight: 300
+    lineHeight: 1.8
+  body-sm:
+    fontFamily: Noto Sans JP
+    fontSize: 13px
+    fontWeight: 300
+    lineHeight: 1.8
+  label-md:
+    fontFamily: Source Sans 3, Noto Sans JP
+    fontSize: 12px
+    fontWeight: 300
+    lineHeight: 1.5
+    letterSpacing: 0.08em
+  label-sm:
+    fontFamily: Source Sans 3, Noto Sans JP
+    fontSize: 12px
+    fontWeight: 300
+    lineHeight: 1.5
+    letterSpacing: 0.06em
+  label-md-site:
+    fontFamily: Shippori Mincho
+    fontSize: 12px
+    fontWeight: 400
+  body-sm-mincho:
+    fontFamily: Noto Serif JP
+    fontSize: 13px
+    fontWeight: 600
+    lineHeight: 1.9
+  body-xs-mincho:
+    fontFamily: Noto Serif JP
+    fontSize: 11px
+    fontWeight: 400
+    lineHeight: 1.9
 ---
 
 ## Overview
@@ -59,3 +118,38 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - **灰の線 (grey-line, #92887D):** `separator` が参照する。区切りの線・罫・下線に使う。
 - **朱 (vermilion, #B34C43):** `primary`・`accent`・`focus` が参照する、ただ 1 つの差し色。声をかける所とフォーカスの輪に使う。面として広げず、文字の題や飾りには使わない。
 - **暗い赤 (deep-red, #612824):** `danger` が参照する。入力の誤りを示す文字に使う。
+
+## Typography
+
+文字は公開ページのために決める。管理画面は、この文字をそのまま使う。
+
+文字は、役目を終えた倉庫を使ったアトリエに残る、使い込まれた道具の文字にする。新しく磨かれた文字ではない。飾りの少ない骨格で、紙に押した・刷ったように見える字を選ぶ。整いすぎた企業向けの書体や、目立たせるための表示用の書体は使わない。
+
+文字は 2 つの側の対比で組む。
+
+- **沈む側：** 沈む・擦れ・没入感による無骨さと、シンプルな力強さ。特に沈む。字は地に沈み、声を張らない。詰めずに、語りかける調子で組む。
+- **息づく側：** シンプルさへの対比として、明朝を置く。建物の呼吸、決まった場所に置かれた無造作のように、静かな面の中に息づきを持ち込む。
+
+文字には、読む文字と、像として見る文字がある。読む文字は、ピントを合わせて読めるように組む。像として見る文字（年号、名前の空押し）は、地に押した形として置き、印象のまま受け取れるようにする。
+
+主役を大きさで主張させない（仮。デザインで確定する）。
+
+- **全体 (Noto Sans JP, Light 300):** 沈む側。題・本文・補足の和文に使う。
+- **英字 (Source Sans 3):** 沈む側。日付などの補足、移動のリンク（ABOUT・CONTACT）、名前の空押し、年号の英字に使う。補足の行の和文は Noto Sans JP で出す。
+- **アクティビティの一覧 (Noto Serif JP):** 息づく側。直近のアクティビティの一覧だけに使い、アクティビティの一覧だけ別の声にする。
+- **サイト名 (Shippori Mincho, 400):** 息づく側。「synsk.me」の字だけに使う。
+
+段の使い所は次のとおり。段の値と使い所はすべて仮で、note の詳細ページのデザインと一緒に決める。画面の幅による大きさの変化も、デザインで決める。
+
+- `headline-lg`：題（h1）
+- `headline-md`：見出し（h2）。本文に書いた h1 も同じ見た目にする
+- `headline-sm`：見出し（h3）。h4〜h6 は h3 より小さくし、大きさだけで表す
+- `body-md`：本文、要約
+- `body-md-quote`：引用
+- `body-sm`：注、キャプション、書き手とサイトの紹介
+- `label-md`：移動のリンク
+- `label-sm`：日付などの補足、パンくず
+- `label-md-site`：サイト名
+- `body-sm-mincho`・`body-xs-mincho`：アクティビティの一覧の題と、その前後の言葉
+
+コードの書体は未定。等幅の書体を使う。

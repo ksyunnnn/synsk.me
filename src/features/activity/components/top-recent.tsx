@@ -3,7 +3,6 @@ import { withMonoEmoji } from '@/features/activity/components/top-card-parts';
 import { sourceLabel } from '@/features/activity/domain/external-activity';
 import type { FeedItem } from '@/features/activity/domain/feed';
 import { linkOf, titleOf } from '@/features/activity/domain/top-card-view';
-import { notoSerifJp } from '@/lib/fonts';
 
 /**
  * トップの直近のアクティビティ一覧（#410 の刷り込み v15 の一覧、
@@ -30,11 +29,11 @@ const phraseOf = (item: FeedItem): [string, string] | null => {
 };
 
 const TITLE =
-  'font-semibold tracking-normal text-text underline decoration-separator decoration-1 underline-offset-4';
+  'text-recent-title tracking-normal text-text underline decoration-separator decoration-1 underline-offset-4';
 /** 実績の題を囲む罫。行をまたぐときは行ごとに囲む */
 const BOX =
   'border border-text px-[5px] py-[1px] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]';
-const PHRASE = 'mx-[2px] text-[11px] font-normal text-text-secondary';
+const PHRASE = 'mx-[2px] text-recent-phrase text-text-secondary';
 /** 上下の印：中央に、24px の短い罫を文字から 18px 離して置く */
 const MARKS =
   'before:absolute before:-top-[18px] before:left-[calc(50%-12px)] before:h-px before:w-[24px] before:bg-separator after:absolute after:-bottom-[18px] after:left-[calc(50%-12px)] after:h-px after:w-[24px] after:bg-separator';
@@ -42,7 +41,7 @@ const MARKS =
 export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: boolean }) => (
   <section
     aria-label="直近のアクティビティ"
-    className={`${notoSerifJp.className} relative text-justify text-[13px] leading-[1.9] ${MARKS}`}
+    className={`relative text-justify font-recent text-recent ${MARKS}`}
   >
     {items.map((item, index) => {
       const link = linkOf(item);

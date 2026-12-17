@@ -1,6 +1,42 @@
 @import 'tailwindcss';
 /* design/DESIGN.md から `npm run design:tokens` で書き出す。手で直さない */
 @import './design-tokens.css';
+
+/*
+ * 文字の束ねる層（#410）。design-tokens.css の段を、使い道の名前に束ねる。値はここに書かず、段を参照する。
+ * `text-*` 1 つで大きさ・行の高さ・字間・太さが付くよう、Tailwind の組の変数（`--text-*--line-height` など）で束ねる。
+ * 書体は src/lib/fonts.ts が `<html>` に宣言する変数を参照する（https://nextjs.org/docs/app/getting-started/fonts ）。
+ * 別の変数を参照するので `inline` にする（https://tailwindcss.com/docs/theme ）
+ */
+@theme inline {
+  /* サイト名（段：label-md-site） */
+  --font-site-name: var(--font-shippori-mincho);
+  --text-site-name: var(--text-label-md-site);
+  --text-site-name--font-weight: var(--font-weight-label-md-site);
+
+  /* 移動のリンク（段：label-md） */
+  --font-nav: var(--font-source-sans), var(--font-noto-sans-jp);
+  --text-nav: var(--text-label-md);
+  --text-nav--line-height: var(--leading-label-md);
+  --text-nav--letter-spacing: var(--tracking-label-md);
+  --text-nav--font-weight: var(--font-weight-label-md);
+
+  /* カードの説明（段：body-sm） */
+  --text-card-description: var(--text-body-sm);
+  --text-card-description--line-height: var(--leading-body-sm);
+  --text-card-description--font-weight: var(--font-weight-body-sm);
+
+  /* アクティビティの一覧（段：body-sm-mincho・body-xs-mincho）。段落・題・前後の言葉 */
+  --font-recent: var(--font-noto-serif-jp);
+  --text-recent: var(--text-body-sm-mincho);
+  --text-recent--line-height: var(--leading-body-sm-mincho);
+  --text-recent-title: var(--text-body-sm-mincho);
+  --text-recent-title--line-height: var(--leading-body-sm-mincho);
+  --text-recent-title--font-weight: var(--font-weight-body-sm-mincho);
+  --text-recent-phrase: var(--text-body-xs-mincho);
+  --text-recent-phrase--line-height: var(--leading-body-xs-mincho);
+  --text-recent-phrase--font-weight: var(--font-weight-body-xs-mincho);
+}
 /* 画面ごとに切り出した色（#410）。design/DESIGN.md の色の影響を受けない */
 @import './dash/colors.css';
 @import './resume/colors.css';
