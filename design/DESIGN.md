@@ -55,7 +55,7 @@ typography:
     fontWeight: 300
     lineHeight: 1.5
     letterSpacing: 0.06em
-  label-md-mincho:
+  label-md-site:
     fontFamily: Shippori Mincho
     fontSize: 12px
     fontWeight: 400
