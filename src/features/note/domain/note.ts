@@ -337,7 +337,7 @@ export type VisitorNote = {
 };
 
 /** 前後の記事の 1 つ（FR-040）。題は公開した版のもの */
-export type AdjacentNote = { slug: string; title: string };
+type AdjacentNote = { slug: string; title: string };
 
 /** 前後の記事（FR-040）。前はより前に作った note、後はより後に作った note。無ければ null */
 export type AdjacentNotes = { previous: AdjacentNote | null; next: AdjacentNote | null };
