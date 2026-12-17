@@ -23,8 +23,8 @@
   --font-body-md: "Noto Sans JP";
   --font-body-md-quote: "Noto Sans JP";
   --font-body-sm: "Noto Sans JP";
-  --font-label-md: "Source Sans 3";
-  --font-label-sm: "Source Sans 3";
+  --font-label-md: "Source Sans 3", "Noto Sans JP";
+  --font-label-sm: "Source Sans 3", "Noto Sans JP";
   --font-label-md-site: "Shippori Mincho";
   --font-body-sm-mincho: "Noto Serif JP";
   --font-body-xs-mincho: "Noto Serif JP";

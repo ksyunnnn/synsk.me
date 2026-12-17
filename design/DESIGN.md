@@ -54,13 +54,13 @@ typography:
     fontWeight: 300
     lineHeight: 1.8
   label-md:
-    fontFamily: Source Sans 3
+    fontFamily: Source Sans 3, Noto Sans JP
     fontSize: 12px
     fontWeight: 300
     lineHeight: 1.5
     letterSpacing: 0.08em
   label-sm:
-    fontFamily: Source Sans 3
+    fontFamily: Source Sans 3, Noto Sans JP
     fontSize: 12px
     fontWeight: 300
     lineHeight: 1.5
