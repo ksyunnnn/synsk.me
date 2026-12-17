@@ -16,7 +16,7 @@ export const TopCardColumnCaptioned = ({ view }: { view: TopCardView }) => (
       <span className={`absolute top-0 left-0 h-[300px] text-[24px] leading-[1.4] ${VERTICAL}`}>
         {withMonoEmoji(view.title)}
       </span>
-      <span className="absolute top-0 right-0 h-[227px] w-[170px] overflow-hidden bg-[var(--pressed-dust)]">
+      <span className="absolute top-0 right-0 h-[227px] w-[170px] overflow-hidden bg-surface-secondary">
         {view.image !== null && (
           <CardImage
             src={view.image}

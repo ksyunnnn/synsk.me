@@ -9,7 +9,7 @@ import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PalettePreview } from '@/app/_top/palette-preview';
-import { TOP_COLORS, TOP_VIEWPORT } from '@/app/_top/colors';
+import { TOP_VIEWPORT } from '@/app/_top/colors';
 import { TopGrain } from '@/app/_top/grain';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
@@ -78,7 +78,7 @@ const Page = async ({ params }: Props) => {
 
   return (
     // 背景はトップと同じ地の色とざらつき
-    <div style={TOP_COLORS} className="vt-page relative min-h-svh bg-[var(--mineral-dust)]">
+    <div className="vt-page relative min-h-svh bg-surface">
       <DetailTransition />
       <PalettePreview />
       <TopGrain />

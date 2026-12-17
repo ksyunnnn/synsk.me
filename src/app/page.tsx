@@ -1,5 +1,5 @@
 // トップ（#410）。配置の決まりは src/features/activity/components/top-layout.ts にある
-import { TOP_COLORS, TOP_VIEWPORT } from '@/app/_top/colors';
+import { TOP_VIEWPORT } from '@/app/_top/colors';
 import { TopGrain } from '@/app/_top/grain';
 import { TopName } from '@/app/_top/name';
 import { TopNav } from '@/app/_top/nav';
@@ -30,8 +30,7 @@ const Page = async () => {
   const { areaA, areaB } = layoutTop(featured.map(toTopCardView));
   return (
     <div
-      style={TOP_COLORS}
-      className={`${notoSansJp.className} relative min-h-screen bg-[var(--mineral-dust)] font-light text-[var(--carbon-ink)]`}
+      className={`${notoSansJp.className} relative min-h-screen bg-surface font-light text-text`}
     >
       <DetailTransition />
       {/* 視界の層。その上に unfocus のぼけの膜（TopUnfocus）を重ね、左右の文字（TopNav）は膜の上に置く */}
@@ -50,7 +49,7 @@ const Page = async () => {
               <TopPage arrangement={areaB} name={<TopName />} />
             </div>
 
-            <footer className="pt-[120px] pb-[120px] text-[12px] text-[var(--tool-grey)]">
+            <footer className="pt-[120px] pb-[120px] text-[12px] text-separator">
               （フッター：中身は決まっていない）
             </footer>
           </main>

@@ -13,7 +13,7 @@ export const TopCardYear = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[380px] w-[225px] overflow-hidden">
       <span
-        className={`${sourceSans.className} absolute top-[-8px] left-[-6px] text-[112px] leading-none tracking-[0.02em] text-[var(--pressed-dust)] ${VERTICAL}`}
+        className={`${sourceSans.className} absolute top-[-8px] left-[-6px] text-[112px] leading-none tracking-[0.02em] text-surface-secondary ${VERTICAL}`}
       >
         {view.date.slice(0, 4)}
       </span>
