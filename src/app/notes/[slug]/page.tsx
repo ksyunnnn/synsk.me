@@ -10,6 +10,9 @@ import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
+import { otherFeedItems } from '@/features/activity/domain/feed';
+import { listFeedItems } from '@/features/activity/server/queries';
+import { ConsoleJson } from '@/shared/components/console-json';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
@@ -74,6 +77,8 @@ const Page = async ({ params }: Props) => {
   // 下書きに戻した・削除した note はここで 404 にする
   const note = await getVisitorNote((await params).slug);
   if (!note) notFound();
+  // トップと同じ一覧の 1 ページ目から、この note を除く（FR-041）
+  const { items } = await listFeedItems(1);
 
   return (
     // 背景はトップと同じ地の色とざらつき
@@ -83,6 +88,15 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
+        {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#460） */}
+        <ConsoleJson
+          label="note のページに添える情報"
+          value={{
+            syndicationUrls: note.syndicationUrls,
+            editedAt: note.editedAt,
+            otherFeedItems: otherFeedItems(items, note.slug),
+          }}
+        />
       </main>
     </div>
   );
