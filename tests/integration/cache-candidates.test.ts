@@ -30,7 +30,6 @@ const CACHEABLE_PATHS = [
   // D1 の一覧を読むので載せない（specs/005-feed/research.md の R9）
   '/about',
   '/contact',
-  '/resume',
 ];
 
 /**
