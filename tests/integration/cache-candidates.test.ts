@@ -26,7 +26,7 @@ const PRERENDER_PATHS = './dist/server/vinext-prerender-paths.json';
  * 経路を足すときは、データや認証によって応答が変わらないことを確かめてから足す。
  */
 const CACHEABLE_PATHS = [
-  // トップのリンク先のモック。データも認証も使わない（#148）。トップ（`routes.home`）は要求ごとに
+  // トップのリンク先の空のページ。データも認証も使わない（#148）。トップ（`routes.home`）は要求ごとに
   // D1 の一覧を読むので載せない（specs/005-feed/research.md の R9）
   '/about',
   '/contact',
