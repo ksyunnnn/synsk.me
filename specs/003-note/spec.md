@@ -14,7 +14,7 @@
 - Terms
 - Clarifications
 - User Scenarios & Testing（User Story 1〜8、Edge Cases）
-- Requirements（作成と識別子・版と保存・公開と下書き・削除・同時編集と編集中の内容・画像・URL カード・転載先・書き換え・説明・拍手）
+- Requirements（作成と識別子・版と保存・公開と下書き・削除・同時編集と編集中の内容・画像・URL カード・転載先・書き換え・説明・拍手・note のページに添える情報）
 - Key Entities
 - Success Criteria
 - Assumptions
@@ -36,6 +36,7 @@
 ### Session 2026-12-18
 
 - Q: 訪問者は note にどんな反応を返せるか？ → A: 拍手の 1 種類である。ログインせずに、何度でも送れる。拍手の数は、数の正確さより盛り上がりを見せるためのものである（2026-12-18、オーナー。[issue #458](https://github.com/ksyunnnn/synsk.me/issues/458)）
+- Q: 訪問者に見せる note の更新の日付は、何の日時か？ → A: 編集した日とする。編集した日は公開した版を保存した日時で、初めて公開した日時より後のときだけ持つ。公開し直した日時や、`note` の行を書き換えた日時（`updated_at`）は使わない。DB の形は変えない（2026-12-18、オーナー。[issue #460](https://github.com/ksyunnnn/synsk.me/issues/460)）
 
 ## Terms
 
@@ -53,6 +54,8 @@
 - **URL カード**: 本文に書いた参照先の URL を、参照先の題と画像を添えて見せる表示
 - **転載先**: note を外部のサービスに複製した先の URL（[ADR-0006](../../docs/decisions/0006-posse-publishing-strategy.md) の POSSE）
 - **拍手**: 訪問者が note に送る反応。ログインせずに、何度でも送れる
+- **編集した日**: 訪問者に見えている note の中身を、オーナーが最後に直した日時。公開した版を保存した日時で、初めて公開した日時より後のときだけ持つ
+- **サイトのほかの中身の一覧**: note のページに添える、トップの一覧と同じ中身から、そのページの note を除いた並び
 
 ## Clarifications
 
@@ -288,6 +291,12 @@
 - **FR-036**: 下書きの note と削除した note には、拍手を送れない。送っても数は増えない
 - **FR-037**: 拍手の数は note ごとに 1 つ持ち、下書きに戻しても、削除して元に戻しても変わらない。誰が送ったかは持たない
 
+**note のページに添える情報**
+
+- **FR-038**: 訪問者に見せる note は、記録した転載先の URL を、記録した順に含む
+- **FR-039**: 訪問者に見せる note は、編集した日を含む。公開した版を保存した日時が初めて公開した日時と同じか前なら、編集した日を含まない
+- **FR-041**: 訪問者に見せる note のページへの応答は、サイトのほかの中身の一覧を含む。一覧の中身と並びはトップの一覧と同じで、そのページの note を除く
+
 ### Key Entities *(include if feature involves data)*
 
 - **note**: 識別子・状態・公開した版・初めて公開した日時・削除したかどうか・代表画像の出どころ・説明文が空のときに本文の最初の段落を使うかを持つ。版・画像・転載先を持つ
@@ -319,6 +328,7 @@
 - 完全に削除できること（FR-11）、公開されたときの見た目を公開前に確認できること（FR-13）、公開していない内容を範囲の外の人への応答に含めないこと（NFR-08）、キャッシュに残さないこと（NFR-09）は [REQUIREMENTS.md](../../docs/REQUIREMENTS.md) が持つ
 - 他のサービスに URL が貼られたときのカードの題・説明・画像の出し方は [CRAWLING.md](../../docs/CRAWLING.md) が持つ。説明文が空の note の説明は FR-034 に従う
 - 拍手のボタン・数の表示・モーションは、この spec の範囲に入れない。[issue #458](https://github.com/ksyunnnn/synsk.me/issues/458) の申し送りが持つ
+- note のページに添える情報（FR-038〜FR-041）をどう見せるかは、この spec の範囲に入れない。[issue #457](https://github.com/ksyunnnn/synsk.me/issues/457) の工程 5（画面設計）が持つ
 - 管理画面は `/dash/` 配下に置く（[ADR-0016](../../docs/decisions/0016-url-conventions.md)）。オーナーであることは、アプリケーションの外で Cloudflare Access が判定する（[ADR-0013](../../docs/decisions/0013-access-authentication.md)）
 
 **決まっていて、実装のときに詰めるもの**
