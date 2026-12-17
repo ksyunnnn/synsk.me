@@ -535,6 +535,7 @@ describe('getVisitorNoteMedia（FR-026）', () => {
     cardImage: { kind: 'media', storageKey: CARD_KEY },
     media: [BODY_KEY],
     linkPreviews: [],
+    clapCount: 0,
   };
 
   it('公開した版の本文が指す画像と代表画像だけを public にする', async () => {
@@ -614,6 +615,7 @@ describe('getPreviewNoteMedia（REQUIREMENTS.md の FR-13）', () => {
     cardImage: { kind: 'media', storageKey: CARD_KEY },
     media: [BODY_KEY],
     linkPreviews: [],
+    clapCount: 0,
   };
 
   it('オーナーには、確認している版の本文が指す画像と代表画像を restricted にする', async () => {
@@ -648,6 +650,7 @@ describe('getNotePreview（U9、research.md の R13）', () => {
     cardImage: { kind: 'site' },
     media: [],
     linkPreviews,
+    clapCount: 0,
   });
 
   it('参照先の情報が無い URL だけを取り、取れたものを書いて、本文の順で返す', async () => {
@@ -721,6 +724,7 @@ describe('refetchLinkPreview（User Story 6 の 3、FR-029、2026-11-10 のオ�
     cardImage: { kind: 'site' },
     media: [],
     linkPreviews: [{ url: A, title: '前に取った題', imageUrl: null }],
+    clapCount: 0,
   });
   const notesWith = (body: string) =>
     fakeNotes(note(), { findPreview: vi.fn(async () => preview(body)) });
