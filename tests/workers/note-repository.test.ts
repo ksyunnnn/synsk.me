@@ -8,6 +8,7 @@ import {
   insertNote,
   insertLinkPreview,
   insertNoteMedia,
+  insertNoteClap,
   insertNoteRevision,
   insertSyndication,
   publishNoteRow,
@@ -294,6 +295,7 @@ describe('findVisitorBySlug（FR-012・FR-015、research.md の R7）', () => {
       cardImage: { kind: 'site' },
       media: [],
       linkPreviews: [],
+      clapCount: 0,
     });
     expect(await notes.hasVisitorSlug('visible')).toBe(true);
   });
@@ -740,6 +742,47 @@ describe('代表画像と画像（FR-023〜FR-025、User Story 5 の 3）', () =
   });
 });
 
+describe('拍手（FR-035〜FR-037、User Story 8）', () => {
+  const published = async () => {
+    const { id } = await create();
+    await notes.publish(id, NOW);
+    const slug = (await readNoteRow(id))?.slug ?? '';
+    return { id, slug };
+  };
+
+  it('公開した note に送るたびに数が 1 増え、訪問者の DTO に出る（User Story 8 の 1）', async () => {
+    const { slug } = await published();
+    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(0);
+    expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 1 });
+    expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 2 });
+    expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 3 });
+    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(3);
+  });
+
+  it('下書きと削除した note には足さない（FR-036、User Story 8 の 2）', async () => {
+    const draft = await create();
+    const deleted = await published();
+    await notes.delete(deleted.id, NOW);
+    expect(await notes.addClap((await readNoteRow(draft.id))?.slug ?? '')).toEqual({ ok: false });
+    expect(await notes.addClap(deleted.slug)).toEqual({ ok: false });
+    expect(await notes.addClap('missing-note')).toEqual({ ok: false });
+    expect(
+      await env.DB.prepare('SELECT count(*) AS n FROM note_clap').first(),
+    ).toEqual({ n: 0 });
+  });
+
+  it('下書きに戻して公開し直しても、削除して元に戻しても数が残る（FR-037、User Story 8 の 3）', async () => {
+    const { id, slug } = await published();
+    await notes.addClap(slug);
+    await notes.addClap(slug);
+    await notes.unpublish(id);
+    await notes.publish(id, LATER);
+    await notes.delete(id, LATER);
+    await notes.restore(id);
+    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(2);
+  });
+});
+
 describe('purge（FR-017、research.md の R6）', () => {
   const countOf = async (table: string, column: string, id: number) =>
     (
@@ -753,6 +796,7 @@ describe('purge（FR-017、research.md の R6）', () => {
     note_revision: await countOf('note_revision', 'note_id', id),
     media: await countOf('media', 'note_id', id),
     syndication: await countOf('syndication', 'note_id', id),
+    note_clap: await countOf('note_clap', 'note_id', id),
   });
 
   it('公開して代表画像を持つ note を消し、画像のキーを返し、参照先の情報は残す', async () => {
@@ -763,6 +807,7 @@ describe('purge（FR-017、research.md の R6）', () => {
     await notes.publish(note.id, NOW);
     await insertSyndication(env.DB, note.id, 'https://example.com/purged');
     await insertLinkPreview(env.DB, { url: 'https://example.com/kept' });
+    await insertNoteClap(env.DB, note.id, 1);
 
     expect(await notes.purge(note.id)).toEqual({ ok: true, storageKeys: [media.storageKey] });
     expect(await remaining(note.id)).toEqual({
@@ -770,6 +815,7 @@ describe('purge（FR-017、research.md の R6）', () => {
       note_revision: 0,
       media: 0,
       syndication: 0,
+      note_clap: 0,
     });
     expect(
       await env.DB.prepare(
@@ -782,6 +828,7 @@ describe('purge（FR-017、research.md の R6）', () => {
     const note = await insertNote(env.DB);
     await insertNoteMedia(env.DB, note.id);
     await insertSyndication(env.DB, note.id, 'https://example.com/rollback');
+    await insertNoteClap(env.DB, note.id, 1);
     // note の行を消す最後の文だけを失敗させる。作り物のトリガで、検査の終わりに外す
     await env.DB.prepare(
       `CREATE TRIGGER test_fail_note_delete BEFORE DELETE ON note
@@ -797,6 +844,7 @@ describe('purge（FR-017、research.md の R6）', () => {
       note_revision: 1,
       media: 1,
       syndication: 1,
+      note_clap: 1,
     });
   });
 

@@ -231,6 +231,9 @@ beforeAll(async () => {
         ].join('\n\n'),
       });
       await publishNoteRow(db, withMedia.id);
+
+      const clapped = await insertNote(db, { slug: 'integration-clap' });
+      await publishNoteRow(db, clapped.id);
     },
   });
 }, 60_000);
@@ -362,6 +365,30 @@ describe('/notes/{slug}（FR-004・FR-012・FR-015・SC-001）', () => {
     );
     expect(html).not.toContain(MISSING_MEDIA_KEY);
     expect(html).not.toContain('無い画像のキャプション');
+  });
+});
+
+describe('拍手（FR-035・FR-036、User Story 8 の 1・2）', () => {
+  const clap = (slug: string) =>
+    ctx.server.fetch(`/notes/${slug}/clap`, {
+      method: 'POST',
+      headers: { 'cf-connecting-ip': '192.0.2.1' },
+    });
+
+  it('ログインせずに送るたびに数が 1 増え、どのキャッシュにも残さない', async () => {
+    const first = await clap('integration-clap');
+    expect(first.status).toBe(200);
+    expect(first.headers.get('cache-control')).toBe('no-store');
+    expect(await first.json()).toEqual({ clapCount: 1 });
+    expect(await (await clap('integration-clap')).json()).toEqual({ clapCount: 2 });
+  });
+
+  it.each([
+    ['下書き', HIDDEN.draft.slug],
+    ['削除した', HIDDEN.deleted.slug],
+    ['無い', 'integration-missing'],
+  ])('%s note には送れず 404', async (_, slug) => {
+    expect((await clap(slug)).status).toBe(404);
   });
 });
 
