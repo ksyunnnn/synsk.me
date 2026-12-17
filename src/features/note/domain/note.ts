@@ -336,6 +336,12 @@ export type VisitorNote = {
   editedAt: string | null;
 };
 
+/** 前後の記事の 1 つ（FR-040）。題は公開した版のもの */
+export type AdjacentNote = { slug: string; title: string };
+
+/** 前後の記事（FR-040）。前はより前に作った note、後はより後に作った note。無ければ null */
+export type AdjacentNotes = { previous: AdjacentNote | null; next: AdjacentNote | null };
+
 /** 編集した日（FR-039）。版を保存した日時が初めて公開した日時より後のときだけ返す */
 export const editedAtOf = (revisionCreatedAt: string, publishedAt: string | null): string | null =>
   publishedAt !== null && revisionCreatedAt > publishedAt ? revisionCreatedAt : null;

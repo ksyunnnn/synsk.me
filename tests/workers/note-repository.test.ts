@@ -426,6 +426,37 @@ describe('note のページに添える情報（FR-038・FR-039）', () => {
   });
 });
 
+describe('findAdjacentVisitors（FR-040）', () => {
+  const publish = async (slug: string, title: string) => {
+    const note = await insertNote(env.DB, { slug, title });
+    await publishNoteRow(env.DB, note.id);
+    return note;
+  };
+
+  it('作った順に並べ、下書きと削除した note を飛ばして、前と後を返す', async () => {
+    await publish('first', '1 つ目');
+    await insertNote(env.DB, { slug: 'draft-between' });
+    const removed = await publish('removed-between', '削除した');
+    await deleteNoteRow(env.DB, removed.id);
+    await publish('middle', '真ん中');
+    await publish('last', '最後');
+    expect(await notes.findAdjacentVisitors('middle')).toEqual({
+      previous: { slug: 'first', title: '1 つ目' },
+      next: { slug: 'last', title: '最後' },
+    });
+    expect(await notes.findAdjacentVisitors('first')).toEqual({
+      previous: null,
+      next: { slug: 'middle', title: '真ん中' },
+    });
+  });
+
+  it('訪問者に見せない note なら、前も後も null', async () => {
+    await publish('visible-one', '見せる');
+    await insertNote(env.DB, { slug: 'only-draft' });
+    expect(await notes.findAdjacentVisitors('only-draft')).toEqual({ previous: null, next: null });
+  });
+});
+
 describe('unpublish・delete・restore（FR-014・FR-016・SC-007、research.md の R5）', () => {
   it('下書きに戻しても、公開した版と初めて公開した日時が残る（FR-014）', async () => {
     const note = await insertNote(env.DB, { slug: 'unpublished' });

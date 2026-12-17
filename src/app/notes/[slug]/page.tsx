@@ -2,7 +2,7 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitorNoteView } from '@/features/note/components/visitor-note';
 import type { VisitorNote } from '@/features/note/domain/note';
-import { getVisitorNote } from '@/features/note/server/queries';
+import { getAdjacentVisitorNotes, getVisitorNote } from '@/features/note/server/queries';
 import { routes } from '@/shared/routes';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
@@ -78,9 +78,10 @@ const Page = async ({ params }: Props) => {
   const note = await getVisitorNote((await params).slug);
   if (!note) notFound();
   // トップに表示するアクティビティと直近の一覧から、この note を除く（FR-041）
-  const [featured, { items: recent }] = await Promise.all([
+  const [featured, { items: recent }, adjacent] = await Promise.all([
     listFeaturedFeedItems(),
     listFeedItems(1),
+    getAdjacentVisitorNotes(note.slug),
   ]);
 
   return (
@@ -97,6 +98,7 @@ const Page = async ({ params }: Props) => {
           value={{
             syndicationUrls: note.syndicationUrls,
             editedAt: note.editedAt,
+            adjacent,
             featuredItems: otherFeedItems(featured, note.slug),
             recentItems: otherFeedItems(recent, note.slug),
           }}

@@ -221,6 +221,30 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
     hasVisitorSlug: async (slug) =>
       (await db.prepare(`SELECT 1 AS found ${VISITOR_FROM}`).bind(slug).first()) !== null,
 
+    findAdjacentVisitors: async (slug) => {
+      // トップの直近の一覧と同じく、作った日時の順に並べる。同じ日時は id の順にする（FR-040）
+      const [previousResult, nextResult] = await db.batch<{ slug: string; title: string }>(
+        (['<', '>'] as const).map((op) =>
+          db
+            .prepare(
+              `SELECT o.slug, r.title
+               FROM note n
+               JOIN note o ON o.status = 'published' AND o.deleted_at IS NULL
+                 AND (o.created_at, o.id) ${op} (n.created_at, n.id)
+               JOIN note_revision r ON r.id = o.published_revision_id AND r.note_id = o.id
+               WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL
+               ORDER BY o.created_at ${op === '<' ? 'DESC' : 'ASC'}, o.id ${op === '<' ? 'DESC' : 'ASC'}
+               LIMIT 1`,
+            )
+            .bind(slug),
+        ),
+      );
+      return {
+        previous: previousResult.results[0] ?? null,
+        next: nextResult.results[0] ?? null,
+      };
+    },
+
     findForEdit: async (id) => {
       const [noteResult, latestResult, mediaResult, syndicationResult] = await db.batch<
         NoteRow | RevisionRow | { storage_key: string } | { url: string }

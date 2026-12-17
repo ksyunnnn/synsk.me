@@ -96,6 +96,7 @@ const fakeNotes = (current: Note | null = note(), overrides: Partial<NoteReposit
     findPreview: vi.fn(async () => null),
     purge: vi.fn(async () => ({ ok: true as const, storageKeys: [] as string[] })),
     addClap: vi.fn(async () => ({ ok: true as const, clapCount: 1 })),
+    findAdjacentVisitors: vi.fn(async () => ({ previous: null, next: null })),
     findLinkPreviews: vi.fn(async () => []),
     saveLinkPreview: vi.fn(async () => {}),
     ...overrides,
