@@ -33,7 +33,17 @@ typography:
     fontWeight: 300
     lineHeight: 1.4
     letterSpacing: -0.01em
+  headline-sm:
+    fontFamily: Noto Sans JP
+    fontSize: 20px
+    fontWeight: 300
+    lineHeight: 1.4
   body-md:
+    fontFamily: Noto Sans JP
+    fontSize: 18px
+    fontWeight: 300
+    lineHeight: 1.8
+  body-md-quote:
     fontFamily: Noto Sans JP
     fontSize: 18px
     fontWeight: 300
@@ -122,11 +132,24 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 
 文字には、読む文字と、像として見る文字がある。読む文字は、ピントを合わせて読めるように組む。像として見る文字（年号、名前の空押し）は、地に押した形として置き、印象のまま受け取れるようにする。
 
-主役を大きさで主張させない。
+主役を大きさで主張させない（仮。デザインで確定する）。
 
 - **全体 (Noto Sans JP, Light 300):** 沈む側。題・本文・補足の和文に使う。
-- **英字 (Source Sans 3):** 沈む側。日付などの補足、移動のリンク（ABOUT・CONTACT）、名前の空押し、年号の英字に使う。
-- **一覧 (Noto Serif JP):** 息づく側。直近のアクティビティの一覧だけに使い、一覧だけ別の声にする。
+- **英字 (Source Sans 3):** 沈む側。日付などの補足、移動のリンク（ABOUT・CONTACT）、名前の空押し、年号の英字に使う。補足の行の和文は Noto Sans JP で出す。
+- **アクティビティの一覧 (Noto Serif JP):** 息づく側。直近のアクティビティの一覧だけに使い、アクティビティの一覧だけ別の声にする。
 - **サイト名 (Shippori Mincho, 400):** 息づく側。「synsk.me」の字だけに使う。
 
-段の値は仮で、note の詳細ページのデザインと一緒に決める。本文の見出しは h2・h3 を使い、本文に書いた h1 は h2 と同じ見た目にする。h4〜h6 は大きさだけで表す。
+段の使い所は次のとおり。段の値と使い所はすべて仮で、note の詳細ページのデザインと一緒に決める。画面の幅による大きさの変化も、デザインで決める。
+
+- `headline-lg`：題（h1）
+- `headline-md`：見出し（h2）。本文に書いた h1 も同じ見た目にする
+- `headline-sm`：見出し（h3）。h4〜h6 は h3 より小さくし、大きさだけで表す
+- `body-md`：本文、要約
+- `body-md-quote`：引用
+- `body-sm`：注、キャプション、書き手とサイトの紹介
+- `label-md`：移動のリンク
+- `label-sm`：日付などの補足、パンくず
+- `label-md-site`：サイト名
+- `body-sm-mincho`・`body-xs-mincho`：アクティビティの一覧の題と、その前後の言葉
+
+コードの書体は未定。等幅の書体を使う。
