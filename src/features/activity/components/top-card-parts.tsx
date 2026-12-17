@@ -102,8 +102,8 @@ const grainOf = (seed: number, tone: CardTone): CSSProperties => {
   const size = 180 + (seed % 4) * 20;
   const matrix =
     tone === 'light'
-      ? '0 0 0 0 0.15  0 0 0 0 0.16  0 0 0 0 0.14  0.9 0 0 0 -0.32'
-      : '0 0 0 0 0.86  0 0 0 0 0.83  0 0 0 0 0.77  0.9 0 0 0 -0.38';
+      ? '0 0 0 0 0.137  0 0 0 0 0.125  0 0 0 0 0.122  0.9 0 0 0 -0.32'
+      : '0 0 0 0 0.937  0 0 0 0 0.929  0 0 0 0 0.918  0.9 0 0 0 -0.38';
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${fx} ${fy}' numOctaves='3' seed='${seed}' stitchTiles='stitch'/><feColorMatrix type='matrix' values='${matrix}'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`;
   return {
     backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
