@@ -6,6 +6,7 @@ function resolveSlots(t, now) {
   if (!s.site) s.site = t.slots.ja ?? now.slots.ja;
   if (!s.year) s.year = { ...(t.slots.en ?? now.slots.en), weight: 300 };
   if (!t.slots.name && t.slots.en) s.name = { ...t.slots.en, weight: 700 };
+  if (!s.nav) s.nav = s.en;
   return s;
 }
 

@@ -40,7 +40,7 @@ const cssUrl = (t: TypeSet) => {
 };
 
 const rulesOf = (t: TypeSet, now: TypeSet) => {
-  const { ja, en, accent, site, name, year } = t.slots;
+  const { ja, en, accent, site, nav, name, year } = t.slots;
   const baseJa = ja ?? now.slots.ja;
   const ja0 = `.${notoSansJp.className}`;
   const en0 = `.${sourceSans.className}`;
@@ -50,6 +50,7 @@ const rulesOf = (t: TypeSet, now: TypeSet) => {
     en && `${en0} { font-family: ${stack(en, baseJa)} !important;${en.stretch ? ` font-stretch: ${en.stretch} !important;` : ''} }`,
     en && `${en0}:not(.font-bold) { font-weight: ${en.weight} !important; }`,
     site && `p[class*="top-nav-left"] { ${decl(site, baseJa)} }`,
+    nav && `nav[aria-label="ページ"] { ${decl(nav, baseJa)} }`,
     name && `[aria-label="小橋俊介"] ${en0} { ${decl(name, baseJa)} }`,
     year && `${en0}[class*="text-[112px]"] { ${decl(year, baseJa)} }`,
     accent && `${recent} { font-family: ${stack(accent)} !important; }`,

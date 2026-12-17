@@ -311,5 +311,107 @@
         "why": "題 600 → 900、前後の言葉 400 → 500。大きさは 13px・11px のまま"
       }
     }
+  },
+  {
+    "id": "part-site-mincho",
+    "kind": "part",
+    "name": "サイト名だけ：明朝",
+    "overview": "",
+    "line": "左の「synsk.me」だけを Shippori Mincho にする（letterpress の案のサイト名と同じ字）。ほかは今のまま。",
+    "slots": {
+      "site": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "letterpress の案で、全体の書体を受け継いでいたサイト名の字"
+      }
+    }
+  },
+  {
+    "id": "part-site-nav-mincho",
+    "kind": "part",
+    "name": "サイト名とナビ：明朝",
+    "overview": "",
+    "line": "「synsk.me」と右のナビ（ABOUT・CONTACT）を Shippori Mincho にする。ほかは今のまま。",
+    "slots": {
+      "site": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "サイト名"
+      },
+      "nav": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "ナビ。字間 0.08em の大文字は今のまま"
+      }
+    }
+  },
+  {
+    "id": "part-en-mincho",
+    "kind": "part",
+    "name": "英字全体：明朝（名前と年号は今のまま）",
+    "overview": "",
+    "line": "サイト名と、英字の部分（補足の日付・ナビ・↗）を Shippori Mincho にする。名前のカードと年号は今のまま。",
+    "slots": {
+      "site": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "サイト名"
+      },
+      "en": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "補足の日付・ナビ・↗"
+      },
+      "name": {
+        "family": "Source Sans 3",
+        "weight": 700,
+        "generic": "sans-serif",
+        "why": "今のまま"
+      },
+      "year": {
+        "family": "Source Sans 3",
+        "weight": 300,
+        "generic": "sans-serif",
+        "why": "今のまま"
+      }
+    }
+  },
+  {
+    "id": "part-en-all-mincho",
+    "kind": "part",
+    "name": "英字全体：明朝（名前と年号も）",
+    "overview": "",
+    "line": "サイト名と、英字の部分すべて（補足の日付・ナビ・↗・名前のカード・年号）を Shippori Mincho にする。",
+    "slots": {
+      "site": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "サイト名"
+      },
+      "en": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "補足の日付・ナビ・↗"
+      },
+      "name": {
+        "family": "Shippori Mincho",
+        "weight": 800,
+        "generic": "serif",
+        "why": "名前のカード。空押しなので太い 800"
+      },
+      "year": {
+        "family": "Shippori Mincho",
+        "weight": 400,
+        "generic": "serif",
+        "why": "年号"
+      }
+    }
   }
 ]

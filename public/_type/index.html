@@ -51,7 +51,7 @@
 <h2 class="group">部分だけ（ほかは今のまま）</h2>
 <div class="parts" id="parts"></div>
 <script>
-const ROLE = { ja: '全体', en: '英字', accent: '一覧のアクセント', site: 'サイト名', name: '名前のカード', year: '年号' };
+const ROLE = { ja: '全体', en: '英字', accent: '一覧のアクセント', site: 'サイト名', nav: 'ナビ', name: '名前のカード', year: '年号' };
 const RECENT = [
   ['noteに', '2021年の挨拶と2020年のふりかえり', 'を公開しました'],
   ['Spotifyに', 'December 🌳 2026', 'を公開しました'],
@@ -65,7 +65,7 @@ fetch('types.json').then((r) => r.json()).then((list) => {
   const now = list.find((t) => t.id === 'now');
   for (const t of list) {
     const s = resolveSlots(t, now);
-    const ff = (slot) => fontStack(s[slot], slot === 'en' || slot === 'name' || slot === 'year' || slot === 'site' ? s.ja : null);
+    const ff = (slot) => fontStack(s[slot], slot === 'en' || slot === 'nav' || slot === 'name' || slot === 'year' || slot === 'site' ? s.ja : null);
     const st = (slot, w) => `font-family:${ff(slot)};font-weight:${w ?? s[slot].weight};${s[slot].stretch ? `font-stretch:${s[slot].stretch};` : ''}`;
     const en = st('en'), ja = st('ja');
     const recent = RECENT.map(([a, b, c, boxed]) =>
@@ -89,7 +89,7 @@ fetch('types.json').then((r) => r.json()).then((list) => {
             <div class="press kanji">小橋俊介</div>
           </div>
           <div class="press year" style="${st('year')}">2024</div>
-          <div class="navr" style="${en}"><span>ABOUT</span><span>CONTACT</span></div>
+          <div class="navr" style="${st('nav')}"><span>ABOUT</span><span>CONTACT</span></div>
         </div>
         <div class="card">
           <div class="meta" style="${en}"><span>個人 · 開発</span><span>2026-01-27 〜 2026-02-03</span></div>
