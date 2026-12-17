@@ -31,7 +31,7 @@ export const SwitchField = ({
           {label}
         </label>
         {hint && (
-          <p id={`${id}-hint`} className="text-small text-muted-foreground">
+          <p id={`${id}-hint`} className="text-small text-dash-text-secondary">
             {hint}
           </p>
         )}
@@ -43,9 +43,9 @@ export const SwitchField = ({
         uncheckedValue={uncheckedValue}
         defaultChecked={defaultChecked}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="relative mt-0.5 inline-flex h-7 w-12 shrink-0 rounded-full bg-foreground/15 p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[checked]:bg-tint motion-reduce:transition-none"
+        className="relative mt-0.5 inline-flex h-7 w-12 shrink-0 rounded-full bg-dash-text/15 p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus data-[checked]:bg-dash-accent motion-reduce:transition-none"
       >
-        <Switch.Thumb className="size-6 rounded-full bg-background shadow-sm transition-transform duration-200 data-[checked]:translate-x-5 motion-reduce:transition-none" />
+        <Switch.Thumb className="size-6 rounded-full bg-dash-surface shadow-sm transition-transform duration-200 data-[checked]:translate-x-5 motion-reduce:transition-none" />
       </Switch.Root>
     </div>
   );

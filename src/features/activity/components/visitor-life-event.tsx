@@ -9,7 +9,7 @@ export const VisitorLifeEventView = ({ lifeEvent }: { lifeEvent: VisitorLifeEven
   <article className="flex flex-col gap-6">
     <header className="flex flex-col gap-2">
       <h1 className="text-heading-1">{lifeEvent.title}</h1>
-      <p className="text-muted-foreground">
+      <p className="text-text-secondary">
         <time dateTime={lifeEvent.happenedOn}>{lifeEvent.happenedOn}</time>
       </p>
     </header>

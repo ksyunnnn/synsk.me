@@ -48,8 +48,8 @@ export const VisitorNoteView = ({
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-heading-1">{note.title}</h1>
-        {note.description && <p className="text-muted-foreground">{note.description}</p>}
-        <p className="text-sm text-muted-foreground">
+        {note.description && <p className="text-text-secondary">{note.description}</p>}
+        <p className="text-sm text-text-secondary">
           {note.publishedAt === null ? (
             '公開していません'
           ) : (

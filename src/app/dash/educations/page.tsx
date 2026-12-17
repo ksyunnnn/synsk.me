@@ -38,7 +38,7 @@ const Page = async ({ searchParams }: Props) => {
         summary={`${educations.length} 件`}
         action={{ href: routes.dash.educations.new, label: '追加' }}
       />
-      <p className="px-5 pb-3 text-small text-muted-foreground">
+      <p className="px-5 pb-3 text-small text-dash-text-secondary">
         学歴は、職務経歴書を通してだけ訪問者に出ます
       </p>
       {firstParam(raw.deleted) === '1' && (

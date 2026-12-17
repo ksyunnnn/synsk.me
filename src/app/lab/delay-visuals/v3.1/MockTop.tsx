@@ -8,7 +8,7 @@ import { SourceIcon } from './SourceIcon';
 // articleHref を渡すと、リンクを持つ行（記事ページへの行）のリンク先をそれに替える
 export const MockTop = ({ articleHref }: { articleHref?: string } = {}) => (
   <div
-    className={`${sourceSans.className} bg-background text-foreground`}
+    className={`${sourceSans.className} bg-delay-visuals-surface text-delay-visuals-text`}
     style={{
       fontFamily,
     }}
@@ -29,9 +29,9 @@ export const MockTop = ({ articleHref }: { articleHref?: string } = {}) => (
           {entries.map((entry) => (
             <li
               key={entry.key}
-              className="grid gap-1.5 border-b border-border pb-4 last:border-b-0 last:pb-0"
+              className="grid gap-1.5 border-b border-delay-visuals-separator pb-4 last:border-b-0 last:pb-0"
             >
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-xs text-delay-visuals-text-secondary">
                 <span className="tabular-nums">{entry.sortAt}</span>
                 <SourceIcon source={entry.label} className="size-3.5" />
                 <span>{entry.label}</span>
@@ -49,7 +49,7 @@ export const MockTop = ({ articleHref }: { articleHref?: string } = {}) => (
               )}
               {entry.organization && <span className="text-sm">{entry.organization}</span>}
               {entry.description && (
-                <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                <p className="text-sm whitespace-pre-wrap text-delay-visuals-text-secondary">
                   {entry.description}
                 </p>
               )}

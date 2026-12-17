@@ -12,10 +12,10 @@ import { TypedTextarea } from '@/shared/components/typed-textarea';
 
 /** キーボードで操作しているときに、フォーカスの位置を目で確かめられる見た目（WCAG 2.2 SC 2.4.7） */
 export const FOCUS_VISIBLE =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 export const CONTROL =
-  'w-full rounded-xl border border-transparent bg-muted px-3 py-2 text-foreground transition-colors focus:bg-background focus:border-input aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none';
+  'w-full rounded-xl border border-transparent bg-dash-surface-secondary px-3 py-2 text-dash-text transition-colors focus:bg-dash-surface focus:border-dash-separator aria-invalid:border-dash-danger disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:transition-none';
 
 type ControlProps = {
   /** 項目の名前。フォームの値の名前と、要素の id に使う */
@@ -53,13 +53,13 @@ const FieldFrame = ({
         {label}
       </label>
       {hint && (
-        <p id={ids.hint} className="text-sm text-muted-foreground">
+        <p id={ids.hint} className="text-sm text-dash-text-secondary">
           {hint}
         </p>
       )}
       {children}
       {error && (
-        <p id={ids.error} className="text-sm text-destructive">
+        <p id={ids.error} className="text-sm text-dash-danger">
           {error}
         </p>
       )}
@@ -185,17 +185,17 @@ export const CheckboxField = ({
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={ids.describedBy}
-          className={cn('size-4 accent-tint', FOCUS_VISIBLE, className)}
+          className={cn('size-4 accent-dash-accent', FOCUS_VISIBLE, className)}
         />
         <label htmlFor={ids.control}>{label}</label>
       </div>
       {hint && (
-        <p id={ids.hint} className="text-sm text-muted-foreground">
+        <p id={ids.hint} className="text-sm text-dash-text-secondary">
           {hint}
         </p>
       )}
       {error && (
-        <p id={ids.error} className="text-sm text-destructive">
+        <p id={ids.error} className="text-sm text-dash-danger">
           {error}
         </p>
       )}

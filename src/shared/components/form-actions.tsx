@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 export const FormActions = ({ children }: { children: ReactNode }) => (
   <div
     data-form-actions=""
-    className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-4 bg-gradient-to-t from-background from-60% to-transparent px-1 pt-8 pb-3"
+    className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-4 bg-gradient-to-t from-dash-surface from-60% to-transparent px-1 pt-8 pb-3"
   >
     {children}
   </div>

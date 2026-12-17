@@ -1,10 +1,11 @@
-import { MockPage, mockMetadata } from '@/app/top-draft/MockPage';
+import type { Metadata } from 'next';
 
-export const metadata = mockMetadata('引用による自己紹介');
+// 検索結果に出さない
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const Page = async () => {
   'use cache';
-  return <MockPage title="引用による自己紹介" note="本人のツイートや記事の引用で作る。" />;
+  return null;
 };
 
 export default Page;

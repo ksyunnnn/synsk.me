@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["public/archive-banner.js"],
-  "ignore": ["src/app/lab/**", "src/app/top-draft/**"]
+  "ignore": ["src/app/lab/**"]
 }

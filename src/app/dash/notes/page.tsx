@@ -34,7 +34,7 @@ const Page = async ({ searchParams }: Props) => {
               <TextLink href={routes.dash.notes.row(note.uid)}>
                 {note.title || '（題なし）'}
               </TextLink>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-dash-text-secondary">
                 {note.slug}・{NOTE_STATUS_LABELS[note.status]}
                 {note.isDeleted && '・削除済み'}
               </span>

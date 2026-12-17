@@ -58,7 +58,7 @@ export const SourceFieldset = ({
   <fieldset className="flex flex-col gap-2">
     <legend className="font-bold">{legend}</legend>
     {options.length === 0 ? (
-      <p className="text-sm text-muted-foreground">{emptyText}</p>
+      <p className="text-sm text-dash-text-secondary">{emptyText}</p>
     ) : (
       options.map((option) => (
         <CheckboxField

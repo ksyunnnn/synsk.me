@@ -36,7 +36,7 @@ const Page = async ({ params, searchParams }: Props) => {
   const common = { resumeUid: resume.uid, updatedAt: resume.updatedAt };
 
   return (
-    <main className="flex flex-col gap-8 rounded-3xl bg-background px-6 py-8 md:px-12">
+    <main className="flex flex-col gap-8 rounded-3xl bg-dash-surface px-6 py-8 md:px-12">
       <h2 className="sr-only">設定</h2>
       {saved === '1' && (
         <SavedNotice key={`saved-${resume.updatedAt}`} flags={['saved']}>
@@ -48,7 +48,7 @@ const Page = async ({ params, searchParams }: Props) => {
           URL を出し直しました
         </SavedNotice>
       )}
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-dash-text-secondary">
         {isLimited ? '限定公開用' : '公開用'}
         {isLimited &&
           `・${resume.limitedExpiresAt === null ? '' : '期限 '}${formatExpires(resume.limitedExpiresAt)}${

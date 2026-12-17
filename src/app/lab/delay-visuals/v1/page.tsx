@@ -32,7 +32,7 @@ const Bed = ({ shown }: { shown: Column[] }) => (
               y={0}
               width={COLUMN_WIDTH}
               height={HEIGHT}
-              className="fill-muted-foreground"
+              className="fill-delay-visuals-text-secondary"
             />
           ) : (
             STREAKS.map((y) => (
@@ -42,7 +42,7 @@ const Bed = ({ shown }: { shown: Column[] }) => (
                 x2={x + COLUMN_WIDTH}
                 y1={y}
                 y2={y}
-                className="stroke-border"
+                className="stroke-delay-visuals-separator"
                 strokeWidth={3}
               />
             ))
@@ -51,7 +51,7 @@ const Bed = ({ shown }: { shown: Column[] }) => (
             x={x + COLUMN_WIDTH / 2}
             y={HEIGHT + 15}
             textAnchor="middle"
-            className="fill-foreground text-[11px]"
+            className="fill-delay-visuals-text text-[11px]"
           >
             {column}
           </text>
@@ -64,7 +64,7 @@ const Bed = ({ shown }: { shown: Column[] }) => (
       width={COLUMN_WIDTH * COLUMNS.length}
       height={HEIGHT}
       fill="none"
-      className="stroke-foreground"
+      className="stroke-delay-visuals-text"
     />
   </svg>
 );
@@ -102,7 +102,7 @@ const Stairs = ({ id, shown }: { id: string; shown: Column[] }) => (
             y={0}
             width={to - from}
             height={STAIRS_HEIGHT}
-            className="fill-muted-foreground"
+            className="fill-delay-visuals-text-secondary"
           />
         ) : (
           STAIRS_STREAKS.map((y) => (
@@ -112,14 +112,14 @@ const Stairs = ({ id, shown }: { id: string; shown: Column[] }) => (
               x2={to}
               y1={y}
               y2={y}
-              className="stroke-border"
+              className="stroke-delay-visuals-separator"
               strokeWidth={3}
             />
           ))
         ),
       )}
     </g>
-    <path d={STAIRS} fill="none" className="stroke-foreground" />
+    <path d={STAIRS} fill="none" className="stroke-delay-visuals-text" />
     {POINTS.map(({ point, x }) => (
       <g key={point}>
         <circle
@@ -127,14 +127,16 @@ const Stairs = ({ id, shown }: { id: string; shown: Column[] }) => (
           cy={STAIRS_HEIGHT}
           r={3.5}
           className={
-            shown.includes(point) ? 'fill-foreground' : 'fill-background stroke-foreground'
+            shown.includes(point)
+              ? 'fill-delay-visuals-text'
+              : 'fill-delay-visuals-surface stroke-delay-visuals-text'
           }
         />
         <text
           x={x}
           y={STAIRS_HEIGHT + 20}
           textAnchor="middle"
-          className="fill-foreground text-[12px]"
+          className="fill-delay-visuals-text text-[12px]"
         >
           {point}
         </text>
@@ -175,17 +177,17 @@ const PackedStairs = ({ shown }: { shown: Column[] }) => {
         <path
           key={point}
           d={slicePath(from, to, dx)}
-          className="fill-muted-foreground stroke-foreground"
+          className="fill-delay-visuals-text-secondary stroke-delay-visuals-text"
         />
       ))}
       {placed.map(({ point, x, dx }) => (
         <g key={point}>
-          <circle cx={x + dx} cy={STAIRS_HEIGHT} r={3.5} className="fill-foreground" />
+          <circle cx={x + dx} cy={STAIRS_HEIGHT} r={3.5} className="fill-delay-visuals-text" />
           <text
             x={x + dx}
             y={STAIRS_HEIGHT + 20}
             textAnchor="middle"
-            className="fill-foreground text-[12px]"
+            className="fill-delay-visuals-text text-[12px]"
           >
             {point}
           </text>
@@ -197,7 +199,7 @@ const PackedStairs = ({ shown }: { shown: Column[] }) => {
 
 // もとの映像をほぼ再現できた節に付ける目印
 const FinalMark = () => (
-  <span className="shrink-0 rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background">
+  <span className="shrink-0 rounded-full bg-delay-visuals-text px-2.5 py-0.5 text-xs font-semibold text-delay-visuals-surface">
     最終版
   </span>
 );
@@ -230,12 +232,12 @@ const Page = () => (
     <div className="grid gap-2">
       <Link
         href={routes.labPage('delay-visuals')}
-        className="w-fit text-sm text-muted-foreground underline underline-offset-4"
+        className="w-fit text-sm text-delay-visuals-text-secondary underline underline-offset-4"
       >
         delay-visuals
       </Link>
       <h1 className="text-lg font-semibold">v1 コマ送り</h1>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         灰色の花壇を左端 A から右端 D までの 4
         列に分けた。花壇は右から左へ出る。塗った列が出ている列、横の筋がまだ出ていない列。
       </p>
@@ -247,8 +249,11 @@ const Page = () => (
     </div>
 
     {EXPECTED.map((_, index) => (
-      <section key={index} className="grid gap-2 border-b border-border pb-8 last:border-b-0">
-        <h2 className="text-sm text-muted-foreground tabular-nums">コマ {index + 1}</h2>
+      <section
+        key={index}
+        className="grid gap-2 border-b border-delay-visuals-separator pb-8 last:border-b-0"
+      >
+        <h2 className="text-sm text-delay-visuals-text-secondary tabular-nums">コマ {index + 1}</h2>
         <div className="grid grid-cols-2 gap-4">
           <Bed shown={EXPECTED.slice(0, index + 1)} />
           <Bed shown={DELAYED.slice(0, index + 1)} />
@@ -258,7 +263,7 @@ const Page = () => (
 
     <div className="grid gap-2 pt-10">
       <h2 className="font-semibold">三段の段</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         同じ順を三段の段で描いた。A が左端、B と C が段の境目、D
         が右端。塗った範囲と黒い点が出ている地点、横の筋と白い点がまだ出ていない地点。
       </p>
@@ -270,8 +275,11 @@ const Page = () => (
     </div>
 
     {EXPECTED.map((_, index) => (
-      <section key={index} className="grid gap-2 border-b border-border pb-8 last:border-b-0">
-        <h3 className="text-sm text-muted-foreground tabular-nums">コマ {index + 1}</h3>
+      <section
+        key={index}
+        className="grid gap-2 border-b border-delay-visuals-separator pb-8 last:border-b-0"
+      >
+        <h3 className="text-sm text-delay-visuals-text-secondary tabular-nums">コマ {index + 1}</h3>
         <div className="grid grid-cols-2 gap-4">
           <Stairs id={`stairs-expected-${index}`} shown={EXPECTED.slice(0, index + 1)} />
           <Stairs id={`stairs-delayed-${index}`} shown={DELAYED.slice(0, index + 1)} />
@@ -281,7 +289,7 @@ const Page = () => (
 
     <div className="grid gap-2 pt-10">
       <h2 className="font-semibold">三段の段を右に詰める</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         まだ出ていない範囲は幅を持たず、出た範囲だけが左右の順を保ったまま右に詰まる。正しい順では本物の階段の右側を切り取った形になり、見える順では階段そのものが歪む。
       </p>
     </div>
@@ -292,8 +300,11 @@ const Page = () => (
     </div>
 
     {EXPECTED.map((_, index) => (
-      <section key={index} className="grid gap-2 border-b border-border pb-8 last:border-b-0">
-        <h3 className="text-sm text-muted-foreground tabular-nums">コマ {index + 1}</h3>
+      <section
+        key={index}
+        className="grid gap-2 border-b border-delay-visuals-separator pb-8 last:border-b-0"
+      >
+        <h3 className="text-sm text-delay-visuals-text-secondary tabular-nums">コマ {index + 1}</h3>
         <div className="grid grid-cols-2 gap-4">
           <PackedStairs shown={EXPECTED.slice(0, index + 1)} />
           <PackedStairs shown={DELAYED.slice(0, index + 1)} />
@@ -303,7 +314,7 @@ const Page = () => (
 
     <div className="grid gap-2 pt-10">
       <h2 className="font-semibold">写真を右に詰める</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         写真を左から A〜D の 4 本の縦の帯に分け、出た帯だけを右に詰めた。写真は picsum の id
         20（Aleks Dorohovich）。
       </p>
@@ -315,8 +326,11 @@ const Page = () => (
     </div>
 
     {EXPECTED.map((_, index) => (
-      <section key={index} className="grid gap-2 border-b border-border pb-8 last:border-b-0">
-        <h3 className="text-sm text-muted-foreground tabular-nums">コマ {index + 1}</h3>
+      <section
+        key={index}
+        className="grid gap-2 border-b border-delay-visuals-separator pb-8 last:border-b-0"
+      >
+        <h3 className="text-sm text-delay-visuals-text-secondary tabular-nums">コマ {index + 1}</h3>
         <div className="grid grid-cols-2 gap-4">
           <PackedPhoto shown={EXPECTED.slice(0, index + 1)} />
           <PackedPhoto shown={DELAYED.slice(0, index + 1)} />
@@ -326,7 +340,7 @@ const Page = () => (
 
     <div className="grid gap-2 pt-10">
       <h2 className="font-semibold">2 本の境目で再現する</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         横長の写真を右から左へ出す。赤の表示の境目は左へ進み、その左は境目の列の色を横に引き伸ばす。青の内側の境目は写真の上で動かず、その右はそのまま、左は時間とともに左へ引き伸ばされる。写真は
         picsum の id 20（Aleks Dorohovich）。
       </p>
@@ -336,7 +350,7 @@ const Page = () => (
 
     <div className="grid gap-2 pt-10">
       <h2 className="font-semibold">2 本の境目で再現する（ずれ）</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         上と同じく写真を右から左へ出す。青の内側の境目より右は 1 枚目の写真、左は同じ写真の 2
         枚目を左へずらして出す。ずれは時間とともに大きくなり、青のすぐ右の絵が青のすぐ左にもう一度出てくる。
       </p>
@@ -346,7 +360,7 @@ const Page = () => (
 
     <div className="grid gap-2 pt-10">
       <h2 className="font-semibold">2 本の境目で再現する（ずれを繰り返す）</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         青の内側の境目を、いちばん右の境目から左端まで等しい間隔で何本も置く。境目を 1
         本左へ越えるごとに、写真がもう一段左へずれる。左端の帯でのずれの合計が、上の節のずれの最大と同じになる。
       </p>
@@ -356,7 +370,7 @@ const Page = () => (
 
     <div className="grid gap-2 pt-10">
       <h2 className="font-semibold">2 本の境目で再現する（帯ごとにずれが直る）</h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         帯の置き方は上と同じ。赤の表示の境目が帯の中を通る間だけ、その帯がずれる。帯に入るときは
         0、真ん中で最大、次の青線に届いたときに 0 へ戻る。出し終えたときには 1 枚の写真に揃う。
       </p>
@@ -369,7 +383,7 @@ const Page = () => (
         2 本の境目で再現する（帯ごとに左へ追いつく）
         <FinalMark />
       </h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         帯の置き方は上と同じ。赤の表示の境目が帯に入るとき、その帯の絵は右にずれた位置から始まり、次の青線に届くまでに左へ動いて本来の位置に揃う。絵は左へ一方向にだけ動く。
       </p>
     </div>
@@ -381,7 +395,7 @@ const Page = () => (
         2 本の境目で再現する（帯ごとに左へ追いつく・丘の写真）
         <FinalMark />
       </h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         上と同じ動きを、丘の写真で試す。写真の高さの 48% から下を、3:1 の帯で切り取って使う。写真は
         picsum の id 46（Jeffrey Kam）。
       </p>

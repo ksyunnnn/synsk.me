@@ -34,7 +34,7 @@ const Page = async ({ params, searchParams }: Props) => {
 
   return (
     <DashPage back={{ href: routes.dash.notes.row(id), label: '編集の画面へ戻る' }}>
-      <p role="note" className="rounded-md border border-input px-4 py-2 text-sm">
+      <p role="note" className="rounded-md border border-dash-separator px-4 py-2 text-sm">
         最も新しい版を、訪問者に見せたときの見た目で出しています
       </p>
       {refetched === '1' && (

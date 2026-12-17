@@ -1,0 +1,216 @@
+/*
+ * トップのカードから詳細ページ（実績・note）へのつなぎ。トップと詳細ページの両方が読む。トップの側の名前と、
+ * 開く（open）・閉じる（back）の種類は detail-transition.tsx が付ける。経緯と判断は https://github.com/ksyunnnn/synsk.me/pull/453 にある
+ *
+ * 窓：押したカードの外枠から広がる。透けさせず、最初から詳細ページの地（トップと同じ --color-surface）で塗る
+ * 後ろ：暗く沈めず、トップ全体をぼかす（ぼけ 4px、コントラスト 0.88）
+ */
+/* ページの下地を、暗い色（--color-text）にする。速いスクロールで描画が追いつかない所と、ページの端を越えて
+   引っ張った所に、body の白が見えないようにする。端を越えた所は、ページの地（ざらつき）と同じにはできないので、
+   暗い色で見せる。Chromium・Firefox は html の背景、Safari 26 は html と body の背景を
+   使うので、両方に塗る。Safari 15〜18 は theme-color を使う（viewport.ts の PUBLIC_VIEWPORT） */
+html:has(.top-view),
+html:has(.vt-page),
+html:has(.top-view) body,
+html:has(.vt-page) body {
+  background-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.vt-page {
+  view-transition-name: vt-window;
+}
+/* 名前は 1 つの要素にだけ付ける。本文の見出し（note の本文の `# 見出し` も h1 になる）と重なると、切り替えが止まる */
+.vt-page article > header img {
+  view-transition-name: vt-image;
+}
+.vt-page article > header h1 {
+  view-transition-name: vt-title;
+}
+
+/* 窓の地。色の変数は :root にあるので、html に付く疑似要素にも届く */
+::view-transition-image-pair(vt-window) {
+  background-color: var(--color-surface);
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* 題は縦書きと横書きで形が違うので、写しを引き伸ばさず、元の大きさのまま左上に置く */
+::view-transition-old(vt-title),
+::view-transition-new(vt-title) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+  object-position: left top;
+}
+
+/* 開く */
+html:active-view-transition-type(open) {
+  &::view-transition-old(root) {
+    animation: 0.6s linear both vt-field-blur;
+  }
+  &::view-transition-new(root) {
+    animation: 0.6s steps(1, jump-end) both vt-show-at-end;
+  }
+  &::view-transition-old(vt-window) {
+    animation: 0.6s linear both vt-out-0-35;
+  }
+  &::view-transition-new(vt-window) {
+    animation: 0.6s linear both vt-in-35-85;
+  }
+  &::view-transition-old(vt-image) {
+    animation: 0.6s linear both vt-out-0-30;
+  }
+  &::view-transition-old(vt-title) {
+    animation: 0.6s linear both vt-out-0-35;
+  }
+  &::view-transition-new(vt-title) {
+    animation: 0.6s linear both vt-in-15-55;
+  }
+}
+
+/* 閉じる：本文と題が先に消え、カードの面が後から戻り、後ろのぼけは最後に晴れる */
+html:active-view-transition-type(back) {
+  &::view-transition-group(*) {
+    animation-duration: 0.5s;
+  }
+  &::view-transition-old(root) {
+    animation: 0.5s steps(1, jump-start) both vt-out-0-35;
+  }
+  &::view-transition-new(root) {
+    animation: 0.5s linear both vt-field-clear;
+  }
+  &::view-transition-old(vt-window) {
+    animation: 0.5s linear both vt-out-0-25;
+  }
+  &::view-transition-new(vt-window) {
+    animation: 0.5s linear both vt-in-55-100;
+  }
+  &::view-transition-new(vt-image) {
+    animation: 0.5s linear both vt-in-65-100;
+  }
+  &::view-transition-old(vt-title) {
+    animation: 0.5s linear both vt-out-0-40;
+  }
+  &::view-transition-new(vt-title) {
+    animation: 0.5s linear both vt-in-60-100;
+  }
+}
+
+@keyframes vt-field-blur {
+  0% {
+    filter: none;
+  }
+  60%,
+  100% {
+    filter: blur(4px) contrast(0.88);
+  }
+}
+@keyframes vt-field-clear {
+  0%,
+  75% {
+    filter: blur(4px) contrast(0.88);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes vt-show-at-end {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-out-0-25 {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vt-out-0-30 {
+  0% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vt-out-0-35 {
+  0% {
+    opacity: 1;
+  }
+  35%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vt-out-0-40 {
+  0% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes vt-in-15-55 {
+  0%,
+  15% {
+    opacity: 0;
+  }
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes vt-in-35-85 {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  85%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes vt-in-55-100 {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes vt-in-60-100 {
+  0%,
+  60% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes vt-in-65-100 {
+  0%,
+  65% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

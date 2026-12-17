@@ -67,7 +67,7 @@ export const ProjectBodyPreview = ({
           ))}
         </ToggleGroup>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div className="overflow-x-auto rounded-xl border border-dash-separator">
         {view === 'project' ? (
           // 入力欄の見出しが「本文」なので、訪問者のページの見出し「本文」は重ねない
           // 段落の間は、訪問者のページで本文を包む section と同じ gap-2

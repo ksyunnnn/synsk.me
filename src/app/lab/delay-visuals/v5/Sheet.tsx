@@ -17,7 +17,7 @@ const LARGE_GAP = 8;
 const FLICK = 0.5;
 
 const focusRing =
-  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-delay-visuals-focus';
 
 const subscribeNothing = () => () => {};
 
@@ -121,12 +121,16 @@ export const Sheet = ({
     : 'pointer-events-none invisible [transition:visibility_0s_linear_500ms]';
 
   return createPortal(
-    <div lang="ja" className={`fixed inset-0 z-50 ${hiddenWhenClosed}`} aria-hidden={!open}>
+    <div
+      lang="ja"
+      className={`palette-delay-visuals fixed inset-0 z-50 ${hiddenWhenClosed}`}
+      aria-hidden={!open}
+    >
       {/* 後ろの画面を暗くする。押すと閉じる */}
       <div
         aria-hidden
         onClick={close}
-        className={`absolute inset-0 bg-foreground/40 transition-opacity duration-500 motion-reduce:transition-none ${open ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-delay-visuals-text/40 transition-opacity duration-500 motion-reduce:transition-none ${open ? 'opacity-100' : 'opacity-0'}`}
       />
       <div
         ref={sheetRef}
@@ -139,7 +143,7 @@ export const Sheet = ({
           drag === null
             ? 'transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none'
             : ''
-        } ${opaque ? 'bg-background' : 'bg-background/85 backdrop-blur-xl'}`}
+        } ${opaque ? 'bg-delay-visuals-surface' : 'bg-delay-visuals-surface/85 backdrop-blur-xl'}`}
       >
         {/* 引いて高さを変える部分。つまみは、押すと高さを切り替えるボタンにもなる（HIG の Sheets の grabber） */}
         <div
@@ -178,7 +182,10 @@ export const Sheet = ({
             onClick={() => setDetent((value) => (value === 'medium' ? 'large' : 'medium'))}
             className={`mx-auto grid h-6 w-16 place-items-center rounded-full ${focusRing}`}
           >
-            <span aria-hidden className="h-1.5 w-10 rounded-full bg-muted-foreground/50" />
+            <span
+              aria-hidden
+              className="h-1.5 w-10 rounded-full bg-delay-visuals-text-secondary/50"
+            />
           </button>
           {/* 閉じるボタンは先頭側に置く（HIG の Sheets「the Cancel button belongs on the leading edge」） */}
           <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">

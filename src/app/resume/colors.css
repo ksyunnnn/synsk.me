@@ -1,0 +1,45 @@
+/*
+ * 公開の職務経歴書の色（名前空間 resume）。design/DESIGN.md から切り出し、DESIGN.md の色が変わっても
+ * 見た目を変えない（#410）。1 層目は値の名前、2 層目は役割の名前で、部品は役割の名前
+ * （bg-resume-surface など）を使う。根の要素に palette-resume を付けると、文字と境界線の色が決まる。
+ * 値は shadcn/ui の初期値（neutral）と、主な操作の青（HIG Color の Blue の Increased contrast (light)）
+ */
+:root {
+  --resume-neutral-100: hsl(0 0% 100%);
+  --resume-neutral-98: hsl(0 0% 98%);
+  --resume-neutral-96: hsl(0 0% 96.1%);
+  --resume-neutral-90: hsl(0 0% 89.8%);
+  --resume-neutral-45: hsl(0 0% 45.1%);
+  --resume-neutral-9: hsl(0 0% 9%);
+  --resume-neutral-4: hsl(0 0% 3.9%);
+  --resume-red: hsl(0 84.2% 60.2%);
+  --resume-blue: hsl(218 91% 54%);
+}
+
+@theme inline {
+  --color-resume-surface: var(--resume-neutral-100);
+  --color-resume-surface-secondary: var(--resume-neutral-96);
+  --color-resume-text: var(--resume-neutral-4);
+  --color-resume-text-secondary: var(--resume-neutral-45);
+  --color-resume-separator: var(--resume-neutral-90);
+  --color-resume-focus: var(--resume-neutral-4);
+  --color-resume-accent: var(--resume-blue);
+  --color-resume-on-accent: var(--resume-neutral-100);
+  --color-resume-accent-secondary: var(--resume-neutral-9);
+  --color-resume-on-accent-secondary: var(--resume-neutral-98);
+  --color-resume-danger: var(--resume-red);
+  --color-resume-on-danger: var(--resume-neutral-98);
+}
+
+@layer base {
+  .palette-resume {
+    color: var(--color-resume-text);
+  }
+  .palette-resume *,
+  .palette-resume ::after,
+  .palette-resume ::before,
+  .palette-resume ::backdrop,
+  .palette-resume ::file-selector-button {
+    border-color: var(--color-resume-separator);
+  }
+}
