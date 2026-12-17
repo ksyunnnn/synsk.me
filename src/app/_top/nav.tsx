@@ -10,7 +10,7 @@ import { routes } from '@/shared/routes';
 export const TopNav = () => (
   <>
     <div className="absolute inset-y-0 left-[24px] pt-[380px]">
-      <p className="sticky top-[380px] [view-transition-name:top-nav-left] text-[12px] text-separator">
+      <p className="sticky top-[380px] [view-transition-name:top-nav-left] text-[12px] text-text-secondary">
         synsk.me
       </p>
     </div>

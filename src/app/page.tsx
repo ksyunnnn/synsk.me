@@ -49,7 +49,7 @@ const Page = async () => {
               <TopPage arrangement={areaB} name={<TopName />} />
             </div>
 
-            <footer className="pt-[120px] pb-[120px] text-[12px] text-separator">
+            <footer className="pt-[120px] pb-[120px] text-[12px] text-text-secondary">
               （フッター：中身は決まっていない）
             </footer>
           </main>
