@@ -1,4 +1,3 @@
-import { sourceSans } from '@/lib/fonts';
 import { routes } from '@/shared/routes';
 
 /**
@@ -10,14 +9,14 @@ import { routes } from '@/shared/routes';
 export const TopNav = () => (
   <>
     <div className="absolute inset-y-0 left-[24px] pt-[380px]">
-      <p className="sticky top-[380px] [view-transition-name:top-nav-left] text-[12px] text-text-secondary">
+      <p className="sticky top-[380px] [view-transition-name:top-nav-left] font-site-name text-site-name text-text-secondary">
         synsk.me
       </p>
     </div>
     <div className="absolute inset-y-0 right-[64px] pt-[340px]">
       <nav
         aria-label="ページ"
-        className={`${sourceSans.className} sticky top-[340px] [view-transition-name:top-nav-right] flex flex-col items-end gap-[6px] text-[12px] tracking-[0.08em]`}
+        className="sticky top-[340px] [view-transition-name:top-nav-right] flex flex-col items-end gap-[6px] font-nav text-nav"
       >
         <a href={routes.about} className="text-text-secondary hover:text-text">
           ABOUT

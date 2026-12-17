@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Lato } from 'next/font/google';
 import { Suspense } from 'react';
+import { fontVariables } from '@/lib/fonts';
 import { Analytics } from './Analytics';
 import { DevTabTitle } from './DevTabTitle';
 
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body className={lato.className}>
         <Suspense>
           <Analytics />
