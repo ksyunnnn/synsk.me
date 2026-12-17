@@ -1,10 +1,11 @@
-import { MockPage, mockMetadata } from '@/app/top-draft/MockPage';
+import type { Metadata } from 'next';
 
-export const metadata = mockMetadata('連絡');
+// 検索結果に出さない
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const Page = async () => {
   'use cache';
-  return <MockPage title="連絡" note="連絡の入口の手段は未定。" />;
+  return null;
 };
 
 export default Page;
