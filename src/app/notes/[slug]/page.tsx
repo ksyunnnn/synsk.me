@@ -11,7 +11,7 @@ import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
 import { otherFeedItems } from '@/features/activity/domain/feed';
-import { listFeedItems } from '@/features/activity/server/queries';
+import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { ConsoleJson } from '@/shared/components/console-json';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
@@ -77,8 +77,11 @@ const Page = async ({ params }: Props) => {
   // 下書きに戻した・削除した note はここで 404 にする
   const note = await getVisitorNote((await params).slug);
   if (!note) notFound();
-  // トップと同じ一覧の 1 ページ目から、この note を除く（FR-041）
-  const { items } = await listFeedItems(1);
+  // トップに表示するアクティビティと直近の一覧から、この note を除く（FR-041）
+  const [featured, { items: recent }] = await Promise.all([
+    listFeaturedFeedItems(),
+    listFeedItems(1),
+  ]);
 
   return (
     // 背景はトップと同じ地の色とざらつき
@@ -94,7 +97,8 @@ const Page = async ({ params }: Props) => {
           value={{
             syndicationUrls: note.syndicationUrls,
             editedAt: note.editedAt,
-            otherFeedItems: otherFeedItems(items, note.slug),
+            featuredItems: otherFeedItems(featured, note.slug),
+            recentItems: otherFeedItems(recent, note.slug),
           }}
         />
       </main>
