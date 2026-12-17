@@ -13,7 +13,7 @@ export const BackToTopLink = () => (
       // data-back-to-top：カードから開いた詳細ページで、トップへの戻り方を変える印（src/app/_top/detail-transition.tsx）
       data-back-to-top
       href={routes.top}
-      className="w-fit underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="w-fit underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       トップへ戻る
     </Link>
