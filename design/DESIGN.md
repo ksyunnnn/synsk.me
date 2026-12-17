@@ -55,16 +55,16 @@ typography:
     fontWeight: 300
     lineHeight: 1.5
     letterSpacing: 0.06em
-  site-name:
+  label-md-mincho:
     fontFamily: Shippori Mincho
     fontSize: 12px
     fontWeight: 400
-  recent-title:
+  body-sm-mincho:
     fontFamily: Noto Serif JP
     fontSize: 13px
     fontWeight: 600
     lineHeight: 1.9
-  recent-phrase:
+  body-xs-mincho:
     fontFamily: Noto Serif JP
     fontSize: 11px
     fontWeight: 400
