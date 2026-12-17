@@ -1,10 +1,6 @@
-import { MockPage, mockMetadata } from '@/app/_mock/MockPage';
-
-export const metadata = mockMetadata('職務経歴書');
-
 const Page = async () => {
   'use cache';
-  return <MockPage title="職務経歴書" />;
+  return null;
 };
 
 export default Page;
