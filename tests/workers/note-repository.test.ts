@@ -296,6 +296,9 @@ describe('findVisitorBySlug（FR-012・FR-015、research.md の R7）', () => {
       media: [],
       linkPreviews: [],
       clapCount: 0,
+      syndicationUrls: [],
+      // 作り物の版は今の日時で保存し、初めて公開した日時（2026-11-01）より後になる
+      editedAt: expect.any(String),
     });
     expect(await notes.hasVisitorSlug('visible')).toBe(true);
   });
@@ -392,6 +395,34 @@ describe('findVisitorBySlug の本文の読み出し（T006、research.md の R1
         imageUrl: 'https://example.com/known.png',
       },
     ]);
+  });
+});
+
+describe('note のページに添える情報（FR-038・FR-039）', () => {
+  it('転載先の URL を、記録した順に返す', async () => {
+    const note = await insertNote(env.DB, { slug: 'with-syndication' });
+    await notes.addSyndication(note.id, 'https://example.com/b');
+    await notes.addSyndication(note.id, 'https://example.com/a');
+    await publishNoteRow(env.DB, note.id);
+    expect((await notes.findVisitorBySlug('with-syndication'))?.syndicationUrls).toEqual([
+      'https://example.com/b',
+      'https://example.com/a',
+    ]);
+  });
+
+  it('公開した版を初めて公開した日時より後に保存していれば、その日時を編集した日とする', async () => {
+    const note = await insertNote(env.DB, { slug: 'edited-after' });
+    await publishNoteRow(env.DB, note.id, '2000-01-01T00:00:00.000Z');
+    const saved = await env.DB.prepare('SELECT created_at FROM note_revision WHERE id = ?')
+      .bind(note.revision.id)
+      .first<{ created_at: string }>();
+    expect((await notes.findVisitorBySlug('edited-after'))?.editedAt).toBe(saved?.created_at);
+  });
+
+  it('公開した版を初めて公開した日時と同じか前に保存していれば、編集した日を持たない', async () => {
+    const note = await insertNote(env.DB, { slug: 'not-edited' });
+    await publishNoteRow(env.DB, note.id, '2999-01-01T00:00:00.000Z');
+    expect((await notes.findVisitorBySlug('not-edited'))?.editedAt).toBeNull();
   });
 });
 

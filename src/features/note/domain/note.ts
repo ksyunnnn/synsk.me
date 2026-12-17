@@ -327,7 +327,18 @@ export type VisitorNote = {
   linkPreviews: VisitorLinkPreview[];
   /** 受けた拍手の数。一度も受けていなければ 0（FR-035〜FR-037） */
   clapCount: number;
+  /** 記録した転載先の URL。記録した順（FR-038） */
+  syndicationUrls: string[];
+  /**
+   * 編集した日（FR-039）。描く版を保存した日時で、初めて公開した日時より後のときだけ持つ。
+   * そうでなければ null
+   */
+  editedAt: string | null;
 };
+
+/** 編集した日（FR-039）。版を保存した日時が初めて公開した日時より後のときだけ返す */
+export const editedAtOf = (revisionCreatedAt: string, publishedAt: string | null): string | null =>
+  publishedAt !== null && revisionCreatedAt > publishedAt ? revisionCreatedAt : null;
 
 /**
  * 見た目の確認（`/dash/notes/{uid}/preview`、research.md の R15）で描く形。訪問者向けと同じ形を、

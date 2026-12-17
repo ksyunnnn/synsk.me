@@ -1,6 +1,7 @@
 import 'server-only';
 
 import {
+  editedAtOf,
   summaryOf,
   type Note,
   type NoteCardImage,
@@ -54,6 +55,8 @@ type VisitorRow = {
   card_media_storage_key: string | null;
   is_first_paragraph_as_description: 0 | 1;
   clap_count: number;
+  /** 描く版を保存した日時。編集した日（FR-039）に使う */
+  revision_created_at: string;
 };
 
 /** 見た目の確認で読む行。一度も公開していない note は初めて公開した日時を持たない */
@@ -122,7 +125,9 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
    */
   const readBodyReferences = async (noteId: number, body: string) => {
     const { mediaKeys, urlLines, firstParagraph } = readMarkdown(body);
-    const [mediaResult, previewResult] = await db.batch<{ storage_key: string } | LinkPreviewRow>([
+    const [mediaResult, previewResult, syndicationResult] = await db.batch<
+      { storage_key: string } | LinkPreviewRow | { url: string }
+    >([
       db
         .prepare(
           `SELECT storage_key FROM media
@@ -130,6 +135,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         )
         .bind(noteId, JSON.stringify(mediaKeys)),
       linkPreviewsOf(urlLines),
+      // 転載先は記録した順に返す（FR-038）
+      db.prepare('SELECT url FROM syndication WHERE note_id = ? ORDER BY id').bind(noteId),
     ]);
     const owned = new Set(
       (mediaResult.results as { storage_key: string }[]).map((r) => r.storage_key),
@@ -138,6 +145,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       media: mediaKeys.filter((key) => owned.has(key)),
       linkPreviews: toLinkPreviews(urlLines, previewResult.results as LinkPreviewRow[]),
       firstParagraph,
+      syndicationUrls: (syndicationResult.results as { url: string }[]).map((r) => r.url),
     };
   };
 
@@ -152,7 +160,10 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
 
   /** 版の行を訪問者向けの形に詰める。公開した版（訪問者）と最も新しい版（見た目の確認）が使う */
   const toNotePreview = async (row: PreviewRow): Promise<NotePreview> => {
-    const { media, linkPreviews, firstParagraph } = await readBodyReferences(row.id, row.body);
+    const { media, linkPreviews, firstParagraph, syndicationUrls } = await readBodyReferences(
+      row.id,
+      row.body,
+    );
     return {
       slug: row.slug,
       title: row.title,
@@ -167,6 +178,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       media,
       linkPreviews,
       clapCount: row.clap_count,
+      syndicationUrls,
+      editedAt: editedAtOf(row.revision_created_at, row.published_at),
     };
   };
 
@@ -176,7 +189,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
              m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
-             coalesce(c.count, 0) AS clap_count
+             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
            ${VISITOR_FROM}`,
         )
         .bind(slug)
@@ -192,7 +205,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
              m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
-             coalesce(c.count, 0) AS clap_count
+             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
            FROM note n
            JOIN note_revision r
              ON r.id = (SELECT max(id) FROM note_revision WHERE note_id = n.id)
