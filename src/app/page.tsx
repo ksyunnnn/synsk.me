@@ -13,6 +13,7 @@ import '@/app/_top/motion.css';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { TopUnfocus } from '@/app/_top/unfocus';
+import { TypePreview } from '@/app/_top/type-preview';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す。D1 から読めない
 // ときに 500 を返すため、`loading.tsx` を置かない。キャッシュしない（specs/005-feed/research.md の R9）
@@ -56,6 +57,7 @@ const Page = async () => {
       </div>
       <TopUnfocus />
       <TopNav />
+      <TypePreview />
     </div>
   );
 };

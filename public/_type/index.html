@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>書体の案の比較（#410、一時的）</title>
+<script src="fonts.js"></script>
+<style>
+  body { margin: 0; font: 14px/1.7 -apple-system, "Hiragino Sans", sans-serif; background: #f4f4f2; color: #222; }
+  header { padding: 24px 32px 8px; max-width: 1100px; }
+  header p { margin: 4px 0; color: #555; }
+  h2.group { margin: 24px 32px 0; font-size: 15px; color: #555; }
+  main, .parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(640px, 1fr)); gap: 20px; padding: 16px 32px 24px; }
+  section { background: #fff; border-radius: 8px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  h3 { margin: 0 0 4px; font-size: 17px; }
+  .line { margin: 0 0 4px; }
+  .ov { margin: 0 0 12px; color: #666; font-size: 12px; }
+  table { border-collapse: collapse; font-size: 12px; margin: 10px 0; width: 100%; }
+  td, th { border-bottom: 1px solid #eee; padding: 4px 10px 4px 0; text-align: left; vertical-align: top; }
+  th { color: #666; font-weight: 500; white-space: nowrap; }
+  td.f { white-space: nowrap; }
+  .go { display: inline-block; margin-top: 4px; padding: 6px 12px; background: #222; color: #fff; border-radius: 6px; text-decoration: none; }
+
+  /* 見本：今の Colors（arch-light・lit-wall・wall-shadow・beam-brown・grey-line）と、トップと同じ大きさ */
+  .demo { background: #EFEDEA; color: #23201F; border-radius: 6px; padding: 20px 22px; position: relative; overflow: hidden; }
+  .row { display: flex; gap: 22px; align-items: flex-start; }
+  .side { width: 64px; font-size: 12px; color: #584A44; padding-top: 6px; }
+  .navr { margin-left: auto; text-align: right; font-size: 12px; letter-spacing: .08em; color: #584A44; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+  .press { color: #DCD9D5; text-shadow: 1px 1px 0 rgba(250,246,236,.7), -1px -1px 0 color-mix(in srgb, #23201F 38%, transparent); white-space: nowrap; }
+  .name { font-size: 36px; line-height: 1; letter-spacing: .02em; }
+  .kanji { font-size: 18px; letter-spacing: .08em; margin-top: 8px; }
+  .meta { font-size: 12px; line-height: 1.5; letter-spacing: .06em; color: #584A44; display: flex; justify-content: space-between; gap: 12px; }
+  .card { background: #DCD9D5; padding: 10px 12px; margin-top: 14px; }
+  .t24 { font-size: 24px; line-height: 1.45; margin-top: 4px; }
+  .t18 { font-size: 18px; line-height: 1.8; }
+  .year { font-size: 80px; line-height: 1; letter-spacing: .02em; flex: none; }
+  .recent { font-size: 13px; line-height: 1.9; text-align: justify; margin-top: 18px; }
+  .recent .ph { font-size: 11px; color: #584A44; margin: 0 2px; }
+  .recent .tt { color: #23201F; text-decoration: underline; text-decoration-color: #92887D; text-underline-offset: 4px; }
+  .recent .box { border: 1px solid #23201F; padding: 1px 5px; }
+  .recent .sep { color: #92887D; margin: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="font-size:20px;margin:0">書体の案の比較（#410 の DESIGN.md の Typography、一時的なページ）</h1>
+  <p>役割は 3 つ（全体・英字・一覧のアクセント）と、部分（サイト名・名前のカード・年号）。見本の文字は、手元のトップに出ている実データ。色・大きさ・字間は今のトップのまま（年号だけ、見本の幅に収めるため 112px を 80px に縮めた）。</p>
+  <p>「トップに当てる」で、今のトップの書体だけを差し替えて見られます。トップの左下の切り替えでも移れます。</p>
+</header>
+<h2 class="group">組み合わせ</h2>
+<main id="sets"></main>
+<h2 class="group">部分だけ（ほかは今のまま）</h2>
+<div class="parts" id="parts"></div>
+<script>
+const ROLE = { ja: '全体', en: '英字', accent: '一覧のアクセント', site: 'サイト名', name: '名前のカード', year: '年号' };
+const RECENT = [
+  ['noteに', '2021年の挨拶と2020年のふりかえり', 'を公開しました'],
+  ['Spotifyに', 'December 🌳 2026', 'を公開しました'],
+  ['GitHubに', 'cp-pair', 'リポジトリを公開しました'],
+  ['実績に', 'オフライン向けのジョーク診断&マッチングゲームの開発・運用', 'を追加しました', true],
+  ['Spotifyに', 'November 🍂 2026', 'を公開しました'],
+  ['GitHubに', '2024.synsk.me', 'リポジトリを公開しました'],
+];
+fetch('types.json').then((r) => r.json()).then((list) => {
+  loadFonts(list);
+  const now = list.find((t) => t.id === 'now');
+  for (const t of list) {
+    const s = resolveSlots(t, now);
+    const ff = (slot) => fontStack(s[slot], slot === 'en' || slot === 'name' || slot === 'year' || slot === 'site' ? s.ja : null);
+    const st = (slot, w) => `font-family:${ff(slot)};font-weight:${w ?? s[slot].weight};${s[slot].stretch ? `font-stretch:${s[slot].stretch};` : ''}`;
+    const en = st('en'), ja = st('ja');
+    const recent = RECENT.map(([a, b, c, boxed]) =>
+      `<span><span class="ph" style="font-weight:${s.accent.phraseWeight}">${a}</span><span class="tt ${boxed ? 'box' : ''}" style="font-weight:${s.accent.titleWeight}">${b}</span><span class="ph" style="font-weight:${s.accent.phraseWeight}">${c}</span></span>`
+    ).join('<span class="sep">／</span>');
+    const rows = Object.keys(t.slots).map((k) => {
+      const v = t.slots[k];
+      const w = v.titleWeight ? `題 ${v.titleWeight}・前後 ${v.phraseWeight}` : v.weight;
+      return `<tr><th>${ROLE[k]}</th><td class="f">${v.family}（${w}${v.stretch ? `・幅 ${v.stretch}` : ''}）</td><td>${v.why}</td></tr>`;
+    }).join('');
+    const el = document.createElement('section');
+    el.innerHTML = `
+      <h3>${t.name}</h3>
+      <p class="line">${t.line}</p>
+      ${t.overview ? `<p class="ov">Overview：${t.overview}</p>` : ''}
+      <div class="demo" style="${ja}">
+        <div class="row">
+          <div class="side" style="${st('site')}">synsk.me</div>
+          <div>
+            <div class="press name" style="${st('name')}">SHUNSUKE KOBASHI</div>
+            <div class="press kanji">小橋俊介</div>
+          </div>
+          <div class="press year" style="${st('year')}">2024</div>
+          <div class="navr" style="${en}"><span>ABOUT</span><span>CONTACT</span></div>
+        </div>
+        <div class="card">
+          <div class="meta" style="${en}"><span>個人 · 開発</span><span>2026-01-27 〜 2026-02-03</span></div>
+          <div class="t24">ポートフォリオサイトの開発・運用 (2026年)</div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <div style="flex:1"><div class="t18">2021年の挨拶と2020年のふりかえり</div><div class="meta" style="${en}"><span>note</span><span>2026-12-15</span></div></div>
+          <div style="flex:1"><div class="t24" style="margin:0">How to use Supabase CLI &amp; Local Dev</div><div class="meta" style="${en}"><span>Zenn↗</span><span>2023-10-12</span></div></div>
+        </div>
+        <div class="recent" style="font-family:${fontStack(s.accent, null)}">${recent}<span class="ph" style="font-size:12px"> … もっと見る</span></div>
+      </div>
+      <table>${rows}</table>
+      <a class="go" href="/?type=${t.id}">トップに当てる</a>`;
+    document.getElementById(t.kind === 'part' ? 'parts' : 'sets').appendChild(el);
+  }
+});
+</script>
+</body>
+</html>
