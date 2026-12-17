@@ -31,19 +31,30 @@
 <main id="list"></main>
 <script>
 const FONTS = [
-  ['Noto Serif JP', [400, 600], '今の一覧'],
-  ['Shippori Mincho', [400, 600]],
-  ['Shippori Mincho B1', [400, 600]],
-  ['Zen Old Mincho', [400, 600]],
-  ['BIZ UDPMincho', [400, 700]],
-  ['Sawarabi Mincho', [400]],
-  ['Hina Mincho', [400]],
-  ['Kaisei Tokumin', [400, 700]],
-  ['Kaisei Opti', [400, 700]],
-  ['Kaisei HarunoUmi', [400, 700]],
-  ['Zen Antique', [400]],
-  ['New Tegomin', [400]],
+  // [書体, 前後の言葉の太さ, 題の太さ, 添え書き, 群]
+  ['Noto Serif JP', 500, 900, '今の一覧の書体を最も太く', 'strong'],
+  ['Shippori Mincho B1', 500, 800, '', 'strong'],
+  ['Zen Old Mincho', 500, 900, '', 'strong'],
+  ['Kaisei Tokumin', 500, 800, '', 'strong'],
+  ['Shippori Mincho', 500, 800, '', 'strong'],
+  ['Yuji Syuku', 400, 400, '参考：毛筆の楷書。明朝ではない。太さは 400 だけ', 'strong'],
+  ['Noto Serif JP', 400, 600, '今の一覧', 'base'],
+  ['Shippori Mincho', 400, 600, '', 'base'],
+  ['Shippori Mincho B1', 400, 600, '', 'base'],
+  ['Zen Old Mincho', 400, 600, '', 'base'],
+  ['BIZ UDPMincho', 400, 700, '', 'base'],
+  ['Sawarabi Mincho', 400, 400, '太さは 400 だけ', 'base'],
+  ['Hina Mincho', 400, 400, '太さは 400 だけ', 'base'],
+  ['Kaisei Tokumin', 400, 700, '', 'base'],
+  ['Kaisei Opti', 400, 700, '', 'base'],
+  ['Kaisei HarunoUmi', 400, 700, '', 'base'],
+  ['Zen Antique', 400, 400, '太さは 400 だけ', 'base'],
+  ['New Tegomin', 400, 400, '太さは 400 だけ', 'base'],
 ];
+const GROUPS = {
+  strong: '明朝らしさを強めた候補：13px のまま、太さを上げて、縦と横の線の差とうろこを小さくても残す',
+  base: '明朝の候補：今の一覧と同じ太さ',
+};
 const RECENT = [
   ['noteに', '2021年の挨拶と2020年のふりかえり', 'を公開しました'],
   ['Spotifyに', 'December 🌳 2026', 'を公開しました'],
@@ -54,19 +65,28 @@ const RECENT = [
 ];
 const link = document.createElement('link');
 link.rel = 'stylesheet';
-link.href = 'https://fonts.googleapis.com/css2?' + FONTS.map(([f, w]) => `family=${f.replaceAll(' ', '+')}:wght@${w.join(';')}`).join('&') + '&display=swap';
+const weightsOf = {};
+for (const [f, a, b] of FONTS) (weightsOf[f] ??= new Set()).add(a).add(b);
+link.href = 'https://fonts.googleapis.com/css2?' + Object.entries(weightsOf).map(([f, w]) => `family=${f.replaceAll(' ', '+')}:wght@${[...w].sort((x, y) => x - y).join(';')}`).join('&') + '&display=swap';
 document.head.appendChild(link);
 const main = document.getElementById('list');
-for (const [family, weights, note] of FONTS) {
-  const title = weights[weights.length - 1];
-  const p = RECENT.map(([a, b, c, boxed]) => `<span><span class="ph">${a}</span><span class="tt ${boxed ? 'box' : ''}" style="font-weight:${title}">${b}</span><span class="ph">${c}</span></span>`).join('<span class="sep">／</span>');
+let group = '';
+for (const [family, phrase, title, note, g] of FONTS) {
+  if (g !== group) {
+    group = g;
+    const h = document.createElement('h2');
+    h.textContent = GROUPS[g];
+    h.style.cssText = 'grid-column:1/-1;margin:12px 0 0;font-size:15px;color:#555';
+    main.appendChild(h);
+  }
+  const p = RECENT.map(([a, b, c, boxed]) => `<span><span class="ph" style="font-weight:${phrase}">${a}</span><span class="tt ${boxed ? 'box' : ''}" style="font-weight:${title}">${b}</span><span class="ph" style="font-weight:${phrase}">${c}</span></span>`).join('<span class="sep">／</span>');
   const s = document.createElement('section');
   const ff = `font-family:'${family}', serif`;
   s.innerHTML = `
-    <h2>${family}<small>題 ${title}・前後 400${weights.length === 1 ? '（太さは 400 だけ）' : ''}${note ? `・${note}` : ''}</small></h2>
+    <h2>${family}<small>題 ${title}・前後 ${phrase}${note ? `・${note}` : ''}</small></h2>
     <div class="k">① 13px</div><div class="demo"><div class="recent" style="${ff}">${p}</div></div>
     <div class="k">② ①を縦に 85%</div><div class="demo"><div class="recent flat" style="${ff}">${p}</div></div>
-    <div class="k">③ 32px</div><div class="demo"><div class="big" style="${ff};font-weight:${title}">2021年の挨拶と2020年のふりかえり</div><div class="big" style="${ff};font-weight:400">オフライン向けのジョーク診断&amp;マッチングゲーム</div></div>`;
+    <div class="k">③ 32px</div><div class="demo"><div class="big" style="${ff};font-weight:${title}">2021年の挨拶と2020年のふりかえり</div><div class="big" style="${ff};font-weight:${phrase}">オフライン向けのジョーク診断&amp;マッチングゲーム</div></div>`;
   main.appendChild(s);
 }
 </script>
