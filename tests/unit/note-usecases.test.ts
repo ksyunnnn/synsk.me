@@ -814,14 +814,26 @@ describe('clapNote（FR-035・FR-036）', () => {
     ['送り手が分からない', null],
   ])('%s拍手は、D1 に書かずに limited', async (_, senderKey) => {
     const notes = fakeNotes();
-    const outcome = await clapNote(notes, vi.fn(async () => false), 'sample-note', senderKey);
+    const outcome = await clapNote(
+      notes,
+      vi.fn(async () => false),
+      'sample-note',
+      senderKey,
+    );
     expect(outcome).toEqual({ ok: false, reason: 'limited' });
     expect(notes.addClap).not.toHaveBeenCalled();
   });
 
   it('公開で削除していない note でなければ not-found', async () => {
     const notes = fakeNotes(note(), { addClap: vi.fn(async () => ({ ok: false as const })) });
-    expect(await clapNote(notes, vi.fn(async () => true), 'sample-note', '192.0.2.1')).toEqual({
+    expect(
+      await clapNote(
+        notes,
+        vi.fn(async () => true),
+        'sample-note',
+        '192.0.2.1',
+      ),
+    ).toEqual({
       ok: false,
       reason: 'not-found',
     });

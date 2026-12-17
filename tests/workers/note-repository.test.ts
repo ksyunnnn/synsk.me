@@ -766,9 +766,7 @@ describe('拍手（FR-035〜FR-037、User Story 8）', () => {
     expect(await notes.addClap((await readNoteRow(draft.id))?.slug ?? '')).toEqual({ ok: false });
     expect(await notes.addClap(deleted.slug)).toEqual({ ok: false });
     expect(await notes.addClap('missing-note')).toEqual({ ok: false });
-    expect(
-      await env.DB.prepare('SELECT count(*) AS n FROM note_clap').first(),
-    ).toEqual({ n: 0 });
+    expect(await env.DB.prepare('SELECT count(*) AS n FROM note_clap').first()).toEqual({ n: 0 });
   });
 
   it('下書きに戻して公開し直しても、削除して元に戻しても数が残る（FR-037、User Story 8 の 3）', async () => {
