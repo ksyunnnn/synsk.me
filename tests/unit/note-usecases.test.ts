@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { addNoteMedia } from '@/features/note/application/add-note-media';
 import { addNoteSyndication } from '@/features/note/application/add-note-syndication';
+import { clapNote } from '@/features/note/application/clap-note';
 import { changeNoteCardImage } from '@/features/note/application/change-note-card-image';
 import { changeNoteFirstParagraphAsDescription } from '@/features/note/application/change-note-first-paragraph-as-description';
 import { createNote } from '@/features/note/application/create-note';
@@ -94,6 +95,7 @@ const fakeNotes = (current: Note | null = note(), overrides: Partial<NoteReposit
     addMedia: vi.fn(async () => ({ ok: true })),
     findPreview: vi.fn(async () => null),
     purge: vi.fn(async () => ({ ok: true as const, storageKeys: [] as string[] })),
+    addClap: vi.fn(async () => ({ ok: true as const, clapCount: 1 })),
     findLinkPreviews: vi.fn(async () => []),
     saveLinkPreview: vi.fn(async () => {}),
     ...overrides,
@@ -533,6 +535,7 @@ describe('getVisitorNoteMedia（FR-026）', () => {
     cardImage: { kind: 'media', storageKey: CARD_KEY },
     media: [BODY_KEY],
     linkPreviews: [],
+    clapCount: 0,
   };
 
   it('公開した版の本文が指す画像と代表画像だけを public にする', async () => {
@@ -612,6 +615,7 @@ describe('getPreviewNoteMedia（REQUIREMENTS.md の FR-13）', () => {
     cardImage: { kind: 'media', storageKey: CARD_KEY },
     media: [BODY_KEY],
     linkPreviews: [],
+    clapCount: 0,
   };
 
   it('オーナーには、確認している版の本文が指す画像と代表画像を restricted にする', async () => {
@@ -646,6 +650,7 @@ describe('getNotePreview（U9、research.md の R13）', () => {
     cardImage: { kind: 'site' },
     media: [],
     linkPreviews,
+    clapCount: 0,
   });
 
   it('参照先の情報が無い URL だけを取り、取れたものを書いて、本文の順で返す', async () => {
@@ -719,6 +724,7 @@ describe('refetchLinkPreview（User Story 6 の 3、FR-029、2026-11-10 のオ�
     cardImage: { kind: 'site' },
     media: [],
     linkPreviews: [{ url: A, title: '前に取った題', imageUrl: null }],
+    clapCount: 0,
   });
   const notesWith = (body: string) =>
     fakeNotes(note(), { findPreview: vi.fn(async () => preview(body)) });
@@ -792,5 +798,48 @@ describe('refetchLinkPreview（User Story 6 の 3、FR-029、2026-11-10 のオ�
     );
     expect(outcome).toEqual({ status: 'not-found' });
     expect(fetchLinkPreview).not.toHaveBeenCalled();
+  });
+});
+
+describe('clapNote（FR-035・FR-036）', () => {
+  it('上限の内なら足した後の数を返す', async () => {
+    const notes = fakeNotes();
+    const allowClap = vi.fn(async () => true);
+    expect(await clapNote(notes, allowClap, 'sample-note', '192.0.2.1')).toEqual({
+      ok: true,
+      clapCount: 1,
+    });
+    expect(allowClap).toHaveBeenCalledWith('192.0.2.1');
+    expect(notes.addClap).toHaveBeenCalledWith('sample-note');
+  });
+
+  it.each([
+    ['上限を超えた', '192.0.2.1'],
+    ['送り手が分からない', null],
+  ])('%s拍手は、D1 に書かずに limited', async (_, senderKey) => {
+    const notes = fakeNotes();
+    const outcome = await clapNote(
+      notes,
+      vi.fn(async () => false),
+      'sample-note',
+      senderKey,
+    );
+    expect(outcome).toEqual({ ok: false, reason: 'limited' });
+    expect(notes.addClap).not.toHaveBeenCalled();
+  });
+
+  it('公開で削除していない note でなければ not-found', async () => {
+    const notes = fakeNotes(note(), { addClap: vi.fn(async () => ({ ok: false as const })) });
+    expect(
+      await clapNote(
+        notes,
+        vi.fn(async () => true),
+        'sample-note',
+        '192.0.2.1',
+      ),
+    ).toEqual({
+      ok: false,
+      reason: 'not-found',
+    });
   });
 });

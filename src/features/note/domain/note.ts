@@ -325,6 +325,8 @@ export type VisitorNote = {
   media: MediaStorageKey[];
   /** 公開した版の URL だけの段落が指す参照先の情報。取ったことのある URL だけ */
   linkPreviews: VisitorLinkPreview[];
+  /** 受けた拍手の数。一度も受けていなければ 0（FR-035〜FR-037） */
+  clapCount: number;
 };
 
 /**
