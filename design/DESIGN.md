@@ -20,6 +20,55 @@ colors:
   on-accent: "{colors.arch-light}"
   danger: "{colors.deep-red}"
   on-danger: "{colors.arch-light}"
+typography:
+  headline-lg:
+    fontFamily: Noto Sans JP
+    fontSize: 32px
+    fontWeight: 300
+    lineHeight: 1.3
+    letterSpacing: -0.01em
+  headline-md:
+    fontFamily: Noto Sans JP
+    fontSize: 24px
+    fontWeight: 300
+    lineHeight: 1.4
+    letterSpacing: -0.01em
+  body-md:
+    fontFamily: Noto Sans JP
+    fontSize: 18px
+    fontWeight: 300
+    lineHeight: 1.8
+  body-sm:
+    fontFamily: Noto Sans JP
+    fontSize: 13px
+    fontWeight: 300
+    lineHeight: 1.8
+  label-md:
+    fontFamily: Source Sans 3
+    fontSize: 12px
+    fontWeight: 300
+    lineHeight: 1.5
+    letterSpacing: 0.08em
+  label-sm:
+    fontFamily: Source Sans 3
+    fontSize: 12px
+    fontWeight: 300
+    lineHeight: 1.5
+    letterSpacing: 0.06em
+  site-name:
+    fontFamily: Shippori Mincho
+    fontSize: 12px
+    fontWeight: 400
+  recent-title:
+    fontFamily: Noto Serif JP
+    fontSize: 13px
+    fontWeight: 600
+    lineHeight: 1.9
+  recent-phrase:
+    fontFamily: Noto Serif JP
+    fontSize: 11px
+    fontWeight: 400
+    lineHeight: 1.9
 ---
 
 ## Overview
@@ -59,3 +108,14 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - **灰の線 (grey-line, #92887D):** `separator` が参照する。区切りの線・罫・下線に使う。
 - **朱 (vermilion, #B34C43):** `primary`・`accent`・`focus` が参照する、ただ 1 つの差し色。声をかける所とフォーカスの輪に使う。面として広げず、文字の題や飾りには使わない。
 - **暗い赤 (deep-red, #612824):** `danger` が参照する。入力の誤りを示す文字に使う。
+
+## Typography
+
+文字は、和文に Noto Sans JP の Light を使う。英字の部分には Source Sans 3 を使う。直近のアクティビティの一覧だけを明朝にし、一覧だけ別の声にする。
+
+- **全体 (Noto Sans JP, Light 300):** 題・本文・補足の和文に使う。
+- **英字 (Source Sans 3):** 日付などの補足と、移動のリンク（ABOUT・CONTACT）の英字に使う。
+- **一覧 (Noto Serif JP):** 直近のアクティビティの一覧だけに使う。
+- **サイト名 (Shippori Mincho, 400):** 「synsk.me」の字だけに使う。
+
+段の値は仮で、note の詳細ページのデザインと一緒に決める。本文の見出しは h2・h3 を使い、本文に書いた h1 は h2 と同じ見た目にする。h4〜h6 は大きさだけで表す。
