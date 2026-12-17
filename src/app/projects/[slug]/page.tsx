@@ -5,7 +5,6 @@ import { getVisitorProject } from '@/features/project/server/queries';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
-import { PalettePreview } from '@/app/_top/palette-preview';
 import { TOP_VIEWPORT } from '@/app/_top/colors';
 import { TopGrain } from '@/app/_top/grain';
 
@@ -41,7 +40,6 @@ const Page = async ({ params }: Props) => {
     // 背景はトップと同じ地の色とざらつき
     <div className="vt-page relative min-h-svh bg-surface">
       <DetailTransition />
-      <PalettePreview />
       <TopGrain />
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
