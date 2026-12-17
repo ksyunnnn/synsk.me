@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-/* トップと公開の画面の色。design/DESIGN.md から `npm run design:tokens` で書き出す。手で直さない */
+/* design/DESIGN.md から `npm run design:tokens` で書き出す。手で直さない */
 @import './design-tokens.css';
 /* 画面ごとに切り出した色（#410）。design/DESIGN.md の色の影響を受けない */
 @import './dash/colors.css';
