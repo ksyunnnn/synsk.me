@@ -10,7 +10,8 @@
 | `GET /notes/{slug}/media/{key}`、公開で削除していない note の、公開した版の本文が指す画像か代表画像 | 200。R2 の原本を変換せずに返す（research.md の R12） |
 | `POST /notes/{slug}/clap`、公開で削除していない note | 200。`{ "clapCount": 足した後の数 }`。ログインを求めない（FR-035） |
 | `POST /notes/{slug}/clap`、note が無い・下書き・削除した | 404。数を足さない（FR-036） |
-| `POST /notes/{slug}/clap`、送り手ごとの上限を超えた・送り手が分からない | 429。D1 を読まない。送り手は `CF-Connecting-IP` で分け、保存しない |
+| `POST /notes/{slug}/clap`、別のサイトのページから送らせた（`Sec-Fetch-Site` が `same-origin` でない、無ければ `Origin` が自分でない） | 403。D1 を読まない |
+| `POST /notes/{slug}/clap`、送り手ごとの上限を超えた・送り手が分からない・上限を数えられない | 429。D1 を読まない。送り手は `CF-Connecting-IP` で分け、保存しない |
 | `GET /notes/{slug}/media/{key}`、それ以外（下書き・削除した note の画像、公開した後に保存した版にだけ置いた画像、別の note の画像、無い key） | 404。中身を返さず、`Cache-Control: no-store` を付ける（FR-026） |
 
 経路の形 `/notes/{slug}` は ADR-0048 から導いた。オーナーの確認は plan.md の U2。

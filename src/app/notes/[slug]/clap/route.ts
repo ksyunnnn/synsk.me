@@ -6,5 +6,5 @@ import { respondToNoteClap } from '@/features/note/server/clap';
  */
 export const POST = async (request: Request, { params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = await params;
-  return respondToNoteClap(slug, request.headers);
+  return respondToNoteClap(slug, request);
 };
