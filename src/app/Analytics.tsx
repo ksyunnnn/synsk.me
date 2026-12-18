@@ -27,6 +27,16 @@ export const Analytics = () => {
     if (!measured) stopLoadedGa();
   }, [measured]);
 
+  // 「戻る」「進む」では、移った先の描画を待たずに止める。描画が遅いと、その前に GA4 が URL を送る。
+  // GTM のタグより先に登録するため、`useLayoutEffect` を使う
+  useLayoutEffect(() => {
+    const stopIfUnmeasured = () => {
+      if (!isMeasured(window.location.pathname)) stopLoadedGa();
+    };
+    window.addEventListener('popstate', stopIfUnmeasured, true);
+    return () => window.removeEventListener('popstate', stopIfUnmeasured, true);
+  }, []);
+
   if (!measured) return null;
 
   return (
