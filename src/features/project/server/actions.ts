@@ -50,7 +50,7 @@ const readValues = (formData: FormData): ProjectFormValues =>
   Object.fromEntries(
     PROJECT_FIELDS.map((field) => [
       field,
-      field === 'skillIds' || field === 'kinds'
+      field === 'skillIds' || field === 'kinds' || field === 'responsibilities'
         ? readStrings(formData, field).join(',')
         : readString(formData, field),
     ]),

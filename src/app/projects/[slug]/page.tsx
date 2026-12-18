@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitorProjectView } from '@/features/project/components/visitor-project';
 import { getVisitorProject } from '@/features/project/server/queries';
+import { ConsoleJson } from '@/shared/components/console-json';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
@@ -44,6 +45,11 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorProjectView project={project} />
+        {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473） */}
+        <ConsoleJson
+          label="実績のページに添える情報"
+          value={{ responsibilities: project.responsibilities }}
+        />
       </main>
     </div>
   );

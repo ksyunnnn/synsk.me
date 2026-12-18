@@ -323,6 +323,7 @@ describe('visitorProjectMediaAccess（FR-030）', () => {
     isMasked: false as const,
     slug: 'a',
     kind: 'develop' as const,
+    responsibilities: [],
     title: '題',
     organizationName: '組織',
     period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
