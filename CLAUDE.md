@@ -21,6 +21,7 @@ synsk.me プロジェクトで Claude Code が従うルール。プロジェク�
 - コミットは自由に行ってよい。
 - 作業は `feature/*` ブランチで行い、main へ PR を作る。
 - 実装の変更は、Preview 環境で確かめてからマージする。`docs/`・`.claude/`・`CLAUDE.md` だけの変更は、Preview で確かめなくてよい。
+- Cloudflare のビルドの結果とログは `npm run build:log -- <PR の番号かブランチ名>` で見る。キーは `.env.local` にあり、MCP の `cloudflare-builds` へのログインは要らない。
 
 ### ワークスペース
 
