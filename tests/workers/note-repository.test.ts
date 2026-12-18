@@ -8,6 +8,7 @@ import {
   insertNote,
   insertLinkPreview,
   insertNoteMedia,
+  insertNoteClap,
   insertNoteRevision,
   insertSyndication,
   publishNoteRow,
@@ -294,6 +295,10 @@ describe('findVisitorBySlug（FR-012・FR-015、research.md の R7）', () => {
       cardImage: { kind: 'site' },
       media: [],
       linkPreviews: [],
+      clapCount: 0,
+      syndicationUrls: [],
+      // 作り物の版は今の日時で保存し、初めて公開した日時（2026-11-01）より後になる
+      editedAt: expect.any(String),
     });
     expect(await notes.hasVisitorSlug('visible')).toBe(true);
   });
@@ -390,6 +395,65 @@ describe('findVisitorBySlug の本文の読み出し（T006、research.md の R1
         imageUrl: 'https://example.com/known.png',
       },
     ]);
+  });
+});
+
+describe('note のページに添える情報（FR-038・FR-039）', () => {
+  it('転載先の URL を、記録した順に返す', async () => {
+    const note = await insertNote(env.DB, { slug: 'with-syndication' });
+    await notes.addSyndication(note.id, 'https://example.com/b');
+    await notes.addSyndication(note.id, 'https://example.com/a');
+    await publishNoteRow(env.DB, note.id);
+    expect((await notes.findVisitorBySlug('with-syndication'))?.syndicationUrls).toEqual([
+      'https://example.com/b',
+      'https://example.com/a',
+    ]);
+  });
+
+  it('公開した版を初めて公開した日時より後に保存していれば、その日時を編集した日とする', async () => {
+    const note = await insertNote(env.DB, { slug: 'edited-after' });
+    await publishNoteRow(env.DB, note.id, '2000-01-01T00:00:00.000Z');
+    const saved = await env.DB.prepare('SELECT created_at FROM note_revision WHERE id = ?')
+      .bind(note.revision.id)
+      .first<{ created_at: string }>();
+    expect((await notes.findVisitorBySlug('edited-after'))?.editedAt).toBe(saved?.created_at);
+  });
+
+  it('公開した版を初めて公開した日時と同じか前に保存していれば、編集した日を持たない', async () => {
+    const note = await insertNote(env.DB, { slug: 'not-edited' });
+    await publishNoteRow(env.DB, note.id, '2999-01-01T00:00:00.000Z');
+    expect((await notes.findVisitorBySlug('not-edited'))?.editedAt).toBeNull();
+  });
+});
+
+describe('findAdjacentVisitors（FR-040）', () => {
+  const publish = async (slug: string, title: string) => {
+    const note = await insertNote(env.DB, { slug, title });
+    await publishNoteRow(env.DB, note.id);
+    return note;
+  };
+
+  it('作った順に並べ、下書きと削除した note を飛ばして、前と後を返す', async () => {
+    await publish('first', '1 つ目');
+    await insertNote(env.DB, { slug: 'draft-between' });
+    const removed = await publish('removed-between', '削除した');
+    await deleteNoteRow(env.DB, removed.id);
+    await publish('middle', '真ん中');
+    await publish('last', '最後');
+    expect(await notes.findAdjacentVisitors('middle')).toEqual({
+      previous: { slug: 'first', title: '1 つ目' },
+      next: { slug: 'last', title: '最後' },
+    });
+    expect(await notes.findAdjacentVisitors('first')).toEqual({
+      previous: null,
+      next: { slug: 'middle', title: '真ん中' },
+    });
+  });
+
+  it('訪問者に見せない note なら、前も後も null', async () => {
+    await publish('visible-one', '見せる');
+    await insertNote(env.DB, { slug: 'only-draft' });
+    expect(await notes.findAdjacentVisitors('only-draft')).toEqual({ previous: null, next: null });
   });
 });
 
@@ -740,6 +804,45 @@ describe('代表画像と画像（FR-023〜FR-025、User Story 5 の 3）', () =
   });
 });
 
+describe('拍手（FR-035〜FR-037、User Story 8）', () => {
+  const published = async () => {
+    const { id } = await create();
+    await notes.publish(id, NOW);
+    const slug = (await readNoteRow(id))?.slug ?? '';
+    return { id, slug };
+  };
+
+  it('公開した note に送るたびに数が 1 増え、訪問者の DTO に出る（User Story 8 の 1）', async () => {
+    const { slug } = await published();
+    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(0);
+    expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 1 });
+    expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 2 });
+    expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 3 });
+    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(3);
+  });
+
+  it('下書きと削除した note には足さない（FR-036、User Story 8 の 2）', async () => {
+    const draft = await create();
+    const deleted = await published();
+    await notes.delete(deleted.id, NOW);
+    expect(await notes.addClap((await readNoteRow(draft.id))?.slug ?? '')).toEqual({ ok: false });
+    expect(await notes.addClap(deleted.slug)).toEqual({ ok: false });
+    expect(await notes.addClap('missing-note')).toEqual({ ok: false });
+    expect(await env.DB.prepare('SELECT count(*) AS n FROM note_clap').first()).toEqual({ n: 0 });
+  });
+
+  it('下書きに戻して公開し直しても、削除して元に戻しても数が残る（FR-037、User Story 8 の 3）', async () => {
+    const { id, slug } = await published();
+    await notes.addClap(slug);
+    await notes.addClap(slug);
+    await notes.unpublish(id);
+    await notes.publish(id, LATER);
+    await notes.delete(id, LATER);
+    await notes.restore(id);
+    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(2);
+  });
+});
+
 describe('purge（FR-017、research.md の R6）', () => {
   const countOf = async (table: string, column: string, id: number) =>
     (
@@ -753,6 +856,7 @@ describe('purge（FR-017、research.md の R6）', () => {
     note_revision: await countOf('note_revision', 'note_id', id),
     media: await countOf('media', 'note_id', id),
     syndication: await countOf('syndication', 'note_id', id),
+    note_clap: await countOf('note_clap', 'note_id', id),
   });
 
   it('公開して代表画像を持つ note を消し、画像のキーを返し、参照先の情報は残す', async () => {
@@ -763,6 +867,7 @@ describe('purge（FR-017、research.md の R6）', () => {
     await notes.publish(note.id, NOW);
     await insertSyndication(env.DB, note.id, 'https://example.com/purged');
     await insertLinkPreview(env.DB, { url: 'https://example.com/kept' });
+    await insertNoteClap(env.DB, note.id, 1);
 
     expect(await notes.purge(note.id)).toEqual({ ok: true, storageKeys: [media.storageKey] });
     expect(await remaining(note.id)).toEqual({
@@ -770,6 +875,7 @@ describe('purge（FR-017、research.md の R6）', () => {
       note_revision: 0,
       media: 0,
       syndication: 0,
+      note_clap: 0,
     });
     expect(
       await env.DB.prepare(
@@ -782,6 +888,7 @@ describe('purge（FR-017、research.md の R6）', () => {
     const note = await insertNote(env.DB);
     await insertNoteMedia(env.DB, note.id);
     await insertSyndication(env.DB, note.id, 'https://example.com/rollback');
+    await insertNoteClap(env.DB, note.id, 1);
     // note の行を消す最後の文だけを失敗させる。作り物のトリガで、検査の終わりに外す
     await env.DB.prepare(
       `CREATE TRIGGER test_fail_note_delete BEFORE DELETE ON note
@@ -797,6 +904,7 @@ describe('purge（FR-017、research.md の R6）', () => {
       note_revision: 1,
       media: 1,
       syndication: 1,
+      note_clap: 1,
     });
   });
 

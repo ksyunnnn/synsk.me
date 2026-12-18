@@ -19,6 +19,9 @@ const note = (body: string, linkPreviews: VisitorNote['linkPreviews']): VisitorN
   cardImage: { kind: 'site' },
   media: [],
   linkPreviews,
+  clapCount: 0,
+  syndicationUrls: [],
+  editedAt: null,
 });
 
 /** React が `<img>` ごとに足す `<link rel="preload">` は、この部品の出力でないため除く */

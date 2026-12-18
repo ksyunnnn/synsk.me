@@ -6,6 +6,7 @@ import { getNotePreview as getNotePreviewUseCase } from '@/features/note/applica
 import { getPreviewNoteMedia as getPreviewNoteMediaUseCase } from '@/features/note/application/get-preview-note-media';
 import { getVisitorNoteMedia as getVisitorNoteMediaUseCase } from '@/features/note/application/get-visitor-note-media';
 import type {
+  AdjacentNotes,
   Note,
   NotePreview,
   NoteRevision,
@@ -94,6 +95,10 @@ export const respondWithNoteMedia = async (
 export const getVisitorNote = cache(async (slug: string): Promise<VisitorNote | null> =>
   (await createNoteDeps()).notes.findVisitorBySlug(slug),
 );
+
+/** 前後の記事（FR-040）。訪問者に見せる note でなければ、前も後も null */
+export const getAdjacentVisitorNotes = async (slug: string): Promise<AdjacentNotes> =>
+  (await createNoteDeps()).notes.findAdjacentVisitors(slug);
 
 /** オーナーの一覧。オーナーでなければ 403 */
 export const listNotes = async (): Promise<NoteSummary[]> => {

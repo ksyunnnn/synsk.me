@@ -1,6 +1,7 @@
 import 'server-only';
 
 import {
+  editedAtOf,
   summaryOf,
   type Note,
   type NoteCardImage,
@@ -53,6 +54,9 @@ type VisitorRow = {
   card_image: NoteCardImage;
   card_media_storage_key: string | null;
   is_first_paragraph_as_description: 0 | 1;
+  clap_count: number;
+  /** 描く版を保存した日時。編集した日（FR-039）に使う */
+  revision_created_at: string;
 };
 
 /** 見た目の確認で読む行。一度も公開していない note は初めて公開した日時を持たない */
@@ -74,6 +78,7 @@ const VISITOR_FROM = `
   FROM note n
   JOIN note_revision r ON r.id = n.published_revision_id AND r.note_id = n.id
   LEFT JOIN media m ON m.id = n.card_media_id AND m.note_id = n.id
+  LEFT JOIN note_clap c ON c.note_id = n.id
   WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL`;
 
 /** 最も新しい版の uid。版は書き換えず消さないため、id の最も大きい版が最も新しい（R4） */
@@ -120,7 +125,9 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
    */
   const readBodyReferences = async (noteId: number, body: string) => {
     const { mediaKeys, urlLines, firstParagraph } = readMarkdown(body);
-    const [mediaResult, previewResult] = await db.batch<{ storage_key: string } | LinkPreviewRow>([
+    const [mediaResult, previewResult, syndicationResult] = await db.batch<
+      { storage_key: string } | LinkPreviewRow | { url: string }
+    >([
       db
         .prepare(
           `SELECT storage_key FROM media
@@ -128,6 +135,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         )
         .bind(noteId, JSON.stringify(mediaKeys)),
       linkPreviewsOf(urlLines),
+      // 転載先は記録した順に返す（FR-038）
+      db.prepare('SELECT url FROM syndication WHERE note_id = ? ORDER BY id').bind(noteId),
     ]);
     const owned = new Set(
       (mediaResult.results as { storage_key: string }[]).map((r) => r.storage_key),
@@ -136,6 +145,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       media: mediaKeys.filter((key) => owned.has(key)),
       linkPreviews: toLinkPreviews(urlLines, previewResult.results as LinkPreviewRow[]),
       firstParagraph,
+      syndicationUrls: (syndicationResult.results as { url: string }[]).map((r) => r.url),
     };
   };
 
@@ -150,7 +160,10 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
 
   /** 版の行を訪問者向けの形に詰める。公開した版（訪問者）と最も新しい版（見た目の確認）が使う */
   const toNotePreview = async (row: PreviewRow): Promise<NotePreview> => {
-    const { media, linkPreviews, firstParagraph } = await readBodyReferences(row.id, row.body);
+    const { media, linkPreviews, firstParagraph, syndicationUrls } = await readBodyReferences(
+      row.id,
+      row.body,
+    );
     return {
       slug: row.slug,
       title: row.title,
@@ -164,6 +177,9 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       cardImage: toCardImage(row.card_image, row.card_media_storage_key),
       media,
       linkPreviews,
+      clapCount: row.clap_count,
+      syndicationUrls,
+      editedAt: editedAtOf(row.revision_created_at, row.published_at),
     };
   };
 
@@ -172,7 +188,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       const row = await db
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
-             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description
+             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
+             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
            ${VISITOR_FROM}`,
         )
         .bind(slug)
@@ -187,11 +204,13 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       const row = await db
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
-             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description
+             m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
+             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
            FROM note n
            JOIN note_revision r
              ON r.id = (SELECT max(id) FROM note_revision WHERE note_id = n.id)
            LEFT JOIN media m ON m.id = n.card_media_id AND m.note_id = n.id
+           LEFT JOIN note_clap c ON c.note_id = n.id
            WHERE n.id = ?`,
         )
         .bind(id)
@@ -201,6 +220,30 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
 
     hasVisitorSlug: async (slug) =>
       (await db.prepare(`SELECT 1 AS found ${VISITOR_FROM}`).bind(slug).first()) !== null,
+
+    findAdjacentVisitors: async (slug) => {
+      // トップの直近の一覧と同じく、作った日時の順に並べる。同じ日時は id の順にする（FR-040）
+      const [previousResult, nextResult] = await db.batch<{ slug: string; title: string }>(
+        (['<', '>'] as const).map((op) =>
+          db
+            .prepare(
+              `SELECT o.slug, r.title
+               FROM note n
+               JOIN note o ON o.status = 'published' AND o.deleted_at IS NULL
+                 AND (o.created_at, o.id) ${op} (n.created_at, n.id)
+               JOIN note_revision r ON r.id = o.published_revision_id AND r.note_id = o.id
+               WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL
+               ORDER BY o.created_at ${op === '<' ? 'DESC' : 'ASC'}, o.id ${op === '<' ? 'DESC' : 'ASC'}
+               LIMIT 1`,
+            )
+            .bind(slug),
+        ),
+      );
+      return {
+        previous: previousResult.results[0] ?? null,
+        next: nextResult.results[0] ?? null,
+      };
+    },
 
     findForEdit: async (id) => {
       const [noteResult, latestResult, mediaResult, syndicationResult] = await db.batch<
@@ -524,10 +567,11 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       // の冒頭）ため、指す先を空にせずにこの順で消せる。公開したことのある note の
       // published_revision_id は CHECK とトリガが空にさせない（research.md の R6）。消す画像の
       // キーは、同じ batch() の最初の文で読む
-      const [mediaResult, , , , noteResult] = await db.batch<{ storage_key: string }>([
+      const [mediaResult, , , , , noteResult] = await db.batch<{ storage_key: string }>([
         db.prepare('SELECT storage_key FROM media WHERE note_id = ? ORDER BY id').bind(id),
         db.prepare('DELETE FROM media WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM syndication WHERE note_id = ?').bind(id),
+        db.prepare('DELETE FROM note_clap WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM note_revision WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM note WHERE id = ?').bind(id),
       ]);
@@ -536,6 +580,20 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         ok: true,
         storageKeys: (mediaResult?.results ?? []).map((row) => row.storage_key),
       };
+    },
+
+    addClap: async (slug) => {
+      // 公開で削除していない note にだけ足す（FR-035・FR-036）。行の無い note には 1 の行を作る
+      const row = await db
+        .prepare(
+          `INSERT INTO note_clap (note_id, count)
+           SELECT id, 1 FROM note WHERE slug = ? AND status = 'published' AND deleted_at IS NULL
+           ON CONFLICT (note_id) DO UPDATE SET count = note_clap.count + 1
+           RETURNING count`,
+        )
+        .bind(slug)
+        .first<{ count: number }>();
+      return row ? { ok: true, clapCount: row.count } : { ok: false };
     },
 
     findLinkPreviews: async (urls) => {

@@ -40,6 +40,13 @@
   // vinext の CDN キャッシュ（vite.config.ts の cdnAdapter）が使う Workers Cache
   "cache": { "enabled": true },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // 訪問者の拍手の、送り手ごとの上限（src/features/note/server/clap.ts）。期間は 10 秒か 60 秒。
+  // 値は暫定で、拍手のモーションと合わせて決める（issue #458 の申し送り）。namespace_id は
+  // アカウントの中で上限の数を分ける番号で、Preview と分ける
+  // https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+  "ratelimits": [
+    { "name": "CLAP_LIMITER", "namespace_id": "4581", "simple": { "limit": 180, "period": 60 } },
+  ],
   // 定期実行（worker/scheduled.ts、specs/004-external-activity/research.md の R8・R9）。
   // UTC で 1 日 7 回、間を 3 時間と 4 時間の交互にして起動し、起動ごとに外部の取得元を 1 つ
   // 取り直す。0 時の回は消し損ねた画像も突き合わせる。式は 1 本にする（アカウントで 5 本まで）
@@ -67,5 +74,8 @@
     ],
     "images": { "binding": "IMAGES" },
     "version_metadata": { "binding": "CF_VERSION_METADATA" },
+    "ratelimits": [
+      { "name": "CLAP_LIMITER", "namespace_id": "4582", "simple": { "limit": 180, "period": 60 } },
+    ],
   },
 }
