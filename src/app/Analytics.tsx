@@ -1,10 +1,10 @@
 // Analytics.tsx
 'use client';
 
-import { GA_MEASUREMENT_ID, pageview } from '@/lib/gtm';
+import { GA_MEASUREMENT_ID, isMeasured, pageview, stopLoadedGa } from '@/lib/gtm';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect } from 'react';
 
 const Pageview = () => {
   const pathname = usePathname();
@@ -19,17 +19,28 @@ const Pageview = () => {
   return null;
 };
 
-export const Analytics = () => (
-  <>
-    {/* `useSearchParams` は、静的に書き出すページで、最も近い Suspense までをブラウザ側の
-        描画に回す。GTM のタグを HTML に残すため、ここだけを囲む
-        （https://nextjs.org/docs/app/api-reference/functions/use-search-params#static-rendering） */}
-    <Suspense fallback={null}>
-      <Pageview />
-    </Suspense>
-    {process.env.NEXT_PUBLIC_DEPLOY_ENV === 'production' && <GtmTag />}
-  </>
-);
+export const Analytics = () => {
+  const pathname = usePathname();
+  const measured = pathname !== null && isMeasured(pathname);
+
+  useLayoutEffect(() => {
+    if (!measured) stopLoadedGa();
+  }, [measured]);
+
+  if (!measured) return null;
+
+  return (
+    <>
+      {/* `useSearchParams` は、静的に書き出すページで、最も近い Suspense までをブラウザ側の
+          描画に回す。GTM のタグを HTML に残すため、ここだけを囲む
+          （https://nextjs.org/docs/app/api-reference/functions/use-search-params#static-rendering） */}
+      <Suspense fallback={null}>
+        <Pageview />
+      </Suspense>
+      {process.env.NEXT_PUBLIC_DEPLOY_ENV === 'production' && <GtmTag />}
+    </>
+  );
+};
 
 const GtmTag = () => (
   <>
