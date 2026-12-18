@@ -4,7 +4,8 @@
  * （`.top-view`）の上に重ねる膜で出す。左右の文字は膜の上にあり、ぼけない
  */
 
-/* lens breathing：指したとき、画像がわずかに膨らんで戻る。カードの外枠は CardFrame の data-top-card */
+/* lens breathing：指したとき、画像がわずかに膨らんで戻る。カードの外枠は CardFrame の data-top-card。
+   長さと緩急は design/DESIGN.md の motion.breathe */
 @keyframes top-lens {
   0% {
     transform: scale(1);
