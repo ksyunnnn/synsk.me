@@ -1,0 +1,70 @@
+/*
+ * 視界のぼけの出方（#410）。値は unfocus.tsx が入れ、ここは移り方だけを持つ。変数を型付きで登録すると、
+ * 変数そのものを transition で動かせる（CSS Properties and Values API）。登録できないブラウザでは、一瞬で変わる
+ */
+@property --unfocus-in {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --lens-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lens-cy {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lens-rx {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lens-ry {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lens-shift {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lens-blur {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lens-edge {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* 開いたとき：はっきりした視界（0）から、ピントが外れていく（1） */
+.top-unfocus {
+  --unfocus-in: 0;
+}
+.top-unfocus[data-ready] {
+  --unfocus-in: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .top-unfocus[data-ready='eased'] {
+    transition: --unfocus-in 0.6s ease-out;
+  }
+  /* 画面の大きさが変わったとき：カードの動き（reflow.tsx）と同じ長さと緩急で、ぼけの形を移す */
+  .top-unfocus[data-resized] {
+    transition:
+      --unfocus-in 0.6s ease-out,
+      --lens-y 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --lens-cy 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --lens-rx 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --lens-ry 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --lens-shift 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --lens-blur 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --lens-edge 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}

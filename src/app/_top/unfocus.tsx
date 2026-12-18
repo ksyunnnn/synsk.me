@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import '@/app/_top/unfocus.css';
 import {
   DEG_PER_PX,
   EDGE_BAND,
@@ -35,9 +36,18 @@ const nameTop = () => {
   return column ? parseFloat(getComputedStyle(column).paddingTop) : 0;
 };
 
-/** ぼけ（px）を、上端・下端の係数（`--blur-k`）を掛けた backdrop-filter の値にする */
+/** 画面の大きさが変わってから、ぼけの形を移し終えるまで（ms）。unfocus.css の 0.3 秒に余裕を足した */
+const RESIZE_SETTLE = 350;
+
+/** 履歴の「戻る」で開いたか。詳細ページから戻る動きと重なるので、このときは開いたときの動きを出さない */
+const isBack = () =>
+  performance
+    .getEntriesByType('navigation')
+    .some((entry) => (entry as PerformanceNavigationTiming).type === 'back_forward');
+
+/** ぼけ（px）を、上端・下端の係数（`--blur-k`）と、開いたときの出方（`--unfocus-in`）を掛けた backdrop-filter の値にする */
 const filterFor = (px: number) =>
-  px < 0.05 ? 'none' : `blur(calc(${px.toFixed(2)}px * var(--blur-k, 1)))`;
+  px < 0.05 ? 'none' : `blur(calc(${px.toFixed(2)}px * var(--blur-k, 1) * var(--unfocus-in, 1)))`;
 
 export const TopUnfocus = () => {
   const layer = useRef<HTMLDivElement>(null);
@@ -49,6 +59,8 @@ export const TopUnfocus = () => {
   useEffect(() => {
     let frame = 0;
     let last = '';
+    let size = '';
+    let settling: ReturnType<typeof setTimeout> | undefined;
     const place = () => {
       frame = 0;
       // 回転の直後の iOS の Safari は、innerWidth に変わる前の値を返すことがあるので、並べ終わった幅を使う
@@ -66,6 +78,14 @@ export const TopUnfocus = () => {
       last = value;
       const root = layer.current;
       if (!root) return;
+      // 最初に置いたときは移さず、大きさが変わったときだけ、前の形から移す
+      const nextSize = `${w} ${h}`;
+      if (size !== '' && size !== nextSize) {
+        root.dataset.resized = '';
+        clearTimeout(settling);
+        settling = setTimeout(() => delete root.dataset.resized, RESIZE_SETTLE);
+      }
+      size = nextSize;
       const shape = lensShape(w, h);
       // サイト名が左上に来る幅では、上端でレンズの縁をサイト名に合わせ、レンズの外のぼけは弱めない
       const lens = isNarrow
@@ -94,7 +114,7 @@ export const TopUnfocus = () => {
       root.querySelectorAll<HTMLElement>('[data-edge]').forEach((band) => {
         const near = band.dataset.edge === 'top' ? (isNarrow ? 0 : nearTop) : nearBottom;
         band.style.display = near > 0.01 ? '' : 'none';
-        band.style.backdropFilter = `blur(${(EDGE_BLUR * near).toFixed(2)}px)`;
+        band.style.backdropFilter = `blur(calc(${(EDGE_BLUR * near).toFixed(2)}px * var(--unfocus-in, 1)))`;
       });
     };
     const request = () => {
@@ -112,6 +132,7 @@ export const TopUnfocus = () => {
       removeEventListener('resize', request);
       observer.disconnect();
       visualViewport?.removeEventListener('resize', request);
+      clearTimeout(settling);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -130,6 +151,8 @@ export const TopUnfocus = () => {
       });
     apply(m);
     repaintRings.current = () => apply(m);
+    // 輪もレンズも置き終えたので、ぼけを出し始める
+    if (layer.current) layer.current.dataset.ready = isBack() ? 'now' : 'eased';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let lastY = scrollY;
@@ -170,7 +193,11 @@ export const TopUnfocus = () => {
   return (
     // 高さは、ブラウザのバーが縮んだときの画面の高さ（lvh）にする。iOS の Safari でバーが縮んだとき、広がった下の端に
     // 膜の無い帯が出ないようにするため
-    <div ref={layer} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 h-lvh">
+    <div
+      ref={layer}
+      aria-hidden
+      className="top-unfocus pointer-events-none fixed inset-x-0 top-0 h-lvh"
+    >
       {rings.map(({ mask }) => (
         <div key={mask} data-ring className="absolute inset-0" style={{ maskImage: mask }} />
       ))}
@@ -193,7 +220,8 @@ export const TopUnfocus = () => {
       <div
         className="absolute inset-0"
         style={{
-          backdropFilter: 'blur(calc(var(--lens-blur, 0px) * var(--lens-k, 1)))',
+          backdropFilter:
+            'blur(calc(var(--lens-blur, 0px) * var(--lens-k, 1) * var(--unfocus-in, 1)))',
           maskImage:
             'radial-gradient(var(--lens-rx, 50%) var(--lens-ry, 50%) at calc(50% + var(--lens-shift, 0px)) var(--lens-cy, 50%), transparent calc(100% - var(--lens-edge, 0px)), #000 100%)',
         }}
