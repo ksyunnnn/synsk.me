@@ -6,6 +6,7 @@ import {
   META_LATIN,
   PRINT,
   VERTICAL,
+  verticalMetaSize,
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
@@ -16,7 +17,10 @@ export const TopCardColumnPortrait = ({ view }: { view: TopCardView }) => (
       <span className={`absolute top-0 left-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
         {withMonoEmoji(view.title)}
       </span>
-      <span className={`absolute top-0 left-[36px] ${META_LATIN} ${VERTICAL}`}>
+      <span
+        className={`absolute top-0 left-[36px] ${META_LATIN} ${VERTICAL}`}
+        style={{ fontSize: verticalMetaSize(view, 300) }}
+      >
         <CardKind view={view} />　{view.date}
       </span>
       <span className="absolute top-0 right-0 h-[300px] w-[150px] overflow-hidden bg-surface-secondary">

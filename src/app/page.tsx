@@ -9,10 +9,12 @@ import { TopRecent } from '@/features/activity/components/top-recent';
 import { toTopCardView } from '@/features/activity/domain/top-card-view';
 import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp } from '@/lib/fonts';
+import '@/app/_top/layout.css';
 import '@/app/_top/motion.css';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { TopUnfocus } from '@/app/_top/unfocus';
+import { TopReflow } from '@/app/_top/reflow';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す。D1 から読めない
 // ときに 500 を返すため、`loading.tsx` を置かない。キャッシュしない（specs/005-feed/research.md の R9）
@@ -26,26 +28,39 @@ const Page = async () => {
     listFeaturedFeedItems(),
     listFeedItems(1),
   ]);
-  const { areaA, areaB } = layoutTop(featured.map(toTopCardView));
+  const { areaA, areaB, narrowA, narrowB } = layoutTop(featured.map(toTopCardView));
   return (
+    // 境目の動きで、カードやナビが一瞬だけ画面の外から来る。ページが横に広がると、iOS の Safari が全体を縮めて収めようと
+    // するので、はみ出した分は切り取る
     <div
-      className={`${notoSansJp.className} relative min-h-screen bg-surface font-light text-text`}
+      className={`${notoSansJp.className} relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
     >
       <DetailTransition />
       {/* 視界の層。その上に unfocus のぼけの膜（TopUnfocus）を重ね、左右の文字（TopNav）は膜の上に置く */}
       <div className="top-view relative min-h-screen">
         {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
         <TopGrain />
-        <div className="relative mx-auto w-[1440px]">
-          <main className="top-field mx-auto w-[725px] pt-[80px]">
-            <TopPage arrangement={areaA} name={<TopName />} />
+        <div className="relative">
+          {/* 2 列と 3 列は組み方が違うので両方を出し、画面の幅で片方だけを見せる（layout.css） */}
+          <main className="top-field mx-auto w-[min(474px,100%-2*var(--top-gutter))] pt-[var(--top-pad)] min-[744px]:w-[min(725px,100%-2*var(--top-gutter))]">
+            <div className="top-wide hidden min-[744px]:block">
+              <TopPage arrangement={areaA} name={<TopName />} />
+            </div>
+            <div className="top-narrow min-[744px]:hidden">
+              <TopPage arrangement={narrowA} name={<TopName />} />
+            </div>
 
             <div className="mt-[96px]">
               <TopRecent items={recent} hasMore={hasMore} />
             </div>
 
             <div className="mt-[96px]">
-              <TopPage arrangement={areaB} name={<TopName />} />
+              <div className="top-wide hidden min-[744px]:block">
+                <TopPage arrangement={areaB} name={<TopName />} />
+              </div>
+              <div className="top-narrow min-[744px]:hidden">
+                <TopPage arrangement={narrowB} name={<TopName />} />
+              </div>
             </div>
 
             <footer className="pt-[120px] pb-[120px] text-[12px] text-text-secondary">
@@ -56,6 +71,7 @@ const Page = async () => {
       </div>
       <TopUnfocus />
       <TopNav />
+      <TopReflow />
     </div>
   );
 };

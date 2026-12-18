@@ -24,12 +24,16 @@ function install() {
   const BACK_LINK = '[data-back-to-top]';
   const isDetail = (path: string) => path.startsWith('/projects/') || path.startsWith('/notes/');
   const supported =
-    'navigation' in window && typeof ViewTransition !== 'undefined' && 'types' in ViewTransition.prototype;
+    'navigation' in window &&
+    typeof ViewTransition !== 'undefined' &&
+    'types' in ViewTransition.prototype;
   /** カードから開いた詳細ページの履歴の項目に、そのカードの行き先を結びつける */
   const OPENING = 'vt-opening';
   const originKey = (entryKey: string | undefined) => `vt-card:${entryKey ?? ''}`;
-  const cardOrigin = (entryKey: string | undefined) => (entryKey ? sessionStorage.getItem(originKey(entryKey)) : null);
-  const pathOf = (url: string | null | undefined) => (url ? new URL(url, location.href).pathname : null);
+  const cardOrigin = (entryKey: string | undefined) =>
+    entryKey ? sessionStorage.getItem(originKey(entryKey)) : null;
+  const pathOf = (url: string | null | undefined) =>
+    url ? new URL(url, location.href).pathname : null;
 
   const named: HTMLElement[] = [];
   const clear = () => {
@@ -63,7 +67,11 @@ function install() {
     name(titleOf(card), 'vt-title');
   };
   const cardFor = (path: string | null) =>
-    path ? ([...document.querySelectorAll<HTMLElement>(CARD)].find((card) => card.getAttribute('href') === path) ?? null) : null;
+    path
+      ? ([...document.querySelectorAll<HTMLElement>(CARD)].find(
+          (card) => card.getAttribute('href') === path && card.offsetParent !== null,
+        ) ?? null)
+      : null;
 
   let pressed: HTMLElement | null = null;
   document.addEventListener(
@@ -74,7 +82,8 @@ function install() {
 
       // カードから開いた詳細ページの「トップへ戻る」：ひとつ前の履歴（そのカードのあるトップ）へ戻る
       if (!target?.closest(BACK_LINK) || !supported) return;
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
       const current = navigation.currentEntry;
       const previous = current ? navigation.entries()[current.index - 1] : undefined;
       if (!cardOrigin(current?.key) || pathOf(previous?.url) !== TOP) return;
@@ -95,7 +104,8 @@ function install() {
     }
     const here = location.pathname;
     const to = pathOf(event.activation?.entry?.url);
-    const opening = here === TOP && to !== null && isDetail(to) && card?.getAttribute('href') === to;
+    const opening =
+      here === TOP && to !== null && isDetail(to) && card?.getAttribute('href') === to;
     if (opening) sessionStorage.setItem(OPENING, to);
     if (!event.viewTransition) return;
     if (opening && card) {

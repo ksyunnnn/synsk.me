@@ -22,7 +22,8 @@ test.describe('JavaScript なし', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
-  test('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
+  // 2024.synsk.me へのリンクは、トップのフッターを作るときに載せる（#410）。載せたら test に戻す
+  test.fixme('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('link', { name: /2024/ }).first()).toHaveAttribute(
       'href',

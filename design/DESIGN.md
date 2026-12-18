@@ -53,6 +53,12 @@ typography:
     fontSize: 13px
     fontWeight: 300
     lineHeight: 1.8
+  label-lg:
+    fontFamily: Source Sans 3, Noto Sans JP
+    fontSize: 20px
+    fontWeight: 300
+    lineHeight: 1.4
+    letterSpacing: 0.06em
   label-md:
     fontFamily: Source Sans 3, Noto Sans JP
     fontSize: 12px
@@ -147,6 +153,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - `body-md`：本文、要約
 - `body-md-quote`：引用
 - `body-sm`：注、キャプション、書き手とサイトの紹介
+- `label-lg`：狭い画面の移動のリンク。指で押しやすい大きさにする
 - `label-md`：移動のリンク
 - `label-sm`：日付などの補足、パンくず
 - `label-md-site`：サイト名

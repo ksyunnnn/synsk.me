@@ -239,11 +239,78 @@ const resolve = (
   return 'stack' in spec ? { stack: children, width: spec.width } : { row: children };
 };
 
-/** 選ばれた行を A・B のエリアの枠に割り当て、エリアごとの積み方を返す */
+/** カードの高さの見積もり。2 列の左右どちらに積むかを決めるためだけに使い、位置は中身の高さで決まる */
+const heightOf = ({ shape, view, slot: { width } }: PlacedCard) => {
+  switch (shape) {
+    case 'tallStrip':
+      return 640;
+    case 'year':
+      return 380;
+    case 'dark':
+      return 340;
+    case 'wideBand':
+      return 168;
+    case 'stacked':
+      return stackedCardHeightOf(view);
+    case 'textPlain': {
+      const lines = Math.ceil(
+        (view.description?.length ?? 0) / Math.floor(Math.min(400, width) / 16),
+      );
+      return (
+        40 + Math.ceil(lengthOf(view) / Math.floor(width / 24)) * 35 + (lines && 10 + lines * 29)
+      );
+    }
+    default:
+      return 300;
+  }
+};
+
+/** 名前の空押しの高さ（src/app/_top/name.tsx） */
+const NAME_HEIGHT = 474;
+
+/**
+ * 狭い画面の 2 列の積み方。枠の順に、短いほうの列へ積む。2 列の幅のカードは、その手前までで組を締めて全幅に置く。
+ * 組に 1 枚しか無いうちは、片側が空かないよう、2 列の幅のカードを先に置く
+ */
+const narrow = (leaves: (PlacedCard | 'name')[]): TopArrangement | null => {
+  const rows: TopArrangement[] = [];
+  let columns: TopArrangement[][] = [[], []];
+  let heights = [0, 0];
+  const flush = () => {
+    if (columns[0].length > 0) rows.push({ row: columns.map((stack) => ({ stack, width: 225 })) });
+    columns = [[], []];
+    heights = [0, 0];
+  };
+  for (const leaf of leaves) {
+    if (leaf !== 'name' && leaf.slot.width > 225) {
+      if (columns[1].length > 0) flush();
+      rows.push({ leaf });
+      continue;
+    }
+    const side = heights[0] <= heights[1] ? 0 : 1;
+    columns[side].push({ leaf });
+    heights[side] += (leaf === 'name' ? NAME_HEIGHT : heightOf(leaf)) + 24;
+  }
+  flush();
+  return rows.length === 0 ? null : { stack: rows, width: 474 };
+};
+
+/** 枠に入ったカードを、枠の順（上から、左から）に並べる */
+const leavesOf = (slots: readonly CardSlot[], placed: (TopCardView | undefined)[]) =>
+  slots.flatMap(({ left, top, width, shape }, index): PlacedCard[] => {
+    const view = placed[index];
+    return view === undefined ? [] : [{ slot: { left, top, width }, shape, view }];
+  });
+
+/** 選ばれた行を A・B のエリアの枠に割り当て、エリアごとの積み方（3 列の area と、狭い画面の 2 列の narrow）を返す */
 export const layoutTop = (views: readonly TopCardView[]) => {
   const placed = assign(views, [...AREA_A, ...AREA_B]);
+  const placedA = placed.slice(0, AREA_A.length);
+  const placedB = placed.slice(AREA_A.length);
   return {
-    areaA: resolve(TREE_A, AREA_A, placed.slice(0, AREA_A.length)),
-    areaB: resolve(TREE_B, AREA_B, placed.slice(AREA_A.length)),
+    areaA: resolve(TREE_A, AREA_A, placedA),
+    areaB: resolve(TREE_B, AREA_B, placedB),
+    narrowA: narrow(['name', ...leavesOf(AREA_A, placedA)]),
+    narrowB: narrow(leavesOf(AREA_B, placedB)),
   };
 };

@@ -16,14 +16,14 @@ export const notoSansJp = Noto_Sans_JP({
 export const fontFamily = `${sourceSans.style.fontFamily}, ${notoSansJp.style.fontFamily}, sans-serif`;
 
 // トップの直近のアクティビティ一覧の書体（#410 の刷り込み v15）
-export const notoSerifJp = Noto_Serif_JP({
+const notoSerifJp = Noto_Serif_JP({
   weight: ['400', '600'],
   preload: false,
   variable: '--font-noto-serif-jp',
 });
 
 // サイト名の書体（design/DESIGN.md の Typography 節、#410）
-export const shipporiMincho = Shippori_Mincho({
+const shipporiMincho = Shippori_Mincho({
   weight: '400',
   preload: false,
   variable: '--font-shippori-mincho',

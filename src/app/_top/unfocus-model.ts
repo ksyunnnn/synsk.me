@@ -43,9 +43,9 @@ const FEATHER = 1;
 
 /** レンズの外のぼけ（標準偏差、px）。近視 −2D・瞳孔 4mm から、ぼけの円 ≈ 瞳孔の径 × 度数 ≈ 27.5′（直径、
     約 21.5px）とし、その 1/4 を標準偏差とした */
-export const UNCORRECTED_BLUR = 5.4;
+const UNCORRECTED_BLUR = 5.4;
 /** レンズの縁のにじみの幅（px）。眼の近くのフレームはピントが合わないので線にしない */
-export const LENS_EDGE = 40;
+const LENS_EDGE = 40;
 
 /** ページの上端・下端でのレンズの中心の高さ（画面の高さに対する割合） */
 const LENS_TOP = 0.3;
@@ -67,23 +67,31 @@ const arcminToPx = (arcmin: number) => arcmin / 60 / DEG_PER_PX;
 /** 中心からの角度 e（度）と、流れによる見え方の落ち m での、ぼけの標準偏差（px） */
 export const blurAt = (e: number, m: number) =>
   arcminToPx(
-    PERIPHERAL_RATE * Math.max(0, e - FOVEAL_RADIUS) + Math.min(SLIP_SCALE * MAR0 * (1 + e / E2) * (m - 1), SLIP_MAX),
+    PERIPHERAL_RATE * Math.max(0, e - FOVEAL_RADIUS) +
+      Math.min(SLIP_SCALE * MAR0 * (1 + e / E2) * (m - 1), SLIP_MAX),
   );
 
 /** 流れの速さ v（度/秒）での見え方の落ち（中心の何倍の細かさしか見分けられないか） */
-export const slipLoss = (v: number) => (v <= SLIP_TOLERANCE ? 1 : (v / SLIP_TOLERANCE) ** SLIP_EXPONENT);
+export const slipLoss = (v: number) =>
+  v <= SLIP_TOLERANCE ? 1 : (v / SLIP_TOLERANCE) ** SLIP_EXPONENT;
 
-/** 中心からの角度で分けた輪。e は輪の代表の角度（度）、mask は輪の形（中心はレンズの中心 `--lens-y`） */
+/** 中心からの角度で分けた輪。from は輪がにじみ始める角度（度）、e は輪の代表の角度（度）、mask は輪の形（中心はレンズの中心 `--lens-y`） */
 export const rings = RING_EDGES.slice(0, -1).map((from, i) => {
   const to = RING_EDGES[i + 1];
   const [a, b] = [from / DEG_PER_PX, to / DEG_PER_PX];
   const f = FEATHER / DEG_PER_PX;
   const inner = i === 0 ? '#000 0' : `transparent ${a - f}px, #000 ${a + f}px`;
   return {
+    from: Math.max(from - FEATHER, 0),
     e: (from + Math.min(to, 22)) / 2,
     mask: `radial-gradient(circle at 50% var(--lens-y, 50%), ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
   };
 });
+
+/** サイト名が両脇に来る幅（px、layout.css と同じ）。これより狭いと、サイト名は左上に来る */
+export const SIDE_WIDTH = 976;
+/** サイト名の、画面の左の端からの距離（px、layout.css の --top-edge と同じ） */
+export const nameLeft = (w: number) => Math.min(Math.max((w - 725) / 2 - 12, 16), 24);
 
 /**
  * スクロールの位置 y・画面の高さ h・ページの高さ page での、レンズの中心の高さ（px）、ぼけの強さに掛ける係数 k、
@@ -99,4 +107,55 @@ export const lensAt = (y: number, h: number, page: number) => {
     nearTop,
     nearBottom,
   };
+};
+
+/** スマホで画面を見る距離（cm）。Web ページを見るときの平均、Bababekova et al. 2011 */
+const PHONE_DISTANCE = 32.2;
+/** デスクトップで画面を見る距離（cm）。W3C の基準の画素の、腕の長さ 28 インチ */
+const DESK_DISTANCE = 71.12;
+/** 見る距離をスマホからデスクトップへ移す、画面の幅の範囲（px） */
+const PHONE_WIDTH = 430;
+const DESK_WIDTH = 1440;
+/** レンズの中心を右下へずらす長さ（cm） */
+const LENS_OFFSET = 0.75;
+/** 1440×900 の画面に内接するレンズの、横と縦の半径（px） */
+const DESK_LENS = [720, 450];
+/** スマホで、レンズの大きさをデスクトップの大きさ（0）から画面に内接する大きさ（1）へ寄せる割合 */
+const PHONE_FIT = 0.75;
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** 画面の幅 w・高さ h での、レンズの半径（rx・ry）、中心のずれ（右と下へ shift ずつ）、外のぼけ、縁のにじみ（px） */
+export const lensShape = (w: number, h: number) => {
+  const p = Math.min(Math.max((w - PHONE_WIDTH) / (DESK_WIDTH - PHONE_WIDTH), 0), 1);
+  const fit = mix(PHONE_FIT, 1, p);
+  // 2 列のカードの組の倍率（layout.css の zoom と同じ）。デスクトップより強くぼかさないよう 1 で止める
+  const scale = mix(1, Math.min((w - 56) / 474, 1), fit);
+  const angle = (Math.atan(LENS_OFFSET / mix(PHONE_DISTANCE, DESK_DISTANCE, p)) * 180) / Math.PI;
+  return {
+    rx: mix(DESK_LENS[0], w / 2, fit),
+    ry: mix(DESK_LENS[1], h / 2, fit),
+    shift: (angle / DEG_PER_PX) * Math.SQRT1_2,
+    blur: UNCORRECTED_BLUR * scale,
+    edge: LENS_EDGE * scale,
+  };
+};
+
+/**
+ * サイト名が左上に来る幅の、ページの上端でのレンズ。下の縁はそのままに、左上の縁がサイト名の左下 (x, y) を通るよう、
+ * 縦の半径と中心の高さを変える。ぼけはサイト名のところまでかかり、その下のカードにはかからない。
+ * near は上端への近さ（lensAt の nearTop）、w・h は画面の幅と高さ。返す y は中心の高さ
+ */
+export const lensOverName = (
+  { rx, ry, shift }: { rx: number; ry: number; shift: number },
+  name: { x: number; y: number },
+  near: number,
+  w: number,
+  h: number,
+) => {
+  const center = h / 2 + shift;
+  const bottom = center + ry;
+  const side = Math.sqrt(Math.max(1 - ((w / 2 + shift - name.x) / rx) ** 2, 0));
+  const tall = (bottom - name.y) / (1 + side);
+  return { ry: mix(ry, tall, near), y: mix(center, bottom - tall, near) };
 };
