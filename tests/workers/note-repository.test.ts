@@ -296,6 +296,9 @@ describe('findVisitorBySlug（FR-012・FR-015、research.md の R7）', () => {
       media: [],
       linkPreviews: [],
       clapCount: 0,
+      syndicationUrls: [],
+      // 作り物の版は今の日時で保存し、初めて公開した日時（2026-11-01）より後になる
+      editedAt: expect.any(String),
     });
     expect(await notes.hasVisitorSlug('visible')).toBe(true);
   });
@@ -392,6 +395,65 @@ describe('findVisitorBySlug の本文の読み出し（T006、research.md の R1
         imageUrl: 'https://example.com/known.png',
       },
     ]);
+  });
+});
+
+describe('note のページに添える情報（FR-038・FR-039）', () => {
+  it('転載先の URL を、記録した順に返す', async () => {
+    const note = await insertNote(env.DB, { slug: 'with-syndication' });
+    await notes.addSyndication(note.id, 'https://example.com/b');
+    await notes.addSyndication(note.id, 'https://example.com/a');
+    await publishNoteRow(env.DB, note.id);
+    expect((await notes.findVisitorBySlug('with-syndication'))?.syndicationUrls).toEqual([
+      'https://example.com/b',
+      'https://example.com/a',
+    ]);
+  });
+
+  it('公開した版を初めて公開した日時より後に保存していれば、その日時を編集した日とする', async () => {
+    const note = await insertNote(env.DB, { slug: 'edited-after' });
+    await publishNoteRow(env.DB, note.id, '2000-01-01T00:00:00.000Z');
+    const saved = await env.DB.prepare('SELECT created_at FROM note_revision WHERE id = ?')
+      .bind(note.revision.id)
+      .first<{ created_at: string }>();
+    expect((await notes.findVisitorBySlug('edited-after'))?.editedAt).toBe(saved?.created_at);
+  });
+
+  it('公開した版を初めて公開した日時と同じか前に保存していれば、編集した日を持たない', async () => {
+    const note = await insertNote(env.DB, { slug: 'not-edited' });
+    await publishNoteRow(env.DB, note.id, '2999-01-01T00:00:00.000Z');
+    expect((await notes.findVisitorBySlug('not-edited'))?.editedAt).toBeNull();
+  });
+});
+
+describe('findAdjacentVisitors（FR-040）', () => {
+  const publish = async (slug: string, title: string) => {
+    const note = await insertNote(env.DB, { slug, title });
+    await publishNoteRow(env.DB, note.id);
+    return note;
+  };
+
+  it('作った順に並べ、下書きと削除した note を飛ばして、前と後を返す', async () => {
+    await publish('first', '1 つ目');
+    await insertNote(env.DB, { slug: 'draft-between' });
+    const removed = await publish('removed-between', '削除した');
+    await deleteNoteRow(env.DB, removed.id);
+    await publish('middle', '真ん中');
+    await publish('last', '最後');
+    expect(await notes.findAdjacentVisitors('middle')).toEqual({
+      previous: { slug: 'first', title: '1 つ目' },
+      next: { slug: 'last', title: '最後' },
+    });
+    expect(await notes.findAdjacentVisitors('first')).toEqual({
+      previous: null,
+      next: { slug: 'middle', title: '真ん中' },
+    });
+  });
+
+  it('訪問者に見せない note なら、前も後も null', async () => {
+    await publish('visible-one', '見せる');
+    await insertNote(env.DB, { slug: 'only-draft' });
+    expect(await notes.findAdjacentVisitors('only-draft')).toEqual({ previous: null, next: null });
   });
 });
 

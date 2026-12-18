@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   FEED_ITEM_TYPES,
+  otherFeedItems,
   readFeedPage,
+  type FeedItem,
   toTokyoCalendarDate,
 } from '@/features/activity/domain/feed';
 import { toFeedItem } from '@/features/activity/server/d1-feed-repository';
@@ -464,5 +466,21 @@ describe('readFeedPage', () => {
 
   it('安全な整数を超える番号は、丸めずに最後のページの先として扱える値のまま返す', () => {
     expect(Number.isSafeInteger(readFeedPage('99999999999999999999'))).toBe(false);
+  });
+});
+
+describe('otherFeedItems（specs/003-note/spec.md の FR-041）', () => {
+  const note = (slug: string): FeedItem => ({
+    type: 'note',
+    title: `${slug} の題`,
+    description: null,
+    createdAt: '2020-01-15T09:00:00.000Z',
+    slug,
+    imageUrl: null,
+  });
+
+  it('識別子が同じ note だけを除き、ほかは並びのまま残す', () => {
+    const items = [note('a'), note('self'), note('b')];
+    expect(otherFeedItems(items, 'self')).toEqual([note('a'), note('b')]);
   });
 });
