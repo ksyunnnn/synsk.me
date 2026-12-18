@@ -51,7 +51,8 @@ export const TopUnfocus = () => {
     let last = '';
     const place = () => {
       frame = 0;
-      const [w, h] = [innerWidth, innerHeight];
+      // 回転の直後の iOS の Safari は、innerWidth に変わる前の値を返すことがあるので、並べ終わった幅を使う
+      const [w, h] = [document.documentElement.clientWidth, innerHeight];
       const { y, k, nearTop, nearBottom } = lensAt(
         scrollY,
         h,
@@ -102,9 +103,15 @@ export const TopUnfocus = () => {
     place();
     addEventListener('scroll', request, { passive: true });
     addEventListener('resize', request);
+    // 画面の大きさが resize の知らせより後に落ち着くことがあるので、膜と見えている範囲の大きさも見る
+    const observer = new ResizeObserver(request);
+    if (layer.current) observer.observe(layer.current);
+    visualViewport?.addEventListener('resize', request);
     return () => {
       removeEventListener('scroll', request);
       removeEventListener('resize', request);
+      observer.disconnect();
+      visualViewport?.removeEventListener('resize', request);
       cancelAnimationFrame(frame);
     };
   }, []);

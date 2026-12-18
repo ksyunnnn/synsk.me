@@ -64,8 +64,11 @@ const measureSides = () => {
   return sides;
 };
 
+/** 並べ終わった画面の幅。回転の直後の iOS の Safari は、innerWidth に変わる前の値を返すことがある */
+const viewportWidth = () => document.documentElement.clientWidth;
+
 const measure = () => ({
-  width: innerWidth,
+  width: viewportWidth(),
   height: innerHeight,
   cards: measureCards(),
   sides: measureSides(),
@@ -92,12 +95,12 @@ export const TopReflow = () => {
     };
     const onScroll = () => {
       // 幅が変わったときにブラウザが動かした分は、変わる前のスクロールの量として控えない
-      if (innerWidth === before.width) scrolled = scrollY;
+      if (viewportWidth() === before.width) scrolled = scrollY;
     };
 
     const change = () => {
       // 一度に 2 つの境目をまたぐと 2 回呼ばれるので、同じ幅では 1 回だけ扱う
-      if (innerWidth === before.width) return;
+      if (viewportWidth() === before.width) return;
       running.forEach((animation) => animation.cancel());
       running = [];
       const old = before;

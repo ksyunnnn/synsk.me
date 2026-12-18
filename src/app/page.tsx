@@ -30,8 +30,10 @@ const Page = async () => {
   ]);
   const { areaA, areaB, narrowA, narrowB } = layoutTop(featured.map(toTopCardView));
   return (
+    // 境目の動きで、カードやナビが一瞬だけ画面の外から来る。ページが横に広がると、iOS の Safari が全体を縮めて収めようと
+    // するので、はみ出した分は切り取る
     <div
-      className={`${notoSansJp.className} relative min-h-screen bg-surface font-light text-text`}
+      className={`${notoSansJp.className} relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
     >
       <DetailTransition />
       {/* 視界の層。その上に unfocus のぼけの膜（TopUnfocus）を重ね、左右の文字（TopNav）は膜の上に置く */}
