@@ -43,7 +43,7 @@
   initial-value: 0px;
 }
 
-/* 開いたとき：はっきりした視界（0）から、ピントが外れていく（1） */
+/* 開いたとき：はっきりした視界（0）から、ピントが外れていく（1）。長さと緩急は design/DESIGN.md の motion.focus-out */
 .top-unfocus {
   --unfocus-in: 0;
 }
@@ -55,7 +55,8 @@
   .top-unfocus[data-ready='eased'] {
     transition: --unfocus-in 0.6s ease-out;
   }
-  /* 画面の大きさが変わったとき：カードの動き（reflow.tsx）と同じ長さと緩急で、ぼけの形を移す */
+  /* 画面の大きさが変わったとき：カードの動き（reflow.tsx）と同じ長さと緩急（design/DESIGN.md の
+     motion.reflow）で、ぼけの形を移す */
   .top-unfocus[data-resized] {
     transition:
       --unfocus-in 0.6s ease-out,

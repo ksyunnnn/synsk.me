@@ -15,6 +15,7 @@ import { useEffect } from 'react';
 const EDGES = [744, 976];
 const CARDS = '.top-field [data-top-card], .top-field [data-top-name]';
 const SIDES = '[data-top-side]';
+/** 動きの長さ（ms）。緩急とあわせて design/DESIGN.md の motion.reflow */
 const DURATION = 300;
 
 type Box = { left: number; top: number; width: number; height: number };
