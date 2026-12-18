@@ -41,6 +41,9 @@ const filterFor = (px: number) =>
 
 export const TopUnfocus = () => {
   const layer = useRef<HTMLDivElement>(null);
+  /** 視線の中心から、画面のいちばん遠い角までの角度（度）。これより外の輪は画面に届かないので描かない */
+  const reach = useRef(Infinity);
+  const repaintRings = useRef(() => {});
 
   // レンズの中心とぼけの係数を、スクロールの位置に合わせて動かす
   useEffect(() => {
@@ -55,7 +58,7 @@ export const TopUnfocus = () => {
         document.documentElement.scrollHeight,
       );
       const isNarrow = w < SIDE_WIDTH;
-      const nameY = isNarrow ? nameTop() : 0;
+      const nameY = isNarrow && nearTop > 0 ? nameTop() : 0;
       // 値が変わらない間は書き換えない。書き換えるたびに、膜のぼかしをすべて描き直すため
       const value = `${w} ${h} ${nameY} ${Math.round(y)} ${k.toFixed(2)} ${nearTop.toFixed(2)} ${nearBottom.toFixed(2)}`;
       if (value === last) return;
@@ -79,6 +82,11 @@ export const TopUnfocus = () => {
       set('--lens-shift', shape.shift);
       set('--lens-blur', shape.blur);
       set('--lens-edge', shape.edge);
+      const corner = Math.hypot(w / 2, Math.max(centerY, root.offsetHeight - centerY)) * DEG_PER_PX;
+      if (corner !== reach.current) {
+        reach.current = corner;
+        repaintRings.current();
+      }
       root.style.setProperty('--blur-k', k.toFixed(2));
       root.style.setProperty('--lens-k', (isNarrow && nearTop > nearBottom ? 1 : k).toFixed(2));
       // 縁のぼけ：中ほど（0）では描かない
@@ -105,20 +113,21 @@ export const TopUnfocus = () => {
   // 動きを減らす設定では出さない
   useEffect(() => {
     const elements = [...(layer.current?.querySelectorAll<HTMLElement>('[data-ring]') ?? [])];
-    const apply = (m: number) =>
+    let m = 1;
+    const apply = (loss: number) =>
       elements.forEach((element, i) => {
-        const filter = filterFor(blurAt(rings[i].e, m));
+        const filter = rings[i].from > reach.current ? 'none' : filterFor(blurAt(rings[i].e, loss));
         element.style.backdropFilter = filter;
         // ぼけない輪は描かない。マスクの付いた層が残るだけでも描き直しの手間がかかるため
         element.style.display = filter === 'none' ? 'none' : '';
       });
-    apply(1);
+    apply(m);
+    repaintRings.current = () => apply(m);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let lastY = scrollY;
     let lastT = performance.now();
     let speed = 0;
-    let m = 1;
     let frame = 0;
     const tick = (now: number) => {
       const dy = Math.abs(scrollY - lastY);

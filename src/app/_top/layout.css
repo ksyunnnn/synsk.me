@@ -47,6 +47,11 @@
   --top-text-min: min(11px / var(--top-zoom), 16.4px);
 }
 
+/* 縮めたカードの説明文にも、小さい文字の下限を効かせる */
+.top-field [data-top-card] .text-card-description {
+  font-size: max(var(--text-body-sm), var(--top-text-min));
+}
+
 /* 角は、最も細い線と同じくらい、かすかに丸い。線と一緒に文字の大きさの設定に従う */
 .top-field [data-top-card] {
   border-radius: 0.0625rem;

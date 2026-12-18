@@ -254,10 +254,10 @@ const heightOf = ({ shape, view, slot: { width } }: PlacedCard) => {
       return stackedCardHeightOf(view);
     case 'textPlain': {
       const lines = Math.ceil(
-        (view.description?.length ?? 0) / Math.floor(Math.min(400, width) / 13),
+        (view.description?.length ?? 0) / Math.floor(Math.min(400, width) / 16),
       );
       return (
-        40 + Math.ceil(lengthOf(view) / Math.floor(width / 24)) * 35 + (lines && 10 + lines * 23.4)
+        40 + Math.ceil(lengthOf(view) / Math.floor(width / 24)) * 35 + (lines && 10 + lines * 29)
       );
     }
     default:

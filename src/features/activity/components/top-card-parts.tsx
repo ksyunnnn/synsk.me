@@ -12,6 +12,21 @@ export const META = 'text-[max(12px,var(--top-text-min,0px))] leading-[1.5] text
 /** 欧文の書体の添え書き */
 export const META_LATIN = `${sourceSans.className} text-[max(12px,var(--top-text-min,0px))] leading-[1.5] tracking-[0.06em] text-text-secondary`;
 
+/** META_LATIN の 1 字の幅の見積もり（em、字間 0.06em を含む） */
+const advanceOf = (char: string) => {
+  if (/[0-9]/.test(char)) return 0.56;
+  if (/[ .,·-]/.test(char)) return 0.4;
+  return char.charCodeAt(0) < 0x80 ? 0.66 : 1.06;
+};
+/**
+ * 縦組みの添え書きの大きさ。縮めた画面の下限（--top-text-min）まで大きくするが、`height`（px）の 1 行に
+ * 収まらなくなる手前で止める。12px でも収まらない長さのときは、12px のまま折り返す
+ */
+export const verticalMetaSize = (view: TopCardView, height: number) => {
+  const length = [...`${view.kind}　${view.date}`].reduce((sum, char) => sum + advanceOf(char), 0);
+  return `max(12px, min(var(--top-text-min, 0px), ${(height / length).toFixed(2)}px))`;
+};
+
 /** 絵文字だけを白黒にする（刷り込み v15 の `.emo`） */
 export const withMonoEmoji = (text: string): ReactNode =>
   text.split(/(\p{Extended_Pictographic}️?)/u).map((part, index) =>

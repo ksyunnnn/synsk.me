@@ -73,13 +73,14 @@ export const blurAt = (e: number, m: number) =>
 /** 流れの速さ v（度/秒）での見え方の落ち（中心の何倍の細かさしか見分けられないか） */
 export const slipLoss = (v: number) => (v <= SLIP_TOLERANCE ? 1 : (v / SLIP_TOLERANCE) ** SLIP_EXPONENT);
 
-/** 中心からの角度で分けた輪。e は輪の代表の角度（度）、mask は輪の形（中心はレンズの中心 `--lens-y`） */
+/** 中心からの角度で分けた輪。from は輪がにじみ始める角度（度）、e は輪の代表の角度（度）、mask は輪の形（中心はレンズの中心 `--lens-y`） */
 export const rings = RING_EDGES.slice(0, -1).map((from, i) => {
   const to = RING_EDGES[i + 1];
   const [a, b] = [from / DEG_PER_PX, to / DEG_PER_PX];
   const f = FEATHER / DEG_PER_PX;
   const inner = i === 0 ? '#000 0' : `transparent ${a - f}px, #000 ${a + f}px`;
   return {
+    from: Math.max(from - FEATHER, 0),
     e: (from + Math.min(to, 22)) / 2,
     mask: `radial-gradient(circle at 50% var(--lens-y, 50%), ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
   };

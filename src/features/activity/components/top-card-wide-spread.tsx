@@ -6,6 +6,7 @@ import {
   META_LATIN,
   PRINT,
   VERTICAL,
+  verticalMetaSize,
   withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
 
@@ -21,7 +22,10 @@ export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (
           />
         )}
       </span>
-      <span className={`absolute top-0 left-[324px] ${META_LATIN} ${VERTICAL}`}>
+      <span
+        className={`absolute top-0 left-[324px] ${META_LATIN} ${VERTICAL}`}
+        style={{ fontSize: verticalMetaSize(view, 300) }}
+      >
         <CardKind view={view} />　{view.date}
       </span>
       <span className={`absolute top-0 right-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
