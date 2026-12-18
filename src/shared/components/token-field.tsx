@@ -64,6 +64,8 @@ export const TokenField = ({
   serialize,
   allowCustom = false,
   empty,
+  disabled = false,
+  onValuesChange,
 }: {
   name: string;
   label: ReactNode;
@@ -79,6 +81,13 @@ export const TokenField = ({
   allowCustom?: boolean;
   /** 打った文字に合う候補が無いときの文 */
   empty: string;
+  /**
+   * 選べなくする。その間はトークンを出さず、値も送らない。選んだ値は覚えておき、選べるように
+   * 戻ったら出す
+   */
+  disabled?: boolean;
+  /** 選んだ値が変わったときに、選んでいる値のすべてを受け取る */
+  onValuesChange?: (values: string[]) => void;
 }) => {
   const id = useId();
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -96,6 +105,8 @@ export const TokenField = ({
     changed.current = false;
     hiddenRef.current?.dispatchEvent(new Event('input', { bubbles: true }));
   }, [selected]);
+
+  const shown = disabled ? [] : selected;
 
   const typed = query.trim();
   const canCreate =
@@ -129,10 +140,12 @@ export const TokenField = ({
       <Combobox.Root
         items={groups ?? items}
         multiple
-        value={selected}
+        disabled={disabled}
+        value={shown}
         onValueChange={(next: Item[]) => {
           changed.current = true;
           setSelected(next.map(({ value, label }) => ({ value, label })));
+          onValuesChange?.(next.map(({ value }) => value));
           setQuery('');
         }}
         inputValue={query}
@@ -146,6 +159,7 @@ export const TokenField = ({
           className={cn(
             'flex flex-wrap items-center gap-1.5 rounded-xl border border-transparent bg-dash-surface-secondary px-2 py-1.5 transition-colors focus-within:border-dash-separator focus-within:bg-dash-surface motion-reduce:transition-none',
             error && 'border-dash-danger',
+            disabled && 'opacity-50',
           )}
         >
           <Combobox.Value>
@@ -170,7 +184,9 @@ export const TokenField = ({
                   id={`${id}-input`}
                   aria-describedby={describedBy}
                   aria-invalid={error ? true : undefined}
-                  placeholder={value.length === 0 ? '名前を打つと候補が出ます' : undefined}
+                  placeholder={
+                    value.length === 0 && !disabled ? '名前を打つと候補が出ます' : undefined
+                  }
                   className="min-w-24 flex-1 bg-transparent px-1 py-0.5 outline-none"
                 />
               </>
@@ -203,11 +219,11 @@ export const TokenField = ({
       {/* 送る値。サーバーが描いた HTML にも入り、JavaScript が動く前に送っても初めの値が届く */}
       <span ref={hiddenRef} hidden>
         {serialize === 'each' ? (
-          selected.map((option) => (
+          shown.map((option) => (
             <input key={option.value} type="hidden" name={name} value={option.value} />
           ))
         ) : (
-          <input type="hidden" name={name} value={selected.map((o) => o.value).join('\n')} />
+          <input type="hidden" name={name} value={shown.map((o) => o.value).join('\n')} />
         )}
       </span>
       {error && (
