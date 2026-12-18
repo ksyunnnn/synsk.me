@@ -1,4 +1,5 @@
 import type { FeedNote } from '@/features/note/domain/note';
+import { SITE_DESCRIPTION } from '@/shared/domain/site';
 
 /**
  * note の RSS 2.0 の文書（FR-043）。形は RSS 2.0 の仕様（https://www.rssboard.org/rss-specification）
@@ -43,7 +44,7 @@ export const toRssXml = ({
     '<channel>',
     '<title>synsk.me</title>',
     `<link>${escapeXml(new URL('/', siteOrigin).href)}</link>`,
-    '<description>synsk.me の note</description>',
+    `<description>${escapeXml(SITE_DESCRIPTION)}</description>`,
     `<atom:link href="${escapeXml(new URL(feedPath, siteOrigin).href)}" rel="self" type="application/rss+xml"/>`,
     ...items,
     '</channel>',

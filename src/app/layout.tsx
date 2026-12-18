@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Lato } from 'next/font/google';
 import { Suspense } from 'react';
 import { fontVariables } from '@/lib/fonts';
+import { SITE_DESCRIPTION } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
 import { Analytics } from './Analytics';
 import { DevTabTitle } from './DevTabTitle';
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   // カードの画像などの絶対 URL の origin。値は next.config.js が決める
   metadataBase: new URL(process.env.SITE_ORIGIN ?? 'https://synsk.me'),
   title: 'synsk.me',
-  description: 'SYUNSUKE KOBASHI / 小橋俊介 / こばしゅん',
+  description: SITE_DESCRIPTION,
 
   keywords: [
     'portfolio',
@@ -33,13 +34,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     title: 'synsk.me',
-    description: 'SYUNSUKE KOBASHI / 小橋俊介 / こばしゅん',
+    description: SITE_DESCRIPTION,
   },
 
   twitter: {
     card: 'summary_large_image',
     title: 'synsk.me',
-    description: 'SYUNSUKE KOBASHI / 小橋俊介 / こばしゅん',
+    description: SITE_DESCRIPTION,
     creator: '@ksyunnnn',
   },
 };
