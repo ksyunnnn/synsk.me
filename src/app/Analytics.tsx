@@ -1,10 +1,10 @@
 // Analytics.tsx
 'use client';
 
-import { GA_MEASUREMENT_ID, isMeasured, pageview, stopLoadedGa } from '@/lib/gtm';
+import { GA_MEASUREMENT_ID, isMeasured, pageview } from '@/lib/gtm';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
-import { Suspense, useEffect, useLayoutEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 
 const Pageview = () => {
   const pathname = usePathname();
@@ -21,23 +21,7 @@ const Pageview = () => {
 
 export const Analytics = () => {
   const pathname = usePathname();
-  const measured = pathname !== null && isMeasured(pathname);
-
-  useLayoutEffect(() => {
-    if (!measured) stopLoadedGa();
-  }, [measured]);
-
-  // 「戻る」「進む」では、移った先の描画を待たずに止める。描画が遅いと、その前に GA4 が URL を送る。
-  // GTM のタグより先に登録するため、`useLayoutEffect` を使う
-  useLayoutEffect(() => {
-    const stopIfUnmeasured = () => {
-      if (!isMeasured(window.location.pathname)) stopLoadedGa();
-    };
-    window.addEventListener('popstate', stopIfUnmeasured, true);
-    return () => window.removeEventListener('popstate', stopIfUnmeasured, true);
-  }, []);
-
-  if (!measured) return null;
+  if (pathname !== null && !isMeasured(pathname)) return null;
 
   return (
     <>

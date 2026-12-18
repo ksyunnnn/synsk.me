@@ -17,8 +17,6 @@ export const metadata: Metadata = {
   title: '職務経歴書 | synsk.me',
   openGraph: { title: '職務経歴書' },
   robots: { index: false, follow: false },
-  // 識別子を含む URL を、リンクの先のページとそこの計測に渡さない
-  referrer: 'strict-origin',
 };
 
 // 職務経歴書は PDF と同じく、どの画面でも A4 の横幅（794px）の組みのまま全体を縮めて見せる。
