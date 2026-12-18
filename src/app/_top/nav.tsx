@@ -3,7 +3,7 @@ import { routes } from '@/shared/routes';
 /** 狭い幅では、カードの上でも読めるよう、文字の幅だけに紙を敷く。上下のリンクの間は、最も細い線の太さだけ空ける。
     左右の余裕 3px は右の余白から引き、文字の端をサイト名と同じ余白に揃える */
 const LINK =
-  'text-text-secondary hover:text-text max-lg:bg-surface/92 max-lg:px-[3px] max-lg:py-[8px] max-lg:rounded-[0.0625rem]';
+  'text-text-secondary hover:text-text max-lg:bg-surface/92 max-lg:px-[3px] max-lg:py-[8px] max-lg:rounded-paper';
 
 /**
  * 左右のバー。サイト名は、トップがサイトそのもののページなので h1 にする。
