@@ -18,16 +18,16 @@ const items = [
 
 export const Recent: Story = {
   render: () => (
-    <div className="w-[725px]">
+    <div className="w-[723px]">
       <StateList
         states={{
           続きあり: (
-            <div className="w-[725px] py-[40px]">
+            <div className="w-[723px] py-[40px]">
               <TopRecent items={items} hasMore />
             </div>
           ),
           続きなし: (
-            <div className="w-[725px] py-[40px]">
+            <div className="w-[723px] py-[40px]">
               <TopRecent items={items.slice(0, 3)} hasMore={false} />
             </div>
           ),

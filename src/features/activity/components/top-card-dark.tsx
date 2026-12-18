@@ -16,12 +16,12 @@ export const TopCardDark = ({ view }: { view: TopCardView }) => (
           className="absolute inset-0 h-full w-full max-w-none object-cover opacity-85 mix-blend-screen grayscale contrast-125 brightness-[1.04]"
         />
       )}
-      <span className="absolute top-[14px] left-[14px] text-[max(12px,var(--top-text-min,0px))] leading-[1.5] text-surface-secondary">
+      <span className="absolute top-inset left-inset text-[max(12px,var(--top-text-min,0px))] leading-[1.5] text-surface-secondary">
         <CardKind view={view} />
         <br />
         {view.date}
       </span>
-      <span className="absolute bottom-[14px] left-[14px] w-[197px] text-[18px] leading-[1.6] text-surface">
+      <span className="absolute bottom-inset left-inset w-[193px] text-[18px] leading-[1.6] text-surface">
         {withMonoEmoji(view.title)}
       </span>
     </span>
