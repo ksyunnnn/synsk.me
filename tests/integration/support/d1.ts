@@ -68,6 +68,15 @@ export const startTestServer = async ({
     const { DB: db } = await worker.getEnv();
     if (seed) await seed(db);
 
+    // 本文を読まない応答が残ると、`server.close()` が 10 秒ほど待たされ、`afterAll` の
+    // 制限時間（既定 10 秒）を超える。テストが本文を読むかに関わらず、ここで読み切る
+    const fetchFromServer = server.fetch.bind(server);
+    server.fetch = async (...args) => {
+      const res = await fetchFromServer(...args);
+      await res.clone().arrayBuffer();
+      return res;
+    };
+
     return {
       server,
       db,
