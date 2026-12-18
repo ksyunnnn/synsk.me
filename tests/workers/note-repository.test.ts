@@ -457,6 +457,29 @@ describe('findAdjacentVisitors（FR-040）', () => {
   });
 });
 
+describe('listFeedVisitors（FR-043）', () => {
+  it('公開で削除していない note だけを、初めて公開した日時の新しい順に返す', async () => {
+    const older = await insertNote(env.DB, { slug: 'older', title: '古い' });
+    await publishNoteRow(env.DB, older.id, '2026-11-01T00:00:00.000Z');
+    const newer = await insertNote(env.DB, { slug: 'newer', title: '新しい' });
+    await publishNoteRow(env.DB, newer.id, '2026-11-02T00:00:00.000Z');
+    await insertNote(env.DB, { slug: 'feed-draft' });
+    const removed = await insertNote(env.DB, { slug: 'feed-removed' });
+    await publishNoteRow(env.DB, removed.id, '2026-11-03T00:00:00.000Z');
+    await deleteNoteRow(env.DB, removed.id);
+    expect(
+      (await notes.listFeedVisitors()).map(({ slug, title, publishedAt }) => ({
+        slug,
+        title,
+        publishedAt,
+      })),
+    ).toEqual([
+      { slug: 'newer', title: '新しい', publishedAt: '2026-11-02T00:00:00.000Z' },
+      { slug: 'older', title: '古い', publishedAt: '2026-11-01T00:00:00.000Z' },
+    ]);
+  });
+});
+
 describe('unpublish・delete・restore（FR-014・FR-016・SC-007、research.md の R5）', () => {
   it('下書きに戻しても、公開した版と初めて公開した日時が残る（FR-014）', async () => {
     const note = await insertNote(env.DB, { slug: 'unpublished' });

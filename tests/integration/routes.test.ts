@@ -59,6 +59,13 @@ describe('訪問者が到達する経路', () => {
     expect(html).toMatch(/<meta name="twitter:card" content="summary_large_image"/);
   });
 
+  it('/feed.xml が RSS を返す（specs/003-note の FR-043）', async () => {
+    const res = await ctx.server.fetch('/feed.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/^application\/rss\+xml/);
+    expect(await res.text()).toMatch(/<rss version="2.0"/);
+  });
+
   it('存在しない経路は 404 を返す', async () => {
     const res = await ctx.server.fetch('/__nonexistent');
     expect(res.status).toBe(404);

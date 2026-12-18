@@ -94,6 +94,8 @@ export const routes = {
   resumeMissing: (slug: string) => `/resume/${slug}/missing`,
   resumeMedia: (slug: string, key: string) => `/resume/${slug}/media/${key}`,
   note: (slug: string) => `/notes/${slug}`,
+  /** note の RSS（specs/003-note の FR-043） */
+  noteFeed: '/feed.xml',
   noteMissing: (slug: string) => `/notes/${slug}/missing`,
   /** note の画像の経路の前半。置き場のキーを `/` でつないで使う */
   noteMedia: (slug: string) => `/notes/${slug}/media`,

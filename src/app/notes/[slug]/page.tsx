@@ -2,7 +2,11 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitorNoteView } from '@/features/note/components/visitor-note';
 import type { VisitorNote } from '@/features/note/domain/note';
-import { getAdjacentVisitorNotes, getVisitorNote } from '@/features/note/server/queries';
+import {
+  getAdjacentVisitorNotes,
+  getVisitorNote,
+  noteFeedUrl,
+} from '@/features/note/server/queries';
 import { routes } from '@/shared/routes';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
@@ -92,7 +96,7 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
-        {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#460） */}
+        {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#460・#463） */}
         <ConsoleJson
           label="note のページに添える情報"
           value={{
@@ -101,6 +105,7 @@ const Page = async ({ params }: Props) => {
             adjacent,
             featuredItems: otherFeedItems(featured, note.slug),
             recentItems: otherFeedItems(recent, note.slug),
+            rssUrl: noteFeedUrl(),
           }}
         />
       </main>
