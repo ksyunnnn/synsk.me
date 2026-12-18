@@ -115,11 +115,14 @@ export type FeedItem =
   CareerFeedItem | ProjectFeedItem | NoteFeedItem | ExternalActivityFeedItem | LifeEventFeedItem;
 
 /**
- * サイトのほかの中身の一覧（specs/003-note/spec.md の FR-041）。一覧の中身と並びのまま、識別子が
- * `noteSlug` の note だけを除く
+ * サイトのほかの中身の一覧（specs/003-note/spec.md の FR-041、specs/001-career-and-project/spec.md の
+ * FR-050）。一覧の中身と並びのまま、開いているページの 1 件だけを除く。識別子は種類の中でだけ
+ * 重ならないので、種類と合わせて見る
  */
-export const otherFeedItems = (items: FeedItem[], noteSlug: string): FeedItem[] =>
-  items.filter((item) => !(item.type === 'note' && item.slug === noteSlug));
+export const otherFeedItems = (
+  items: FeedItem[],
+  self: { type: 'note' | 'project'; slug: string },
+): FeedItem[] => items.filter((item) => !(item.type === self.type && item.slug === self.slug));
 
 /**
  * 日時を出すときの時刻帯。並びの日の境目（migrations/0022 の `'+9 hours'`）と同じ時刻帯にする

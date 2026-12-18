@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitorProjectView } from '@/features/project/components/visitor-project';
-import { getVisitorProject } from '@/features/project/server/queries';
+import { getAdjacentVisitorProjects, getVisitorProject } from '@/features/project/server/queries';
+import { otherFeedItems } from '@/features/activity/domain/feed';
+import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { ConsoleJson } from '@/shared/components/console-json';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/detail-transition.css';
@@ -36,6 +38,13 @@ const Page = async ({ params }: Props) => {
   // 実績はここで 404 にする
   const project = await getVisitorProject((await params).slug);
   if (!project) notFound();
+  // トップに表示するアクティビティと直近の一覧から、この実績を除く（FR-050）
+  const self = { type: 'project', slug: project.slug } as const;
+  const [featured, { items: recent }, adjacent] = await Promise.all([
+    listFeaturedFeedItems(),
+    listFeedItems(1),
+    getAdjacentVisitorProjects(project.slug),
+  ]);
 
   return (
     // 背景はトップと同じ地の色とざらつき
@@ -45,10 +54,16 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorProjectView project={project} />
-        {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473） */}
+        {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
         <ConsoleJson
           label="実績のページに添える情報"
-          value={{ responsibilities: project.responsibilities }}
+          value={{
+            kinds: project.kinds,
+            responsibilities: project.responsibilities,
+            adjacent,
+            featuredItems: otherFeedItems(featured, self),
+            recentItems: otherFeedItems(recent, self),
+          }}
         />
       </main>
     </div>

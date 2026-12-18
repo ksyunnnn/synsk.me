@@ -344,7 +344,8 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
 export type UnmaskedVisitorProject = {
   isMasked: false;
   slug: string;
-  kind: ProjectKind;
+  /** 種類。オーナーが入力した順（FR-048） */
+  kinds: ProjectKind[];
   /** 担当。決めた順（FR-047） */
   responsibilities: ProjectResponsibility[];
   title: string;
@@ -368,7 +369,8 @@ export type UnmaskedVisitorProject = {
 export type MaskedVisitorProject = {
   isMasked: true;
   slug: string;
-  kind: ProjectKind;
+  /** 種類。オーナーが入力した順（FR-048） */
+  kinds: ProjectKind[];
   /** 担当。決めた順（FR-047） */
   responsibilities: ProjectResponsibility[];
   title: string;
@@ -379,6 +381,15 @@ export type MaskedVisitorProject = {
 };
 
 export type VisitorProject = UnmaskedVisitorProject | MaskedVisitorProject;
+
+/** 前後の実績の 1 件。秘匿化した実績の題は秘匿化した題 */
+type AdjacentProject = { slug: string; title: string };
+
+/** 前後の実績（FR-049）。前はより前に始まった実績、後はより後に始まった実績。無ければ null */
+export type AdjacentProjects = {
+  previous: AdjacentProject | null;
+  next: AdjacentProject | null;
+};
 
 /**
  * 実績の画像を訪問者に見せてよいか（FR-030）。サイトに載せる、秘匿化しない実績の、本文が指す
