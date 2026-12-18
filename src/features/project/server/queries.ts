@@ -9,6 +9,7 @@ import {
 import {
   ownerProjectMediaAccess,
   visitorProjectMediaAccess,
+  type AdjacentProjects,
   type Project,
   type ProjectListFilter,
   type VisitorProject,
@@ -59,6 +60,10 @@ export const respondWithProjectMedia = async (
 export const getVisitorProject = cache(async (slug: string): Promise<VisitorProject | null> =>
   (await createProjectDeps()).projects.findVisitorBySlug(slug),
 );
+
+/** 前後の実績（FR-049）。サイトに載せる実績でなければ、前も後も null */
+export const getAdjacentVisitorProjects = async (slug: string): Promise<AdjacentProjects> =>
+  (await createProjectDeps()).projects.findAdjacentVisitors(slug);
 
 /** オーナーの一覧と、組織で絞る選択肢。null の条件では絞らない。オーナーでなければ 403 */
 export const listProjects = async (filter: ProjectListFilter): Promise<ProjectList> => {

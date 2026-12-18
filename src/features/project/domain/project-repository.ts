@@ -8,6 +8,7 @@ import type {
   ProjectOrganizationOption,
   ProjectSummary,
   VisitorProject,
+  AdjacentProjects,
 } from '@/features/project/domain/project';
 
 /**
@@ -31,6 +32,11 @@ export type ProjectRepository = {
    * 無い識別子と、サイトに載せない実績の識別子なら null（spec の FR-014・FR-045）
    */
   findVisitorBySlug: (slug: string) => Promise<VisitorProject | null>;
+  /**
+   * 前後の実績（FR-049）。訪問者に見せる実績を、始まりの日、同じ日なら id の順に並べて決める。
+   * `slug` がサイトに載せる実績でなければ、前も後も null
+   */
+  findAdjacentVisitors: (slug: string) => Promise<AdjacentProjects>;
   /** オーナーが編集する実績。無い id なら null */
   findForEdit: (id: ProjectId) => Promise<Project | null>;
   /** 管理画面の URL とフォームの uid が指す実績の id。無ければ null */

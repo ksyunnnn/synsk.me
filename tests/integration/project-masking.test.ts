@@ -45,6 +45,12 @@ const UNMASKED = {
   title: '公開する作り物のアプリ',
 };
 
+/**
+ * 秘匿化に切り替える実績の組織。ほかの実績と組織を分ける。ページはサイトのほかの中身の一覧も持ち
+ * （FR-050）、同じ組織の秘匿化しない実績があると、その組織名が一覧から応答に入るため
+ */
+const TOGGLE_ORGANIZATION = '切り替える作り物の組織';
+
 const AS_HTML = { headers: {}, query: '' };
 const AS_RSC = { headers: { rsc: '1' }, query: '?_rsc' };
 
@@ -114,8 +120,12 @@ beforeAll(async () => {
         isMasked: false,
         status: 'published',
       });
+      const toggleOrg = await insertOrganization(db, {
+        name: TOGGLE_ORGANIZATION,
+        nameMasked: 'ある組織',
+      });
       toggleId = await insertProject(db, {
-        organizationId: openOrg,
+        organizationId: toggleOrg,
         slug: 'fake-toggle-app',
         title: '切り替える作り物のアプリ',
         titleMasked: '切り替える秘匿化した題',
@@ -410,7 +420,7 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
     expect(status).toBe(200);
     expect(text).toContain('切り替える秘匿化した題');
     expect(text).not.toContain('切り替える作り物のアプリ');
-    expect(text).not.toContain(UNMASKED.organizationName);
+    expect(text).not.toContain(TOGGLE_ORGANIZATION);
   });
 
   // このファイルの最後に置く。秘匿化した実績を、秘匿化しない実績に変える

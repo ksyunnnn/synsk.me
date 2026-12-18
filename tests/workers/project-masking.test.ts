@@ -7,6 +7,7 @@ import {
   insertProject,
   insertSkill,
   linkProjectSkill,
+  type ProjectRowInput,
 } from '../support/career-and-project-rows';
 
 /**
@@ -46,6 +47,7 @@ const seed = async (isMasked: boolean | undefined, status: 'draft' | 'published'
     description: REAL.description,
     url: REAL.url,
     repositoryUrl: REAL.repositoryUrl,
+    kinds: ['host', 'develop'],
     responsibilities: ['lead', 'design'],
     startedOn: '2021-04-01',
     endedOn: '2022-03-31',
@@ -61,7 +63,7 @@ describe('秘匿化した実績', () => {
     expect(await projects.findVisitorBySlug('the-project')).toEqual({
       isMasked: true,
       slug: 'the-project',
-      kind: 'develop',
+      kinds: ['host', 'develop'],
       responsibilities: ['design', 'lead'],
       title: '業務システムの開発',
       organizationName: 'ある会社',
@@ -123,7 +125,7 @@ describe('秘匿化しない実績', () => {
     expect(await projects.findVisitorBySlug('the-project')).toEqual({
       isMasked: false,
       slug: 'the-project',
-      kind: 'develop',
+      kinds: ['host', 'develop'],
       responsibilities: ['design', 'lead'],
       title: REAL.title,
       organizationName: REAL.organization,
@@ -135,6 +137,38 @@ describe('秘匿化しない実績', () => {
       media: [],
       cardImageKey: null,
     });
+  });
+});
+
+describe('前後の実績（FR-049）', () => {
+  it('始まりの日の順で、秘匿化した実績は秘匿化した題で出し、訪問者に出さない実績を飛ばす', async () => {
+    const organizationId = await insertOrganization(env.DB, { name: 'A', nameMasked: 'ある会社' });
+    const unnamed = await insertOrganization(env.DB, { name: 'B', nameMasked: null });
+    const add = (slug: string, startedOn: string, more: Partial<ProjectRowInput> = {}) =>
+      insertProject(env.DB, {
+        organizationId,
+        slug,
+        title: `${slug} の実際の題`,
+        titleMasked: `${slug} の秘匿化した題`,
+        startedOn,
+        isMasked: false,
+        status: 'published',
+        ...more,
+      });
+    await add('old', '2020-01-01', { isMasked: true });
+    await add('draft', '2020-06-01', { status: 'draft' });
+    await add('unnamed', '2020-07-01', { organizationId: unnamed, isMasked: true });
+    await add('self', '2021-01-01');
+    await add('same-day', '2021-01-01');
+    await add('new', '2022-01-01');
+
+    expect(await projects.findAdjacentVisitors('self')).toEqual({
+      previous: { slug: 'old', title: 'old の秘匿化した題' },
+      next: { slug: 'same-day', title: 'same-day の実際の題' },
+    });
+    expect(await projects.findAdjacentVisitors('old')).toMatchObject({ previous: null });
+    expect(await projects.findAdjacentVisitors('new')).toMatchObject({ next: null });
+    expect(await projects.findAdjacentVisitors('draft')).toEqual({ previous: null, next: null });
   });
 });
 

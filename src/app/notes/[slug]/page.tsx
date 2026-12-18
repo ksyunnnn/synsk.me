@@ -103,8 +103,8 @@ const Page = async ({ params }: Props) => {
             syndicationUrls: note.syndicationUrls,
             editedAt: note.editedAt,
             adjacent,
-            featuredItems: otherFeedItems(featured, note.slug),
-            recentItems: otherFeedItems(recent, note.slug),
+            featuredItems: otherFeedItems(featured, { type: 'note', slug: note.slug }),
+            recentItems: otherFeedItems(recent, { type: 'note', slug: note.slug }),
             rssUrl: noteFeedUrl(),
           }}
         />
