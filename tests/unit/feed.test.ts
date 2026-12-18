@@ -6,6 +6,7 @@ import {
   type FeedItem,
   toTokyoCalendarDate,
 } from '@/features/activity/domain/feed';
+import type { CalendarDate } from '@/shared/domain/period';
 import { toFeedItem } from '@/features/activity/server/d1-feed-repository';
 
 /**
@@ -469,7 +470,7 @@ describe('readFeedPage', () => {
   });
 });
 
-describe('otherFeedItems（specs/003-note/spec.md の FR-041）', () => {
+describe('otherFeedItems（specs/003-note/spec.md の FR-041、001 の FR-050）', () => {
   const note = (slug: string): FeedItem => ({
     type: 'note',
     title: `${slug} の題`,
@@ -481,6 +482,22 @@ describe('otherFeedItems（specs/003-note/spec.md の FR-041）', () => {
 
   it('識別子が同じ note だけを除き、ほかは並びのまま残す', () => {
     const items = [note('a'), note('self'), note('b')];
-    expect(otherFeedItems(items, 'self')).toEqual([note('a'), note('b')]);
+    expect(otherFeedItems(items, { type: 'note', slug: 'self' })).toEqual([note('a'), note('b')]);
+  });
+
+  it('実績のページでは、識別子が同じ note を残し、その実績だけを除く', () => {
+    const project: FeedItem = {
+      type: 'project',
+      isMasked: false,
+      title: '作り物の実績',
+      organizationName: '作り物株式会社',
+      projectKind: 'develop',
+      period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
+      slug: 'self',
+      imageUrl: null,
+    };
+    expect(otherFeedItems([note('self'), project], { type: 'project', slug: 'self' })).toEqual([
+      note('self'),
+    ]);
   });
 });

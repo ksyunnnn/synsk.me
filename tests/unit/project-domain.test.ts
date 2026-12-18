@@ -41,6 +41,26 @@ describe('種類（FR-012）', () => {
   });
 });
 
+describe('担当（FR-047）', () => {
+  const parsed = (overrides: Partial<ProjectFormValues>) => {
+    const result = parseProjectContent(values(overrides));
+    return result.ok ? result.content.responsibilities : result.errors;
+  };
+
+  it('重なりを除き、決めた順に並べる', () => {
+    expect(parsed({ responsibilities: 'lead,design,lead' })).toEqual(['design', 'lead']);
+  });
+
+  it('種類に開発が無ければ空にし、ほかの種類と一緒なら残す', () => {
+    expect(parsed({ kinds: 'host,talk', responsibilities: 'design' })).toEqual([]);
+    expect(parsed({ kinds: 'host,develop', responsibilities: 'design' })).toEqual(['design']);
+  });
+
+  it('ほかの値を拒む', () => {
+    expect(parsed({ responsibilities: 'design,sales' })).toEqual({ responsibilities: 'invalid' });
+  });
+});
+
 describe('parseProjectContent', () => {
   it('入力を保存する内容に読み替える', () => {
     expect(
@@ -53,6 +73,7 @@ describe('parseProjectContent', () => {
         organizationName: '作り物株式会社',
         organizationNameMasked: 'ある会社',
         kinds: ['develop'],
+        responsibilities: [],
         title: '作り物の受託開発',
         titleMasked: '業務システムの開発',
         isMasked: true,

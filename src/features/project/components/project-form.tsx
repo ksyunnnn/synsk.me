@@ -27,6 +27,10 @@ import { DraftConflict, useDraft } from '@/shared/components/drafts';
 import { useDetailForm } from '@/shared/components/detail-sheet';
 import { FormActions } from '@/shared/components/form-actions';
 import { PROJECT_KINDS, PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
+import {
+  PROJECT_RESPONSIBILITIES,
+  PROJECT_RESPONSIBILITY_LABELS,
+} from '@/shared/domain/project-responsibility';
 import { FormGroup, SettingsGroup } from '@/shared/components/form-group';
 import { SubmitButton } from '@/shared/components/submit-button';
 import { TokenField } from '@/shared/components/token-field';
@@ -89,6 +93,7 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
       '秘匿化するには、組織の秘匿化した組織名が要ります。秘匿化した組織名を入力してください',
   },
   kinds: { missing: '種類を選んでください', invalid: '種類を選んでください' },
+  responsibilities: { invalid: '担当を選び直してください' },
   title: { missing: '題を入力してください' },
   titleMasked: { missing: '秘匿化した題を入力してください' },
   isMasked: {},
@@ -118,6 +123,7 @@ const LABELS = {
   organizationName: '組織名',
   organizationNameMasked: '秘匿化した組織名',
   kinds: '種類',
+  responsibilities: '担当',
   title: '題',
   titleMasked: '秘匿化した題',
   isMasked: '秘匿化する',
@@ -187,6 +193,19 @@ export const ProjectForm = ({
           serialize="each"
           empty="合う種類はありません"
           error={errorOf('kinds')}
+        />
+        <TokenField
+          name="responsibilities"
+          label="担当"
+          hint="種類に「開発」がある実績だけに付きます。無ければ、保存すると空になります"
+          options={PROJECT_RESPONSIBILITIES.map((value) => ({
+            value,
+            label: PROJECT_RESPONSIBILITY_LABELS[value],
+          }))}
+          defaultValue={values.responsibilities.split(',').filter((value) => value !== '')}
+          serialize="each"
+          empty="合う担当はありません"
+          error={errorOf('responsibilities')}
         />
         <InputField
           name="title"

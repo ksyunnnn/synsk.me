@@ -45,6 +45,7 @@ const values = (overrides: Partial<ProjectFormValues> = {}): ProjectFormValues =
 const fakeProjects = (current: Project | null) =>
   ({
     findVisitorBySlug: vi.fn(),
+    findAdjacentVisitors: vi.fn(),
     findForEdit: vi.fn(async () => current),
     list: vi.fn<ProjectRepository['list']>(async () => []),
     listOrganizationOptions: vi.fn<ProjectRepository['listOrganizationOptions']>(async () => []),
@@ -322,7 +323,8 @@ describe('visitorProjectMediaAccess（FR-030）', () => {
   const unmasked = {
     isMasked: false as const,
     slug: 'a',
-    kind: 'develop' as const,
+    kinds: ['develop' as const],
+    responsibilities: [],
     title: '題',
     organizationName: '組織',
     period: { startedOn: '2021-04-01' as CalendarDate, endedOn: null },
@@ -346,7 +348,8 @@ describe('visitorProjectMediaAccess（FR-030）', () => {
     const masked = {
       isMasked: true as const,
       slug: unmasked.slug,
-      kind: unmasked.kind,
+      kinds: unmasked.kinds,
+      responsibilities: unmasked.responsibilities,
       title: unmasked.title,
       organizationName: unmasked.organizationName,
       period: unmasked.period,

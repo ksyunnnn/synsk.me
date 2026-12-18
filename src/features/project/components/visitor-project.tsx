@@ -32,7 +32,12 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
           className="w-full rounded-md"
         />
       )}
-      <p className="text-sm text-text-secondary">{PROJECT_KIND_LABELS[project.kind]}</p>
+      {/* 複数の種類の見せ方を決めるまで、入力した順で最初の種類だけを描く（#475） */}
+      {project.kinds.slice(0, 1).map((kind) => (
+        <p key={kind} className="text-sm text-text-secondary">
+          {PROJECT_KIND_LABELS[kind]}
+        </p>
+      ))}
       <h1 className="text-heading-1">{project.title}</h1>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         {project.organizationName && (

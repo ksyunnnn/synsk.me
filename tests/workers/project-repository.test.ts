@@ -89,6 +89,34 @@ describe('register', () => {
   });
 });
 
+describe('担当（FR-047）', () => {
+  it('登録した担当を持ち、編集で入れ直し、実績を消すと一緒に消える', async () => {
+    const id = await register({ responsibilities: ['design', 'lead'] });
+    expect((await projects.findForEdit(id))?.responsibilities).toEqual(['design', 'lead']);
+    await setUpdatedAt(id, OPENED_AT);
+    expect(
+      await projects.edit(id, content({ responsibilities: ['backend'] }), {
+        openedUpdatedAt: OPENED_AT,
+        now: NOW,
+      }),
+    ).toEqual({ ok: true });
+    expect((await projects.findForEdit(id))?.responsibilities).toEqual(['backend']);
+    expect((await projects.delete(id)).ok).toBe(true);
+  });
+
+  it('先に書き換えられていたら、担当を変えない（FR-042）', async () => {
+    const id = await register({ responsibilities: ['design'] });
+    await setUpdatedAt(id, NOW);
+    expect(
+      await projects.edit(id, content({ responsibilities: ['lead'] }), {
+        openedUpdatedAt: OPENED_AT,
+        now: '2026-11-05T00:00:00.000Z',
+      }),
+    ).toEqual({ ok: false, reason: 'conflict' });
+    expect((await projects.findForEdit(id))?.responsibilities).toEqual(['design']);
+  });
+});
+
 describe('サイトに載せるか（FR-044・FR-043）', () => {
   it('登録した値を持ち、編集で切り替えると訪問者への取り出しが変わる', async () => {
     const id = await register({ slug: 'switch-status', isMasked: false });

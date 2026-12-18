@@ -28,7 +28,7 @@ export const TopPage = ({
   }
   if ('stack' in arrangement) {
     return (
-      <div className="flex shrink-0 flex-col gap-[24px]" style={{ width: arrangement.width }}>
+      <div className="flex shrink-0 flex-col gap-gutter" style={{ width: arrangement.width }}>
         {arrangement.stack.map((child, index) => (
           <TopPage key={index} arrangement={child} name={name} />
         ))}
@@ -36,7 +36,7 @@ export const TopPage = ({
     );
   }
   return (
-    <div className="flex items-start gap-[24px]">
+    <div className="flex items-start gap-gutter">
       {arrangement.row.map((child, index) => (
         <TopPage key={index} arrangement={child} name={name} />
       ))}

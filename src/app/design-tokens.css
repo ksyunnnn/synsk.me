@@ -69,4 +69,14 @@
   --font-weight-label-md-site: 400;
   --font-weight-body-sm-mincho: 600;
   --font-weight-body-xs-mincho: 400;
+  --radius-paper: 0.0625rem;
+  --spacing-margin: 28px;
+  --spacing-gutter: 24px;
+  --spacing-inset: 16px;
+  --spacing-measure: 36em;
+  --spacing-stack-sm: 8px;
+  --spacing-stack-md: 24px;
+  --spacing-stack-lg: 96px;
+  --spacing-sm-sheet: 474px;
+  --spacing-lg-sheet: 723px;
 }

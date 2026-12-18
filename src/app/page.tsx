@@ -42,7 +42,7 @@ const Page = async () => {
         <TopGrain />
         <div className="relative">
           {/* 2 列と 3 列は組み方が違うので両方を出し、画面の幅で片方だけを見せる（layout.css） */}
-          <main className="top-field mx-auto w-[min(474px,100%-2*var(--top-gutter))] pt-[var(--top-pad)] min-[744px]:w-[min(725px,100%-2*var(--top-gutter))]">
+          <main className="top-field mx-auto w-[min(var(--spacing-sm-sheet),100%-2*var(--top-gutter))] pt-[var(--top-pad)] min-[744px]:w-[min(var(--spacing-lg-sheet),100%-2*var(--top-gutter))]">
             <div className="top-wide hidden min-[744px]:block">
               <TopPage arrangement={areaA} name={<TopName />} />
             </div>
@@ -50,11 +50,11 @@ const Page = async () => {
               <TopPage arrangement={narrowA} name={<TopName />} />
             </div>
 
-            <div className="mt-[96px]">
+            <div className="mt-stack-lg">
               <TopRecent items={recent} hasMore={hasMore} />
             </div>
 
-            <div className="mt-[96px]">
+            <div className="mt-stack-lg">
               <div className="top-wide hidden min-[744px]:block">
                 <TopPage arrangement={areaB} name={<TopName />} />
               </div>
