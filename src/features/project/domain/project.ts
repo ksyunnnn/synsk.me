@@ -9,6 +9,11 @@ import { isSlug, newSlug } from '@/shared/domain/slug';
 import { parseUid, type Uid } from '@/shared/domain/uid';
 import { isWebUrl } from '@/shared/domain/web-url';
 import { PROJECT_KINDS, isProjectKind, type ProjectKind } from '@/shared/domain/project-kind';
+import {
+  isProjectResponsibility,
+  sortProjectResponsibilities,
+  type ProjectResponsibility,
+} from '@/shared/domain/project-responsibility';
 import { normalizeNewlines } from '@/shared/domain/newlines';
 import { readMarkdown } from '@/shared/domain/markdown';
 
@@ -32,6 +37,8 @@ export type Project = {
   organization: Pick<Organization, 'id' | 'name' | 'nameMasked'>;
   /** オーナーがその実績でした行為。1 つ以上で、入力した順（issue #429） */
   kinds: ProjectKind[];
+  /** 担当。決めた順。種類に開発を持たない実績は空（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   titleMasked: string;
   isMasked: boolean;
@@ -122,6 +129,8 @@ export type ProjectContent = {
   organizationNameMasked: string | null;
   /** 1 つ以上で、重ならない。入力した順（issue #429） */
   kinds: ProjectKind[];
+  /** 担当。決めた順で、重ならない。種類に開発を持たない実績は空（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   titleMasked: string;
   isMasked: boolean;
@@ -140,6 +149,8 @@ export const PROJECT_FIELDS = [
   'organizationNameMasked',
   /** 行為をカンマで区切った値。入力した順 */
   'kinds',
+  /** 担当をカンマで区切った値 */
+  'responsibilities',
   'title',
   'titleMasked',
   'isMasked',
@@ -217,6 +228,8 @@ export const parseProjectContent = (
   else if (!kinds.every(isProjectKind) || new Set(kinds).size !== kinds.length) {
     errors.kinds = 'invalid';
   }
+  const responsibilities = values.responsibilities.split(',').filter((value) => value !== '');
+  if (!responsibilities.every(isProjectResponsibility)) errors.responsibilities = 'invalid';
   if (values.title.trim() === '') errors.title = 'missing';
   if (values.titleMasked.trim() === '') errors.titleMasked = 'missing';
 
@@ -244,6 +257,10 @@ export const parseProjectContent = (
       organizationName,
       organizationNameMasked: emptyToNull(values.organizationNameMasked)?.trim() ?? null,
       kinds: kinds as ProjectKind[],
+      // 担当は開発の仕事の内訳なので、種類に開発が無ければ空にする（FR-047）
+      responsibilities: kinds.includes('develop')
+        ? sortProjectResponsibilities(responsibilities as ProjectResponsibility[])
+        : [],
       title: values.title.trim(),
       titleMasked: values.titleMasked.trim(),
       isMasked: values.isMasked !== IS_MASKED_VALUES.unmasked,
@@ -287,6 +304,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         organizationName: project.organization.name,
         organizationNameMasked: project.organization.nameMasked ?? '',
         kinds: project.kinds.join(','),
+        responsibilities: project.responsibilities.join(','),
         title: project.title,
         titleMasked: project.titleMasked,
         isMasked: project.isMasked ? IS_MASKED_VALUES.masked : IS_MASKED_VALUES.unmasked,
@@ -303,6 +321,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         organizationName: '',
         organizationNameMasked: '',
         kinds: PROJECT_KINDS[0],
+        responsibilities: '',
         title: '',
         titleMasked: '',
         isMasked: IS_MASKED_VALUES.masked,
@@ -326,6 +345,8 @@ export type UnmaskedVisitorProject = {
   isMasked: false;
   slug: string;
   kind: ProjectKind;
+  /** 担当。決めた順（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   organizationName: string;
   period: Period;
@@ -348,6 +369,8 @@ export type MaskedVisitorProject = {
   isMasked: true;
   slug: string;
   kind: ProjectKind;
+  /** 担当。決めた順（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   /** 秘匿化した組織名。持たない組織を指す秘匿化した実績は、訪問者に出さない（plan.md の U2） */
   organizationName: string;

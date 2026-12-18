@@ -19,6 +19,10 @@ import {
   registerGuard,
 } from '@/shared/server/organization-repository';
 import type { ProjectKind } from '@/shared/domain/project-kind';
+import {
+  sortProjectResponsibilities,
+  type ProjectResponsibility,
+} from '@/shared/domain/project-responsibility';
 
 /**
  * `ProjectRepository` の D1 の実装。行の型はこのファイルの中だけに置き、domain の型に
@@ -98,6 +102,7 @@ const toPeriod = (row: { started_on: string; ended_on: string | null }) => ({
 const toProject = (
   row: ProjectRow,
   kinds: ProjectKind[],
+  responsibilities: ProjectResponsibility[],
   skillIds: number[],
   mediaStorageKeys: string[],
 ): Project => ({
@@ -110,6 +115,7 @@ const toProject = (
     nameMasked: row.organization_name_masked,
   },
   kinds,
+  responsibilities,
   title: row.title,
   titleMasked: row.title_masked,
   isMasked: row.is_masked === 1,
@@ -149,6 +155,11 @@ const VISITOR_VISIBLE =
 const FIRST_KIND =
   '(SELECT pk.kind FROM project_kind pk WHERE pk.project_id = p.id ORDER BY pk.position LIMIT 1)';
 
+const toResponsibilities = (rows: unknown[]): ProjectResponsibility[] =>
+  sortProjectResponsibilities(
+    (rows as { responsibility: ProjectResponsibility }[]).map((row) => row.responsibility),
+  );
+
 const isSlugTaken = (error: unknown) =>
   error instanceof Error && error.message.includes('UNIQUE constraint failed: project.slug');
 
@@ -183,8 +194,12 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       // サイトに載せない実績は、どちらも返さない（spec の FR-045）
       // 画像の行は秘匿化しない実績のものだけを読む。秘匿化した実績では、画像を指す値も読まない
       // （FR-030）
-      const [unmasked, masked, skills, media] = await db.batch<
-        UnmaskedVisitorRow | MaskedVisitorRow | { name: string } | { storage_key: string }
+      const [unmasked, masked, skills, media, responsibilities] = await db.batch<
+        | UnmaskedVisitorRow
+        | MaskedVisitorRow
+        | { name: string }
+        | { storage_key: string }
+        | { responsibility: ProjectResponsibility }
       >([
         db
           .prepare(
@@ -217,6 +232,12 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
              WHERE p.slug = ? AND p.status = 'published' AND p.is_masked = 0`,
           )
           .bind(slug),
+        db
+          .prepare(
+            `SELECT pr.responsibility FROM project_responsibility pr
+             JOIN project p ON p.id = pr.project_id WHERE p.slug = ?`,
+          )
+          .bind(slug),
       ]);
       const skillNames = (skills.results as { name: string }[]).map((row) => row.name);
 
@@ -232,6 +253,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           isMasked: false,
           slug: unmaskedRow.slug,
           kind: unmaskedRow.kind,
+          responsibilities: toResponsibilities(responsibilities.results),
           title: unmaskedRow.title,
           organizationName: unmaskedRow.organization_name,
           period: toPeriod(unmaskedRow),
@@ -250,6 +272,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           isMasked: true,
           slug: maskedRow.slug,
           kind: maskedRow.kind,
+          responsibilities: toResponsibilities(responsibilities.results),
           title: maskedRow.title_masked,
           organizationName: maskedRow.organization_name_masked,
           period: toPeriod(maskedRow),
@@ -261,8 +284,12 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     },
 
     findForEdit: async (id) => {
-      const [project, kinds, skills, media] = await db.batch<
-        ProjectRow | { kind: ProjectKind } | { skill_id: number } | { storage_key: string }
+      const [project, kinds, skills, media, responsibilities] = await db.batch<
+        | ProjectRow
+        | { kind: ProjectKind }
+        | { skill_id: number }
+        | { storage_key: string }
+        | { responsibility: ProjectResponsibility }
       >([
         db
           .prepare(
@@ -275,12 +302,17 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           .prepare('SELECT skill_id FROM project_skill WHERE project_id = ? ORDER BY skill_id')
           .bind(id),
         db.prepare('SELECT storage_key FROM media WHERE project_id = ? ORDER BY id').bind(id),
+        db
+          .prepare('SELECT responsibility FROM project_responsibility WHERE project_id = ?')
+          .bind(id),
       ]);
       const row = project.results[0] as ProjectRow | undefined;
       const skillIds = (skills.results as { skill_id: number }[]).map((r) => r.skill_id);
       const keys = (media.results as { storage_key: string }[]).map((r) => r.storage_key);
       const kindList = (kinds.results as { kind: ProjectKind }[]).map((r) => r.kind);
-      return row ? toProject(row, kindList, skillIds, keys) : null;
+      return row
+        ? toProject(row, kindList, toResponsibilities(responsibilities.results), skillIds, keys)
+        : null;
     },
 
     listOrganizationOptions: async () => {
@@ -405,11 +437,20 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           )
           .bind(kind, position, content.slug),
       );
+      const linkResponsibilities = content.responsibilities.map((responsibility) =>
+        db
+          .prepare(
+            `INSERT INTO project_responsibility (project_id, responsibility)
+             SELECT id, ? FROM project WHERE slug = ?`,
+          )
+          .bind(responsibility, content.slug),
+      );
       const statements = [...organizationStatements(content, registerGuard(content)), insert];
       try {
         const results = await db.batch<{ id: number; uid: string }>([
           ...statements,
           ...linkKinds,
+          ...linkResponsibilities,
           ...linkSkills,
         ]);
         const row = results[statements.length - 1]?.results[0];
@@ -439,7 +480,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           content.isMasked ? 1 : 0,
           content.organizationName,
         );
-      // 行為とスキルのつながりの入れ直しは、上の UPDATE が当たったときだけ働く（research.md の R7）。
+      // 行為・担当・スキルのつながりの入れ直しは、上の UPDATE が当たったときだけ働く（research.md の R7）。
       // UPDATE が当たると、更新日時が `now` になる
       const updated = 'EXISTS (SELECT 1 FROM project WHERE id = ? AND updated_at = ?)';
       const relinkSkills = [
@@ -453,6 +494,17 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
                SELECT id, ?, ? FROM project WHERE id = ? AND updated_at = ?`,
             )
             .bind(kind, position, id, now),
+        ),
+        db
+          .prepare(`DELETE FROM project_responsibility WHERE project_id = ? AND ${updated}`)
+          .bind(id, id, now),
+        ...content.responsibilities.map((responsibility) =>
+          db
+            .prepare(
+              `INSERT INTO project_responsibility (project_id, responsibility)
+               SELECT id, ? FROM project WHERE id = ? AND updated_at = ?`,
+            )
+            .bind(responsibility, id, now),
         ),
         db
           .prepare(`DELETE FROM project_skill WHERE project_id = ? AND ${updated}`)
@@ -502,6 +554,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         db.prepare('UPDATE project SET card_media_id = NULL WHERE id = ?').bind(id),
         db.prepare('DELETE FROM project_skill WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM project_kind WHERE project_id = ?').bind(id),
+        db.prepare('DELETE FROM project_responsibility WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM media WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM project WHERE id = ?').bind(id),
       ]);
