@@ -67,11 +67,13 @@ const arcminToPx = (arcmin: number) => arcmin / 60 / DEG_PER_PX;
 /** 中心からの角度 e（度）と、流れによる見え方の落ち m での、ぼけの標準偏差（px） */
 export const blurAt = (e: number, m: number) =>
   arcminToPx(
-    PERIPHERAL_RATE * Math.max(0, e - FOVEAL_RADIUS) + Math.min(SLIP_SCALE * MAR0 * (1 + e / E2) * (m - 1), SLIP_MAX),
+    PERIPHERAL_RATE * Math.max(0, e - FOVEAL_RADIUS) +
+      Math.min(SLIP_SCALE * MAR0 * (1 + e / E2) * (m - 1), SLIP_MAX),
   );
 
 /** 流れの速さ v（度/秒）での見え方の落ち（中心の何倍の細かさしか見分けられないか） */
-export const slipLoss = (v: number) => (v <= SLIP_TOLERANCE ? 1 : (v / SLIP_TOLERANCE) ** SLIP_EXPONENT);
+export const slipLoss = (v: number) =>
+  v <= SLIP_TOLERANCE ? 1 : (v / SLIP_TOLERANCE) ** SLIP_EXPONENT;
 
 /** 中心からの角度で分けた輪。from は輪がにじみ始める角度（度）、e は輪の代表の角度（度）、mask は輪の形（中心はレンズの中心 `--lens-y`） */
 export const rings = RING_EDGES.slice(0, -1).map((from, i) => {
