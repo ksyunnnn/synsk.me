@@ -348,6 +348,7 @@ describe('visitorProjectMediaAccess（FR-030）', () => {
       isMasked: true as const,
       slug: unmasked.slug,
       kind: unmasked.kind,
+      responsibilities: unmasked.responsibilities,
       title: unmasked.title,
       organizationName: unmasked.organizationName,
       period: unmasked.period,
