@@ -15,7 +15,7 @@ import type {
   VisitorNote,
 } from '@/features/note/domain/note';
 import { createD1NoteRepository } from '@/features/note/server/d1-note-repository';
-import { toRssXml } from '@/features/note/domain/rss';
+import { NOTE_FEED_LIMIT, toRssXml } from '@/features/note/domain/rss';
 import { routes } from '@/shared/routes';
 import { parseMediaStorageKey } from '@/shared/domain/media';
 import { findIdByUid, parseUid } from '@/shared/domain/uid';
@@ -107,7 +107,7 @@ export const getAdjacentVisitorNotes = async (slug: string): Promise<AdjacentNot
  * （`SITE_ORIGIN`、`next.config.js`）から作る。公開を変えたらすぐ届くよう、キャッシュしない
  */
 export const respondWithNoteFeed = async (): Promise<Response> => {
-  const notes = await (await createNoteDeps()).notes.listFeedVisitors();
+  const notes = await (await createNoteDeps()).notes.listFeedVisitors(NOTE_FEED_LIMIT);
   const xml = toRssXml({
     siteOrigin: siteOrigin(),
     feedPath: routes.noteFeed,

@@ -468,7 +468,7 @@ describe('listFeedVisitors（FR-043）', () => {
     await publishNoteRow(env.DB, removed.id, '2026-11-03T00:00:00.000Z');
     await deleteNoteRow(env.DB, removed.id);
     expect(
-      (await notes.listFeedVisitors()).map(({ slug, title, publishedAt }) => ({
+      (await notes.listFeedVisitors(20)).map(({ slug, title, publishedAt }) => ({
         slug,
         title,
         publishedAt,
@@ -476,6 +476,32 @@ describe('listFeedVisitors（FR-043）', () => {
     ).toEqual([
       { slug: 'newer', title: '新しい', publishedAt: '2026-11-02T00:00:00.000Z' },
       { slug: 'older', title: '古い', publishedAt: '2026-11-01T00:00:00.000Z' },
+    ]);
+  });
+
+  it('渡した件数までを返す', async () => {
+    for (const day of ['01', '02', '03']) {
+      const note = await insertNote(env.DB, { slug: `day-${day}` });
+      await publishNoteRow(env.DB, note.id, `2026-11-${day}T00:00:00.000Z`);
+    }
+    expect((await notes.listFeedVisitors(2)).map(({ slug }) => slug)).toEqual(['day-03', 'day-02']);
+  });
+
+  it('説明は、説明文があれば説明文、無ければ本文の最初の段落（FR-034）', async () => {
+    const written = await insertNote(env.DB, {
+      slug: 'written',
+      description: '説明文',
+      body: '段落',
+    });
+    await publishNoteRow(env.DB, written.id, '2026-11-02T00:00:00.000Z');
+    const unwritten = await insertNote(env.DB, {
+      slug: 'unwritten',
+      body: '最初の段落\n\n次の段落',
+    });
+    await publishNoteRow(env.DB, unwritten.id, '2026-11-01T00:00:00.000Z');
+    expect((await notes.listFeedVisitors(20)).map(({ summary }) => summary)).toEqual([
+      '説明文',
+      '最初の段落',
     ]);
   });
 });

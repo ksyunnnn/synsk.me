@@ -38,6 +38,7 @@
 - Q: 訪問者は note にどんな反応を返せるか？ → A: 拍手の 1 種類である。ログインせずに、何度でも送れる。拍手の数は、数の正確さより盛り上がりを見せるためのものである（2026-12-18、オーナー。[issue #458](https://github.com/ksyunnnn/synsk.me/issues/458)）
 - Q: note のページの前後の記事は、何の順に並べて決めるか？ → A: トップの直近の一覧と同じく、作った日時の順にする（2026-12-18、オーナー。[issue #460](https://github.com/ksyunnnn/synsk.me/issues/460)）
 - Q: 訪問者に見せる note の更新の日付は、何の日時か？ → A: 編集した日とする。編集した日は公開した版を保存した日時で、初めて公開した日時より後のときだけ持つ。公開し直した日時や、`note` の行を書き換えた日時（`updated_at`）は使わない。DB の形は変えない（2026-12-18、オーナー。[issue #460](https://github.com/ksyunnnn/synsk.me/issues/460)）
+- Q: RSS に載せる note は何件までか？ → A: 初めて公開した日時の新しい 20 件まで（2026-12-18、オーナー。[issue #463](https://github.com/ksyunnnn/synsk.me/issues/463)）
 - Q: RSS に note の本文を載せるか？ → A: 載せない。説明だけを載せ、続きはサイトで読んでもらう（2026-12-18、オーナー。[issue #463](https://github.com/ksyunnnn/synsk.me/issues/463)）
 - Q: 新しい note を、読む人にどう届けるか？ → A: 公開で削除していない note を RSS で配り、note のページはその RSS の URL を含む。配る範囲は note だけとし、サイトの直下の `/feed.xml` から配る。[issue #457](https://github.com/ksyunnnn/synsk.me/issues/457) のベンチマークで RSS を置く 5 件はどれも書き手の記事だけを配り、個人サイトの 3 件は記事の置き場所に関わらずサイトの直下に置く（2026-12-18、オーナー。[issue #463](https://github.com/ksyunnnn/synsk.me/issues/463)）
 
@@ -305,7 +306,7 @@
 
 **RSS**
 
-- **FR-043**: `/feed.xml` は、公開で削除していない note を RSS で返す。1 件ごとに題・note のページの URL・初めて公開した日時・説明を持ち、初めて公開した日時の新しい順に並べる。説明は訪問者に見せる note の説明（FR-034）で、無ければ含まない。本文は含まない
+- **FR-043**: `/feed.xml` は、公開で削除していない note を RSS で返す。1 件ごとに題・note のページの URL・初めて公開した日時・説明を持ち、初めて公開した日時の新しい順に 20 件まで並べる。説明は訪問者に見せる note の説明（FR-034）で、無ければ含まない。本文は含まない。題と説明にどんな文字があっても、RSS の全体が読め、説明の `<` は文字のまま見える
 - **FR-044**: サイトのページは、RSS の URL を `<head>` に `<link rel="alternate" type="application/rss+xml">` で持つ
 
 ### Key Entities *(include if feature involves data)*

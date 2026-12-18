@@ -6,8 +6,18 @@ import { SITE_DESCRIPTION } from '@/shared/domain/site';
  * による。`siteOrigin` はサイトの origin、`feedPath` は RSS 自身の経路、`notePath` は note のページの経路
  */
 
+/** RSS に載せる note の件数の上限（FR-043） */
+export const NOTE_FEED_LIMIT = 20;
+
+/**
+ * XML 1.0 の文書に置けない文字（https://www.w3.org/TR/xml/#charsets）。1 つでも混じると、
+ * リーダーは文書の全体を読めない
+ */
+const INVALID_XML_CHARS = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+
 const escapeXml = (text: string) =>
   text
+    .replaceAll(INVALID_XML_CHARS, '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -34,7 +44,11 @@ export const toRssXml = ({
       `<guid isPermaLink="true">${link}</guid>`,
       // RFC 822 の日時（RSS 2.0 の pubDate）
       `<pubDate>${new Date(note.publishedAt).toUTCString()}</pubDate>`,
-      note.summary === null ? '' : `<description>${escapeXml(note.summary)}</description>`,
+      // リーダーは説明を HTML として読む。平文の `<` が要素にならないよう、HTML として逃がしてから
+      // XML として逃がす（https://www.rssboard.org/rss-encoding-examples）
+      note.summary === null
+        ? ''
+        : `<description>${escapeXml(escapeXml(note.summary))}</description>`,
       '</item>',
     ].join('');
   });
