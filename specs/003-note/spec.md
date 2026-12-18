@@ -14,7 +14,7 @@
 - Terms
 - Clarifications
 - User Scenarios & Testing（User Story 1〜8、Edge Cases）
-- Requirements（作成と識別子・版と保存・公開と下書き・削除・同時編集と編集中の内容・画像・URL カード・転載先・書き換え・説明・拍手・note のページに添える情報）
+- Requirements（作成と識別子・版と保存・公開と下書き・削除・同時編集と編集中の内容・画像・URL カード・転載先・書き換え・説明・拍手・note のページに添える情報・RSS）
 - Key Entities
 - Success Criteria
 - Assumptions
@@ -38,6 +38,9 @@
 - Q: 訪問者は note にどんな反応を返せるか？ → A: 拍手の 1 種類である。ログインせずに、何度でも送れる。拍手の数は、数の正確さより盛り上がりを見せるためのものである（2026-12-18、オーナー。[issue #458](https://github.com/ksyunnnn/synsk.me/issues/458)）
 - Q: note のページの前後の記事は、何の順に並べて決めるか？ → A: トップの直近の一覧と同じく、作った日時の順にする（2026-12-18、オーナー。[issue #460](https://github.com/ksyunnnn/synsk.me/issues/460)）
 - Q: 訪問者に見せる note の更新の日付は、何の日時か？ → A: 編集した日とする。編集した日は公開した版を保存した日時で、初めて公開した日時より後のときだけ持つ。公開し直した日時や、`note` の行を書き換えた日時（`updated_at`）は使わない。DB の形は変えない（2026-12-18、オーナー。[issue #460](https://github.com/ksyunnnn/synsk.me/issues/460)）
+- Q: RSS に載せる note は何件までか？ → A: 初めて公開した日時の新しい 20 件まで（2026-12-18、オーナー。[issue #463](https://github.com/ksyunnnn/synsk.me/issues/463)）
+- Q: RSS に note の本文を載せるか？ → A: 載せない。説明だけを載せ、続きはサイトで読んでもらう（2026-12-18、オーナー。[issue #463](https://github.com/ksyunnnn/synsk.me/issues/463)）
+- Q: 新しい note を、読む人にどう届けるか？ → A: 公開で削除していない note を RSS で配り、note のページはその RSS の URL を含む。配る範囲は note だけとし、サイトの直下の `/feed.xml` から配る。[issue #457](https://github.com/ksyunnnn/synsk.me/issues/457) のベンチマークで RSS を置く 5 件はどれも書き手の記事だけを配り、個人サイトの 3 件は記事の置き場所に関わらずサイトの直下に置く（2026-12-18、オーナー。[issue #463](https://github.com/ksyunnnn/synsk.me/issues/463)）
 
 ## Terms
 
@@ -57,6 +60,7 @@
 - **拍手**: 訪問者が note に送る反応。ログインせずに、何度でも送れる
 - **編集した日**: 訪問者に見えている note の中身を、オーナーが最後に直した日時。公開した版を保存した日時で、初めて公開した日時より後のときだけ持つ
 - **サイトのほかの中身の一覧**: note のページに添える、トップに表示するアクティビティ（オーナーが選んだ行）とトップの直近の一覧の 2 つ。どちらも、そのページの note を除く
+- **RSS**: 公開した note を、読む人のフィードリーダーに届けるための一覧。RSS 2.0 の形で `/feed.xml` から配る
 
 ## Clarifications
 
@@ -298,6 +302,12 @@
 - **FR-039**: 訪問者に見せる note は、編集した日を含む。公開した版を保存した日時が初めて公開した日時と同じか前なら、編集した日を含まない
 - **FR-040**: 訪問者に見せる note のページへの応答は、前後の記事を含む。前後は、公開で削除していない note を、トップの直近の一覧と同じく作った日時の順に並べて決める。前はそのページの note より前に作った note のうち最も新しいもの、後はより後に作った note のうち最も古いもので、無ければ含まない
 - **FR-041**: 訪問者に見せる note のページへの応答は、サイトのほかの中身の一覧を含む。トップに表示するアクティビティと、トップの直近の一覧の 2 つを、それぞれトップと同じ中身と並びで含み、そのページの note を除く
+- **FR-042**: 訪問者に見せる note のページへの応答は、RSS の URL を含む
+
+**RSS**
+
+- **FR-043**: `/feed.xml` は、公開で削除していない note を RSS で返す。1 件ごとに題・note のページの URL・初めて公開した日時・説明を持ち、初めて公開した日時の新しい順に 20 件まで並べる。説明は訪問者に見せる note の説明（FR-034）で、無ければ含まない。本文は含まない。題と説明にどんな文字があっても、RSS の全体が読め、説明の `<` は文字のまま見える
+- **FR-044**: サイトのページは、RSS の URL を `<head>` に `<link rel="alternate" type="application/rss+xml">` で持つ
 
 ### Key Entities *(include if feature involves data)*
 
@@ -330,7 +340,7 @@
 - 完全に削除できること（FR-11）、公開されたときの見た目を公開前に確認できること（FR-13）、公開していない内容を範囲の外の人への応答に含めないこと（NFR-08）、キャッシュに残さないこと（NFR-09）は [REQUIREMENTS.md](../../docs/REQUIREMENTS.md) が持つ
 - 他のサービスに URL が貼られたときのカードの題・説明・画像の出し方は [CRAWLING.md](../../docs/CRAWLING.md) が持つ。説明文が空の note の説明は FR-034 に従う
 - 拍手のボタン・数の表示・モーションは、この spec の範囲に入れない。[issue #458](https://github.com/ksyunnnn/synsk.me/issues/458) の申し送りが持つ
-- note のページに添える情報（FR-038〜FR-041）をどう見せるかは、この spec の範囲に入れない。[issue #457](https://github.com/ksyunnnn/synsk.me/issues/457) の工程 5（画面設計）が持つ
+- note のページに添える情報（FR-038〜FR-042）をどう見せるかは、この spec の範囲に入れない。[issue #457](https://github.com/ksyunnnn/synsk.me/issues/457) の工程 5（画面設計）が持つ
 - 管理画面は `/dash/` 配下に置く（[ADR-0016](../../docs/decisions/0016-url-conventions.md)）。オーナーであることは、アプリケーションの外で Cloudflare Access が判定する（[ADR-0013](../../docs/decisions/0013-access-authentication.md)）
 
 **決まっていて、実装のときに詰めるもの**

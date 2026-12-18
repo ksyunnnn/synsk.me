@@ -342,6 +342,12 @@ type AdjacentNote = { slug: string; title: string };
 /** 前後の記事（FR-040）。前はより前に作った note、後はより後に作った note。無ければ null */
 export type AdjacentNotes = { previous: AdjacentNote | null; next: AdjacentNote | null };
 
+/**
+ * RSS の 1 件（FR-043）。題と説明は公開した版のもの。説明は訪問者に見せる note の説明（`summary`、
+ * FR-034）と同じ値で、無ければ null
+ */
+export type FeedNote = { slug: string; title: string; summary: string | null; publishedAt: string };
+
 /** 編集した日（FR-039）。版を保存した日時が初めて公開した日時より後のときだけ返す */
 export const editedAtOf = (revisionCreatedAt: string, publishedAt: string | null): string | null =>
   publishedAt !== null && revisionCreatedAt > publishedAt ? revisionCreatedAt : null;

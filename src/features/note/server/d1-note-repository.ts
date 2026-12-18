@@ -221,6 +221,41 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
     hasVisitorSlug: async (slug) =>
       (await db.prepare(`SELECT 1 AS found ${VISITOR_FROM}`).bind(slug).first()) !== null,
 
+    listFeedVisitors: async (limit) => {
+      // 本文は、最初の段落を説明に使う note だけ読む（FR-034）
+      const { results } = await db
+        .prepare(
+          `SELECT n.slug, r.title, r.description, n.published_at,
+             n.is_first_paragraph_as_description,
+             CASE WHEN r.description IS NULL AND n.is_first_paragraph_as_description = 1
+               THEN r.body END AS body
+           FROM note n
+           JOIN note_revision r ON r.id = n.published_revision_id AND r.note_id = n.id
+           WHERE n.status = 'published' AND n.deleted_at IS NULL
+           ORDER BY n.published_at DESC, n.id DESC
+           LIMIT ?`,
+        )
+        .bind(limit)
+        .all<
+          Pick<
+            VisitorRow,
+            'slug' | 'title' | 'description' | 'published_at' | 'is_first_paragraph_as_description'
+          > & { body: string | null }
+        >();
+      return results.map((row) => ({
+        slug: row.slug,
+        title: row.title,
+        summary: summaryOf(
+          {
+            description: row.description,
+            firstParagraph: row.body === null ? null : readMarkdown(row.body).firstParagraph,
+          },
+          row.is_first_paragraph_as_description === 1,
+        ),
+        publishedAt: row.published_at,
+      }));
+    },
+
     findAdjacentVisitors: async (slug) => {
       // トップの直近の一覧と同じく、作った日時の順に並べる。同じ日時は id の順にする（FR-040）
       const [previousResult, nextResult] = await db.batch<{ slug: string; title: string }>(

@@ -2,7 +2,7 @@
 
 > 機械の読み手にどう応えるかを書く。理由と実装方法は書かない。
 
-根拠: [ADR-0024](./decisions/0024-machine-readers.md)、[ADR-0053](./decisions/0053-small-note-card-without-generated-image.md)
+根拠: [ADR-0024](./decisions/0024-machine-readers.md)、[ADR-0053](./decisions/0053-small-note-card-without-generated-image.md)、[ADR-0060](./decisions/0060-rss-instead-of-atom.md)
 
 ---
 
@@ -23,7 +23,7 @@
 ## 差し出し方
 
 - `sitemap.xml` に、公開しているページを載せる
-- 公開しているコンテンツを Atom フィードで配信する
+- 公開している note を RSS で配信する
 - `llms.txt` を置き、各ページを HTML の URL で示す
 - Markdown 版のページと API は用意しない
 - AI の読み手のために構造化データを足さない
