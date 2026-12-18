@@ -1,11 +1,12 @@
 /*
  * 画面の幅による配置（#410）。カードの列は、決まった大きさの紙面として真ん中に置く。
- * 976px 以上：3 列、サイト名とナビは両脇。744〜975px：3 列（725px）、サイト名は左上・ナビは右下。
- * 744px 未満：2 列（474px）。紙面が画面に収まらないときは、左右に 28px を残して、カードの組を全体に縮める
+ * 976px 以上：3 列、サイト名とナビは両脇。744〜975px：3 列（723px）、サイト名は左上・ナビは右下。
+ * 744px 未満：2 列（474px）。紙面が画面に収まらないときは、左右に余白を残して、カードの組を全体に縮める。
+ * 余白・紙面の幅・角の値は design/DESIGN.md が持つ
  */
 :root {
   /* 紙面の左右に必ず残す余白 */
-  --top-gutter: 28px;
+  --top-gutter: var(--spacing-margin);
   /* サイト名とナビの、画面の左右の端からの距離。紙面の端と揃わないよう、12px 以上外側に出す */
   --top-edge: 16px;
   /* サイト名の上の余白と、カードが始まるまでの余白 */
@@ -18,7 +19,7 @@
 }
 @media (min-width: 744px) {
   :root {
-    --top-edge: clamp(16px, calc((100vw - 725px) / 2 - 12px), 24px);
+    --top-edge: clamp(16px, calc((100vw - var(--spacing-lg-sheet)) / 2 - 12px), 24px);
     --top-name-y: 4.5rem;
     --top-pad: 10rem;
     --top-nav-bottom: 35px;
@@ -32,12 +33,12 @@
 
 /* カードの組の倍率。左右の余白を引いた幅 ÷ 組の幅。長さどうしの割り算を tan(atan2()) で数にする */
 .top-narrow {
-  width: 474px;
-  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), 474px)));
+  width: var(--spacing-sm-sheet);
+  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), var(--spacing-sm-sheet))));
 }
 .top-wide {
-  width: 725px;
-  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), 725px)));
+  width: var(--spacing-lg-sheet);
+  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), var(--spacing-lg-sheet))));
 }
 .top-narrow,
 .top-wide {
@@ -54,6 +55,6 @@
 
 /* 角は、最も細い線と同じくらい、かすかに丸い。線と一緒に文字の大きさの設定に従う */
 .top-field [data-top-card] {
-  border-radius: 0.0625rem;
+  border-radius: var(--radius-paper);
   overflow: hidden;
 }

@@ -33,7 +33,7 @@ const many: TopCardView[] = [
 const Areas = ({ views }: { views: TopCardView[] }) => {
   const { areaA, areaB } = layoutTop(views);
   return (
-    <div className="w-[725px]">
+    <div className="w-[723px]">
       <TopPage arrangement={areaA} name={<TopName />} />
       <p className="my-[48px] text-center text-[11px] text-separator">（直近の一覧）</p>
       <TopPage arrangement={areaB} name={<TopName />} />

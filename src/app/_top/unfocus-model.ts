@@ -91,7 +91,7 @@ export const rings = RING_EDGES.slice(0, -1).map((from, i) => {
 /** サイト名が両脇に来る幅（px、layout.css と同じ）。これより狭いと、サイト名は左上に来る */
 export const SIDE_WIDTH = 976;
 /** サイト名の、画面の左の端からの距離（px、layout.css の --top-edge と同じ） */
-export const nameLeft = (w: number) => Math.min(Math.max((w - 725) / 2 - 12, 16), 24);
+export const nameLeft = (w: number) => Math.min(Math.max((w - 723) / 2 - 12, 16), 24);
 
 /**
  * スクロールの位置 y・画面の高さ h・ページの高さ page での、レンズの中心の高さ（px）、ぼけの強さに掛ける係数 k、
