@@ -15,6 +15,8 @@ import type {
   VisitorNote,
 } from '@/features/note/domain/note';
 import { createD1NoteRepository } from '@/features/note/server/d1-note-repository';
+import { NOTE_FEED_LIMIT, toRssXml } from '@/features/note/domain/rss';
+import { routes } from '@/shared/routes';
 import { parseMediaStorageKey } from '@/shared/domain/media';
 import { findIdByUid, parseUid } from '@/shared/domain/uid';
 import { getCurrentAuthor, requireAuthor } from '@/shared/server/author';
@@ -99,6 +101,31 @@ export const getVisitorNote = cache(async (slug: string): Promise<VisitorNote | 
 /** 前後の記事（FR-040）。訪問者に見せる note でなければ、前も後も null */
 export const getAdjacentVisitorNotes = async (slug: string): Promise<AdjacentNotes> =>
   (await createNoteDeps()).notes.findAdjacentVisitors(slug);
+
+/**
+ * note の RSS（`/feed.xml`、FR-043）。公開で削除していない note を載せる。URL はサイトの origin
+ * （`SITE_ORIGIN`、`next.config.js`）から作る。公開を変えたらすぐ届くよう、キャッシュしない
+ */
+export const respondWithNoteFeed = async (): Promise<Response> => {
+  const notes = await (await createNoteDeps()).notes.listFeedVisitors(NOTE_FEED_LIMIT);
+  const xml = toRssXml({
+    siteOrigin: siteOrigin(),
+    feedPath: routes.noteFeed,
+    notePath: routes.note,
+    notes,
+  });
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/rss+xml; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+};
+
+/** RSS の URL（FR-042）。note のページが添える */
+export const noteFeedUrl = () => new URL(routes.noteFeed, siteOrigin()).href;
+
+const siteOrigin = () => process.env.SITE_ORIGIN ?? 'https://synsk.me';
 
 /** オーナーの一覧。オーナーでなければ 403 */
 export const listNotes = async (): Promise<NoteSummary[]> => {
