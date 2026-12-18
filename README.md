@@ -265,3 +265,14 @@ Google タグ マネージャーのコンテナ ID。値は `.env`（git が追�
 GET   /client/v4/accounts/{account_id}/builds/workers/{worker_tag}/triggers
 PATCH /client/v4/accounts/{account_id}/builds/triggers/{trigger_uuid}
 ```
+
+### ビルドの結果とログ
+
+```bash
+npm run build:log -- 471            # PR の番号。マージした後でも見られる
+npm run build:log -- main 200       # ブランチ名。末尾の 200 行
+```
+
+コミットとビルドの ID も渡せる。省くと、手元のコミットのビルドを見る。`CLOUDFLARE_BUILDS_API_TOKEN` と、ログイン済みの `gh` が要る。
+
+GitHub の検査は、取り消されたビルドも失敗として表示する。失敗か取り消しかは、このコマンドの「結果」（`fail`・`cancelled`）で見分ける。ログが残るのは、ビルドが終わってから 90 日間（[Builds API reference](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#get-build-logs)）。
