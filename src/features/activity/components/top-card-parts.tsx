@@ -8,9 +8,9 @@ import { sourceSans } from '@/lib/fonts';
 export const PRINT = 'max-w-none grayscale contrast-125 brightness-[1.04] mix-blend-multiply';
 export const VERTICAL = '[writing-mode:vertical-rl] [text-orientation:mixed]';
 /** 和文の添え書き */
-export const META = 'text-[12px] leading-[1.5] text-text-secondary';
+export const META = 'text-[max(12px,var(--top-text-min,0px))] leading-[1.5] text-text-secondary';
 /** 欧文の書体の添え書き */
-export const META_LATIN = `${sourceSans.className} text-[12px] leading-[1.5] tracking-[0.06em] text-text-secondary`;
+export const META_LATIN = `${sourceSans.className} text-[max(12px,var(--top-text-min,0px))] leading-[1.5] tracking-[0.06em] text-text-secondary`;
 
 /** 絵文字だけを白黒にする（刷り込み v15 の `.emo`） */
 export const withMonoEmoji = (text: string): ReactNode =>

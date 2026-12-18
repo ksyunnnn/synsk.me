@@ -24,12 +24,12 @@ export const TopCardWideBand = ({ view }: { view: TopCardView }) => (
         {withMonoEmoji(view.title)}
       </span>
       <span
-        className={`absolute right-[16px] bottom-[12px] left-[240px] flex justify-between ${META_LATIN}`}
+        className={`absolute right-[16px] bottom-[12px] left-[240px] flex flex-wrap justify-between gap-x-[12px] ${META_LATIN}`}
       >
         <span>
           <CardKind view={view} />
         </span>
-        <span>{view.date}</span>
+        <span className="whitespace-nowrap">{view.date}</span>
       </span>
     </span>
   </CardFrame>

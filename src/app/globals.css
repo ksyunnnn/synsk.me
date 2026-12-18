@@ -21,6 +21,12 @@
   --text-nav--letter-spacing: var(--tracking-label-md);
   --text-nav--font-weight: var(--font-weight-label-md);
 
+  /* 狭い画面の移動のリンク（段：label-lg） */
+  --text-nav-narrow: var(--text-label-lg);
+  --text-nav-narrow--line-height: var(--leading-label-lg);
+  --text-nav-narrow--letter-spacing: var(--tracking-label-lg);
+  --text-nav-narrow--font-weight: var(--font-weight-label-lg);
+
   /* カードの説明（段：body-sm） */
   --text-card-description: var(--text-body-sm);
   --text-card-description--line-height: var(--leading-body-sm);

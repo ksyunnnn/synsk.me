@@ -5,11 +5,13 @@ import {
   DEG_PER_PX,
   EDGE_BAND,
   EDGE_BLUR,
-  LENS_EDGE,
+  SIDE_WIDTH,
   TOP_CORNER,
-  UNCORRECTED_BLUR,
   blurAt,
   lensAt,
+  lensOverName,
+  lensShape,
+  nameLeft,
   rings,
   slipLoss,
 } from '@/app/_top/unfocus-model';
@@ -25,9 +27,17 @@ const SPEED_DECAY = 0.85;
 const EASE = 0.2;
 /** 1 こまでこれより大きく動いたら、位置の復元などの飛びとみなす（px） */
 const JUMP = 200;
+/** サイト名の 1 行の高さ（px） */
+const NAME_LINE = 18;
+/** 一番上にいるときの、サイト名の上の余白（px）。layout.css の --top-name-y を、サイト名の列の余白として読む */
+const nameTop = () => {
+  const column = document.querySelector('[data-top-side="name"]')?.parentElement;
+  return column ? parseFloat(getComputedStyle(column).paddingTop) : 0;
+};
 
 /** ぼけ（px）を、上端・下端の係数（`--blur-k`）を掛けた backdrop-filter の値にする */
-const filterFor = (px: number) => (px < 0.05 ? 'none' : `blur(calc(${px.toFixed(2)}px * var(--blur-k, 1)))`);
+const filterFor = (px: number) =>
+  px < 0.05 ? 'none' : `blur(calc(${px.toFixed(2)}px * var(--blur-k, 1)))`;
 
 export const TopUnfocus = () => {
   const layer = useRef<HTMLDivElement>(null);
@@ -38,18 +48,42 @@ export const TopUnfocus = () => {
     let last = '';
     const place = () => {
       frame = 0;
-      const { y, k, nearTop, nearBottom } = lensAt(scrollY, innerHeight, document.documentElement.scrollHeight);
+      const [w, h] = [innerWidth, innerHeight];
+      const { y, k, nearTop, nearBottom } = lensAt(
+        scrollY,
+        h,
+        document.documentElement.scrollHeight,
+      );
+      const isNarrow = w < SIDE_WIDTH;
+      const nameY = isNarrow ? nameTop() : 0;
       // 値が変わらない間は書き換えない。書き換えるたびに、膜のぼかしをすべて描き直すため
-      const value = `${Math.round(y)} ${k.toFixed(2)} ${nearTop.toFixed(2)} ${nearBottom.toFixed(2)}`;
+      const value = `${w} ${h} ${nameY} ${Math.round(y)} ${k.toFixed(2)} ${nearTop.toFixed(2)} ${nearBottom.toFixed(2)}`;
       if (value === last) return;
       last = value;
       const root = layer.current;
       if (!root) return;
-      root.style.setProperty('--lens-y', `${Math.round(y)}px`);
+      const shape = lensShape(w, h);
+      // サイト名が左上に来る幅では、上端でレンズの縁をサイト名に合わせ、レンズの外のぼけは弱めない
+      const lens = isNarrow
+        ? lensOverName(shape, { x: nameLeft(w), y: nameY + NAME_LINE }, nearTop, w, h)
+        : { ry: shape.ry, y: y + shape.shift };
+      // 狭い幅では、上端でも視線の中心は画面の真ん中に置く。下端では、広い幅と同じく中心を下へ寄せる
+      const centerY = isNarrow ? Math.max(y, h / 2) : y;
+      const lensY = isNarrow ? lens.y + centerY - h / 2 : lens.y;
+      const set = (name: string, px: number) => root.style.setProperty(name, `${px.toFixed(1)}px`);
+      set('--view-h', h);
+      set('--lens-y', centerY);
+      set('--lens-cy', lensY);
+      set('--lens-rx', shape.rx);
+      set('--lens-ry', lens.ry);
+      set('--lens-shift', shape.shift);
+      set('--lens-blur', shape.blur);
+      set('--lens-edge', shape.edge);
       root.style.setProperty('--blur-k', k.toFixed(2));
+      root.style.setProperty('--lens-k', (isNarrow && nearTop > nearBottom ? 1 : k).toFixed(2));
       // 縁のぼけ：中ほど（0）では描かない
       root.querySelectorAll<HTMLElement>('[data-edge]').forEach((band) => {
-        const near = band.dataset.edge === 'top' ? nearTop : nearBottom;
+        const near = band.dataset.edge === 'top' ? (isNarrow ? 0 : nearTop) : nearBottom;
         band.style.display = near > 0.01 ? '' : 'none';
         band.style.backdropFilter = `blur(${(EDGE_BLUR * near).toFixed(2)}px)`;
       });
@@ -118,7 +152,9 @@ export const TopUnfocus = () => {
   }, []);
 
   return (
-    <div ref={layer} aria-hidden className="pointer-events-none fixed inset-0">
+    // 高さは、ブラウザのバーが縮んだときの画面の高さ（lvh）にする。iOS の Safari でバーが縮んだとき、広がった下の端に
+    // 膜の無い帯が出ないようにするため
+    <div ref={layer} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 h-lvh">
       {rings.map(({ mask }) => (
         <div key={mask} data-ring className="absolute inset-0" style={{ maskImage: mask }} />
       ))}
@@ -127,19 +163,23 @@ export const TopUnfocus = () => {
         <div
           key={edge}
           data-edge={edge}
-          className="absolute inset-0"
+          className="absolute inset-x-0 top-0 h-[var(--view-h,100%)]"
           style={{
             display: 'none',
-            maskImage: edge === 'top' ? TOP_CORNER : `linear-gradient(to top, #000 0, transparent ${EDGE_BAND}px)`,
+            maskImage:
+              edge === 'top'
+                ? TOP_CORNER
+                : `linear-gradient(to top, #000 0, transparent ${EDGE_BAND}px)`,
           }}
         />
       ))}
-      {/* 眼鏡のレンズの外：画面の幅と高さの楕円（中心はレンズの中心）の外を、矯正されない視界としてぼかす */}
+      {/* 眼鏡のレンズの外：レンズの楕円（大きさとずれは lensShape）の外を、矯正されない視界としてぼかす */}
       <div
         className="absolute inset-0"
         style={{
-          backdropFilter: filterFor(UNCORRECTED_BLUR),
-          maskImage: `radial-gradient(50% 50% at 50% var(--lens-y, 50%), transparent calc(100% - ${LENS_EDGE}px), #000 100%)`,
+          backdropFilter: 'blur(calc(var(--lens-blur, 0px) * var(--lens-k, 1)))',
+          maskImage:
+            'radial-gradient(var(--lens-rx, 50%) var(--lens-ry, 50%) at calc(50% + var(--lens-shift, 0px)) var(--lens-cy, 50%), transparent calc(100% - var(--lens-edge, 0px)), #000 100%)',
         }}
       />
     </div>

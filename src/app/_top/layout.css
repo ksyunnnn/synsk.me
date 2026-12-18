@@ -1,0 +1,54 @@
+/*
+ * 画面の幅による配置（#410）。カードの列は、決まった大きさの紙面として真ん中に置く。
+ * 976px 以上：3 列、サイト名とナビは両脇。744〜975px：3 列（725px）、サイト名は左上・ナビは右下。
+ * 744px 未満：2 列（474px）。紙面が画面に収まらないときは、左右に 28px を残して、カードの組を全体に縮める
+ */
+:root {
+  /* 紙面の左右に必ず残す余白 */
+  --top-gutter: 28px;
+  /* サイト名とナビの、画面の左右の端からの距離。紙面の端と揃わないよう、12px 以上外側に出す */
+  --top-edge: 16px;
+  /* サイト名の上の余白と、カードが始まるまでの余白 */
+  --top-name-y: 4rem;
+  --top-pad: 8rem;
+  /* スクロールすると、サイト名は中身と一緒に登り、この高さで留まる */
+  --top-name-stuck: 1.75rem;
+  /* ナビの下の余白。下の行（高さ 44px）の中心が、下の端から 49px に来る */
+  --top-nav-bottom: 27px;
+}
+@media (min-width: 744px) {
+  :root {
+    --top-edge: clamp(16px, calc((100vw - 725px) / 2 - 12px), 24px);
+    --top-name-y: 4.5rem;
+    --top-pad: 10rem;
+    --top-nav-bottom: 35px;
+  }
+}
+@media (min-width: 976px) {
+  :root {
+    --top-pad: 80px;
+  }
+}
+
+/* カードの組の倍率。左右の余白を引いた幅 ÷ 組の幅。長さどうしの割り算を tan(atan2()) で数にする */
+.top-narrow {
+  width: 474px;
+  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), 474px)));
+}
+.top-wide {
+  width: 725px;
+  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), 725px)));
+}
+.top-narrow,
+.top-wide {
+  zoom: var(--top-zoom);
+  /* カードの小さい文字の下限。縮めた後に 11px（HIG の Typography の、iOS の最小の大きさ）を下回らないようにする。
+     カードの中で重ならない 16.4px を上限にするので、幅が 375px より狭い画面ではこれより小さくなる */
+  --top-text-min: min(11px / var(--top-zoom), 16.4px);
+}
+
+/* 角は、最も細い線と同じくらい、かすかに丸い。線と一緒に文字の大きさの設定に従う */
+.top-field [data-top-card] {
+  border-radius: 0.0625rem;
+  overflow: hidden;
+}

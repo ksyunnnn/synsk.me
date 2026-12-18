@@ -63,7 +63,7 @@ function install() {
     name(titleOf(card), 'vt-title');
   };
   const cardFor = (path: string | null) =>
-    path ? ([...document.querySelectorAll<HTMLElement>(CARD)].find((card) => card.getAttribute('href') === path) ?? null) : null;
+    path ? ([...document.querySelectorAll<HTMLElement>(CARD)].find((card) => card.getAttribute('href') === path && card.offsetParent !== null) ?? null) : null;
 
   let pressed: HTMLElement | null = null;
   document.addEventListener(
