@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, type ReactNode } from 'react';
+import { useActionState, useState, type ReactNode } from 'react';
 import {
   OPENED_UPDATED_AT_FIELD,
   PROJECT_UID_FIELD,
@@ -162,6 +162,13 @@ export const ProjectForm = ({
     return reason ? (ERROR_MESSAGES[field][reason] ?? RESULT_MESSAGES.invalid) : undefined;
   };
 
+  // 担当は、種類に「開発」がある間だけ選べる（FR-047）。フォームを作り直したら（formKey）、欄の初めの値に戻す
+  const initialKinds = values.kinds.split(',').filter((kind) => kind !== '');
+  const [picked, setPicked] = useState<{ formKey: typeof draft.formKey; kinds: string[] } | null>(
+    null,
+  );
+  const kinds = picked?.formKey === draft.formKey ? picked.kinds : initialKinds;
+
   return (
     <form
       key={draft.formKey}
@@ -189,7 +196,8 @@ export const ProjectForm = ({
           name="kinds"
           label="種類"
           options={PROJECT_KINDS.map((kind) => ({ value: kind, label: PROJECT_KIND_LABELS[kind] }))}
-          defaultValue={values.kinds.split(',').filter((kind) => kind !== '')}
+          defaultValue={initialKinds}
+          onValuesChange={(next) => setPicked({ formKey: draft.formKey, kinds: next })}
           serialize="each"
           empty="合う種類はありません"
           error={errorOf('kinds')}
@@ -197,7 +205,8 @@ export const ProjectForm = ({
         <TokenField
           name="responsibilities"
           label="担当"
-          hint="種類に「開発」がある実績だけに付きます。無ければ、保存すると空になります"
+          hint="種類に「開発」を入れると選べます"
+          disabled={!kinds.includes('develop')}
           options={PROJECT_RESPONSIBILITIES.map((value) => ({
             value,
             label: PROJECT_RESPONSIBILITY_LABELS[value],
