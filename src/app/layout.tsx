@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Lato } from 'next/font/google';
 import { Suspense } from 'react';
 import { fontVariables } from '@/lib/fonts';
+import { routes } from '@/shared/routes';
 import { Analytics } from './Analytics';
 import { DevTabTitle } from './DevTabTitle';
 
@@ -25,6 +26,9 @@ export const metadata: Metadata = {
     'React',
     'TypeScript',
   ],
+
+  // フィードリーダーが、ページの URL から note の RSS を見つける（specs/003-note の FR-044）
+  alternates: { types: { 'application/rss+xml': routes.noteFeed } },
 
   openGraph: {
     type: 'website',

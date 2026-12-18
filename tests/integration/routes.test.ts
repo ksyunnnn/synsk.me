@@ -59,6 +59,14 @@ describe('訪問者が到達する経路', () => {
     expect(html).toMatch(/<meta name="twitter:card" content="summary_large_image"/);
   });
 
+  it('/ の head から RSS を見つけられる（specs/003-note の FR-044）', async () => {
+    const html = await (await ctx.server.fetch('/')).text();
+    const link = /<link[^>]*type="application\/rss\+xml"[^>]*>/.exec(html)?.[0];
+    const origin = process.env.SITE_ORIGIN || 'https://synsk.me';
+    expect(link).toContain('rel="alternate"');
+    expect(link).toContain(`href="${origin}/feed.xml"`);
+  });
+
   it('/feed.xml が RSS を返す（specs/003-note の FR-043）', async () => {
     const res = await ctx.server.fetch('/feed.xml');
     expect(res.status).toBe(200);
