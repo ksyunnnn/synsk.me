@@ -20,7 +20,8 @@ Repository の実装は `status` が `published` の行だけを読み、`is_mas
 |---|---|
 | `isMasked` | `false` |
 | `slug` | `project.slug` |
-| `kind` | `project_kind.kind` のうち `position` が最小のもの（入力した順で最初の種類、ADR-0058） |
+| `kinds` | `project_kind.kind` の並び。`position` の順（入力した順、FR-048・ADR-0058） |
+| `responsibilities` | `project_responsibility.responsibility` の並び。FR-047 の順 |
 | `title` | `project.title` |
 | `organizationName` | `organization.name` |
 | `period` | `project.started_on`・`project.ended_on` |
@@ -36,7 +37,8 @@ Repository の実装は `status` が `published` の行だけを読み、`is_mas
 |---|---|
 | `isMasked` | `true` |
 | `slug` | `project.slug`（uid） |
-| `kind` | `project_kind.kind` のうち `position` が最小のもの（入力した順で最初の種類、ADR-0058） |
+| `kinds` | `project_kind.kind` の並び。`position` の順（入力した順、FR-048・ADR-0058） |
+| `responsibilities` | `project_responsibility.responsibility` の並び。FR-047 の順 |
 | `title` | `project.title_masked` |
 | `organizationName` | `organization.name_masked` |
 | `period` | `project.started_on`・`project.ended_on` |
@@ -45,6 +47,15 @@ Repository の実装は `status` が `published` の行だけを読み、`is_mas
 本文が空かどうかも FR-026 が挙げる値に無いため渡さない。伏せた見た目の形は plan.md の U7。
 
 秘匿化した実績の DTO は `body`・`url`・`repositoryUrl`・`cardImage` を持たない（FR-021・FR-022・FR-026・FR-030）。SQL も `project.title`・`organization.name`・`project.description`・`project.url`・`project.repository_url`・`project.card_media_id` を読まない。
+
+## 添える情報
+
+ページは、DTO とは別に次の値を読む。
+
+| 値 | 中身 |
+|---|---|
+| 前後の実績 | `slug` と題。秘匿化した実績の題は `project.title_masked`（FR-049） |
+| サイトのほかの中身の一覧 | [一覧の契約](../../005-feed/contracts/visitor-feed.md)の形のまま、そのページの実績を除く（FR-050） |
 
 ## 検査
 
