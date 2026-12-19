@@ -100,7 +100,7 @@ const Frame = ({ photo, settings }: { photo: Photo; settings: Settings }) => {
       ref={canvasRef}
       width={WIDTH}
       height={HEIGHT}
-      className="mx-auto w-full rounded-md bg-muted"
+      className="mx-auto w-full rounded-md bg-delay-visuals-surface-secondary"
       style={{ maxWidth: 320 }}
       role="img"
       aria-label="縦長の写真を上から下へ出す。2 本の境目で描く"
@@ -190,7 +190,7 @@ export const VerticalReveal = ({ photos }: { photos: Photo[] }) => {
               if (step >= STEPS) setStep(0);
               setPlaying((value) => !value);
             }}
-            className="h-9 rounded-full border border-foreground px-4"
+            className="h-9 rounded-full border border-delay-visuals-text px-4"
           >
             {playing ? '止める' : '再生'}
           </button>

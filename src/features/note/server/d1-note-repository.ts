@@ -1,6 +1,7 @@
 import 'server-only';
 
 import {
+  editedAtOf,
   summaryOf,
   type Note,
   type NoteCardImage,
@@ -54,6 +55,8 @@ type VisitorRow = {
   card_media_storage_key: string | null;
   is_first_paragraph_as_description: 0 | 1;
   clap_count: number;
+  /** 描く版を保存した日時。編集した日（FR-039）に使う */
+  revision_created_at: string;
 };
 
 /** 見た目の確認で読む行。一度も公開していない note は初めて公開した日時を持たない */
@@ -122,7 +125,9 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
    */
   const readBodyReferences = async (noteId: number, body: string) => {
     const { mediaKeys, urlLines, firstParagraph } = readMarkdown(body);
-    const [mediaResult, previewResult] = await db.batch<{ storage_key: string } | LinkPreviewRow>([
+    const [mediaResult, previewResult, syndicationResult] = await db.batch<
+      { storage_key: string } | LinkPreviewRow | { url: string }
+    >([
       db
         .prepare(
           `SELECT storage_key FROM media
@@ -130,6 +135,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         )
         .bind(noteId, JSON.stringify(mediaKeys)),
       linkPreviewsOf(urlLines),
+      // 転載先は記録した順に返す（FR-038）
+      db.prepare('SELECT url FROM syndication WHERE note_id = ? ORDER BY id').bind(noteId),
     ]);
     const owned = new Set(
       (mediaResult.results as { storage_key: string }[]).map((r) => r.storage_key),
@@ -138,6 +145,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       media: mediaKeys.filter((key) => owned.has(key)),
       linkPreviews: toLinkPreviews(urlLines, previewResult.results as LinkPreviewRow[]),
       firstParagraph,
+      syndicationUrls: (syndicationResult.results as { url: string }[]).map((r) => r.url),
     };
   };
 
@@ -152,7 +160,10 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
 
   /** 版の行を訪問者向けの形に詰める。公開した版（訪問者）と最も新しい版（見た目の確認）が使う */
   const toNotePreview = async (row: PreviewRow): Promise<NotePreview> => {
-    const { media, linkPreviews, firstParagraph } = await readBodyReferences(row.id, row.body);
+    const { media, linkPreviews, firstParagraph, syndicationUrls } = await readBodyReferences(
+      row.id,
+      row.body,
+    );
     return {
       slug: row.slug,
       title: row.title,
@@ -167,6 +178,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       media,
       linkPreviews,
       clapCount: row.clap_count,
+      syndicationUrls,
+      editedAt: editedAtOf(row.revision_created_at, row.published_at),
     };
   };
 
@@ -176,7 +189,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
              m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
-             coalesce(c.count, 0) AS clap_count
+             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
            ${VISITOR_FROM}`,
         )
         .bind(slug)
@@ -192,7 +205,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
              m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
-             coalesce(c.count, 0) AS clap_count
+             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
            FROM note n
            JOIN note_revision r
              ON r.id = (SELECT max(id) FROM note_revision WHERE note_id = n.id)
@@ -207,6 +220,65 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
 
     hasVisitorSlug: async (slug) =>
       (await db.prepare(`SELECT 1 AS found ${VISITOR_FROM}`).bind(slug).first()) !== null,
+
+    listFeedVisitors: async (limit) => {
+      // 本文は、最初の段落を説明に使う note だけ読む（FR-034）
+      const { results } = await db
+        .prepare(
+          `SELECT n.slug, r.title, r.description, n.published_at,
+             n.is_first_paragraph_as_description,
+             CASE WHEN r.description IS NULL AND n.is_first_paragraph_as_description = 1
+               THEN r.body END AS body
+           FROM note n
+           JOIN note_revision r ON r.id = n.published_revision_id AND r.note_id = n.id
+           WHERE n.status = 'published' AND n.deleted_at IS NULL
+           ORDER BY n.published_at DESC, n.id DESC
+           LIMIT ?`,
+        )
+        .bind(limit)
+        .all<
+          Pick<
+            VisitorRow,
+            'slug' | 'title' | 'description' | 'published_at' | 'is_first_paragraph_as_description'
+          > & { body: string | null }
+        >();
+      return results.map((row) => ({
+        slug: row.slug,
+        title: row.title,
+        summary: summaryOf(
+          {
+            description: row.description,
+            firstParagraph: row.body === null ? null : readMarkdown(row.body).firstParagraph,
+          },
+          row.is_first_paragraph_as_description === 1,
+        ),
+        publishedAt: row.published_at,
+      }));
+    },
+
+    findAdjacentVisitors: async (slug) => {
+      // トップの直近の一覧と同じく、作った日時の順に並べる。同じ日時は id の順にする（FR-040）
+      const [previousResult, nextResult] = await db.batch<{ slug: string; title: string }>(
+        (['<', '>'] as const).map((op) =>
+          db
+            .prepare(
+              `SELECT o.slug, r.title
+               FROM note n
+               JOIN note o ON o.status = 'published' AND o.deleted_at IS NULL
+                 AND (o.created_at, o.id) ${op} (n.created_at, n.id)
+               JOIN note_revision r ON r.id = o.published_revision_id AND r.note_id = o.id
+               WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL
+               ORDER BY o.created_at ${op === '<' ? 'DESC' : 'ASC'}, o.id ${op === '<' ? 'DESC' : 'ASC'}
+               LIMIT 1`,
+            )
+            .bind(slug),
+        ),
+      );
+      return {
+        previous: previousResult.results[0] ?? null,
+        next: nextResult.results[0] ?? null,
+      };
+    },
 
     findForEdit: async (id) => {
       const [noteResult, latestResult, mediaResult, syndicationResult] = await db.batch<

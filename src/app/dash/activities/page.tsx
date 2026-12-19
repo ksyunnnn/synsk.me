@@ -96,7 +96,7 @@ const Page = async ({ searchParams }: Props) => {
       }))}
     >
       <main className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
-        <div className="relative min-w-0 rounded-3xl bg-background pb-4">
+        <div className="relative min-w-0 rounded-3xl bg-dash-surface pb-4">
           <CollectionToolbar
             title="activity"
             summary={summary}
@@ -116,7 +116,7 @@ const Page = async ({ searchParams }: Props) => {
                 defaultValue={params.q ?? ''}
                 placeholder="題で探す"
                 aria-label="題で探す"
-                className="w-44 rounded-full bg-foreground/6 px-3 py-1 text-small placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="w-44 rounded-full bg-dash-text/6 px-3 py-1 text-small placeholder:text-dash-text-secondary focus-visible:outline-2 focus-visible:outline-dash-focus"
               />
             </form>
             <FilterMenu
@@ -162,7 +162,7 @@ const Page = async ({ searchParams }: Props) => {
             </SavedNotice>
           )}
           {/* 狭い画面では、トップに表示している行を一覧の上に畳んで置く */}
-          <details className="mx-4 mb-3 rounded-2xl bg-muted/60 px-4 py-2 lg:hidden">
+          <details className="mx-4 mb-3 rounded-2xl bg-dash-surface-secondary/60 px-4 py-2 lg:hidden">
             <summary className="cursor-pointer text-small font-medium">
               トップに表示している行 {featured.length} 件
             </summary>
@@ -213,15 +213,15 @@ const Page = async ({ searchParams }: Props) => {
         </div>
         <aside
           aria-labelledby="featured-heading"
-          className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] flex-col gap-2 overflow-y-auto rounded-3xl bg-background p-5 lg:flex"
+          className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] flex-col gap-2 overflow-y-auto rounded-3xl bg-dash-surface p-5 lg:flex"
         >
           <h2 id="featured-heading" className="font-semibold">
             トップに表示している行
-            <span className="ml-2 text-small font-normal text-muted-foreground">
+            <span className="ml-2 text-small font-normal text-dash-text-secondary">
               {featured.length} 件
             </span>
           </h2>
-          <p className="text-caption text-muted-foreground">
+          <p className="text-caption text-dash-text-secondary">
             反映済みの行です。切り替えただけでは変わりません
           </p>
           <FeaturedList rows={featured} />

@@ -1,5 +1,7 @@
 import type { Uid } from '@/shared/domain/uid';
 import type {
+  AdjacentNotes,
+  FeedNote,
   Note,
   NoteId,
   NoteInput,
@@ -38,6 +40,16 @@ export type NoteRepository = {
   findVisitorBySlug: (slug: string) => Promise<VisitorNote | null>;
   /** 訪問者に見せる note がある識別子か。`findVisitorBySlug` が null を返さない識別子と一致する */
   hasVisitorSlug: (slug: string) => Promise<boolean>;
+  /**
+   * RSS に載せる note（FR-043）。公開で削除していない note を、初めて公開した日時の新しい順に
+   * `limit` 件まで返す
+   */
+  listFeedVisitors: (limit: number) => Promise<FeedNote[]>;
+  /**
+   * 前後の記事（FR-040）。公開で削除していない note を、作った日時の順に並べて決める。
+   * `slug` が訪問者に見せる note でなければ、前も後も null
+   */
+  findAdjacentVisitors: (slug: string) => Promise<AdjacentNotes>;
   /**
    * 見た目の確認で描く形（research.md の R15）。最も新しい版を、状態と削除に関わらず詰める。
    * オーナーだけが使う。無い id なら null

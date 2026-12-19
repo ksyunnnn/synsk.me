@@ -49,7 +49,7 @@ const Page = async ({ params }: Props) => {
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground">
+        <p className="text-dash-text-secondary">
           消すには、先にこれらのスキルの基盤を「なし」にします。
         </p>
         {back}

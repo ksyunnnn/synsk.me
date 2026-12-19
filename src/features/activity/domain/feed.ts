@@ -29,7 +29,7 @@ export const isFeedItemType = (value: string): value is FeedItemType =>
  * 職歴。秘匿化した職歴の組織名は秘匿化した組織名。本文・関連 URL・画像を持たない
  * （FR-012・FR-013）。秘匿化した行の本文は、画面が `isMasked` を見て伏せた見た目で出す
  */
-export type CareerFeedItem = {
+type CareerFeedItem = {
   type: 'career';
   isMasked: boolean;
   organizationName: string;
@@ -41,7 +41,7 @@ export type CareerFeedItem = {
  * 実績。秘匿化した実績の題と組織名は秘匿化した値。本文と関連 URL を持たない。秘匿化した実績は
  * 画像も持たない（FR-012・FR-013）。秘匿化した実績も個別のページを持つ（001 の spec の Edge Cases）
  */
-export type ProjectFeedItem = {
+type ProjectFeedItem = {
   type: 'project';
   isMasked: boolean;
   title: string;
@@ -57,7 +57,7 @@ export type ProjectFeedItem = {
 /**
  * note。題と説明文は公開した版のもの。最も新しい版・転載先を持たない（FR-006）
  */
-export type NoteFeedItem = {
+type NoteFeedItem = {
   type: 'note';
   title: string;
   /** 空なら null */
@@ -81,7 +81,7 @@ export const isExternalActivitySourceKind = (value: string): value is ExternalAc
   (EXTERNAL_ACTIVITY_SOURCE_KINDS as readonly string[]).includes(value);
 
 /** 外部の activity。画面は取得元の URL へ直接リンクする（FR-020） */
-export type ExternalActivityFeedItem = {
+type ExternalActivityFeedItem = {
   type: 'external_activity';
   /** 取得元が題を返さなかった行は null */
   title: string | null;
@@ -96,7 +96,7 @@ export type ExternalActivityFeedItem = {
 };
 
 /** life event */
-export type LifeEventFeedItem = {
+type LifeEventFeedItem = {
   type: 'life_event';
   /** 空でない（004 の FR-024） */
   title: string;
@@ -113,6 +113,16 @@ export type LifeEventFeedItem = {
 
 export type FeedItem =
   CareerFeedItem | ProjectFeedItem | NoteFeedItem | ExternalActivityFeedItem | LifeEventFeedItem;
+
+/**
+ * サイトのほかの中身の一覧（specs/003-note/spec.md の FR-041、specs/001-career-and-project/spec.md の
+ * FR-050）。一覧の中身と並びのまま、開いているページの 1 件だけを除く。識別子は種類の中でだけ
+ * 重ならないので、種類と合わせて見る
+ */
+export const otherFeedItems = (
+  items: FeedItem[],
+  self: { type: 'note' | 'project'; slug: string },
+): FeedItem[] => items.filter((item) => !(item.type === self.type && item.slug === self.slug));
 
 /**
  * 日時を出すときの時刻帯。並びの日の境目（migrations/0022 の `'+9 hours'`）と同じ時刻帯にする

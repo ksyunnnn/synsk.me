@@ -39,7 +39,7 @@ export const ResumeUrlForm = ({
       {message && <FormAlert>{message}</FormAlert>}
       <InputField name="limitedUrl" label="限定公開用の URL" readOnly defaultValue={url} />
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">出し直すと、今の URL は開けなくなります</p>
+        <p className="text-sm text-dash-text-secondary">出し直すと、今の URL は開けなくなります</p>
         <div>
           <SubmitButton className={BUTTON}>URL を出し直す</SubmitButton>
         </div>

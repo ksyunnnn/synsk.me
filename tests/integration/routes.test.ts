@@ -15,8 +15,7 @@ import { startTestServer, type TestServer } from './support/d1';
  * エッジのキャッシュそのものはここで検査しない。Workers Cache への保存は、ローカルの
  * workerd では起きない。外に出る指示は `cache-candidates.test.ts` が見る。
  *
- * トップ（`routes.home`）は要求ごとに D1 の一覧を読むため、`migrations/` を当てた D1 で起動する
- * （`tests/integration/feed.test.ts` の `routes.topDraft` と同じ）。
+ * トップ（`routes.home`）は要求ごとに D1 の一覧を読むため、`migrations/` を当てた D1 で起動する。
  */
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
@@ -58,6 +57,21 @@ describe('訪問者が到達する経路', () => {
   it('/ の twitter:card は大きい画像のカード（サイト全体の設定。note のページだけが summary）', async () => {
     const html = await (await ctx.server.fetch('/')).text();
     expect(html).toMatch(/<meta name="twitter:card" content="summary_large_image"/);
+  });
+
+  it('/ の head から RSS を見つけられる（specs/003-note の FR-044）', async () => {
+    const html = await (await ctx.server.fetch('/')).text();
+    const link = /<link[^>]*type="application\/rss\+xml"[^>]*>/.exec(html)?.[0];
+    const origin = process.env.SITE_ORIGIN || 'https://synsk.me';
+    expect(link).toContain('rel="alternate"');
+    expect(link).toContain(`href="${origin}/feed.xml"`);
+  });
+
+  it('/feed.xml が RSS を返す（specs/003-note の FR-043）', async () => {
+    const res = await ctx.server.fetch('/feed.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/^application\/rss\+xml/);
+    expect(await res.text()).toMatch(/<rss version="2.0"/);
   });
 
   it('存在しない経路は 404 を返す', async () => {

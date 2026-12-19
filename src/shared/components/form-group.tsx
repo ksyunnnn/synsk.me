@@ -17,5 +17,7 @@ export const FormGroup = ({ title, children }: { title: string; children: ReactN
 
 /** オンとオフの設定を 1 つの面に並べる。行の間に線を引く */
 export const SettingsGroup = ({ children }: { children: ReactNode }) => (
-  <div className="divide-y divide-border rounded-2xl bg-muted/50 px-4">{children}</div>
+  <div className="divide-y divide-dash-separator rounded-2xl bg-dash-surface-secondary/50 px-4">
+    {children}
+  </div>
 );

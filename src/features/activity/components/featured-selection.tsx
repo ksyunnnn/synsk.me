@@ -96,16 +96,16 @@ export const FeaturedSwitch = ({
         checked={checked}
         onCheckedChange={(next) => toggle(rowKey, saved, next)}
         aria-label={`${label}をトップに表示する`}
-        className="relative inline-flex h-6 w-10 shrink-0 rounded-full bg-foreground/15 p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[checked]:bg-tint motion-reduce:transition-none"
+        className="relative inline-flex h-6 w-10 shrink-0 rounded-full bg-dash-text/15 p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus data-[checked]:bg-dash-accent motion-reduce:transition-none"
       >
-        <Switch.Thumb className="size-5 rounded-full bg-background shadow-sm transition-transform duration-200 data-[checked]:translate-x-4 motion-reduce:transition-none" />
+        <Switch.Thumb className="size-5 rounded-full bg-dash-surface shadow-sm transition-transform duration-200 data-[checked]:translate-x-4 motion-reduce:transition-none" />
       </Switch.Root>
       {/* 印の幅は常に取り、切り替えても列の幅を動かさない */}
       <span
         aria-hidden={!changed}
-        className={`inline-flex items-center gap-1 text-caption font-medium text-tint ${changed ? '' : 'invisible'}`}
+        className={`inline-flex items-center gap-1 text-caption font-medium text-dash-accent ${changed ? '' : 'invisible'}`}
       >
-        <span aria-hidden className="size-1.5 rounded-full bg-tint" />
+        <span aria-hidden className="size-1.5 rounded-full bg-dash-accent" />
         未反映
       </span>
     </span>
@@ -113,19 +113,19 @@ export const FeaturedSwitch = ({
 };
 
 const BUTTON =
-  'rounded-full px-4 py-1.5 text-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'rounded-full px-4 py-1.5 text-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 const ChangeList = ({ label, rows }: { label: string; rows: FeaturedRowSummary[] }) =>
   rows.length === 0 ? null : (
     <section className="flex flex-col">
-      <h3 className="pb-1 text-caption font-medium text-muted-foreground">
+      <h3 className="pb-1 text-caption font-medium text-dash-text-secondary">
         {label} {rows.length} 件
       </h3>
       <ul>
         {rows.map((row) => (
-          <li key={row.key} className="border-t border-border/60 py-2">
+          <li key={row.key} className="border-t border-dash-separator/60 py-2">
             <span className="block text-small font-medium">{row.title}</span>
-            <span className="block text-caption text-muted-foreground">{row.meta}</span>
+            <span className="block text-caption text-dash-text-secondary">{row.meta}</span>
           </li>
         ))}
       </ul>
@@ -185,25 +185,25 @@ export const FeaturedChangeBar = ({
     <div className="glass sticky bottom-4 z-10 mx-2 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[28px] py-1.5 pr-1.5 pl-5">
       <p aria-live="polite" className="text-small">
         <span className="font-medium">変更 {changed.length} 件</span>
-        <span className="ml-2 text-muted-foreground">
+        <span className="ml-2 text-dash-text-secondary">
           足す {added.length}・外す {removed.length}
         </span>
       </p>
       <div className="ml-auto flex items-center gap-2">
-        <button type="button" onClick={clear} className={`${BUTTON} text-muted-foreground`}>
+        <button type="button" onClick={clear} className={`${BUTTON} text-dash-text-secondary`}>
           変更を取り消す
         </button>
         <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger className={`${BUTTON} bg-tint text-tint-foreground`}>
+          <Dialog.Trigger className={`${BUTTON} bg-dash-accent text-dash-on-accent`}>
             確認する
           </Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Backdrop className="fixed inset-0 z-50 bg-foreground/20" />
-            <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[32rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl bg-background p-6 shadow-lg ring-1 ring-border outline-none">
+          <Dialog.Portal className="palette-dash">
+            <Dialog.Backdrop className="fixed inset-0 z-50 bg-dash-text/20" />
+            <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[32rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl bg-dash-surface p-6 shadow-lg ring-1 ring-dash-separator outline-none">
               <Dialog.Title className="font-semibold">変更を確認する</Dialog.Title>
               <ChangeList label="トップに足す" rows={added} />
               <ChangeList label="トップから外す" rows={removed} />
-              <Dialog.Description className="text-small text-muted-foreground">
+              <Dialog.Description className="text-small text-dash-text-secondary">
                 {after === featuredCount
                   ? `反映すると、トップに表示する行は ${after} 件のままです。`
                   : `反映すると、トップに表示する行は ${featuredCount} 件から ${after} 件になります。`}
@@ -217,8 +217,8 @@ export const FeaturedChangeBar = ({
                     value={next ? '1' : '0'}
                   />
                 ))}
-                <Dialog.Close className={`${BUTTON} bg-foreground/6`}>戻る</Dialog.Close>
-                <SubmitButton className={`${BUTTON} bg-tint text-tint-foreground`}>
+                <Dialog.Close className={`${BUTTON} bg-dash-text/6`}>戻る</Dialog.Close>
+                <SubmitButton className={`${BUTTON} bg-dash-accent text-dash-on-accent`}>
                   反映する
                 </SubmitButton>
               </form>

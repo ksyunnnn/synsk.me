@@ -12,12 +12,12 @@ const Page = () => (
     <div className="mx-auto grid max-w-[480px] gap-2 px-6 pt-16 pb-8">
       <Link
         href={routes.labPage('delay-visuals')}
-        className="w-fit text-sm text-muted-foreground underline underline-offset-4"
+        className="w-fit text-sm text-delay-visuals-text-secondary underline underline-offset-4"
       >
         delay-visuals
       </Link>
       <h1 className="text-lg font-semibold">v4.2 境目の高さが動く</h1>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         v4 と同じトップの下書きにかけた。表示の境目は最初は画面の上から 30% にあり、1
         画面ぶんスクロールするあいだに 64% へ動く。設定は画面の下にある。
       </p>

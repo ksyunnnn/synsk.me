@@ -33,10 +33,12 @@ export const SplitView = ({
   empty?: string;
 }) => (
   <SplitPanes
-    collection={<div className="relative min-w-0 rounded-3xl bg-background pb-4">{collection}</div>}
+    collection={
+      <div className="relative min-w-0 rounded-3xl bg-dash-surface pb-4">{collection}</div>
+    }
     detail={
       <DetailSheet open={selected} closeHref={closeHref} label={detailLabel}>
-        {selected ? detail : <p className="py-12 text-center text-muted-foreground">{empty}</p>}
+        {selected ? detail : <p className="py-12 text-center text-dash-text-secondary">{empty}</p>}
       </DetailSheet>
     }
   />
@@ -72,7 +74,7 @@ export const CollectionToolbar = ({
     ) : (
       <h2 className={titleHidden ? 'sr-only' : 'font-semibold'}>{title}</h2>
     )}
-    <p aria-live="polite" className="text-small text-muted-foreground">
+    <p aria-live="polite" className="text-small text-dash-text-secondary">
       {summary}
     </p>
     <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -80,7 +82,7 @@ export const CollectionToolbar = ({
       {action && (
         <Link
           href={action.href}
-          className="rounded-full bg-tint px-4 py-1.5 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-full bg-dash-accent px-4 py-1.5 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
         >
           {action.label}
         </Link>
@@ -90,11 +92,11 @@ export const CollectionToolbar = ({
 );
 
 /** 見せ方の切り替えの見た目。URL で切り替える `ViewSwitch` と、画面を移らずに切り替える部品が使う */
-export const VIEW_SWITCH = 'flex rounded-full bg-foreground/6 p-0.5 text-small';
+export const VIEW_SWITCH = 'flex rounded-full bg-dash-text/6 p-0.5 text-small';
 export const viewSwitchItem = (current: boolean) =>
   cn(
-    'rounded-full px-3 py-1 focus-visible:outline-2 focus-visible:outline-ring',
-    current ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground',
+    'rounded-full px-3 py-1 focus-visible:outline-2 focus-visible:outline-dash-focus',
+    current ? 'bg-dash-surface font-medium shadow-sm' : 'text-dash-text-secondary',
   );
 
 /**
@@ -178,8 +180,8 @@ export const CollectionTable = <Row,>({
       <tr
         key={key}
         className={cn(
-          'relative border-t border-border/60',
-          selected ? 'bg-tint/12' : rowHref && 'hover:bg-muted/70',
+          'relative border-t border-dash-separator/60',
+          selected ? 'bg-dash-accent/12' : rowHref && 'hover:bg-dash-surface-secondary/70',
           dimmed && !selected && 'opacity-45',
         )}
       >
@@ -189,7 +191,7 @@ export const CollectionTable = <Row,>({
               href={rowHref(row)}
               scroll={false}
               aria-current={selected ? 'true' : undefined}
-              className="font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
+              className="font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-dash-focus"
             >
               {first.cell(row)}
             </Link>
@@ -202,7 +204,7 @@ export const CollectionTable = <Row,>({
             </span>
           )}
           {sub != null && (
-            <span className="mt-0.5 block text-caption text-muted-foreground">{sub}</span>
+            <span className="mt-0.5 block text-caption text-dash-text-secondary">{sub}</span>
           )}
         </td>
         {rest.map((column) => (
@@ -211,7 +213,7 @@ export const CollectionTable = <Row,>({
             className={cn(
               'px-3 py-2.5',
               column.nowrap && 'whitespace-nowrap tabular-nums',
-              column.muted && 'text-muted-foreground',
+              column.muted && 'text-dash-text-secondary',
               column.wide && 'hidden md:table-cell',
             )}
           >
@@ -224,7 +226,7 @@ export const CollectionTable = <Row,>({
   return (
     <div className="overflow-x-auto px-2">
       <table className="w-full border-collapse text-small">
-        <thead className="text-left text-caption text-muted-foreground">
+        <thead className="text-left text-caption text-dash-text-secondary">
           <tr>
             {columns.map((column) => (
               <th
@@ -248,7 +250,7 @@ export const CollectionTable = <Row,>({
                 <th
                   scope="rowgroup"
                   colSpan={columns.length}
-                  className="px-3 pt-5 pb-1.5 text-left text-caption font-medium text-muted-foreground"
+                  className="px-3 pt-5 pb-1.5 text-left text-caption font-medium text-dash-text-secondary"
                 >
                   {section.label}
                 </th>
@@ -272,15 +274,15 @@ export const PeriodLines = ({ period }: { period: Period }) => (
 
 /** 一覧が空のときの文 */
 export const CollectionEmpty = ({ children }: { children: ReactNode }) => (
-  <p className="px-5 py-8 text-muted-foreground">{children}</p>
+  <p className="px-5 py-8 text-dash-text-secondary">{children}</p>
 );
 
 /** シングルの中の、入力の後に置く区画。見出しの id は、区画の中の入力が名前に使う */
 export type DetailSection = { heading: string; headingId?: string; content: ReactNode };
 
 const DetailSectionBlock = ({ heading, headingId, content }: DetailSection) => (
-  <section className="flex flex-col gap-4 border-t border-border pt-6">
-    <h3 id={headingId} className="text-caption text-muted-foreground">
+  <section className="flex flex-col gap-4 border-t border-dash-separator pt-6">
+    <h3 id={headingId} className="text-caption text-dash-text-secondary">
       {heading}
     </h3>
     {content}
@@ -326,7 +328,7 @@ export const DetailBody = ({
       <DetailSectionBlock key={section.heading} {...section} />
     ))}
     {deletion && (
-      <p className="border-t border-border pt-6 text-small">
+      <p className="border-t border-dash-separator pt-6 text-small">
         <TextLink href={deletion.href}>{deletion.label}</TextLink>
       </p>
     )}

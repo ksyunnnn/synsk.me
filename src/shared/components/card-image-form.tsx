@@ -14,7 +14,7 @@ import type { ActionResult } from '@/shared/domain/action-result';
 type Result<Field extends string> = ActionResult<Field, 'invalid' | 'media-not-owned'>;
 
 const RADIO =
-  'size-4 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'size-4 accent-dash-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 export const CardImageForm = <Field extends string>({
   action,
@@ -69,7 +69,7 @@ export const CardImageForm = <Field extends string>({
       </fieldset>
       {message && <FormAlert>{message}</FormAlert>}
       <div>
-        <SubmitButton className="rounded-md border border-input px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <SubmitButton className="rounded-md border border-dash-separator px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           {submitLabel}
         </SubmitButton>
       </div>

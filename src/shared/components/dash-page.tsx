@@ -19,7 +19,7 @@ export const DashPage = ({
   headingLevel?: 1 | 2;
   children: ReactNode;
 }) => (
-  <main className="flex flex-col gap-6 rounded-3xl bg-background px-6 py-12 md:px-12">
+  <main className="flex flex-col gap-6 rounded-3xl bg-dash-surface px-6 py-12 md:px-12">
     {back && (
       <p>
         <TextLink href={back.href}>{back.label}</TextLink>

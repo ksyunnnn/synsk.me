@@ -12,7 +12,7 @@ const PARAGRAPHS = [
 
 export const Article = () => (
   <div
-    className={`${sourceSans.className} bg-background text-foreground`}
+    className={`${sourceSans.className} bg-delay-visuals-surface text-delay-visuals-text`}
     style={{
       fontFamily,
     }}
@@ -31,7 +31,10 @@ export const Article = () => (
     >
       <header style={{ display: 'grid', gap: 16 /* space-sm */ }}>
         {/* caption: 12px・1.5 */}
-        <p className="text-muted-foreground tabular-nums" style={{ fontSize: 12, lineHeight: 1.5 }}>
+        <p
+          className="text-delay-visuals-text-secondary tabular-nums"
+          style={{ fontSize: 12, lineHeight: 1.5 }}
+        >
           2026-10-20
         </p>
         {/* heading-1: 32–36px・1.3・Light 300・見出しの字間 -0.01em */}

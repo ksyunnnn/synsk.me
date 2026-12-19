@@ -96,6 +96,8 @@ const fakeNotes = (current: Note | null = note(), overrides: Partial<NoteReposit
     findPreview: vi.fn(async () => null),
     purge: vi.fn(async () => ({ ok: true as const, storageKeys: [] as string[] })),
     addClap: vi.fn(async () => ({ ok: true as const, clapCount: 1 })),
+    listFeedVisitors: vi.fn(async () => []),
+    findAdjacentVisitors: vi.fn(async () => ({ previous: null, next: null })),
     findLinkPreviews: vi.fn(async () => []),
     saveLinkPreview: vi.fn(async () => {}),
     ...overrides,
@@ -536,6 +538,8 @@ describe('getVisitorNoteMedia（FR-026）', () => {
     media: [BODY_KEY],
     linkPreviews: [],
     clapCount: 0,
+    syndicationUrls: [],
+    editedAt: null,
   };
 
   it('公開した版の本文が指す画像と代表画像だけを public にする', async () => {
@@ -616,6 +620,8 @@ describe('getPreviewNoteMedia（REQUIREMENTS.md の FR-13）', () => {
     media: [BODY_KEY],
     linkPreviews: [],
     clapCount: 0,
+    syndicationUrls: [],
+    editedAt: null,
   };
 
   it('オーナーには、確認している版の本文が指す画像と代表画像を restricted にする', async () => {
@@ -651,6 +657,8 @@ describe('getNotePreview（U9、research.md の R13）', () => {
     media: [],
     linkPreviews,
     clapCount: 0,
+    syndicationUrls: [],
+    editedAt: null,
   });
 
   it('参照先の情報が無い URL だけを取り、取れたものを書いて、本文の順で返す', async () => {
@@ -725,6 +733,8 @@ describe('refetchLinkPreview（User Story 6 の 3、FR-029、2026-11-10 のオ�
     media: [],
     linkPreviews: [{ url: A, title: '前に取った題', imageUrl: null }],
     clapCount: 0,
+    syndicationUrls: [],
+    editedAt: null,
   });
   const notesWith = (body: string) =>
     fakeNotes(note(), { findPreview: vi.fn(async () => preview(body)) });

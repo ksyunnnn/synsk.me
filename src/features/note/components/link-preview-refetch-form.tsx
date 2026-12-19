@@ -46,11 +46,11 @@ export const LinkPreviewRefetchForm = ({ action, noteUid, url }: Props) => {
     <form action={formAction} className="flex flex-col items-start gap-2">
       <input type="hidden" name={NOTE_UID_FIELD} value={noteUid} />
       <input type="hidden" name={LINK_PREVIEW_URL_FIELD} value={url} />
-      <SubmitButton className="rounded-md border border-input px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <SubmitButton className="rounded-md border border-dash-separator px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
         取り直す
       </SubmitButton>
       {message && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-dash-danger">
           {message}
         </p>
       )}

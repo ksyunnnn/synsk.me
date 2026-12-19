@@ -1,0 +1,45 @@
+/*
+ * 管理画面の色（名前空間 dash）。design/DESIGN.md から切り出し、DESIGN.md の色が変わっても
+ * 見た目を変えない（#410）。1 層目は値の名前、2 層目は役割の名前で、部品は役割の名前
+ * （bg-dash-surface など）を使う。根の要素に palette-dash を付けると、文字と境界線の色が決まる。
+ * 値は shadcn/ui の初期値（neutral）と、主な操作の青（HIG Color の Blue の Increased contrast (light)）
+ */
+:root {
+  --dash-neutral-100: hsl(0 0% 100%);
+  --dash-neutral-98: hsl(0 0% 98%);
+  --dash-neutral-96: hsl(0 0% 96.1%);
+  --dash-neutral-90: hsl(0 0% 89.8%);
+  --dash-neutral-45: hsl(0 0% 45.1%);
+  --dash-neutral-9: hsl(0 0% 9%);
+  --dash-neutral-4: hsl(0 0% 3.9%);
+  --dash-red: hsl(0 84.2% 60.2%);
+  --dash-blue: hsl(218 91% 54%);
+}
+
+@theme inline {
+  --color-dash-surface: var(--dash-neutral-100);
+  --color-dash-surface-secondary: var(--dash-neutral-96);
+  --color-dash-text: var(--dash-neutral-4);
+  --color-dash-text-secondary: var(--dash-neutral-45);
+  --color-dash-separator: var(--dash-neutral-90);
+  --color-dash-focus: var(--dash-neutral-4);
+  --color-dash-accent: var(--dash-blue);
+  --color-dash-on-accent: var(--dash-neutral-100);
+  --color-dash-accent-secondary: var(--dash-neutral-9);
+  --color-dash-on-accent-secondary: var(--dash-neutral-98);
+  --color-dash-danger: var(--dash-red);
+  --color-dash-on-danger: var(--dash-neutral-98);
+}
+
+@layer base {
+  .palette-dash {
+    color: var(--color-dash-text);
+  }
+  .palette-dash *,
+  .palette-dash ::after,
+  .palette-dash ::before,
+  .palette-dash ::backdrop,
+  .palette-dash ::file-selector-button {
+    border-color: var(--color-dash-separator);
+  }
+}

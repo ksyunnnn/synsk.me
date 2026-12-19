@@ -58,7 +58,7 @@ export const PaneToggle = ({ pane, className }: { pane: Pane; className?: string
       aria-label={LABELS[pane]}
       title={LABELS[pane]}
       className={cn(
-        'size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring',
+        'size-8 shrink-0 items-center justify-center rounded-lg text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
         className,
       )}
     >
@@ -107,7 +107,7 @@ export const ExpandDetailButton = () => {
       onClick={expand}
       aria-label="全体に広げる"
       title="全体に広げる"
-      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring"
+      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus"
     >
       <svg
         aria-hidden
@@ -186,7 +186,7 @@ export const DashPanes = ({ sidebar, children }: { sidebar: ReactNode; children:
           <div className="min-w-0">
             {hidden.sidebar && (
               <div className="mb-2 hidden md:flex">
-                <PaneToggle pane="sidebar" className="flex bg-background" />
+                <PaneToggle pane="sidebar" className="flex bg-dash-surface" />
               </div>
             )}
             {children}
@@ -237,12 +237,12 @@ export const SplitPanes = ({
         {/* 隠した列を戻すボタンは、隠した列があった側に置く */}
         {hidden.detail && (
           <div className="hidden justify-end lg:flex">
-            <PaneToggle pane="detail" className="flex bg-background" />
+            <PaneToggle pane="detail" className="flex bg-dash-surface" />
           </div>
         )}
         {hidden.collection && (
           <div className="hidden lg:flex">
-            <PaneToggle pane="collection" className="flex bg-background" />
+            <PaneToggle pane="collection" className="flex bg-dash-surface" />
           </div>
         )}
         <div className={cn('contents', hidden.collection && 'lg:hidden')} inert={covered}>

@@ -143,14 +143,14 @@ export const DelayPage = ({
       )}
 
       <div
-        className="border-t border-border px-4 py-3 text-sm"
+        className="border-t border-delay-visuals-separator px-4 py-3 text-sm"
         style={{
           position: 'fixed',
           left: 0,
           right: 0,
           bottom: 0,
           zIndex: 10,
-          background: 'hsl(var(--background))',
+          background: 'var(--color-delay-visuals-surface)',
         }}
       >
         <div className="mx-auto grid max-w-[640px] gap-2">
@@ -161,7 +161,7 @@ export const DelayPage = ({
                 if (step >= STEPS) setStep(0);
                 setPlaying((value) => !value);
               }}
-              className="h-9 shrink-0 rounded-full border border-foreground px-4"
+              className="h-9 shrink-0 rounded-full border border-delay-visuals-text px-4"
             >
               {playing ? '止める' : '再生'}
             </button>
@@ -181,7 +181,7 @@ export const DelayPage = ({
             </label>
           </div>
           <details>
-            <summary className="cursor-pointer text-muted-foreground">設定</summary>
+            <summary className="cursor-pointer text-delay-visuals-text-secondary">設定</summary>
             <div className="grid gap-2 pt-2">
               {[
                 {

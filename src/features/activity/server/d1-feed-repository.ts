@@ -175,12 +175,22 @@ const typeLiterals = FEED_ITEM_TYPES.map((type) => `'${type}'`);
  * 並びの日付の新しい順、同じ日付なら `FEED_ITEM_TYPES` の順、同じ種類なら主キーの大きい順
  * （FR-010、research.md の R5）。種類の順の `CASE` は配列から作る
  */
+const ORDER_BY = `ORDER BY sort_at DESC,
+    CASE item_type ${typeLiterals.map((literal, index) => `WHEN ${literal} THEN ${index}`).join(' ')} END,
+    item_number DESC`;
+
 const LIST_SQL = `SELECT ${COLUMNS} FROM activity_feed
   WHERE item_type IN (${typeLiterals.join(', ')})
-  ORDER BY sort_at DESC,
-    CASE item_type ${typeLiterals.map((literal, index) => `WHEN ${literal} THEN ${index}`).join(' ')} END,
-    item_number DESC
+  ${ORDER_BY}
   LIMIT ? OFFSET ?`;
+
+/**
+ * オーナーが選んだ行（`is_featured` が 1）を、一覧と同じ並びで読む（ADR-0057）。職歴と life event の
+ * 行はビューが常に 0 を出すため返らない（migrations/0031）
+ */
+const FEATURED_SQL = `SELECT ${COLUMNS} FROM activity_feed
+  WHERE item_type IN (${typeLiterals.join(', ')}) AND is_featured = 1
+  ${ORDER_BY}`;
 
 export const createD1FeedRepository = (db: D1Database): FeedRepository => ({
   list: async (page) => {
@@ -196,5 +206,9 @@ export const createD1FeedRepository = (db: D1Database): FeedRepository => ({
       items: results.slice(0, FEED_PAGE_SIZE).flatMap((row) => toFeedItem(row) ?? []),
       hasNextPage: results.length > FEED_PAGE_SIZE,
     };
+  },
+  listFeatured: async () => {
+    const { results } = await db.prepare(FEATURED_SQL).all<FeedRow>();
+    return results.flatMap((row) => toFeedItem(row) ?? []);
   },
 });
