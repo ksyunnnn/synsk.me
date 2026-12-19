@@ -1,7 +1,7 @@
 // Analytics.tsx
 'use client';
 
-import { GA_MEASUREMENT_ID, pageview } from '@/lib/gtm';
+import { GA_MEASUREMENT_ID, isMeasured, pageview } from '@/lib/gtm';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 import { Suspense, useEffect } from 'react';
@@ -19,17 +19,22 @@ const Pageview = () => {
   return null;
 };
 
-export const Analytics = () => (
-  <>
-    {/* `useSearchParams` は、静的に書き出すページで、最も近い Suspense までをブラウザ側の
-        描画に回す。GTM のタグを HTML に残すため、ここだけを囲む
-        （https://nextjs.org/docs/app/api-reference/functions/use-search-params#static-rendering） */}
-    <Suspense fallback={null}>
-      <Pageview />
-    </Suspense>
-    {process.env.NEXT_PUBLIC_DEPLOY_ENV === 'production' && <GtmTag />}
-  </>
-);
+export const Analytics = () => {
+  const pathname = usePathname();
+  if (pathname !== null && !isMeasured(pathname)) return null;
+
+  return (
+    <>
+      {/* `useSearchParams` は、静的に書き出すページで、最も近い Suspense までをブラウザ側の
+          描画に回す。GTM のタグを HTML に残すため、ここだけを囲む
+          （https://nextjs.org/docs/app/api-reference/functions/use-search-params#static-rendering） */}
+      <Suspense fallback={null}>
+        <Pageview />
+      </Suspense>
+      {process.env.NEXT_PUBLIC_DEPLOY_ENV === 'production' && <GtmTag />}
+    </>
+  );
+};
 
 const GtmTag = () => (
   <>
