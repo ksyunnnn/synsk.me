@@ -185,7 +185,10 @@ describe('送る', () => {
     expect(html).toContain(VALUES.body);
     expect(html).toContain('https://m.me/ksyunnnn');
     expect(html).toContain('https://x.com/ksyunnnn');
-    expect(await readContactDeliveries(ctx.db)).toHaveLength(50);
+    expect((await readContactDeliveries(ctx.db))[0]).toMatchObject({
+      status: 'failed',
+      failure_reason: 'daily-limit',
+    });
   });
 
   it('同じ送り手が続けて送ると、上限で止まる（FR-024）', async () => {
@@ -199,13 +202,21 @@ describe('送る', () => {
 });
 
 it('送信の記録が管理画面に出て、書いた値は出ない（FR-033）', async () => {
-  await send(await open(), { ...VALUES, kind: 'feedback' });
+  await send(await open(), {
+    ...VALUES,
+    kind: 'feedback',
+    page: '/projects/contact-masked',
+    withPage: 'on',
+  });
   const [row] = await readContactDeliveries(ctx.db);
   const res = await ctx.server.fetch('/dash/contacts', {
     headers: { 'cf-access-jwt-assertion': await ctx.signAuthorJwt() },
   });
   const html = await res.text();
   expect(html).toContain(row?.reference);
+  expect(html).toContain('href="/projects/contact-masked"');
+  expect(html).toContain(TITLES.masked);
+  expect(html).not.toContain(TITLES.hidden);
   expect(html).not.toContain('7391');
 });
 

@@ -131,6 +131,7 @@ describe('送る', () => {
       deliveries: {
         start: vi.fn(async () => ({ id: 1, reference: 'K7QM' })),
         finish: vi.fn(async () => undefined),
+        reject: vi.fn(async () => undefined),
         list: async () => [],
       },
       sendMail: vi.fn(async () => ({ status: 'sent' as const, externalId: 'mail-1' })),
@@ -170,7 +171,7 @@ describe('送る', () => {
     await send();
     expect(deps.deliveries.start).toHaveBeenCalledWith({
       kind: 'inquiry',
-      source: 'direct',
+      source: { status: 'direct' },
       now: NOW,
     });
   });
@@ -203,40 +204,44 @@ describe('送る', () => {
   });
 
   it.each([
-    ['上限を超えた', { allowSend: async () => false }, {}],
-    ['送り手が分からない', {}, { senderKey: null }],
-    ['見えない欄が埋まっている', {}, { trap: 'https://example.com' }],
-    [
-      '1 日の上限に達した',
-      {
-        deliveries: {
-          start: async () => null,
-          finish: async () => undefined,
-          list: async () => [],
-        },
-      },
-      {},
-    ],
-    [
-      '記録を作れない',
-      {
-        deliveries: {
-          start: async () => {
-            throw new Error('D1');
-          },
-          finish: async () => undefined,
-          list: async () => [],
-        },
-      },
-      {},
-    ],
-  ])('%sとき、送らずに書いた値を返す（FR-019・FR-024）', async (_, overrides, rest) => {
-    const { deps, send } = setup(overrides);
-    expect(await send({}, rest)).toEqual({
-      status: 'failed',
-      values: values(),
-      isConfirmed: true,
+    ['上限を超えた', { allowSend: async () => false }, {}, 'rate-limited'],
+    ['送り手が分からない', {}, { senderKey: null }, 'sender-unknown'],
+    ['見えない欄が埋まっている', {}, { trap: 'https://example.com' }, 'bot'],
+  ])(
+    '%sとき、送らずに書いた値を返し、理由を残す（FR-019・FR-024・FR-031）',
+    async (_, overrides, rest, reason) => {
+      const { deps, send } = setup(overrides);
+      expect(await send({}, rest)).toEqual({
+        status: 'failed',
+        values: values(),
+        isConfirmed: true,
+      });
+      expect(deps.sendMail).not.toHaveBeenCalled();
+      expect(deps.deliveries.reject).toHaveBeenCalledWith({
+        kind: 'inquiry',
+        source: { status: 'direct' },
+        reason,
+        now: NOW,
+      });
+    },
+  );
+
+  it('1 日の上限に達したとき、送らずに理由を残す（FR-024）', async () => {
+    const { deps, send } = setup();
+    deps.deliveries.start = vi.fn(async () => null) as never;
+    expect((await send()).status).toBe('failed');
+    expect(deps.sendMail).not.toHaveBeenCalled();
+    expect(deps.deliveries.reject).toHaveBeenCalledWith(
+      expect.objectContaining({ reason: 'daily-limit' }),
+    );
+  });
+
+  it('記録を作れないとき、送らない（FR-024）', async () => {
+    const { deps, send } = setup();
+    deps.deliveries.start = vi.fn(async () => {
+      throw new Error('D1');
     });
+    expect((await send()).status).toBe('failed');
     expect(deps.sendMail).not.toHaveBeenCalled();
   });
 
@@ -275,7 +280,14 @@ describe('送る', () => {
     async (_, input, overrides, source) => {
       const { deps, send } = setup(overrides);
       expect((await send({ page: '/notes/a-1', ...input })).status).toBe('sent');
-      expect(deps.deliveries.start).toHaveBeenCalledWith(expect.objectContaining({ source }));
+      expect(deps.deliveries.start).toHaveBeenCalledWith(
+        expect.objectContaining({
+          source:
+            source === 'note'
+              ? { status: 'page', page: { type: 'note', title: '作り物の題', path: '/notes/a-1' } }
+              : { status: source },
+        }),
+      );
     },
   );
 });

@@ -2,6 +2,7 @@ import { applyD1Migrations, env } from 'cloudflare:test';
 import { beforeAll, beforeEach, expect, it } from 'vitest';
 import {
   MAX_DELIVERIES_PER_DAY,
+  MAX_REJECTIONS_PER_DAY,
   createD1DeliveryRepository,
 } from '@/features/contact/server/d1-delivery-repository';
 import { insertContactDeliveries, readContactDeliveries } from '../support/contact-rows';
@@ -9,7 +10,14 @@ import { insertContactDeliveries, readContactDeliveries } from '../support/conta
 /** 送信の記録の D1 の実装を、本番と同じ `migrations/` を当てた D1 で確かめる（specs/006-contact） */
 
 const NOW = new Date('2026-12-19T12:00:00.000Z');
-const INPUT = { kind: 'feedback', source: 'life-event', now: NOW } as const;
+const INPUT = {
+  kind: 'feedback',
+  source: {
+    status: 'page',
+    page: { type: 'life-event', title: '作り物の出来事', path: '/life-events/a-1' },
+  },
+  now: NOW,
+} as const;
 
 beforeAll(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
@@ -72,13 +80,38 @@ it('送れなかったものは、24 時間の上限に数えない', async () =
 it('新しい順に並べる（FR-033）', async () => {
   const deliveries = createD1DeliveryRepository(env.DB);
   await deliveries.start(INPUT);
-  const latest = await deliveries.start({ ...INPUT, kind: 'inquiry', source: 'direct' });
+  const latest = await deliveries.start({
+    ...INPUT,
+    kind: 'inquiry',
+    source: { status: 'direct' },
+  });
   expect((await deliveries.list())[0]).toEqual({
     reference: latest?.reference,
     kind: 'inquiry',
     source: 'direct',
+    pageTitle: null,
+    pagePath: null,
     status: 'sending',
     failureReason: null,
     createdAt: NOW.toISOString(),
   });
+});
+
+it('来たページの題名と経路を残す（FR-031）', async () => {
+  const deliveries = createD1DeliveryRepository(env.DB);
+  await deliveries.start(INPUT);
+  expect(await deliveries.list()).toMatchObject([
+    { source: 'life-event', pageTitle: '作り物の出来事', pagePath: '/life-events/a-1' },
+  ]);
+});
+
+it('止めた送信を理由とともに残し、24 時間の上限で残すのをやめる', async () => {
+  const deliveries = createD1DeliveryRepository(env.DB);
+  await deliveries.reject({ ...INPUT, reason: 'rate-limited' });
+  expect(await deliveries.list()).toMatchObject([
+    { status: 'failed', failureReason: 'rate-limited', pagePath: '/life-events/a-1' },
+  ]);
+  for (let i = 0; i < MAX_REJECTIONS_PER_DAY; i += 1)
+    await deliveries.reject({ ...INPUT, reason: 'bot' });
+  expect(await deliveries.list()).toHaveLength(MAX_REJECTIONS_PER_DAY);
 });

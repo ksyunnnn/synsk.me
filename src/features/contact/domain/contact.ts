@@ -67,9 +67,6 @@ export type ContactSource =
 
 export type ContactSourceType = ContactPageRef['type'] | 'direct' | 'removed' | 'unverified';
 
-export const sourceTypeOf = (source: ContactSource): ContactSourceType =>
-  source.status === 'page' ? source.page.type : source.status;
-
 const SLUG_PAGES = {
   projects: 'project',
   notes: 'note',

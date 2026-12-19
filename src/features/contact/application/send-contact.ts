@@ -2,7 +2,6 @@ import {
   buildContactMail,
   isContactConfirmed,
   parseContactPage,
-  sourceTypeOf,
   validateContact,
   type ContactError,
   type ContactField,
@@ -15,6 +14,7 @@ import {
 import type {
   DeliveryOutcome,
   DeliveryRepository,
+  RejectionReason,
 } from '@/features/contact/domain/delivery-repository';
 
 export type ContactDeps = {
@@ -78,18 +78,27 @@ export const sendContact = async (
   const { values, senderKey } = submission;
   const isConfirmed = isContactConfirmed(values, submission.confirmedContact);
   const failed: ContactResult = { status: 'failed', values, isConfirmed };
-  if (submission.trap !== '') return failed;
+  const reject = async (reason: RejectionReason) => {
+    const source = await resolveSource(values, deps.resolvePage);
+    await deps.deliveries.reject({ kind: values.kind, source, reason, now }).catch(() => undefined);
+    return failed;
+  };
+  if (submission.trap !== '') return reject('bot');
 
   const errors = validateContact(values);
   if (Object.keys(errors).length > 0) return { status: 'invalid', errors, values };
   if (values.kind === 'inquiry' && !isConfirmed) return { status: 'confirm', values };
 
-  if (senderKey === null || !(await deps.allowSend(senderKey))) return failed;
+  if (senderKey === null) return reject('sender-unknown');
+  if (!(await deps.allowSend(senderKey))) return reject('rate-limited');
   const source = await resolveSource(values, deps.resolvePage);
-  const delivery = await deps.deliveries
-    .start({ kind: values.kind, source: sourceTypeOf(source), now })
-    .catch(() => null);
-  if (!delivery) return failed;
+  let delivery: Awaited<ReturnType<DeliveryRepository['start']>>;
+  try {
+    delivery = await deps.deliveries.start({ kind: values.kind, source, now });
+  } catch {
+    return failed;
+  }
+  if (!delivery) return reject('daily-limit');
 
   const outcome = await deps.sendMail(
     buildContactMail(values, source, { reference: delivery.reference, origin: deps.origin }),
