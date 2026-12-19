@@ -35,12 +35,7 @@ const Page = async ({ params }: Props) => {
     <main className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
       <BackToTopLink />
       <VisitorLifeEventView lifeEvent={lifeEvent} />
-      <ContactEntry
-        page={routes.lifeEvent(lifeEvent.slug)}
-        className="self-start underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        声をかける
-      </ContactEntry>
+      <ContactEntry page={routes.lifeEvent(lifeEvent.slug)}>contact</ContactEntry>
     </main>
   );
 };

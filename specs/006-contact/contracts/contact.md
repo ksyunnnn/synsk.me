@@ -28,6 +28,8 @@
 
 `sent` のほかは、書かれた値を返す。
 
+画面は `useContactForm`（`src/features/contact/components/use-contact-form.ts`）から、この結果・欄の初めの値・誤り・選んでいる種類・操作の記録を受け取る。
+
 ## ブラウザのイベント `synsk:contact-operation`
 
 `window` に `CustomEvent` で届く。`detail` は `name`・`pageType`・`pagePath`・`kind` を持つ。

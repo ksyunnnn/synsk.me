@@ -56,12 +56,7 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorProjectView project={project} />
-        <ContactEntry
-          page={routes.project(project.slug)}
-          className="self-start underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          この実績について相談する
-        </ContactEntry>
+        <ContactEntry page={routes.project(project.slug)}>contact</ContactEntry>
         {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
         <ConsoleJson
           label="実績のページに添える情報"

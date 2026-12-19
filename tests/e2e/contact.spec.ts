@@ -9,10 +9,6 @@ import { createEmptyLimitedResume, setResumeVisible, textbox, openVisitor } from
  * ファイル全体で 5 回より少なくする
  */
 
-/** 問い合わせ画面の欄。ラベルの後ろに「（必須）」か「（任意）」が付く */
-const field = (page: Page, label: '名前' | '連絡先' | '内容') =>
-  page.getByRole('textbox', { name: new RegExp(`^${label}`) });
-
 /** 操作の記録（FR-025）を、ページを移っても集める */
 const collectOperations = async (page: Page) => {
   const operations: { name: string; pageType: string | null; pagePath: string | null }[] = [];
@@ -35,33 +31,35 @@ test(
   async ({ page }) => {
     const operations = await collectOperations(page);
     await page.goto('/about');
-    const entry = page.getByRole('link', { name: '声をかける' });
+    const entry = page.getByRole('link', { name: 'contact' });
     await waitForHydration(entry);
     await entry.press('Enter');
     await expect(page).toHaveURL('/contact?from=%2Fabout');
 
-    await waitForHydration(field(page, '名前'));
-    await field(page, '名前').fill('作り物の名前');
-    await field(page, '連絡先').fill('wrong@example.com');
-    await field(page, '内容').fill('作り物の内容');
-    await page.getByRole('checkbox', { name: '『about』について' }).press('Space');
-    await page.getByRole('button', { name: '送る', exact: true }).press('Enter');
+    await waitForHydration(textbox(page, 'name'));
+    await textbox(page, 'name').fill('作り物の名前');
+    await textbox(page, 'contact').fill('wrong@example.com');
+    await textbox(page, 'body').fill('作り物の内容');
+    await page.getByRole('checkbox', { name: 'withPage: about' }).press('Space');
+    await page.getByRole('button', { name: 'submit' }).press('Enter');
 
-    const confirm = page.getByRole('alert').filter({ hasText: 'この連絡先で合っていますか' });
+    const confirm = page.getByRole('alert').filter({ hasText: 'status: confirm' });
     await expect(confirm).toContainText('wrong@example.com');
     await expect(confirm).toBeFocused();
     // 外した対象のページと、書いた値が残る
     await expect(page.getByRole('checkbox')).not.toBeChecked();
-    await expect(field(page, '内容')).toHaveValue('作り物の内容');
+    await expect(textbox(page, 'body')).toHaveValue('作り物の内容');
 
-    await field(page, '連絡先').fill('right@example.com');
-    await page.getByRole('button', { name: 'この連絡先で送る' }).press('Enter');
+    await textbox(page, 'contact').fill('right@example.com');
+    await page.getByRole('button', { name: 'submit' }).press('Enter');
     await expect(confirm).toContainText('right@example.com');
-    await page.getByRole('button', { name: 'この連絡先で送る' }).press('Enter');
+    await page.getByRole('button', { name: 'submit' }).press('Enter');
 
-    await expect(page.getByRole('heading', { name: '届きました' })).toBeVisible();
+    await expect(page.getByRole('status')).toBeVisible();
     await expect(page.getByRole('status')).toBeFocused();
-    await expect(page.getByRole('status')).toContainText('right@example.com に返信します');
+    await expect(page.getByRole('status')).toContainText(
+      'status: sent / contact: right@example.com',
+    );
     expect(operations.map(({ name }) => name)).toEqual([
       'contact_entry',
       'contact_start',
@@ -76,29 +74,27 @@ test(
   { tag: '@level1' },
   async ({ page }) => {
     await page.goto('/contact?from=/lab');
-    await waitForHydration(field(page, '内容'));
-    await field(page, '内容').fill('作り物の感想');
-    await page.getByRole('radio', { name: '相談' }).check();
-    await expect(field(page, '内容')).toHaveValue('作り物の感想');
-    await page.getByRole('radio', { name: '感想' }).check();
+    await waitForHydration(textbox(page, 'body'));
+    await textbox(page, 'body').fill('作り物の感想');
+    await page.getByRole('radio', { name: 'kind: inquiry' }).check();
+    await expect(textbox(page, 'body')).toHaveValue('作り物の感想');
+    await page.getByRole('radio', { name: 'kind: feedback' }).check();
     // 自動のプログラムのふるまいを作り、送信を止めさせる
     await page.locator('input[name="website"]').evaluate((input: HTMLInputElement) => {
       input.value = 'https://example.com';
     });
-    await page.getByRole('button', { name: '送る', exact: true }).click();
+    await page.getByRole('button', { name: 'submit' }).click();
 
-    const failed = page.getByRole('alert').filter({ hasText: '送れませんでした' });
-    await expect(failed.getByRole('link', { name: 'Facebook メッセンジャー' })).toBeVisible();
-    await expect(failed.getByRole('link', { name: 'X', exact: true })).toBeVisible();
-    await expect(field(page, '内容')).toHaveValue('作り物の感想');
-    await expect(page.getByRole('radio', { name: '感想' })).toBeChecked();
+    const failed = page.getByRole('alert').filter({ hasText: 'status: failed' });
+    await expect(failed).toBeVisible();
+    await expect(page.getByRole('link', { name: 'dm: messenger' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'dm: x' })).toBeVisible();
+    await expect(textbox(page, 'body')).toHaveValue('作り物の感想');
+    await expect(page.getByRole('radio', { name: 'kind: feedback' })).toBeChecked();
 
-    await page.getByRole('button', { name: 'もう一度送る' }).click();
-    await expect(page.getByRole('heading', { name: '届きました' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '見ていたページへ戻る' })).toHaveAttribute(
-      'href',
-      '/lab',
-    );
+    await page.getByRole('button', { name: 'submit' }).click();
+    await expect(page.getByRole('status')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'page' })).toHaveAttribute('href', '/lab');
   },
 );
 
@@ -115,11 +111,11 @@ test(
     const visitor = await openVisitor(browser);
     const operations = await collectOperations(visitor);
     await visitor.goto(path);
-    const entry = visitor.getByRole('link', { name: '非公開の内容を相談する' });
+    const entry = visitor.getByRole('link', { name: 'contact' });
     await waitForHydration(entry);
     await entry.click();
     await expect(visitor).toHaveURL('/contact?from=%2Fresume');
-    await expect(visitor.getByRole('checkbox', { name: '『職務経歴書』について' })).toBeChecked();
+    await expect(visitor.getByRole('checkbox', { name: 'withPage: 職務経歴書' })).toBeChecked();
     await expect(visitor.locator('input[name="page"]')).toHaveValue(path);
     expect(operations).toMatchObject([
       { name: 'contact_entry', pageType: 'resume', pagePath: path },

@@ -20,7 +20,7 @@ export type ContactValues = Record<ContactField, string> & {
 };
 
 /** 文字数の上限（FR-011） */
-export const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
+const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
   name: 100,
   contact: 200,
   body: 5000,

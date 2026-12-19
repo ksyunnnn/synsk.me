@@ -11,7 +11,7 @@ export const instant = false;
 
 // 検索結果に出さない
 export const metadata: Metadata = {
-  title: 'お問い合わせ | synsk.me',
+  title: 'contact | synsk.me',
   robots: { index: false, follow: false },
 };
 
@@ -26,7 +26,7 @@ const Page = async ({ searchParams }: Props) => {
   const resolved = ref && (await resolveContactPage(ref).catch(() => null));
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
+    <main>
       <ContactForm
         action={sendContactAction}
         page={page}

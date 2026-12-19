@@ -97,12 +97,7 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
-        <ContactEntry
-          page={routes.note(note.slug)}
-          className="self-start underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          感想を送る
-        </ContactEntry>
+        <ContactEntry page={routes.note(note.slug)}>contact</ContactEntry>
         {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#460・#463） */}
         <ConsoleJson
           label="note のページに添える情報"

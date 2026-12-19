@@ -59,6 +59,9 @@ const open = async (from?: string) => {
   return { path, html: await res.text() };
 };
 
+/** 画面の文字。React が文字の間に置くコメントを除く */
+const visibleText = (html: string) => html.replaceAll('<!-- -->', '');
+
 /** JavaScript なしのブラウザと同じ形で送り、描き直された画面を返す */
 const send = async (
   { path, html }: Awaited<ReturnType<typeof open>>,
@@ -78,15 +81,15 @@ const send = async (
 
 describe('来たページで変わる中身（FR-002・FR-003・FR-012〜FR-016・SC-006）', () => {
   it.each([
-    ['/', 'トップから', 'inquiry'],
-    ['/about', '『about』について', 'inquiry'],
-    ['/projects/contact-masked', `『${TITLES.masked}』について`, 'inquiry'],
-    ['/notes/contact-note', '『作り物の公開の note』について', 'feedback'],
-    ['/resume', '『職務経歴書』について', 'inquiry'],
-    ['/lab/delay-visuals/v5', '『実験ページ delay-visuals/v5』について', 'feedback'],
+    ['/', 'トップ', 'inquiry'],
+    ['/about', 'about', 'inquiry'],
+    ['/projects/contact-masked', TITLES.masked, 'inquiry'],
+    ['/notes/contact-note', '作り物の公開の note', 'feedback'],
+    ['/resume', '職務経歴書', 'inquiry'],
+    ['/lab/delay-visuals/v5', '実験ページ delay-visuals/v5', 'feedback'],
   ])('%s から来ると「%s」と出て、%s から始まる', async (from, label, kind) => {
     const { html } = await open(from);
-    expect(html).toContain(label);
+    expect(visibleText(html)).toContain(`withPage: ${label}`);
     expect(html).not.toContain(TITLES.hidden);
     expect(html).toMatch(new RegExp(`<input(?=[^>]*value="${kind}")(?=[^>]*checked)[^>]*>`));
   });
@@ -95,7 +98,7 @@ describe('来たページで変わる中身（FR-002・FR-003・FR-012〜FR-016�
     '%s では、対象のページを示さずに成り立つ',
     async (from) => {
       const { html } = await open(from);
-      expect(html).not.toContain('』について');
+      expect(visibleText(html)).toContain('withPage: null');
       expect(html).not.toContain('作り物の下書きの note');
     },
   );
@@ -126,28 +129,26 @@ describe('送る', () => {
       withPage: 'on',
     };
     const confirm = await send(page, values);
-    expect(confirm).toContain('この連絡先で合っていますか');
+    expect(visibleText(confirm)).toContain(`status: confirm / contact: ${VALUES.contact}`);
     expect(confirm).toContain(VALUES.body);
     expect(await readContactDeliveries(ctx.db)).toEqual([]);
 
     const sent = await send(page, { ...values, confirmedContact: VALUES.contact });
-    expect(sent).toContain('届きました');
-    expect(sent).toContain('営業日以内に返事が無いときは');
+    expect(visibleText(sent)).toContain(`status: sent / contact: ${VALUES.contact}`);
     const rows = await readContactDeliveries(ctx.db);
     expect(rows).toMatchObject([{ kind: 'inquiry', source: 'project', status: 'sent' }]);
     expect(rows[0]?.external_id).toBeTruthy();
     expect(JSON.stringify(rows)).not.toContain('7391');
   });
 
-  it('感想は本文だけで届き、返事の期限を示さない（FR-006・FR-018）', async () => {
+  it('感想は本文だけで届く（FR-006）', async () => {
     const html = await send(await open('/notes/contact-note'), {
       kind: 'feedback',
       body: VALUES.body,
       page: '/notes/contact-note',
       withPage: 'on',
     });
-    expect(html).toContain('届きました');
-    expect(html).not.toContain('営業日');
+    expect(visibleText(html)).toContain('status: sent');
     expect(await readContactDeliveries(ctx.db)).toMatchObject([
       { kind: 'feedback', source: 'note', status: 'sent' },
     ]);
@@ -165,13 +166,13 @@ describe('送る', () => {
     ['職務経歴書から来た', { page: '/resume/contact-resume', withPage: 'on' }, 'resume'],
   ])('%sことが記録で分かる（SC-008）', async (_, values, source) => {
     const html = await send(await open(), { kind: 'feedback', body: VALUES.body, ...values });
-    expect(html).toContain('届きました');
+    expect(visibleText(html)).toContain('status: sent');
     expect(await readContactDeliveries(ctx.db)).toMatchObject([{ source }]);
   });
 
   it('必須の欄が空なら送らず、書いた値を残す（FR-011）', async () => {
     const html = await send(await open(), { ...VALUES, kind: 'inquiry', name: '' });
-    expect(html).toContain('入力してください');
+    expect(visibleText(html)).toContain('error: required');
     expect(html).toContain(VALUES.body);
     expect(await readContactDeliveries(ctx.db)).toEqual([]);
   });
@@ -179,7 +180,7 @@ describe('送る', () => {
   it('1 日の上限に達すると送らず、書いた値を残して DM を案内する（FR-019・FR-024・SC-004）', async () => {
     await insertContactDeliveries(ctx.db, 50, new Date().toISOString());
     const html = await send(await open(), { kind: 'feedback', body: VALUES.body });
-    expect(html).toContain('送れませんでした');
+    expect(visibleText(html)).toContain('status: failed');
     expect(html).toContain(VALUES.body);
     expect(html).toContain('https://m.me/ksyunnnn');
     expect(html).toContain('https://x.com/ksyunnnn');
@@ -191,8 +192,8 @@ describe('送る', () => {
     const results: string[] = [];
     for (let i = 0; i < 8; i += 1)
       results.push(await send(page, { kind: 'feedback', body: VALUES.body }, '198.51.100.1'));
-    expect(results.at(0)).toContain('届きました');
-    expect(results.at(-1)).toContain('送れませんでした');
+    expect(visibleText(results.at(0) ?? '')).toContain('status: sent');
+    expect(visibleText(results.at(-1) ?? '')).toContain('status: failed');
   });
 });
 
@@ -200,5 +201,5 @@ it('問い合わせ画面から、プライバシーのページへ進める（F
   expect((await open()).html).toContain('href="/privacy"');
   const res = await ctx.server.fetch('/privacy');
   expect(res.status).toBe(200);
-  expect(await res.text()).toContain('返信にだけ使います');
+  expect(await res.text()).toContain('notStored');
 });
