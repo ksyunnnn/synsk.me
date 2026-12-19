@@ -1,7 +1,13 @@
 import 'server-only';
 
 import { createReference } from '@/features/contact/domain/contact';
-import type { DeliveryRepository } from '@/features/contact/domain/delivery-repository';
+import type {
+  DeliveryRecord,
+  DeliveryRepository,
+} from '@/features/contact/domain/delivery-repository';
+
+/** 一覧に出す数 */
+const LIST_LIMIT = 200;
 
 /** 24 時間に送る数の上限。送り手を変えて送られても、オーナーに届くメールはここで止まる */
 export const MAX_DELIVERIES_PER_DAY = 50;
@@ -28,7 +34,9 @@ export const createD1DeliveryRepository = (
           .prepare(
             `INSERT INTO contact_delivery (reference, kind, source, created_at)
              SELECT ?, ?, ?, ?
-             WHERE (SELECT COUNT(*) FROM contact_delivery WHERE created_at > ?) < ?
+             WHERE (
+               SELECT COUNT(*) FROM contact_delivery WHERE created_at > ? AND status <> 'failed'
+             ) < ?
              RETURNING id, reference`,
           )
           .bind(
@@ -59,4 +67,16 @@ export const createD1DeliveryRepository = (
       )
       .run();
   },
+
+  list: async () =>
+    (
+      await db
+        .prepare(
+          `SELECT reference, kind, source, status, failure_reason AS failureReason,
+             created_at AS createdAt
+           FROM contact_delivery ORDER BY id DESC LIMIT ?`,
+        )
+        .bind(LIST_LIMIT)
+        .all<DeliveryRecord>()
+    ).results,
 });

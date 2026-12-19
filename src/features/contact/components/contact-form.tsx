@@ -5,11 +5,7 @@ import {
   useContactForm,
   type ContactFormInput,
 } from '@/features/contact/components/use-contact-form';
-import {
-  isContactFieldRequired,
-  parseContactPage,
-  type ContactField,
-} from '@/features/contact/domain/contact';
+import { isContactFieldRequired, type ContactField } from '@/features/contact/domain/contact';
 import { DM_ACCOUNTS } from '@/features/contact/domain/dm';
 import { TypedTextarea } from '@/shared/components/typed-textarea';
 import { routes } from '@/shared/routes';
@@ -46,7 +42,7 @@ export const ContactForm = (input: ContactFormInput) => {
         </div>
       ))}
       <div>
-        <a href={parseContactPage(page) ? page : routes.home}>page</a>
+        <a href={form.backPath}>page</a>
       </div>
       <div>
         <a href={routes.privacy}>privacy</a>
@@ -81,7 +77,7 @@ export const ContactForm = (input: ContactFormInput) => {
 
   return (
     <>
-      <form id="contact-form" action={form.submit} noValidate onInput={form.onStart}>
+      <form id="contact-form" action={form.submit} noValidate onInput={form.onInput}>
         {(['inquiry', 'feedback'] as const).map((value) => (
           <div key={value}>
             <label>

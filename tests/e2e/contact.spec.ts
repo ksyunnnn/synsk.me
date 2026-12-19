@@ -99,6 +99,31 @@ test(
 );
 
 test(
+  '通信が切れて送れなくても、書いた値が残る。感想から相談に切り替えると、連絡先を確かめる（FR-010・FR-019）',
+  { tag: '@level1' },
+  async ({ page }) => {
+    const operations = await collectOperations(page);
+    await page.goto('/contact?from=/lab');
+    await waitForHydration(textbox(page, 'body'));
+    // 選ぶだけでは、書き始めたことにしない（FR-025）
+    await page.getByRole('checkbox').uncheck();
+    expect(operations).toEqual([]);
+    await textbox(page, 'contact').fill('visitor@example.com');
+    await textbox(page, 'body').fill('作り物の感想');
+    await page.route(/\/contact/, (route) => route.abort());
+    await page.getByRole('button', { name: 'submit' }).click();
+    await expect(page.getByRole('alert')).toContainText('status: failed');
+    await expect(textbox(page, 'body')).toHaveValue('作り物の感想');
+
+    await page.unroute(/\/contact/);
+    await page.getByRole('radio', { name: 'kind: inquiry' }).check();
+    await textbox(page, 'name').fill('作り物の名前');
+    await page.getByRole('button', { name: 'submit' }).click();
+    await expect(page.getByRole('alert')).toContainText('status: confirm');
+  },
+);
+
+test(
   '職務経歴書から来ると、識別子は URL に出ず、送る値にだけ入る（FR-016・SC-006）',
   { tag: '@level1' },
   async ({ page, context, browser }) => {
@@ -117,8 +142,15 @@ test(
     await expect(visitor).toHaveURL('/contact?from=%2Fresume');
     await expect(visitor.getByRole('checkbox', { name: 'withPage: 職務経歴書' })).toBeChecked();
     await expect(visitor.locator('input[name="page"]')).toHaveValue(path);
+    await expect(visitor.getByRole('link', { name: 'page' })).toHaveAttribute('href', path);
     expect(operations).toMatchObject([
       { name: 'contact_entry', pageType: 'resume', pagePath: path },
     ]);
+
+    // 前に来た職務経歴書の経路を残さず、分からないときはトップへ戻す
+    await visitor.goto('/contact?from=/resume');
+    await waitForHydration(visitor.locator('input[name="name"]'));
+    await expect(visitor.locator('input[name="page"]')).toHaveValue('/resume');
+    await expect(visitor.getByRole('link', { name: 'page' })).toHaveAttribute('href', '/');
   },
 );

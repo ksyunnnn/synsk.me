@@ -59,3 +59,26 @@ it('照合 ID が重なったら作り直す', async () => {
   expect(first?.reference).toBe('2222');
   expect(second?.reference).not.toBe('2222');
 });
+
+it('送れなかったものは、24 時間の上限に数えない', async () => {
+  const deliveries = createD1DeliveryRepository(env.DB);
+  await insertContactDeliveries(env.DB, MAX_DELIVERIES_PER_DAY, NOW.toISOString());
+  await env.DB.exec(
+    "UPDATE contact_delivery SET status = 'failed', failure_reason = 'E_DELIVERY_FAILED'",
+  );
+  expect(await deliveries.start(INPUT)).not.toBeNull();
+});
+
+it('新しい順に並べる（FR-033）', async () => {
+  const deliveries = createD1DeliveryRepository(env.DB);
+  await deliveries.start(INPUT);
+  const latest = await deliveries.start({ ...INPUT, kind: 'inquiry', source: 'direct' });
+  expect((await deliveries.list())[0]).toEqual({
+    reference: latest?.reference,
+    kind: 'inquiry',
+    source: 'direct',
+    status: 'sending',
+    failureReason: null,
+    createdAt: NOW.toISOString(),
+  });
+});

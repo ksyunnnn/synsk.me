@@ -2,7 +2,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { getExperiments } from './_lab/registry';
 import { routes } from '@/shared/routes';
 
@@ -36,7 +35,6 @@ const Page = () => {
           ))}
         </ul>
       )}
-      <ContactEntry page={routes.lab}>contact</ContactEntry>
     </main>
   );
 };

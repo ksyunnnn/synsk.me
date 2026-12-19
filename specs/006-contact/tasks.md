@@ -26,6 +26,7 @@
 
 - [x] T010 操作の名前と、知らせるイベントを作る
 - [x] T011 プライバシーのページで示す事実を src/app/privacy/page.tsx に並べる
+- [x] T015 送信の記録の一覧を src/app/dash/contacts/page.tsx に作る（FR-033）
 
 ## Phase 5: 画面設計の後
 

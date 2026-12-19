@@ -1,5 +1,6 @@
 import {
   buildContactMail,
+  isContactConfirmed,
   parseContactPage,
   sourceTypeOf,
   validateContact,
@@ -47,7 +48,8 @@ export type ContactResult =
     }
   /** 連絡先を確かめてもらう。まだ送っていない */
   | { status: 'confirm'; values: ContactValues }
-  | { status: 'failed'; values: ContactValues };
+  /** `isConfirmed` は、訪問者が連絡先を確かめてから送ったか */
+  | { status: 'failed'; values: ContactValues; isConfirmed: boolean };
 
 const resolveSource = async (
   { page: path, withPage }: ContactValues,
@@ -74,13 +76,13 @@ export const sendContact = async (
   now: Date,
 ): Promise<ContactResult> => {
   const { values, senderKey } = submission;
-  const failed: ContactResult = { status: 'failed', values };
+  const isConfirmed = isContactConfirmed(values, submission.confirmedContact);
+  const failed: ContactResult = { status: 'failed', values, isConfirmed };
   if (submission.trap !== '') return failed;
 
   const errors = validateContact(values);
   if (Object.keys(errors).length > 0) return { status: 'invalid', errors, values };
-  if (values.kind === 'inquiry' && submission.confirmedContact !== values.contact)
-    return { status: 'confirm', values };
+  if (values.kind === 'inquiry' && !isConfirmed) return { status: 'confirm', values };
 
   if (senderKey === null || !(await deps.allowSend(senderKey))) return failed;
   const source = await resolveSource(values, deps.resolvePage);

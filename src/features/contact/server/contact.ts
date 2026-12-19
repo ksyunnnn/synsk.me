@@ -4,27 +4,14 @@ import {
   sendContact,
   type ContactDeps,
   type ContactResult,
-  type ContactSubmission,
 } from '@/features/contact/application/send-contact';
+import { readContactForm } from '@/features/contact/domain/contact';
+import type { DeliveryRecord } from '@/features/contact/domain/delivery-repository';
 import { createD1DeliveryRepository } from '@/features/contact/server/d1-delivery-repository';
 import { createMailSender } from '@/features/contact/server/send-mail';
+import { requireAuthor } from '@/shared/server/author';
 import { readEnv } from '@/shared/server/env';
-import { readString } from '@/shared/server/form-data';
 import { createRateLimiter } from '@/shared/server/rate-limit';
-
-const readSubmission = (formData: FormData, senderKey: string | null): ContactSubmission => ({
-  values: {
-    kind: readString(formData, 'kind') === 'feedback' ? 'feedback' : 'inquiry',
-    name: readString(formData, 'name'),
-    contact: readString(formData, 'contact'),
-    body: readString(formData, 'body'),
-    page: readString(formData, 'page'),
-    withPage: formData.has('withPage'),
-  },
-  confirmedContact: readString(formData, 'confirmedContact'),
-  trap: readString(formData, 'website'),
-  senderKey,
-});
 
 /**
  * 問い合わせの画面の Server Action が呼ぶ組み立て用の関数（ADR-0030）。送り手は、Cloudflare が要求に
@@ -45,7 +32,13 @@ export const submitContactForm = async (
       sendMail: createMailSender(env.EMAIL, env.CONTACT_TO_EMAIL),
       origin: process.env.SITE_ORIGIN ?? 'https://synsk.me',
     },
-    readSubmission(formData, headers.get('cf-connecting-ip')),
+    { ...readContactForm(formData), senderKey: headers.get('cf-connecting-ip') },
     new Date(),
   );
+};
+
+/** 送信の記録を新しい順に読む（FR-033）。オーナーでなければ 403 */
+export const listContactDeliveries = async (): Promise<DeliveryRecord[]> => {
+  await requireAuthor();
+  return createD1DeliveryRepository((await readEnv()).DB).list();
 };

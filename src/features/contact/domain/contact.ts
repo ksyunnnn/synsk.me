@@ -19,6 +19,31 @@ export type ContactValues = Record<ContactField, string> & {
   withPage: boolean;
 };
 
+const readText = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === 'string' ? value : '';
+};
+
+/** フォームの値を読む。送った先と、送れなかったブラウザの両方で使う */
+export const readContactForm = (
+  formData: FormData,
+): { values: ContactValues; confirmedContact: string; trap: string } => ({
+  values: {
+    kind: readText(formData, 'kind') === 'feedback' ? 'feedback' : 'inquiry',
+    name: readText(formData, 'name'),
+    contact: readText(formData, 'contact'),
+    body: readText(formData, 'body'),
+    page: readText(formData, 'page'),
+    withPage: formData.has('withPage'),
+  },
+  confirmedContact: readText(formData, 'confirmedContact'),
+  trap: readText(formData, 'website'),
+});
+
+/** 相談の連絡先を、訪問者が確かめたか（FR-010） */
+export const isContactConfirmed = (values: ContactValues, confirmedContact: string) =>
+  values.kind === 'inquiry' && confirmedContact === values.contact;
+
 /** 文字数の上限（FR-011） */
 const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
   name: 100,
@@ -110,8 +135,12 @@ export const createReference = (random: () => number): string =>
     () => REFERENCE_LETTERS[Math.floor(random() * REFERENCE_LETTERS.length)],
   ).join('');
 
-/** 宛先を 1 つだけ持つメールアドレスの形。返信先に使えるかを見る（FR-021・FR-023） */
-const EMAIL = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
+/**
+ * 宛先を 1 つだけ持つメールアドレスの形。返信先に使えるかを見る（FR-021・FR-023）。無効な返信先は
+ * メール全体を送れなくしうるので、外れたら返信先に使わない。連絡先は本文に入る
+ */
+const EMAIL =
+  /^[\w!#$%&'*+/=?^`{|}~-]+(?:\.[\w!#$%&'*+/=?^`{|}~-]+)*@(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}$/i;
 
 export type ContactMail = { subject: string; text: string; replyTo: string | null };
 

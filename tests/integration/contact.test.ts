@@ -113,6 +113,7 @@ describe('入口（FR-001・FR-016）', () => {
     ['/life-events/contact-life-event', '/life-events/contact-life-event'],
     ['/resume/contact-resume', '/resume'],
     ['/lab', '/lab'],
+    ['/lab/delay-visuals/v5', '/lab/delay-visuals/v5'],
   ])('%s に、%s から来たと分かる入口がある', async (path, from) => {
     const html = await (await ctx.server.fetch(path)).text();
     expect(html).toContain(`href="/contact?${new URLSearchParams({ from })}"`);
@@ -195,6 +196,17 @@ describe('送る', () => {
     expect(visibleText(results.at(0) ?? '')).toContain('status: sent');
     expect(visibleText(results.at(-1) ?? '')).toContain('status: failed');
   });
+});
+
+it('送信の記録が管理画面に出て、書いた値は出ない（FR-033）', async () => {
+  await send(await open(), { ...VALUES, kind: 'feedback' });
+  const [row] = await readContactDeliveries(ctx.db);
+  const res = await ctx.server.fetch('/dash/contacts', {
+    headers: { 'cf-access-jwt-assertion': await ctx.signAuthorJwt() },
+  });
+  const html = await res.text();
+  expect(html).toContain(row?.reference);
+  expect(html).not.toContain('7391');
 });
 
 it('問い合わせ画面から、プライバシーのページへ進める（FR-032）', async () => {

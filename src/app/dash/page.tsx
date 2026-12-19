@@ -14,7 +14,7 @@ export const instant = false;
 export const metadata: Metadata = { title: '管理画面 | synsk.me' };
 
 /**
- * 管理画面の入口。オブジェクトを 3 つのまとまり（職務経歴書・経歴・サイトの発信）に分ける。
+ * 管理画面の入口。オブジェクトを 4 つのまとまり（職務経歴書・経歴・サイトの発信・問い合わせ）に分ける。
  * 更新の多い職務経歴書を先頭に置き、写した実績の中身へ 1 回で入れる（#366 の明文化の「入口」）
  */
 const Page = async () => {
@@ -56,6 +56,9 @@ const Page = async () => {
         <DashTile href={routes.dash.notes.list} label="note" />
         <DashTile href={routes.dash.lifeEvents.list} label="life event" />
         <DashTile href={routes.dash.activities.list} label="activity" />
+      </DashGroup>
+      <DashGroup title="問い合わせ">
+        <DashTile href={routes.dash.contacts} label="送信の記録" />
       </DashGroup>
     </main>
   );

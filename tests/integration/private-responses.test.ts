@@ -50,7 +50,7 @@ const expectNoStore = (res: { headers: { get: (name: string) => string | null } 
 const PREVIEW_ORIGIN = 'https://feature-test-synsk-me.is-syunsukekobashi.workers.dev';
 
 /** オーナーの画面 */
-const AUTHOR_PAGES = ['/dash'];
+const AUTHOR_PAGES = ['/dash', '/dash/contacts'];
 
 let ctx: TestServer;
 const authorHeaders = async () => ({ 'cf-access-jwt-assertion': await ctx.signAuthorJwt() });

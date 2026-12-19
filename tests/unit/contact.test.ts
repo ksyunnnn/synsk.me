@@ -102,6 +102,9 @@ describe('オーナーへ送るメール', () => {
     ['visitor@example.com', 'visitor@example.com'],
     [' visitor@example.com ', 'visitor@example.com'],
     ['X @example', null],
+    ['メール→a@example.com', null],
+    ['a..b@example.com', null],
+    ['a@例え.jp', null],
     ['a@example.com, b@example.com', null],
     ['a@example.com\r\nBcc: b@example.com', null],
   ])('連絡先 %j の返信先は %j（FR-021・FR-023）', (contact, replyTo) => {
@@ -128,6 +131,7 @@ describe('送る', () => {
       deliveries: {
         start: vi.fn(async () => ({ id: 1, reference: 'K7QM' })),
         finish: vi.fn(async () => undefined),
+        list: async () => [],
       },
       sendMail: vi.fn(async () => ({ status: 'sent' as const, externalId: 'mail-1' })),
       origin: 'https://synsk.me',
@@ -204,7 +208,13 @@ describe('送る', () => {
     ['見えない欄が埋まっている', {}, { trap: 'https://example.com' }],
     [
       '1 日の上限に達した',
-      { deliveries: { start: async () => null, finish: async () => undefined } },
+      {
+        deliveries: {
+          start: async () => null,
+          finish: async () => undefined,
+          list: async () => [],
+        },
+      },
       {},
     ],
     [
@@ -215,21 +225,34 @@ describe('送る', () => {
             throw new Error('D1');
           },
           finish: async () => undefined,
+          list: async () => [],
         },
       },
       {},
     ],
   ])('%sとき、送らずに書いた値を返す（FR-019・FR-024）', async (_, overrides, rest) => {
     const { deps, send } = setup(overrides);
-    expect(await send({}, rest)).toEqual({ status: 'failed', values: values() });
+    expect(await send({}, rest)).toEqual({
+      status: 'failed',
+      values: values(),
+      isConfirmed: true,
+    });
     expect(deps.sendMail).not.toHaveBeenCalled();
   });
 
   it('メールを送れないとき、理由を記録して書いた値を返す（FR-019・FR-031）', async () => {
     const outcome = { status: 'failed' as const, reason: 'E_DELIVERY_FAILED' };
     const { deps, send } = setup({ sendMail: async () => outcome });
-    expect(await send()).toEqual({ status: 'failed', values: values() });
+    expect(await send()).toEqual({ status: 'failed', values: values(), isConfirmed: true });
     expect(deps.deliveries.finish).toHaveBeenCalledWith(1, outcome);
+  });
+
+  it('感想の送信に失敗しても、連絡先を確かめたことにしない（FR-010）', async () => {
+    const { send } = setup({ allowSend: async () => false });
+    expect(await send({ kind: 'feedback' })).toMatchObject({
+      status: 'failed',
+      isConfirmed: false,
+    });
   });
 
   it.each([

@@ -1,15 +1,25 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from 'react';
 import type { ContactResult } from '@/features/contact/application/send-contact';
 import { recordContactOperation } from '@/features/contact/components/record-operation';
-import { readResumePage } from '@/features/contact/components/resume-page';
+import { takeResumePage } from '@/features/contact/components/resume-page';
 import {
+  isContactConfirmed,
   parseContactPage,
+  readContactForm,
   type ContactKind,
   type ContactValues,
 } from '@/features/contact/domain/contact';
 import { CONTACT_OPERATIONS } from '@/features/contact/domain/contact-operation';
+import { routes } from '@/shared/routes';
 
 export type ContactFormInput = {
   action: (previous: ContactResult | null, formData: FormData) => Promise<ContactResult>;
@@ -21,6 +31,29 @@ export type ContactFormInput = {
 };
 
 const neverChanges = () => () => {};
+const nothing = () => null;
+
+/** 書いたことになる欄。種類や対象のページを選ぶだけでは、書き始めていない */
+const WRITTEN_FIELDS = new Set(['name', 'contact', 'body']);
+
+/**
+ * 通信が切れたときなど、送った先から結果が返らないときも、書いた値を残して失敗にする（FR-019）。
+ * 投げたままにすると、画面全体がエラーの画面に替わる
+ */
+const keepValuesOnError =
+  (action: ContactFormInput['action']): ContactFormInput['action'] =>
+  async (previous, formData) => {
+    try {
+      return await action(previous, formData);
+    } catch {
+      const { values, confirmedContact } = readContactForm(formData);
+      return {
+        status: 'failed',
+        values,
+        isConfirmed: isContactConfirmed(values, confirmedContact),
+      };
+    }
+  };
 
 /**
  * 問い合わせの動き（specs/006-contact）。画面の形と言葉は持たない。
@@ -29,7 +62,11 @@ const neverChanges = () => () => {};
  * 初めの値に戻すので、送られた値を初めの値として描き直し、書いた値を残す
  */
 export const useContactForm = ({ action, page: givenPage, initialKind }: ContactFormInput) => {
-  const [result, submit, isPending] = useActionState(action, null);
+  // サーバーで描くときは Server Action をそのまま渡す。包むと、JavaScript なしで送れる形にならない
+  const [result, submit, isPending] = useActionState(
+    typeof window === 'undefined' ? action : keepValuesOnError(action),
+    null,
+  );
   const values: ContactValues =
     result && result.status !== 'sent'
       ? result.values
@@ -38,9 +75,14 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
   const hasStarted = useRef(false);
 
   // 職務経歴書の識別子は URL に無いので、入口が残した経路を読む
-  const resumePage = useSyncExternalStore(neverChanges, readResumePage, () => null);
   const isResume = parseContactPage(givenPage)?.type === 'resume';
-  const page = (isResume && resumePage) || givenPage;
+  const resumePage = useSyncExternalStore(
+    neverChanges,
+    isResume ? takeResumePage : nothing,
+    nothing,
+  );
+  const page = resumePage ?? givenPage;
+  const ref = parseContactPage(page);
 
   useEffect(() => {
     if (result?.status === 'sent' || result?.status === 'failed')
@@ -58,15 +100,20 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
     setKind,
     /** 対象のページの経路。`page` の欄で送る */
     page,
+    /** 対象のページへ戻る経路。戻れるページが分からなければトップ */
+    backPath: ref === null || (ref.type === 'resume' && ref.slug === null) ? routes.home : page,
     /**
      * 訪問者が確かめた連絡先。`confirmedContact` の名前で送る。書き換えて送ると、もう一度確かめる。
      * 確かめる前は null
      */
     confirmedContact:
-      result?.status === 'confirm' || result?.status === 'failed' ? values.contact : null,
+      result?.status === 'confirm' || (result?.status === 'failed' && result.isConfirmed)
+        ? values.contact
+        : null,
     /** フォームの `onInput` に渡す */
-    onStart: () => {
-      if (hasStarted.current) return;
+    onInput: (event: FormEvent<HTMLFormElement>) => {
+      const { name } = event.target as HTMLInputElement | HTMLTextAreaElement;
+      if (hasStarted.current || !WRITTEN_FIELDS.has(name)) return;
       hasStarted.current = true;
       recordContactOperation(CONTACT_OPERATIONS.start, { page, kind });
     },
