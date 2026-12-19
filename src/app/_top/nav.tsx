@@ -1,3 +1,4 @@
+import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { routes } from '@/shared/routes';
 
 /** 狭い幅では、カードの上でも読めるよう、文字の幅だけに紙を敷く。上下のリンクの間は、最も細い線の太さだけ空ける。
@@ -32,9 +33,9 @@ export const TopNav = () => (
         <a href={routes.about} className={LINK}>
           ABOUT
         </a>
-        <a href={routes.contact} className={LINK}>
+        <ContactEntry page={routes.home} className={LINK}>
           CONTACT
-        </a>
+        </ContactEntry>
       </nav>
     </div>
   </>

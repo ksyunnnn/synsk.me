@@ -7,7 +7,8 @@ import { ACCESS_VARS, D1_PERSIST_DIR } from './author.ts';
  *
  * - ローカルの D1 を空にして `migrations/` を当てる。前の実行で作った行が
  *   残ると、同じ値で作る操作が重複で落ちる
- * - `dist/server/.dev.vars` に `ACCESS_*` を書く。`wrangler dev` は設定ファイルと
+ * - `dist/server/.dev.vars` に `ACCESS_*` と、問い合わせの宛先を書く。手元の `wrangler dev` は
+ *   メールを外へ送らない。`wrangler dev` は設定ファイルと
  *   同じディレクトリの `.dev.vars` を読む。`dist/` はビルドのたびに作り直される
  *
  * `node tests/e2e/support/prepare-worker.ts` で走る。
@@ -38,7 +39,7 @@ execFileSync(
 
 await writeFile(
   'dist/server/.dev.vars',
-  Object.entries(ACCESS_VARS)
+  Object.entries({ ...ACCESS_VARS, CONTACT_TO_EMAIL: 'owner@example.com' })
     .map(([name, value]) => `${name}=${value}`)
     .join('\n') + '\n',
 );

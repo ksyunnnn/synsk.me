@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { routes } from '@/shared/routes';
 
 /**
- * 管理画面の Sidebar。オブジェクトを 3 つのまとまり（職務経歴書・経歴・サイトの発信）に分けて並べる。
+ * 管理画面の Sidebar。オブジェクトを 4 つのまとまり（職務経歴書・経歴・サイトの発信・問い合わせ）に分けて並べる。
  * 階層は 2 段まで（HIG Sidebars）。開いている経路を強調し続ける（HIG Split views）
  */
 const GROUPS = [
@@ -33,6 +33,10 @@ const GROUPS = [
       { href: routes.dash.lifeEvents.list, label: 'life event' },
       { href: routes.dash.activities.list, label: 'activity' },
     ],
+  },
+  {
+    label: '問い合わせ',
+    items: [{ href: routes.dash.contacts, label: '送信の記録' }],
   },
 ] as const;
 
