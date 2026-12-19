@@ -55,6 +55,7 @@ export const startTestServer = async ({
           ACCESS_ISSUER: certs.issuer,
           ACCESS_AUD: TEST_ACCESS_AUD,
           ACCESS_OWNER_EMAIL: TEST_OWNER_EMAIL,
+          CONTACT_TO_EMAIL: TEST_OWNER_EMAIL,
         },
       },
     ],

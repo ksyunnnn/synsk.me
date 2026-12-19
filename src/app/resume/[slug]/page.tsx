@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { VisitorResumeView } from '@/features/resume/components/visitor-resume';
 import { ToolbarBackLink } from '@/features/resume/components/toolbar-link';
 import { getVisitorLimitedResume } from '@/features/resume/server/queries';
@@ -25,6 +26,9 @@ export const metadata: Metadata = {
 // mergeViewport は undefined の値を meta に書かない）
 export const viewport: Viewport = { width: 794, initialScale: undefined };
 
+const FOOTER_LINK =
+  'shrink-0 border border-[#686868] px-[28px] py-[12.3px] text-[17.5px] leading-[31.5px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resume-focus';
+
 type Props = { params: Promise<{ slug: string }> };
 
 /**
@@ -47,12 +51,14 @@ const Page = async ({ params }: Props) => {
         mediaSrc={(key) => routes.resumeMedia(slug, key)}
         footerEnd={
           // Figma の Quiet / Button / Secondary（node 2:167）。紙では押せないので印刷に出さない
-          <Link
-            href={routes.top}
-            className="shrink-0 border border-[#686868] px-[28px] py-[12.3px] text-[17.5px] leading-[31.5px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resume-focus print:hidden"
-          >
-            トップへ戻る
-          </Link>
+          <div className="flex shrink-0 gap-[14px] print:hidden">
+            <ContactEntry page={routes.resume(slug)} className={FOOTER_LINK}>
+              非公開の内容を相談する
+            </ContactEntry>
+            <Link href={routes.top} className={FOOTER_LINK}>
+              トップへ戻る
+            </Link>
+          </div>
         }
       />
     </main>

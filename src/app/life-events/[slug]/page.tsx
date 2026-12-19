@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { VisitorLifeEventView } from '@/features/activity/components/visitor-life-event';
 import { getVisitorLifeEvent } from '@/features/activity/server/queries';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
+import { routes } from '@/shared/routes';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
@@ -33,6 +35,12 @@ const Page = async ({ params }: Props) => {
     <main className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
       <BackToTopLink />
       <VisitorLifeEventView lifeEvent={lifeEvent} />
+      <ContactEntry
+        page={routes.lifeEvent(lifeEvent.slug)}
+        className="self-start underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        声をかける
+      </ContactEntry>
     </main>
   );
 };

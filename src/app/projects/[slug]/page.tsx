@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { VisitorProjectView } from '@/features/project/components/visitor-project';
 import { getAdjacentVisitorProjects, getVisitorProject } from '@/features/project/server/queries';
 import { otherFeedItems } from '@/features/activity/domain/feed';
 import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { ConsoleJson } from '@/shared/components/console-json';
+import { routes } from '@/shared/routes';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/detail-transition.css';
 import { DetailTransition } from '@/app/_top/detail-transition';
@@ -54,6 +56,12 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
         <BackToTopLink />
         <VisitorProjectView project={project} />
+        <ContactEntry
+          page={routes.project(project.slug)}
+          className="self-start underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          この実績について相談する
+        </ContactEntry>
         {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
         <ConsoleJson
           label="実績のページに添える情報"
