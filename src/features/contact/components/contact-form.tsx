@@ -16,7 +16,7 @@ import { routes } from '@/shared/routes';
 
 /**
  * 問い合わせの動き（use-contact-form.ts）がつながっていることを確かめるための仮の画面。並び・言葉・
- * 見た目は設計したものではないので、画面設計の元にしない。画面を作るときに置き換える
+ * 見た目は設計していない。画面を作るときに置き換える
  */
 export const ContactForm = (input: ContactFormInput) => {
   const form = useContactForm(input);

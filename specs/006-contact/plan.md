@@ -17,7 +17,7 @@
 
 訪問者は、公開ページの入口か `/contact` から、相談か感想をログインなしで送る。Server Action が値と上限を確かめ、対象のページの題名を訪問者向けの読み口から引き、Cloudflare Email Service でオーナーへ 1 通送る。送信の記録は、書かれた値を除いて D1 に残す。操作は決まった名前のブラウザのイベントで知らせ、計測のツールを後からつなげる。
 
-この plan は、データと動きが画面に届くところまでを作る。画面の構成・言葉・見た目は画面設計で決める。`/contact`・`/privacy`・各ページの入口に出ている文字は、つながりを確かめるための開発用の名前で、画面設計の元にしない。動きは `src/features/contact/components/use-contact-form.ts` が持ち、画面を作るときは `contact-form.tsx` と `src/app/privacy/page.tsx` を置き換える。
+この plan は、データと動きが画面に届くところまでを作る。画面の構成・言葉・見た目は画面設計で決める。`/contact`・`/privacy`・各ページの入口に出ている文字は、つながりを確かめるための開発用の名前である。動きは `src/features/contact/components/use-contact-form.ts` が持ち、画面を作るときは `contact-form.tsx` と `src/app/privacy/page.tsx` を置き換える。
 
 ## Technical Context
 

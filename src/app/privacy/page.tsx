@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * 訪問者に示す事実（specs/006-contact の FR-032）。文面と見た目は設計していないので、画面設計の
- * 元にしない。画面を作るときに置き換える
+ * 訪問者に示す事実（specs/006-contact の FR-032）。文面と見た目は設計していない。画面を
+ * 作るときに置き換える
  */
 const FACTS = {
   received: ['name', 'contact', 'body', 'page'],
