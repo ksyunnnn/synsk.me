@@ -1,0 +1,36 @@
+import { routes } from '@/shared/routes';
+
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const LINK = `text-text-secondary hover:text-text max-lg:py-[8px] ${FOCUS}`;
+
+/**
+ * 詳細ページのサイト名とナビ。広い画面では、トップ（nav.tsx）と同じ位置で両脇に留まる。976px より狭い画面では、
+ * 読む文字に重ならないよう留めず、サイト名をページの始まり、ナビをページの終わりに置く。
+ * 切り替えの間に同じ物として残るよう、view-transition-name はトップと揃える
+ */
+export const DetailNav = () => (
+  <>
+    <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:pt-[380px]">
+      <a
+        href={routes.top}
+        data-back-to-top
+        className={`pointer-events-auto block font-site-name text-site-name text-text-secondary hover:text-text [view-transition-name:top-nav-left] lg:sticky lg:top-[380px] ${FOCUS}`}
+      >
+        synsk.me
+      </a>
+    </header>
+    <div className="pointer-events-none absolute inset-y-0 right-[var(--top-edge)] flex items-end pb-[var(--top-nav-bottom)] lg:right-[clamp(24px,24px+(100vw-976px)*40/464,64px)] lg:items-start lg:pt-[340px] lg:pb-0">
+      <nav
+        aria-label="ページ"
+        className="pointer-events-auto flex flex-col items-end gap-[6px] font-nav text-nav-narrow [view-transition-name:top-nav-right] lg:sticky lg:top-[340px] lg:text-nav"
+      >
+        <a href={routes.about} className={LINK}>
+          ABOUT
+        </a>
+        <a href={routes.contact} className={LINK}>
+          CONTACT
+        </a>
+      </nav>
+    </div>
+  </>
+);

@@ -19,11 +19,12 @@ export const LinkCard = ({ url, preview }: { url: string; preview?: VisitorLinkP
   return (
     <a
       href={url}
-      className="flex items-stretch overflow-hidden rounded-md border border-separator no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      data-link-card
+      className="flex items-stretch overflow-hidden rounded-paper bg-surface-secondary text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
-      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-3">
-        <span className="font-bold">{preview.title}</span>
-        <span className="truncate text-sm text-text-secondary">{new URL(url).hostname}</span>
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-inset">
+        <span className="line-clamp-2 text-[1rem] leading-[1.5]">{preview.title}</span>
+        <span className="truncate text-label-sm text-text-secondary">{new URL(url).hostname}</span>
       </span>
       {preview.imageUrl && (
         // 参照先の画像は変換せずにそのまま出す。next/image の変換を通さない
@@ -33,7 +34,7 @@ export const LinkCard = ({ url, preview }: { url: string; preview?: VisitorLinkP
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="w-32 shrink-0 object-cover"
+          className="w-28 shrink-0 rounded-none! object-cover min-[744px]:w-40"
         />
       )}
     </a>

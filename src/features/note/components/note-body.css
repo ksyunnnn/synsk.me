@@ -1,0 +1,182 @@
+/* note の本文の組み。字の段・色・余白は design/DESIGN.md の値を参照する */
+.note-body {
+  font-size: 1rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 744px) {
+  .note-body {
+    font-size: var(--text-body-md);
+    line-height: var(--leading-body-md);
+  }
+}
+
+.note-body > * + * {
+  margin-top: 1.5em;
+}
+
+.note-body :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+  word-break: auto-phrase;
+  /* 目次から移ったとき、狭い画面で上に留まる目次の行に隠れないようにする */
+  scroll-margin-top: 5.5rem;
+}
+.note-body :is(h1, h2) {
+  margin-top: 4rem;
+  font-size: var(--text-headline-md);
+  line-height: var(--leading-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+}
+.note-body h3 {
+  margin-top: 2.75rem;
+  font-size: var(--text-headline-sm);
+  line-height: var(--leading-headline-sm);
+}
+.note-body :is(h4, h5, h6) {
+  margin-top: 2rem;
+}
+.note-body > :first-child {
+  margin-top: 0;
+}
+.note-body :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-top: 1em;
+}
+
+.note-body strong {
+  font-weight: 600;
+}
+.note-body a:not([data-link-card]) {
+  text-decoration: underline;
+  text-decoration-color: var(--color-separator);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.note-body a:not([data-link-card]):hover {
+  text-decoration-color: currentcolor;
+}
+
+.note-body :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.note-body ul {
+  list-style: disc;
+}
+.note-body ol {
+  list-style: decimal;
+}
+.note-body li + li {
+  margin-top: 0.4em;
+}
+.note-body li::marker {
+  color: var(--color-separator);
+}
+
+.note-body blockquote {
+  padding-left: 1.5em;
+  border-left: 1px solid var(--color-separator);
+  color: var(--color-text-secondary);
+}
+.note-body blockquote > * + * {
+  margin-top: 1em;
+}
+
+/* 区切り記号 */
+.note-body hr {
+  height: auto;
+  margin-block: 3.5rem;
+  border: 0;
+  color: var(--color-text-secondary);
+  text-align: center;
+  line-height: 1;
+}
+.note-body hr::before {
+  content: '・・・';
+  letter-spacing: 0.75em;
+  /* 最後の字の後ろの字間の分だけ、真ん中へ戻す */
+  margin-right: -0.75em;
+}
+/* 区切りのすぐ後の見出しは、区切りの間だけで分かれる */
+.note-body hr + :is(h1, h2, h3) {
+  margin-top: 0;
+}
+
+.note-body figure {
+  margin-block: 2.5rem;
+}
+.note-body img {
+  border-radius: var(--radius-paper);
+}
+.note-body figcaption {
+  margin-top: var(--spacing-stack-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-sm);
+  font-style: normal;
+  line-height: var(--leading-body-sm);
+}
+
+.note-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}
+.note-body :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-paper);
+  background-color: var(--color-surface-secondary);
+}
+.note-body pre {
+  overflow-x: auto;
+  padding: 2.75rem var(--spacing-inset) var(--spacing-inset);
+  line-height: 1.7;
+  overflow-wrap: normal;
+}
+.note-body pre:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+
+/* カバー画像は、詳細ページでは本文より少し広く、トップの紙面の幅まで出す */
+.note-cover {
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  border-radius: var(--radius-paper);
+  object-fit: cover;
+}
+.vt-page .note-cover {
+  position: relative;
+  left: 50%;
+  width: min(var(--spacing-lg-sheet), 100vw - 2 * var(--spacing-margin));
+  max-width: none;
+  translate: -50%;
+}
+
+/* 拍手：手と数のピントが外れ、合い直す。長さは note-clap.tsx の CLAP_DURATION と揃える */
+@keyframes note-clap-hand {
+  0% {
+    filter: blur(0);
+    transform: scale(1);
+  }
+  30% {
+    filter: blur(3px);
+    transform: scale(1.18);
+  }
+  100% {
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+@keyframes note-clap-count {
+  0%,
+  30% {
+    filter: blur(4px);
+  }
+  100% {
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-clapping] .note-clap-hand {
+    animation: note-clap-hand 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  [data-clapping] .note-clap-count {
+    animation: note-clap-count 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}

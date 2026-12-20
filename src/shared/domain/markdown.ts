@@ -214,3 +214,31 @@ export const readMarkdown = (body: string): MarkdownSummary => {
 
   return { mediaKeys: [...mediaKeys], urlLines: [...urlLines], firstParagraph };
 };
+
+/** 本文の見出し。`id` は本文の中の見出しの順で決める */
+export type MarkdownHeading = { id: string; depth: number; text: string };
+
+const headingIdOf = (index: number) => `section-${index + 1}`;
+
+/** 本文の見出しを、現れた順に読む。文字列の無い見出しは除くが、順には数える */
+export const readHeadings = (body: string): MarkdownHeading[] => {
+  const headings: MarkdownHeading[] = [];
+  let index = 0;
+  walk(fromMarkdown(body), (node) => {
+    if (node.type !== 'heading') return;
+    const text = toString(node, { includeImageAlt: false }).trim();
+    if (text !== '') headings.push({ id: headingIdOf(index), depth: node.depth, text });
+    index += 1;
+  });
+  return headings;
+};
+
+/** react-markdown に渡す remark の plugin。見出しに `readHeadings` と同じ `id` を付ける */
+export const remarkHeadingIds = () => (tree: Root) => {
+  let index = 0;
+  walk(tree, (node) => {
+    if (node.type !== 'heading') return;
+    node.data = { ...node.data, hProperties: { id: headingIdOf(index) } };
+    index += 1;
+  });
+};

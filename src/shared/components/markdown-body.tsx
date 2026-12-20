@@ -8,6 +8,7 @@ import {
   MARKED_URL_PROPERTY,
   MEDIA_URL_PREFIX,
   imageSourceOf,
+  remarkHeadingIds,
   remarkMarkParagraphs,
 } from '@/shared/domain/markdown';
 
@@ -39,6 +40,10 @@ type Props = {
   renderUrlLine?: (url: string) => ReactNode;
   /** 部品を差し込む段落（`::name`）を描く。null を返すか渡さなければ、記法を文字列の段落で出す */
   renderEmbed?: (name: string) => ReactNode;
+  /** コードの囲みを描く。渡さなければ `<pre>` で出す */
+  renderCodeBlock?: (code: ReactNode) => ReactNode;
+  /** 見出しに `readHeadings` と同じ `id` を付けるか。1 ページに本文を 1 つだけ置く画面で使う */
+  hasHeadingIds?: boolean;
 };
 
 /**
@@ -52,6 +57,7 @@ const urlTransform: UrlTransform = (url, key, node) =>
     : defaultUrlTransform(url);
 
 const remarkPlugins = [remarkMarkParagraphs];
+const remarkPluginsWithIds = [remarkMarkParagraphs, remarkHeadingIds];
 
 const asString = (value: unknown): string | undefined =>
   typeof value === 'string' ? value : undefined;
@@ -62,7 +68,14 @@ const isBlank = (child: ElementContent) => child.type === 'text' && child.value.
 const markedImageUrlOf = (node: ElementContent | undefined): string | null =>
   node?.type === 'element' ? (asString(node.properties[MARKED_IMAGE_PROPERTY]) ?? null) : null;
 
-export const MarkdownBody = ({ body, mediaSrc, renderUrlLine, renderEmbed }: Props) => {
+export const MarkdownBody = ({
+  body,
+  mediaSrc,
+  renderUrlLine,
+  renderEmbed,
+  renderCodeBlock,
+  hasHeadingIds = false,
+}: Props) => {
   /** 出さない置き場の画像か。外の URL の画像はいつも出す */
   const isHidden = (url: string) => {
     const source = imageSourceOf(url);
@@ -85,6 +98,7 @@ export const MarkdownBody = ({ body, mediaSrc, renderUrlLine, renderEmbed }: Pro
       if (embedded !== null) return embedded;
       return <p>{children}</p>;
     },
+    pre: ({ children }) => (renderCodeBlock ? renderCodeBlock(children) : <pre>{children}</pre>),
     // 出さない画像だけの項目は、中身の無い項目を残さず、項目ごと描かない
     li: ({ node, children }) => {
       const content = node?.children.filter((child) => !isBlank(child)) ?? [];
@@ -118,7 +132,11 @@ export const MarkdownBody = ({ body, mediaSrc, renderUrlLine, renderEmbed }: Pro
   };
 
   return (
-    <Markdown remarkPlugins={remarkPlugins} urlTransform={urlTransform} components={components}>
+    <Markdown
+      remarkPlugins={hasHeadingIds ? remarkPluginsWithIds : remarkPlugins}
+      urlTransform={urlTransform}
+      components={components}
+    >
       {body}
     </Markdown>
   );
