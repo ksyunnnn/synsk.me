@@ -215,49 +215,55 @@
   }
 }
 
-/* 共有のメニュー：操作の層なので、ガラスにする。⋯ の位置から膨らんで開き、中の文字はぼけからピントが合う。
-   ガラスは https://developer.apple.com/videos/play/wwdc2025/219/ に倣う。影で浮かせず、弾ませないのは design/DESIGN.md による */
-.note-share-menu {
-  border: 1px solid color-mix(in srgb, var(--color-separator) 30%, transparent);
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--color-surface) 60%, transparent);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
-  -webkit-backdrop-filter: blur(12px) saturate(1.5);
-  backdrop-filter: blur(12px) saturate(1.5);
+/* 共有：3 つの点がほどけ、同じ場所で、右の操作から順にピントが合う。戻るときは逆に、点へ集まる。
+   長さと緩急は design/DESIGN.md の motion.focus-shift（開く）と motion.focus-return（戻る） */
+.note-share-dots {
+  gap: 4px;
 }
-@media (prefers-contrast: more) {
-  .note-share-menu {
-    border-color: var(--color-text);
-    background-color: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+.note-share-dots span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+.note-share[data-open] .note-share-dots span {
+  opacity: 0;
+}
+.note-share:not([data-open]) .note-share-action {
+  opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .note-share-menu,
-  .note-share-menu > * {
-    transition: 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  .note-share-dots span,
+  .note-share-action {
+    transition: 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
     transition-property: transform, opacity, filter, color;
   }
-  .note-share-menu {
-    /* ⋯ の真ん中。ボタンは 48px 角で、メニューの右端から 12px 内側にある */
-    transform-origin: calc(100% - 12px) -24px;
+  .note-share[data-open] :is(.note-share-dots span, .note-share-action) {
+    transition-duration: 600ms;
   }
-  .note-share-menu[data-side='top'] {
-    transform-origin: calc(100% - 12px) calc(100% + 24px);
+  .note-share[data-open] .note-share-dots span {
+    filter: blur(3px);
   }
-  .note-share-menu[data-starting-style],
-  .note-share-menu[data-ending-style] {
-    transform: scale(0.3);
-    opacity: 0;
+  .note-share[data-open] .note-share-dots span:nth-child(1) {
+    transform: translateX(-120px) scale(3);
   }
-  .note-share-menu[data-starting-style] > *,
-  .note-share-menu[data-ending-style] > * {
-    filter: blur(4px);
+  .note-share[data-open] .note-share-dots span:nth-child(2) {
+    transform: translateX(-60px) scale(3);
   }
-  .note-share-menu[data-ending-style],
-  .note-share-menu[data-ending-style] > * {
-    transition-duration: 200ms;
+  .note-share[data-open] .note-share-dots span:nth-child(3) {
+    transform: translateX(-10px) scale(3);
+  }
+  .note-share:not([data-open]) .note-share-action {
+    filter: blur(6px);
+  }
+  .note-share:not([data-open]) .note-share-action:first-child {
+    transform: translateX(48px);
+  }
+  .note-share:not([data-open]) .note-share-action:last-child {
+    transform: translateX(16px);
+  }
+  .note-share[data-open] .note-share-action:first-child {
+    transition-delay: 80ms;
   }
 }
 

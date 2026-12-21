@@ -1,71 +1,119 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { Menu } from '@base-ui/react/menu';
+import { useEffect, useRef, useState } from 'react';
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
-import { DotsThreeIcon } from '@phosphor-icons/react/dist/csr/DotsThree';
 import { LinkSimpleIcon } from '@phosphor-icons/react/dist/csr/LinkSimple';
 import { XLogoIcon } from '@phosphor-icons/react/dist/csr/XLogo';
 
-const ITEM =
-  'flex min-h-12 cursor-pointer items-center gap-[12px] px-inset text-body-sm text-text-secondary outline-none data-highlighted:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus';
+const ACTION =
+  'note-share-action flex min-h-12 cursor-pointer items-center gap-[6px] whitespace-nowrap text-text-secondary hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+/** 狭い画面で、拍手と同じ行に収めるため、アイコンを省く幅がある */
+const ICON = 'shrink-0 max-[374px]:hidden';
 
-/** 共有のメニュー。記事を X に送るリンクと、URL のコピーを、⋯ のボタンにまとめる */
+/** コピーの結果を見せてから、点に戻すまで（ms） */
+const RESULT_DURATION = 1600;
+
+const COPY_LABEL = { idle: 'URL をコピー', done: 'コピーしました', failed: 'コピーできません' };
+
+/**
+ * 記事の共有。ふだんは 3 つの点で、押すと点がほどけ、同じ場所で 2 つの操作にピントが合う。離れると点に戻る。
+ * 動きは note-body.css の note-share
+ */
 export const NoteShare = ({ title, url }: { title: string; url: string }) => {
-  /** メニューを置く所。`body` の直下に出すと、このページの書体が効かない */
-  const container = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState<'done' | 'failed' | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLAnchorElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [copy, setCopy] = useState<keyof typeof COPY_LABEL>('idle');
 
-  const copy = async () => {
+  const open = () => {
+    setCopy('idle');
+    setIsOpen(true);
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    first.current?.focus({ preventScroll: true });
+    const onPointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setIsOpen(false);
+      requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (copy === 'idle') return;
+    const timer = setTimeout(() => setIsOpen(false), RESULT_DURATION);
+    return () => clearTimeout(timer);
+  }, [copy]);
+
+  const copyUrl = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied('done');
+      setCopy('done');
     } catch {
-      setCopied('failed');
+      setCopy('failed');
     }
   };
 
   return (
-    <div ref={container}>
-      <Menu.Root modal={false} onOpenChange={(isOpen) => isOpen && setCopied(null)}>
-        {/* アイコンの右端を、本文の列の右端に揃える */}
-        <Menu.Trigger
-          aria-label="共有"
-          className="-mr-[12px] flex size-12 cursor-pointer items-center justify-center text-text-secondary hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus data-popup-open:text-text"
+    <div
+      ref={root}
+      data-open={isOpen ? '' : undefined}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+        }
+      }}
+      className="note-share relative flex justify-end text-body-sm"
+    >
+      <button
+        ref={trigger}
+        type="button"
+        aria-label="共有"
+        aria-expanded={isOpen}
+        inert={isOpen}
+        onClick={open}
+        className="note-share-dots absolute top-0 -right-[14px] flex size-12 cursor-pointer items-center justify-center text-text-secondary hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+      >
+        <span />
+        <span />
+        <span />
+      </button>
+      <div
+        role="group"
+        aria-label="共有"
+        inert={!isOpen}
+        className="flex gap-stack-md max-[374px]:gap-[12px]"
+      >
+        <a
+          ref={first}
+          href={`https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setIsOpen(false)}
+          className={ACTION}
         >
-          <DotsThreeIcon size={24} aria-hidden />
-        </Menu.Trigger>
-        <Menu.Portal container={container}>
-          <Menu.Positioner align="end" alignOffset={12} className="z-20">
-            <Menu.Popup className="note-share-menu min-w-[176px] outline-none">
-              <Menu.LinkItem
-                href={`https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                closeOnClick
-                className={ITEM}
-              >
-                <XLogoIcon size={16} aria-hidden />X で共有
-              </Menu.LinkItem>
-              {/* 結果を見せるため、押してもメニューを閉じない */}
-              <Menu.Item closeOnClick={false} onClick={copy} className={ITEM}>
-                {copied === 'done' ? (
-                  <CheckIcon size={16} aria-hidden />
-                ) : (
-                  <LinkSimpleIcon size={16} aria-hidden />
-                )}
-                <span aria-live="polite">
-                  {copied === 'done'
-                    ? 'コピーしました'
-                    : copied === 'failed'
-                      ? 'コピーできませんでした'
-                      : 'URL をコピー'}
-                </span>
-              </Menu.Item>
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
+          <XLogoIcon size={14} aria-hidden className={ICON} />X で共有
+        </a>
+        <button type="button" onClick={copyUrl} className={ACTION}>
+          {copy === 'done' ? (
+            <CheckIcon size={14} aria-hidden className={ICON} />
+          ) : (
+            <LinkSimpleIcon size={14} aria-hidden className={ICON} />
+          )}
+          <span aria-live="polite">{COPY_LABEL[copy]}</span>
+        </button>
+      </div>
     </div>
   );
 };
