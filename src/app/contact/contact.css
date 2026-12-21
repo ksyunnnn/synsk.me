@@ -173,12 +173,18 @@
   }
 }
 
-/* 題名だけのリンクカード。紙は書く欄と同じで、× も紙の中に置き、列の幅いっぱいに広げる */
+/*
+ * 題名だけのリンクカード。書く欄ではなく、どこから来たかを指す添え物なので、書く欄と分ける：
+ * 幅は題名の長さに合わせ（長ければ列の幅で止める）、内側の余白は書く欄より狭くし、「CONTACT」と案内のまとまりに入れる
+ */
 .ct-paper.ct-about {
   display: flex;
   align-items: center;
+  justify-self: start;
   min-width: 0;
-  padding: 0 0 0 var(--spacing-inset);
+  max-width: 100%;
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
+  padding: 0 0 0 var(--spacing-stack-sm);
 }
 /* 輪はカードではなく、押したリンクか × に付ける */
 .ct-paper.ct-about:focus-within {
@@ -208,13 +214,13 @@
 a.ct-ref:hover .ct-ref-mark {
   color: var(--color-text);
 }
-/* 押せる広さは 44px 四方 */
+/* 押せる広さは 32px × 44px（WCAG 2.5.8 の 24px 四方を満たす） */
 .ct-about-remove {
   display: grid;
   flex: none;
   place-items: center;
   position: relative;
-  width: 44px;
+  width: 32px;
   height: 44px;
   cursor: pointer;
   color: var(--color-text-secondary);
