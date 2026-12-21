@@ -42,6 +42,8 @@ type Props = {
   renderEmbed?: (name: string) => ReactNode;
   /** コードの囲みを描く。渡さなければ `<pre>` で出す */
   renderCodeBlock?: (code: ReactNode) => ReactNode;
+  /** リンクの開き方（例: note は外のサイトを別のタブで開く）。渡さなければ同じタブで開く */
+  linkTarget?: (href: string) => { target?: '_blank'; rel?: string };
   /** 見出しに `readHeadings` と同じ `id` を付けるか。1 ページに本文を 1 つだけ置く画面で使う */
   hasHeadingIds?: boolean;
 };
@@ -74,6 +76,7 @@ export const MarkdownBody = ({
   renderUrlLine,
   renderEmbed,
   renderCodeBlock,
+  linkTarget,
   hasHeadingIds = false,
 }: Props) => {
   /** 出さない置き場の画像か。外の URL の画像はいつも出す */
@@ -98,6 +101,13 @@ export const MarkdownBody = ({
       if (embedded !== null) return embedded;
       return <p>{children}</p>;
     },
+    ...(linkTarget && {
+      a: ({ href, title, children }) => (
+        <a href={href} title={title} {...linkTarget(href ?? '')}>
+          {children}
+        </a>
+      ),
+    }),
     pre: ({ children }) => (renderCodeBlock ? renderCodeBlock(children) : <pre>{children}</pre>),
     // 出さない画像だけの項目は、中身の無い項目を残さず、項目ごと描かない
     li: ({ node, children }) => {

@@ -1,4 +1,5 @@
 import type { VisitorLinkPreview } from '@/features/note/domain/note';
+import { linkTargetOf } from '@/shared/domain/site';
 
 /**
  * URL だけの段落を描く（specs/003-note の FR-027・FR-030、research.md の R13）。参照先の題を持てば、
@@ -12,13 +13,16 @@ export const LinkCard = ({ url, preview }: { url: string; preview?: VisitorLinkP
   if (!preview?.title) {
     return (
       <p>
-        <a href={url}>{url}</a>
+        <a href={url} {...linkTargetOf(url)}>
+          {url}
+        </a>
       </p>
     );
   }
   return (
     <a
       href={url}
+      {...linkTargetOf(url)}
       data-link-card
       className="flex items-stretch overflow-hidden rounded-paper bg-surface-secondary text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >

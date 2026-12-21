@@ -2,6 +2,18 @@
 export const SITE_DESCRIPTION =
   'SYUNSUKE KOBASHI / 小橋俊介 / こばしゅん メガネをかけていることが多いです';
 
+const SITE_HOST = 'synsk.me';
+
+/**
+ * リンクの開き方。サイトの外へ行く http(s) の URL は別のタブで、サイトの中は同じタブで開く。
+ * `2024.synsk.me` のような別のホストは、別のサイトとして扱う
+ */
+export const linkTargetOf = (href: string): { target?: '_blank'; rel?: string } => {
+  const url = URL.parse(href, `https://${SITE_HOST}`);
+  const isExternal = url !== null && /^https?:$/.test(url.protocol) && url.host !== SITE_HOST;
+  return isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+};
+
 /** 書き手の紹介。note の詳細ページで、本文の後に出す */
 export const AUTHOR_INTRODUCTION = {
   name: 'こばしゅん / 小橋俊介',
