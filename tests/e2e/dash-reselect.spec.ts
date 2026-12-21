@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { actAsAuthor, D1_PERSIST_DIR } from './support/author';
+import { actAsAuthor } from './support/author';
+import { executeOnLocalD1 } from './support/d1';
 import { registerCareer, registerProject, registerSkill, saveEdit } from './support/dash';
 import { waitForHydration } from './support/note';
 import { PNG_1X1 } from './support/media';
@@ -16,34 +16,16 @@ import { PNG_1X1 } from './support/media';
  * テストは同じ手元の D1 を並行して使う。名前は、ほかのテストと重ならない値にする。
  */
 
-const CONFIG = 'dist/server/wrangler.json';
-
 /** テスト用の D1 で、表 `table` の `uids` の行の更新日時を `updatedAt` にする */
 const setUpdatedAt = (
   table: 'project' | 'career' | 'organization',
   uids: string[],
   updatedAt: string,
-) => {
-  const list = uids.map((uid) => `'${uid}'`).join(', ');
-  // `--local` を明示する。本番の D1 に当てない
-  execFileSync(
-    'npx',
-    [
-      'wrangler',
-      'd1',
-      'execute',
-      'synsk-me',
-      '--local',
-      '--config',
-      CONFIG,
-      '--persist-to',
-      D1_PERSIST_DIR,
-      '--command',
-      `UPDATE ${table} SET updated_at = '${updatedAt}' WHERE uid IN (${list})`,
-    ],
-    { stdio: ['ignore', 'ignore', 'inherit'] },
+) =>
+  executeOnLocalD1(
+    `UPDATE ${table} SET updated_at = ? WHERE uid IN (${uids.map(() => '?').join(', ')})`,
+    [updatedAt, ...uids],
   );
-};
 
 const uidOf = (url: string) => new URL(url).searchParams.get('selected') as string;
 
@@ -236,7 +218,7 @@ test.describe('実績', () => {
     async ({ page, context }) => {
       await actAsAuthor(context);
       const { a, b } = await registerProjectPair(page, '同じ更新日時');
-      setUpdatedAt('project', [a.uid, b.uid], SAME);
+      await setUpdatedAt('project', [a.uid, b.uid], SAME);
       const expected = await readOpened(page, PROJECTS, b, SAME);
       await reselect(page, PROJECTS, a, b);
       await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
@@ -249,8 +231,8 @@ test.describe('実績', () => {
     async ({ page, context }) => {
       await actAsAuthor(context);
       const { a, b } = await registerProjectPair(page, '違う更新日時');
-      setUpdatedAt('project', [a.uid], SAME);
-      setUpdatedAt('project', [b.uid], LATER);
+      await setUpdatedAt('project', [a.uid], SAME);
+      await setUpdatedAt('project', [b.uid], LATER);
       const expected = await readOpened(page, PROJECTS, b, LATER);
       await reselect(page, PROJECTS, a, b);
       await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
@@ -263,7 +245,7 @@ test.describe('実績', () => {
     async ({ page, context }) => {
       await actAsAuthor(context);
       const { a, b } = await registerProjectPair(page, '保存');
-      setUpdatedAt('project', [a.uid, b.uid], SAME);
+      await setUpdatedAt('project', [a.uid, b.uid], SAME);
       const expected = await readOpened(page, PROJECTS, b, SAME);
       await reselect(page, PROJECTS, a, b);
       await saveEdit(page);
@@ -278,7 +260,7 @@ test.describe('実績', () => {
     async ({ page, context }) => {
       await actAsAuthor(context);
       const { a, b } = await registerProjectPair(page, '画像');
-      setUpdatedAt('project', [a.uid, b.uid], SAME);
+      await setUpdatedAt('project', [a.uid, b.uid], SAME);
       const expected = await readOpened(page, PROJECTS, b, SAME);
       await reselect(page, PROJECTS, a, b, () => leaveProjectMediaSelection(page));
       await expect.poll(() => readDetail(page, PROJECTS.region)).toEqual(expected);
@@ -293,7 +275,7 @@ test.describe('職歴', () => {
     async ({ page, context }) => {
       await actAsAuthor(context);
       const { a, b } = await registerCareerPair(page);
-      setUpdatedAt('career', [a.uid, b.uid], SAME);
+      await setUpdatedAt('career', [a.uid, b.uid], SAME);
       const expected = await readOpened(page, CAREERS, b, SAME);
       await reselect(page, CAREERS, a, b);
       await expect.poll(() => readDetail(page, CAREERS.region)).toEqual(expected);
@@ -306,7 +288,7 @@ test.describe('職歴', () => {
     async ({ page, context }) => {
       await actAsAuthor(context);
       const { a, b } = await registerCareerPair(page);
-      setUpdatedAt('career', [a.uid, b.uid], SAME);
+      await setUpdatedAt('career', [a.uid, b.uid], SAME);
       const expected = await readOpened(page, CAREERS, b, SAME);
       await reselect(page, CAREERS, a, b);
       await saveEdit(page);
@@ -335,7 +317,7 @@ test.describe('組織', () => {
     async ({ page, context }) => {
       await actAsAuthor(context);
       const { a, b } = await registerOrganizationPair(page);
-      setUpdatedAt('organization', [a.uid, b.uid], SAME);
+      await setUpdatedAt('organization', [a.uid, b.uid], SAME);
       const expected = await readOpened(page, ORGANIZATIONS, b, SAME);
       await reselect(page, ORGANIZATIONS, a, b);
       await expect.poll(() => readDetail(page, ORGANIZATIONS.region)).toEqual(expected);
