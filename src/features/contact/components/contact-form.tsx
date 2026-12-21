@@ -33,6 +33,9 @@ const fitHeight = ({ currentTarget }: FormEvent<HTMLTextAreaElement>) => {
   currentTarget.style.height = `${currentTarget.scrollHeight}px`;
 };
 
+/** 開いたときに本文の欄へ入る画面。マウスなどで操作する広い画面 */
+const OPEN_FOCUS_MEDIA = '(hover: hover) and (pointer: fine) and (min-width: 976px)';
+
 /** トップのカードと同じ、紙のざらつき。紙ごとに模様を変える */
 const Grain = ({ seed }: { seed: string }) => (
   <span aria-hidden className="ct-grain" style={paperGrain(paperSeed(seed), 'light')} />
@@ -116,8 +119,11 @@ const Writing = ({
       : null;
 
   useEffect(() => {
-    if (focusTarget) document.getElementById(focusTarget)?.focus();
-  }, [focusTarget]);
+    // 開いたときは、マウスで操作する広い画面だけ、すぐ書けるよう本文の欄に入る。キーボードが画面を隠すスマホでは入らない
+    const opening = result === null && matchMedia(OPEN_FOCUS_MEDIA).matches;
+    const target = focusTarget ?? (opening ? 'contact-body' : null);
+    if (target) document.getElementById(target)?.focus();
+  }, [focusTarget, result]);
 
   const fieldProps = (field: ContactField) => ({
     id: `contact-${field}`,
