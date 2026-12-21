@@ -50,7 +50,7 @@
     'contact contact'
     'failed failed'
     '. send'
-    '. foot';
+    'foot foot';
   gap: var(--spacing-gutter);
   max-width: var(--sheet);
   margin: 0 auto;
