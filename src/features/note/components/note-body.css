@@ -147,7 +147,8 @@
   max-width: none;
   translate: -50%;
 }
-/* 広い画面では、左に留まるサイト名とパンくず（右端が約 134px、detail-nav.tsx）に重ならないよう、両脇を空ける */
+/* 広い画面では、左の余白の「現在地の列」（サイト名・パンくず・目次、detail-nav.tsx・note-contents.tsx）に
+   重ならないよう、両脇を空ける */
 @media (min-width: 976px) {
   .vt-page .note-cover {
     width: min(var(--spacing-lg-sheet), 100vw - 320px);

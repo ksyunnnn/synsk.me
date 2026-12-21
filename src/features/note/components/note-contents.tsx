@@ -63,17 +63,19 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-y-0 right-full mr-[40px] hidden w-[176px] min-[1400px]:[.vt-page_&]:block">
+      {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（detail-nav.tsx、380px に留まる）の下に置く。
+          左端をサイト名に揃える */}
+      <div className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] min-[1280px]:[.vt-page_&]:block">
         <nav
           aria-label="目次"
-          className="pointer-events-auto sticky top-[96px] max-h-[calc(100svh-192px)] overflow-y-auto text-label-sm"
+          className="pointer-events-auto sticky top-[432px] max-h-[calc(100svh-480px)] w-[176px] overflow-y-auto text-label-sm"
         >
           {list}
         </nav>
       </div>
       <details
         ref={details}
-        className="sticky top-0 z-10 mb-stack-md bg-surface text-body-sm [.vt-page_&]:-mx-margin [.vt-page_&]:px-margin min-[1400px]:[.vt-page_&]:hidden"
+        className="sticky top-0 z-10 mb-stack-md bg-surface text-body-sm [.vt-page_&]:-mx-margin [.vt-page_&]:px-margin min-[1280px]:[.vt-page_&]:hidden"
       >
         <summary className="flex min-h-11 cursor-pointer items-center gap-[1em] text-text-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
           <span className="shrink-0">目次</span>
