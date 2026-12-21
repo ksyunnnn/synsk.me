@@ -91,8 +91,17 @@ export const VisitorNoteView = ({
           <h1 className="text-headline-sm leading-[1.6] tracking-[0.04em] [text-wrap:balance] [word-break:auto-phrase] min-[744px]:text-headline-md">
             {note.title}
           </h1>
+          <p className="text-label-sm text-text-secondary">
+            {note.publishedAt === null ? (
+              '公開していません'
+            ) : (
+              <>
+                <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time> 公開
+              </>
+            )}
+          </p>
           {note.description && (
-            <p className="text-body-sm text-text-secondary [text-wrap:balance] [word-break:auto-phrase]">
+            <p className="mt-[12px] text-body-sm text-text-secondary [text-wrap:balance] [word-break:auto-phrase]">
               {leadLinesOf(note.description).map((line, index) => (
                 <span key={index} className="inline-block">
                   {line}
@@ -100,13 +109,6 @@ export const VisitorNoteView = ({
               ))}
             </p>
           )}
-          <p className="text-label-sm text-text-secondary">
-            {note.publishedAt === null ? (
-              '公開していません'
-            ) : (
-              <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
-            )}
-          </p>
         </div>
         {note.cardImage.kind === 'media' && (
           // 画像は R2 の原本を変換せずに返す。next/image の変換を通さない
