@@ -252,8 +252,7 @@ export const saveEdit = async (page: Page) => {
 };
 
 /**
- * 学歴を登録し、一覧に移ったことを確かめる。登録の知らせは、登録した学歴の検査
- * （tests/e2e/career-and-education.spec.ts）が確かめる
+ * 学歴を登録し、一覧に移ったことを確かめる
  */
 export const registerEducation = async (page: Page, school: string) => {
   await page.goto('/dash/educations/new');
