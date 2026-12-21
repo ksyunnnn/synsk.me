@@ -129,7 +129,8 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
     <>
       {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（detail-nav.tsx）の下に置く。
           上がってサイト名に着いたら、一緒に押し上げて止まる。
-          左端をサイト名に揃える */}
+          左端をサイト名に揃える。
+          1096px より狭いと、176px の幅が本文の列にぶつかるので、項目を折り返さずに切る */}
       <div
         ref={rail}
         className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] lg:[.vt-page_&]:block"
@@ -137,7 +138,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
         <nav
           ref={railNav}
           aria-label="目次"
-          className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[min(176px,100%-24px)] overflow-y-auto text-label-sm"
+          className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[min(176px,100%-24px)] overflow-y-auto text-label-sm max-[1096px]:[&_a]:truncate"
         >
           {list}
         </nav>
