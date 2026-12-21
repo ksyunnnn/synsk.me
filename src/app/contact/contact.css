@@ -279,7 +279,7 @@ input.ct-area {
   border-radius: var(--radius-paper);
 }
 .ct-paper {
-  padding: 14px var(--spacing-inset) 16px;
+  padding: var(--spacing-stack-sm) var(--spacing-inset);
   background: var(--color-surface);
 }
 .ct-grain {
