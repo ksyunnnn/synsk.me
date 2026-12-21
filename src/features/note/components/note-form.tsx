@@ -65,6 +65,7 @@ const ERROR_MESSAGES: Record<NoteField, Partial<Record<NoteFieldError, string>>>
   body: {
     'too-long': `本文は ${NOTE_BODY_MAX_LENGTH.toLocaleString('ja-JP')} 文字までにしてください`,
   },
+  tags: {},
 };
 
 const RESULT_MESSAGES = {
@@ -162,6 +163,14 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
         rows={16}
         defaultValue={values.body}
         error={errorOf('body')}
+      />
+      <InputField
+        name="tags"
+        label="タグ"
+        hint="何についての note かを示す札です。「、」か「,」で区切ります。版には残らず、過去の版に戻しても変わりません"
+        defaultValue={values.tags}
+        autoComplete="off"
+        error={errorOf('tags')}
       />
 
       <FormActions>
