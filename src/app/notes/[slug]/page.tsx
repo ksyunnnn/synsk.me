@@ -106,10 +106,8 @@ const Page = async ({ params }: Props) => {
       <main className="relative mx-auto w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] pb-[200px] text-[1rem] leading-[1.9] min-[744px]:text-body-md lg:pb-[160px]">
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
         <NoteAfterword
-          slug={note.slug}
-          title={note.title}
+          note={note}
           url={new URL(routes.note(note.slug), noteFeedUrl()).href}
-          clapCount={note.clapCount}
           adjacent={adjacent}
           others={<TopRecent items={others.slice(0, OTHER_ITEM_COUNT)} hasMore={false} />}
         />
