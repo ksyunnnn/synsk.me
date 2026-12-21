@@ -59,15 +59,21 @@ export type NoteRepository = {
   findForEdit: (id: NoteId) => Promise<Note | null>;
   /** 管理画面の URL とフォームの uid が指す note の id。削除した note も返す。無ければ null */
   findIdByUid: (uid: Uid) => Promise<NoteId | null>;
+  /**
+   * note に付いたタグの名前。書き手が入力した順。状態と削除に関わらず読む。訪問者に見せるかは
+   * 呼び手が決める。無い id なら空の並び
+   */
+  listTags: (id: NoteId) => Promise<string[]>;
   /** オーナーの一覧。削除した note も含め、作った日時の新しい順 */
   list: () => Promise<NoteSummary[]>;
-  /** note と 1 つ目の版を作る（FR-001）。作った note は下書き */
+  /** note と 1 つ目の版を作り、タグを付ける（FR-001）。作った note は下書き */
   create: (
     input: NoteInput,
   ) => Promise<{ ok: true; id: NoteId; uid: Uid } | { ok: false; reason: 'slug-taken' }>;
   /**
    * 版を 1 つ足す（FR-006）。その note の最も新しい版の uid が `openedRevisionUid` と同じときだけ
-   * 書く（FR-020、research.md の R4）。識別子が違えば、同じトランザクションで書き換える
+   * 書く（FR-020、research.md の R4）。識別子が違えば、同じトランザクションで書き換える。
+   * タグは版に入れず、同じ条件・同じトランザクションで `input.tags` に付け直す
    */
   save: (
     id: NoteId,
@@ -103,7 +109,7 @@ export type NoteRepository = {
   findRevision: (id: NoteId, revisionUid: Uid) => Promise<NoteRevision | null>;
   /**
    * 戻す版の題・説明文・本文を、新しい版として足す（FR-009）。保存と同じく、最も新しい版の uid が
-   * `openedRevisionUid` と同じときだけ書く（research.md の R4）。公開した版は変えない。戻す版が
+   * `openedRevisionUid` と同じときだけ書く（research.md の R4）。公開した版とタグは変えない。戻す版が
    * その note に無ければ `revision-not-found`
    */
   revert: (
@@ -153,7 +159,7 @@ export type NoteRepository = {
    */
   addMedia: (id: NoteId, storageKey: MediaStorageKey, size: number) => Promise<{ ok: boolean }>;
   /**
-   * note を完全に消す（FR-017、research.md の R6）。画像の記録・転載先・拍手の数・版・note を 1 つの
+   * note を完全に消す（FR-017、research.md の R6）。画像の記録・転載先・拍手の数・タグの付け・版・note を 1 つの
    * トランザクションで消し、参照先の情報は残す。消した画像の置き場のキーを返す。置き場の実体は
    * 呼び手が消す。無い id なら `ok: false`
    */
