@@ -16,7 +16,7 @@ const LINK = `text-text-secondary hover:text-text max-lg:py-[8px] ${FOCUS}`;
  */
 export const DetailNav = ({ section }: { section?: string }) => (
   <>
-    <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:z-10 lg:pt-0">
+    <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] z-10 pt-[var(--top-name-y)] lg:pt-0">
       <div className="lg:sticky lg:top-[calc(292px-var(--contents-top,292px))] lg:h-[calc(var(--contents-top,100%)-34px)]">
         <p className="flex items-baseline lg:sticky lg:top-[380px]">
           <a
@@ -37,7 +37,7 @@ export const DetailNav = ({ section }: { section?: string }) => (
         </p>
       </div>
     </header>
-    <div className="pointer-events-none absolute inset-y-0 right-[var(--top-edge)] flex items-end pb-[var(--top-nav-bottom)] lg:right-[clamp(24px,24px+(100vw-976px)*40/464,64px)] lg:items-start lg:pt-[340px] lg:pb-0">
+    <div className="pointer-events-none absolute inset-y-0 right-[var(--top-edge)] z-10 flex items-end pb-[var(--top-nav-bottom)] lg:right-[clamp(24px,24px+(100vw-976px)*40/464,64px)] lg:items-start lg:pt-[340px] lg:pb-0">
       <nav
         aria-label="ページ"
         className="pointer-events-auto flex flex-col items-end gap-[6px] font-nav text-nav-narrow [view-transition-name:top-nav-right] lg:sticky lg:top-[340px] lg:text-nav"
