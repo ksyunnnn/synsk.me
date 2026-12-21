@@ -177,7 +177,6 @@ const Writing = ({
           </label>
         )}
 
-        <h1 className="ct-title">{COPY.title}</h1>
         <div className="ct-paper ct-body" data-see>
           <Grain seed="body" />
           {label('body')}

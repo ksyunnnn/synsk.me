@@ -64,7 +64,6 @@
 .ct-about {
   grid-area: about;
 }
-.ct-title,
 .ct-paper.ct-body {
   grid-area: body;
 }
@@ -96,17 +95,6 @@
   text-shadow:
     1px 1px 0 rgb(250 246 236 / 0.8),
     -1px -1px 0 color-mix(in srgb, var(--color-text) 42%, transparent);
-}
-.ct-title {
-  z-index: 2;
-  align-self: start;
-  justify-self: end;
-  margin: 14px 14px 0 0;
-  font-size: var(--text-headline-md);
-  font-weight: 300;
-  line-height: 1.4;
-  writing-mode: vertical-rl;
-  pointer-events: none;
 }
 .ct-lead,
 .ct-about,
@@ -218,11 +206,6 @@ input.ct-area {
 .ct-area::placeholder {
   color: var(--color-text-secondary);
   opacity: 1;
-}
-.ct-paper.ct-body {
-  /* 縦書きの題が収まる高さ。中身が増えると伸びる */
-  min-height: calc(13 * var(--text-headline-md) + 28px);
-  padding-right: 66px;
 }
 
 /* ---- 紙：トップのカードと同じ。地と同じ色の紙を置き、ざらつきで分ける。影では浮かせない ---- */
