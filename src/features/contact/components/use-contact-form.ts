@@ -19,6 +19,8 @@ export type ContactFormInput = {
   page: string;
   /** 対象のページの題名。確かめられなければ null */
   pageTitle: string | null;
+  /** 対象のページの URL。分からなければ null */
+  pagePath: string | null;
 };
 
 const neverChanges = () => () => {};

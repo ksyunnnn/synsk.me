@@ -81,11 +81,13 @@ const Sent = ({ form, result }: { form: Form; result: ContactResult & { status: 
 const Writing = ({
   form,
   pageTitle,
+  pagePath,
   latin,
   onSelectForm,
 }: {
   form: Form;
   pageTitle: string | null;
+  pagePath: string | null;
   latin: string;
   onSelectForm: () => void;
 }) => {
@@ -172,9 +174,24 @@ const Writing = ({
           <input type="hidden" name="withPage" value="on" />
         ) : (
           withPage && (
-            <p className="ct-about">
+            // リンクカード。書きかけを残したまま見返せるよう、別のタブで開く
+            <section aria-label={COPY.about.label} className="ct-about">
               <input type="hidden" name="withPage" value="on" />
-              {COPY.about(pageTitle)}
+              {pagePath === null ? (
+                <span className="ct-ref ct-paper">
+                  <Grain seed="ref" />
+                  <span className="ct-ref-title">{pageTitle}</span>
+                </span>
+              ) : (
+                <a href={pagePath} target="_blank" rel="noopener" className="ct-ref ct-paper">
+                  <Grain seed="ref" />
+                  <span className="ct-ref-title">{pageTitle}</span>
+                  <span aria-hidden className="ct-ref-mark">
+                    ↗
+                  </span>
+                  <span className="sr-only">{COPY.about.newTab}</span>
+                </a>
+              )}
               <button
                 type="button"
                 aria-label={COPY.aboutRemove(pageTitle)}
@@ -186,7 +203,7 @@ const Writing = ({
               >
                 ×
               </button>
-            </p>
+            </section>
           )
         )}
 
@@ -291,6 +308,7 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
       key={attempts.count}
       form={form}
       pageTitle={input.pageTitle}
+      pagePath={input.pagePath}
       latin={latin}
       onSelectForm={() => {
         if (selectedForm) return;

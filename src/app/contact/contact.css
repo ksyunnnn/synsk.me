@@ -101,7 +101,7 @@
   font-size: 13px;
   line-height: 1.9;
 }
-/* 経路は添え書き。DESIGN.md の label-sm の大きさ */
+/* 読んでいたページは添え書き。DESIGN.md の label-sm の大きさ */
 .ct-about {
   font-size: var(--text-label-sm);
   line-height: 1.9;
@@ -176,16 +176,39 @@
 .ct-about {
   display: flex;
   align-items: center;
-  justify-self: start;
+  min-width: 0;
+}
+/* 題名だけのリンクカード。紙は書く欄と同じ。題名は 1 行に収め、はみ出た分は「…」にする */
+.ct-paper.ct-ref {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   min-height: 44px;
+  padding-block: 0;
+}
+.ct-ref-title {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-ref-mark {
+  position: relative;
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}
+a.ct-ref:hover .ct-ref-mark {
+  color: var(--color-text);
 }
 /* 押せる広さは 44px 四方 */
 .ct-about-remove {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: -6px;
   cursor: pointer;
   color: var(--color-text-secondary);
   font-size: var(--text-body-md);

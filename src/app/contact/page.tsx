@@ -43,6 +43,7 @@ const Page = async ({ searchParams }: Props) => {
           action={sendContactAction}
           page={page}
           pageTitle={resolved?.title ?? null}
+          pagePath={resolved?.path ?? null}
           latin={sourceSans.className}
         />
       </main>
