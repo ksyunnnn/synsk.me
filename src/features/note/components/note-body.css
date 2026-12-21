@@ -155,6 +155,30 @@
   }
 }
 
+/* 左の余白の目次。1096px より狭いと、176px の幅が本文の列にぶつかるので、項目を折り返さずに切る。切れた項目は、
+   終わりで文字のピントが外れて薄れる。同じ文字を重ね、はっきりした方からぼけた方へ替える。背景はぼかさない */
+@media (width < 1096px) {
+  .note-rail a {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .note-rail a[data-cut] {
+    position: relative;
+  }
+  .note-rail a[data-cut] span {
+    display: block;
+    mask-image: linear-gradient(to left, transparent 20px, black 44px);
+  }
+  .note-rail a[data-cut]::after {
+    position: absolute;
+    inset: 6px 0 auto;
+    /* 読み上げでは、重ねた文字を読まない */
+    content: attr(data-text) / '';
+    filter: blur(2px);
+    mask-image: linear-gradient(to left, transparent, black 24px, transparent 44px);
+  }
+}
+
 /* 拍手：手と数のピントが外れ、合い直す。長さは note-clap.tsx の CLAP_DURATION と揃える */
 @keyframes note-clap-hand {
   0% {

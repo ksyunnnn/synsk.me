@@ -28,6 +28,13 @@ const unfocusAroundSiteName = (nav: HTMLElement) => {
   }
 };
 
+/** 切れた項目に印を付ける。切れ方は note-body.css の note-rail */
+const markCut = (nav: HTMLElement) => {
+  for (const link of nav.querySelectorAll('a')) {
+    link.toggleAttribute('data-cut', link.scrollWidth > link.clientWidth);
+  }
+};
+
 const LINK =
   'block py-[6px] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
@@ -52,7 +59,10 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
         return element !== null && element.getBoundingClientRect().top <= line;
       });
       setCurrentId(passed.at(-1)?.id ?? null);
-      if (railNav.current?.offsetParent) unfocusAroundSiteName(railNav.current);
+      if (railNav.current?.offsetParent) {
+        unfocusAroundSiteName(railNav.current);
+        markCut(railNav.current);
+      }
     };
     const schedule = () => {
       if (frame === 0) frame = requestAnimationFrame(update);
@@ -66,6 +76,11 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
       window.removeEventListener('resize', schedule);
     };
   }, [headings]);
+
+  // 今の節は太字になり、幅が変わる
+  useEffect(() => {
+    if (railNav.current) markCut(railNav.current);
+  }, [currentId]);
 
   // 目次の始まる高さを、サイト名（detail-nav.tsx）に伝える。画面の大きさか上の中身が変わったら測り直す
   useEffect(() => {
@@ -114,11 +129,12 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
         <li key={id} className={depth > Math.max(top, 2) ? 'pl-[1em]' : undefined}>
           <a
             href={`#${id}`}
+            data-text={text}
             aria-current={id === currentId ? 'location' : undefined}
             onClick={(event) => jump(event, id)}
             className={`${LINK} ${id === currentId ? 'font-semibold text-text' : 'text-text-secondary'}`}
           >
-            {text}
+            <span>{text}</span>
           </a>
         </li>
       ))}
@@ -130,7 +146,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
       {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（detail-nav.tsx）の下に置く。
           上がってサイト名に着いたら、一緒に押し上げて止まる。
           左端をサイト名に揃える。
-          1096px より狭いと、176px の幅が本文の列にぶつかるので、項目を折り返さずに切る */}
+          1096px より狭いと、176px の幅が本文の列にぶつかるので、項目を折り返さずに切る（note-body.css の note-rail） */}
       <div
         ref={rail}
         className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] lg:[.vt-page_&]:block"
@@ -138,7 +154,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
         <nav
           ref={railNav}
           aria-label="目次"
-          className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[min(176px,100%-24px)] overflow-y-auto text-label-sm max-[1096px]:[&_a]:truncate"
+          className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[min(176px,100%-24px)] overflow-y-auto text-label-sm note-rail"
         >
           {list}
         </nav>
