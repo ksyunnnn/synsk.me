@@ -33,7 +33,12 @@
   line-height: var(--leading-headline-sm);
 }
 .note-body :is(h4, h5, h6) {
-  margin-top: 2rem;
+  margin-top: 2.25rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+.note-body :is(h5, h6) {
+  font-size: 0.85em;
 }
 .note-body > :first-child {
   margin-top: 0;
@@ -41,9 +46,22 @@
 .note-body :is(h1, h2, h3, h4, h5, h6) + * {
   margin-top: 1em;
 }
+.note-body :is(h4, h5, h6) + * {
+  margin-top: 0.5em;
+}
 
 .note-body strong {
   font-weight: 600;
+}
+/* 日本語の書体に斜めの字は無く、傾けると崩れるので、傍点で強める。`text-emphasis` は Safari で行の間を広げるので、
+   全角 1 文字に 1 つの点を背景に置く */
+.note-body em {
+  padding-top: 0.2em;
+  background: radial-gradient(circle, var(--color-text-secondary) 1px, transparent 1.5px) 0 0 / 1em
+    4px repeat-x;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-style: normal;
 }
 .note-body a:not([data-link-card]) {
   text-decoration: underline;
@@ -85,15 +103,15 @@
   height: auto;
   margin-block: 3.5rem;
   border: 0;
-  color: var(--color-text-secondary);
+  color: var(--color-separator);
   text-align: center;
   line-height: 1;
 }
 .note-body hr::before {
   content: '・・・';
-  letter-spacing: 0.75em;
+  letter-spacing: 0.5em;
   /* 最後の字の後ろの字間の分だけ、真ん中へ戻す */
-  margin-right: -0.75em;
+  margin-right: -0.5em;
 }
 /* 区切りのすぐ後の見出しは、区切りの間だけで分かれる */
 .note-body hr + :is(h1, h2, h3) {
