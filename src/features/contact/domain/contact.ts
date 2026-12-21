@@ -46,7 +46,7 @@ export const isContactConfirmed = (values: ContactValues, confirmedContact: stri
   values.kind === 'inquiry' && confirmedContact === values.contact;
 
 /** 文字数の上限（FR-011） */
-const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
+export const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
   name: 100,
   contact: 200,
   body: 5000,
