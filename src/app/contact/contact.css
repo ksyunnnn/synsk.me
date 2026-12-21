@@ -133,10 +133,6 @@
   z-index: 1;
   cursor: text;
 }
-.ct-optional {
-  margin-left: 0.4em;
-  letter-spacing: 0;
-}
 .ct-hint {
   margin-top: 4px;
   font-size: 13px;

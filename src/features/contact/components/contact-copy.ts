@@ -29,8 +29,6 @@ export const CONTACT_COPY = {
     ContactField,
     string
   >,
-  /** 任意の欄に添える */
-  optional: { name: '（なくても大丈夫です）', contact: '（返事がほしいときに）' },
   placeholder: 'まだ何も決まっていなくて大丈夫です。ひとことでも。',
   contactHint: 'メールアドレスか、SNS のサービス名とアカウント',
   /** 連絡先を書くと、その下に出る */

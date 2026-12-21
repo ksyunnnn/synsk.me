@@ -122,7 +122,6 @@ const Writing = ({
   const label = (field: ContactField) => (
     <label htmlFor={`contact-${field}`} className="ct-label">
       {COPY.labels[field]}
-      {field !== 'body' && <span className="ct-optional">{COPY.optional[field]}</span>}
     </label>
   );
   const error = (field: ContactField) => {
