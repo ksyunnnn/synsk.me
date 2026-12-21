@@ -19,7 +19,7 @@ export const viewport = PUBLIC_VIEWPORT;
  * （https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7920794976）
  */
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
-  { title: '運営者', body: '小橋俊介。住所は、求めがあればお知らせします。' },
+  { title: '運営者', body: 'こばしゅん。' },
   {
     title: '受け取るもの',
     body: '問い合わせで送ってもらったもの。名前や連絡先など、書いてもらったことです。',
