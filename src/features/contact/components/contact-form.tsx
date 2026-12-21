@@ -1,12 +1,13 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { CONTACT_COPY as COPY } from '@/features/contact/components/contact-copy';
 import {
   useContactForm,
   type ContactFormInput,
 } from '@/features/contact/components/use-contact-form';
 import { ViewFilm } from '@/features/contact/components/view-film';
+import type { ContactResult } from '@/features/contact/application/send-contact';
 import {
   isContactFieldRequired,
   type ContactField,
@@ -17,18 +18,20 @@ import { DM_ACCOUNTS } from '@/features/contact/domain/dm';
 import { TypedTextarea } from '@/shared/components/typed-textarea';
 import { routes } from '@/shared/routes';
 
-const FIELDS = ['body', 'name', 'contact'] as const;
-type Filled = Record<ContactField, boolean>;
-const filledOf = (values: ContactValues): Filled => ({
-  body: values.body.trim() !== '',
-  name: values.name.trim() !== '',
-  contact: values.contact.trim() !== '',
-});
+type Form = ReturnType<typeof useContactForm>;
+
+const FIELDS = ['body', 'name', 'contact'] as const satisfies readonly ContactField[];
+const KINDS = ['inquiry', 'feedback'] as const satisfies readonly ContactKind[];
+
+const isField = (name: string): name is ContactField =>
+  (FIELDS as readonly string[]).includes(name);
+const filledOf = (values: ContactValues) =>
+  new Set(FIELDS.filter((field) => values[field].trim() !== ''));
 
 /** 高さを中身に合わせる */
-const fitHeight = (area: HTMLTextAreaElement) => {
-  area.style.height = 'auto';
-  area.style.height = `${area.scrollHeight}px`;
+const fitHeight = ({ currentTarget }: FormEvent<HTMLTextAreaElement>) => {
+  currentTarget.style.height = 'auto';
+  currentTarget.style.height = `${currentTarget.scrollHeight}px`;
 };
 
 const DmLinks = ({ onSelect }: { onSelect: () => void }) =>
@@ -47,60 +50,60 @@ const DmLinks = ({ onSelect }: { onSelect: () => void }) =>
     </Fragment>
   ));
 
-/**
- * 問い合わせ画面（specs/006-contact）。トップの紙面の延長として、カードと同じ紙に書く。視界は書いている紙に
- * ピントが合い、必須の欄がそろうと「送る」が暗い紙になる。動きは use-contact-form.ts、言葉は contact-copy.ts が持つ
- */
-export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: string }) => {
-  const form = useContactForm(input);
-  const { result, values, errors, kind, page } = form;
-  const outcomeRef = useRef<HTMLDivElement>(null);
-  const selectedForm = useRef(false);
+/** 送り終えた後。届いたことと、相談なら返事の期限を出す（FR-017・FR-018） */
+const Sent = ({ form, result }: { form: Form; result: ContactResult & { status: 'sent' } }) => (
+  <div className="ct-sent">
+    <div role="status" className="ct-paper">
+      <h1 className="ct-sent-title">{COPY.sentTitle}</h1>
+      <p className="mt-[16px] [overflow-wrap:anywhere]">
+        {COPY.sent[result.values.kind](result.values.contact.trim())}
+      </p>
+    </div>
+    <p className="ct-after">
+      {result.values.kind === 'inquiry' && (
+        <span className="block">
+          DM：
+          <DmLinks onSelect={form.onSelectDm} />
+        </span>
+      )}
+      <a href={form.backPath} className="ct-link">
+        {form.backPath === routes.home ? COPY.back.top : COPY.back.page}
+      </a>
+    </p>
+  </div>
+);
 
-  // 送った結果が返るたびに、書けている欄を値から数え直す
-  const [seen, setSeen] = useState(result);
+/**
+ * 書く所。送った結果が返るたびに描き直す（呼び手が key を変える）。描き直したら、直す欄か、確かめる・送れなかった
+ * ときは「送る」へフォーカスを移す。確かめる文と送れなかった案内は、role="alert" で読み上げる
+ */
+const Writing = ({
+  form,
+  pageTitle,
+  latin,
+  onSelectForm,
+}: {
+  form: Form;
+  pageTitle: string | null;
+  latin: string;
+  onSelectForm: () => void;
+}) => {
+  const { result, values, errors, kind, page } = form;
   const [filled, setFilled] = useState(() => filledOf(values));
-  if (seen !== result) {
-    setSeen(result);
-    setFilled(filledOf(values));
-  }
-  const ready = FIELDS.every((field) => !isContactFieldRequired(kind, field) || filled[field]);
+  const ready = FIELDS.every((field) => !isContactFieldRequired(kind, field) || filled.has(field));
+  const asking = result?.status === 'confirm';
+  const failed = result?.status === 'failed';
+  const firstInvalid = FIELDS.find((field) => errors[field]);
+  const focusTarget = firstInvalid
+    ? `contact-${firstInvalid}`
+    : asking || failed
+      ? 'contact-send'
+      : null;
 
   useEffect(() => {
-    if (!result) return;
-    const invalid = document.querySelector<HTMLElement>('#contact-form [aria-invalid="true"]');
-    const target = invalid ?? outcomeRef.current;
-    target?.focus({ preventScroll: true });
-    if (result.status === 'sent') window.scrollTo(0, 0);
-    else target?.scrollIntoView({ block: 'center' });
-  }, [result]);
+    if (focusTarget) document.getElementById(focusTarget)?.focus();
+  }, [focusTarget]);
 
-  if (result?.status === 'sent') {
-    const sentKind = result.values.kind;
-    return (
-      <div className="ct-sent">
-        <div ref={outcomeRef} tabIndex={-1} role="status" className="ct-paper outline-none">
-          <p className="ct-sent-title">{COPY.sentTitle}</p>
-          <p className="mt-[16px] [overflow-wrap:anywhere]">
-            {COPY.sent[sentKind](result.values.contact.trim())}
-          </p>
-        </div>
-        <p className="ct-after">
-          {sentKind === 'inquiry' && (
-            <span className="block">
-              DM：<DmLinks onSelect={form.onSelectDm} />
-            </span>
-          )}
-          <a href={form.backPath} className="ct-link">
-            {form.backPath === routes.home ? COPY.back.top : COPY.back.page}
-          </a>
-        </p>
-      </div>
-    );
-  }
-
-  const asking = result?.status === 'confirm';
-  const optional = (field: ContactField) => !isContactFieldRequired(kind, field);
   const fieldProps = (field: ContactField) => ({
     id: `contact-${field}`,
     name: field,
@@ -111,31 +114,24 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
       [field === 'contact' && 'contact-contact-hint', errors[field] && `contact-${field}-error`]
         .filter(Boolean)
         .join(' ') || undefined,
-    onInput: (event: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) => {
-      const has = event.currentTarget.value.trim() !== '';
-      setFilled((now) => (now[field] === has ? now : { ...now, [field]: has }));
-    },
     className: 'ct-area',
   });
-  const group = (field: ContactField, control: ReactNode, hint?: string) => (
-    <div className={`ct-paper ct-${field}`} data-see>
-      <label htmlFor={`contact-${field}`} className="ct-label">
-        {COPY.labels[field]}
-        {optional(field) && <span className="ct-optional">{COPY.optional}</span>}
-      </label>
-      {control}
-      {hint && (
-        <p id={`contact-${field}-hint`} className="ct-hint">
-          {hint}
-        </p>
-      )}
-      {errors[field] && (
-        <p id={`contact-${field}-error`} className="ct-error">
-          {COPY.errors[errors[field]][field]}
-        </p>
-      )}
-    </div>
+  const label = (field: ContactField) => (
+    <label htmlFor={`contact-${field}`} className="ct-label">
+      {COPY.labels[field]}
+      {!isContactFieldRequired(kind, field) && <span className="ct-optional">{COPY.optional}</span>}
+    </label>
   );
+  const error = (field: ContactField) => {
+    const reason = errors[field];
+    return (
+      reason && (
+        <p id={`contact-${field}-error`} className="ct-error">
+          {COPY.errors[reason][field]}
+        </p>
+      )
+    );
+  };
 
   return (
     <>
@@ -143,12 +139,18 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
         id="contact-form"
         action={form.submit}
         noValidate
-        onInput={form.onInput}
-        onFocus={() => {
-          if (selectedForm.current) return;
-          selectedForm.current = true;
-          form.onSelectForm();
+        onInput={(event) => {
+          form.onInput(event);
+          const { name, value } = event.target as HTMLInputElement | HTMLTextAreaElement;
+          if (!isField(name) || filled.has(name) === (value.trim() !== '')) return;
+          setFilled((now) => {
+            const next = new Set(now);
+            if (value.trim() === '') next.delete(name);
+            else next.add(name);
+            return next;
+          });
         }}
+        onFocus={onSelectForm}
         className="ct-form"
       >
         <p aria-hidden className={`ct-mark ct-press ${latin}`}>
@@ -157,13 +159,13 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
 
         <fieldset className="ct-kinds">
           <legend className="sr-only">{COPY.kindLegend}</legend>
-          {(['inquiry', 'feedback'] as const satisfies readonly ContactKind[]).map((value) => (
+          {KINDS.map((value) => (
             <label key={value} className="ct-kind">
               <input
                 type="radio"
                 name="kind"
                 value={value}
-                defaultChecked={values.kind === value}
+                defaultChecked={kind === value}
                 onChange={() => form.setKind(value)}
                 className="sr-only"
               />
@@ -185,49 +187,50 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
         </p>
 
         <input type="hidden" name="page" value={page} />
-        {input.pageTitle === null ? (
+        {pageTitle === null ? (
           // 題名を引けなかったときは、外す選択肢を出さない。送った先が、確かめられなかったと記録する
           <input type="hidden" name="withPage" value="on" />
         ) : (
           <label className="ct-about">
             <input type="checkbox" name="withPage" defaultChecked={values.withPage} />
-            {COPY.about(input.pageTitle)}
+            {COPY.about(pageTitle)}
           </label>
         )}
 
         <h1 className="ct-title">{COPY.title[kind]}</h1>
-        {group(
-          'body',
+        <div className="ct-paper ct-body" data-see>
+          {label('body')}
           <TypedTextarea
             {...fieldProps('body')}
             rows={4}
             placeholder={COPY.placeholder[kind]}
-            onInput={(event) => {
-              fitHeight(event.currentTarget);
-              fieldProps('body').onInput(event);
-            }}
-          />,
-        )}
-        {group('name', <input {...fieldProps('name')} autoComplete="name" />)}
+            onInput={fitHeight}
+          />
+          {error('body')}
+        </div>
+        <div className="ct-paper ct-name" data-see>
+          {label('name')}
+          <input {...fieldProps('name')} autoComplete="name" />
+          {error('name')}
+        </div>
         <div className="ct-contact-wrap">
-          {group('contact', <input {...fieldProps('contact')} />, COPY.contactHint)}
+          <div className="ct-paper" data-see>
+            {label('contact')}
+            <input {...fieldProps('contact')} />
+            <p id="contact-contact-hint" className="ct-hint">
+              {COPY.contactHint}
+            </p>
+            {error('contact')}
+          </div>
           {asking && (
-            <div ref={outcomeRef} tabIndex={-1} role="alert" className="ct-confirm outline-none">
+            <p role="alert" className="ct-confirm">
               {COPY.confirm.before}
               <span className="font-normal break-all">{values.contact}</span>
-              {COPY.confirm.after}{' '}
-              <button
-                type="button"
-                className="ct-link min-h-[44px] cursor-pointer px-[6px]"
-                onClick={() => {
-                  const field = document.querySelector<HTMLInputElement>('#contact-contact');
-                  field?.focus();
-                  field?.select();
-                }}
-              >
+              {COPY.confirm.after} {/* 連絡先の欄へ移る。押すと欄にフォーカスが入る */}
+              <a href="#contact-contact" className="ct-link">
                 {COPY.fix}
-              </button>
-            </div>
+              </a>
+            </p>
           )}
         </div>
 
@@ -236,11 +239,12 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
           <input name="website" tabIndex={-1} autoComplete="off" aria-label="website" />
         </div>
 
-        {result?.status === 'failed' && (
-          <div ref={outcomeRef} tabIndex={-1} role="alert" className="ct-failed outline-none">
+        {failed && (
+          <div role="alert" className="ct-failed">
             {COPY.failed}
             <span className="mt-[6px] block">
-              DM：<DmLinks onSelect={form.onSelectDm} />
+              DM：
+              <DmLinks onSelect={form.onSelectDm} />
             </span>
           </div>
         )}
@@ -248,6 +252,7 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
         <div className="ct-send-wrap" data-see="send">
           <button
             type="submit"
+            id="contact-send"
             disabled={form.isPending}
             data-ready={ready ? '1' : '0'}
             style={{ '--ready': ready ? 1 : 0 } as CSSProperties}
@@ -270,5 +275,33 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
       </form>
       <ViewFilm ready={ready} />
     </>
+  );
+};
+
+/**
+ * 問い合わせ画面（specs/006-contact）。トップの紙面の延長として、カードと同じ紙に書く。視界は書いている紙に
+ * ピントが合い、必須の欄がそろうと「送る」が暗い紙になる。動きは use-contact-form.ts、言葉は contact-copy.ts が持つ
+ */
+export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: string }) => {
+  const form = useContactForm(input);
+  // 「フォームを選んだ」は、フォームに初めて触れたときに 1 回だけ残す
+  const [selectedForm, setSelectedForm] = useState(false);
+  const [attempts, setAttempts] = useState({ result: form.result, count: 0 });
+  if (attempts.result !== form.result)
+    setAttempts({ result: form.result, count: attempts.count + 1 });
+
+  if (form.result?.status === 'sent') return <Sent form={form} result={form.result} />;
+  return (
+    <Writing
+      key={attempts.count}
+      form={form}
+      pageTitle={input.pageTitle}
+      latin={latin}
+      onSelectForm={() => {
+        if (selectedForm) return;
+        setSelectedForm(true);
+        form.onSelectForm();
+      }}
+    />
   );
 };
