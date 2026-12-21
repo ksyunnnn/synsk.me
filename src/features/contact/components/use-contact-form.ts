@@ -10,7 +10,7 @@ import {
 } from 'react';
 import type { ContactResult } from '@/features/contact/application/send-contact';
 import { recordContactOperation } from '@/features/contact/components/record-operation';
-import { takeResumePage } from '@/features/contact/components/resume-page';
+import { keepResumePage, takeResumePage } from '@/features/contact/components/resume-page';
 import {
   isContactConfirmed,
   parseContactPage,
@@ -77,7 +77,7 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
   // 職務経歴書の識別子は URL に無いので、入口が残した経路を読む
   const isResume = parseContactPage(givenPage)?.type === 'resume';
   const resumePage = useSyncExternalStore(
-    neverChanges,
+    isResume ? keepResumePage : neverChanges,
     isResume ? takeResumePage : nothing,
     nothing,
   );

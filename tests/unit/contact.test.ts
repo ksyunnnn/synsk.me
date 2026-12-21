@@ -10,6 +10,7 @@ import {
   createReference,
   defaultKindOf,
   parseContactPage,
+  readContactForm,
   type ContactSource,
   type ContactValues,
 } from '@/features/contact/domain/contact';
@@ -123,6 +124,7 @@ describe('送る', () => {
   const setup = (overrides: Partial<ContactDeps> = {}) => {
     const deps = {
       allowSend: vi.fn(async () => true),
+      allowReject: vi.fn(async () => true),
       resolvePage: vi.fn(async () => ({
         type: 'note' as const,
         title: '作り物の題',
@@ -225,6 +227,36 @@ describe('送る', () => {
       });
     },
   );
+
+  it.each([
+    ['見えない欄が埋まっている', { trap: 'https://example.com' }],
+    ['送り手が分からない', { senderKey: null }],
+    ['送り手ごとの上限を超えた', {}],
+  ])('%s送信が続いたら、記録も対象のページの読み取りもしない（FR-024）', async (_, rest) => {
+    const { deps, send } = setup({ allowSend: async () => false, allowReject: async () => false });
+    expect((await send({ page: '/notes/a-1' }, rest)).status).toBe('failed');
+    expect(deps.resolvePage).not.toHaveBeenCalled();
+    expect(deps.deliveries.start).not.toHaveBeenCalled();
+    expect(deps.deliveries.reject).not.toHaveBeenCalled();
+  });
+
+  it('直す所を示すときと連絡先を確かめるときは、送り手ごとの上限に数えない（FR-010・FR-011）', async () => {
+    const { deps, send } = setup();
+    await send({ body: '' });
+    await send({}, { confirmedContact: '' });
+    expect(deps.allowSend).not.toHaveBeenCalled();
+    expect(deps.allowReject).not.toHaveBeenCalled();
+  });
+
+  it('ブラウザが改行を 2 文字で送っても、改行を 1 文字と数える（FR-011）', async () => {
+    const formData = new FormData();
+    formData.set('kind', 'feedback');
+    formData.set('body', 'あ\r\n'.repeat(2500));
+    const { values: read } = readContactForm(formData);
+    expect(read.body).toBe('あ\n'.repeat(2500));
+    expect((await setup().send(read)).status).toBe('sent');
+    expect((await setup().send({ ...read, body: `${read.body}あ` })).status).toBe('invalid');
+  });
 
   it('1 日の上限に達したとき、送らずに理由を残す（FR-024）', async () => {
     const { deps, send } = setup();

@@ -114,6 +114,7 @@ describe('入口（FR-001・FR-016）', () => {
     ['/resume/contact-resume', '/resume'],
     ['/lab', '/lab'],
     ['/lab/delay-visuals/v5', '/lab/delay-visuals/v5'],
+    ['/delay-visuals', '/lab/delay-visuals/v5'],
   ])('%s に、%s から来たと分かる入口がある', async (path, from) => {
     const html = await (await ctx.server.fetch(path)).text();
     expect(html).toContain(`href="/contact?${new URLSearchParams({ from })}"`);
@@ -198,6 +199,20 @@ describe('送る', () => {
       results.push(await send(page, { kind: 'feedback', body: VALUES.body }, '198.51.100.1'));
     expect(visibleText(results.at(0) ?? '')).toContain('status: sent');
     expect(visibleText(results.at(-1) ?? '')).toContain('status: failed');
+  });
+
+  it('自動のプログラムが続けて送っても、同じ送り手の記録は増え続けない（FR-024・FR-031）', async () => {
+    const page = await open();
+    // 数える期間（60 秒）の境目をまたいでも、上限の 2 倍（10 件）より多くは残らない
+    for (let i = 0; i < 12; i += 1)
+      await send(
+        page,
+        { kind: 'feedback', body: VALUES.body, website: 'https://example.com' },
+        '198.51.100.2',
+      );
+    const rows = await readContactDeliveries(ctx.db);
+    expect(rows.length).toBeLessThanOrEqual(10);
+    expect(new Set(rows.map((row) => row.failure_reason))).toEqual(new Set(['bot']));
   });
 });
 

@@ -147,6 +147,22 @@ test(
       { name: 'contact_entry', pageType: 'resume', pagePath: path },
     ]);
 
+    // 読み込み直しても、ページの中のリンクで移った後に読み込み直しても、どの職務経歴書かが残る
+    await visitor.reload();
+    await expect(visitor.locator('input[name="page"]')).toHaveValue(path);
+    const formLink = visitor.getByRole('link', { name: 'form' });
+    await waitForHydration(formLink);
+    await formLink.click();
+    await expect(visitor).toHaveURL('/contact?from=%2Fresume#contact-form');
+    await visitor.reload();
+    await expect(visitor.locator('input[name="page"]')).toHaveValue(path);
+    // 送ろうとした後に読み込み直しても残る
+    await waitForHydration(textbox(visitor, 'name'));
+    await visitor.getByRole('button', { name: 'submit' }).click();
+    await expect(textbox(visitor, 'name')).toHaveAttribute('aria-invalid', 'true');
+    await visitor.reload();
+    await expect(visitor.locator('input[name="page"]')).toHaveValue(path);
+
     // 前に来た職務経歴書の経路を残さず、分からないときはトップへ戻す
     await visitor.goto('/contact?from=/resume');
     await waitForHydration(visitor.locator('input[name="name"]'));

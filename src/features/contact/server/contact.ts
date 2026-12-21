@@ -24,9 +24,11 @@ export const submitContactForm = async (
   resolvePage: ContactDeps['resolvePage'],
 ): Promise<ContactResult> => {
   const env = await readEnv();
+  const isWithinLimit = createRateLimiter(env.CONTACT_LIMITER);
   return sendContact(
     {
-      allowSend: createRateLimiter(env.CONTACT_LIMITER),
+      allowSend: isWithinLimit,
+      allowReject: (senderKey) => isWithinLimit(`rejected:${senderKey ?? 'unknown'}`),
       resolvePage,
       deliveries: createD1DeliveryRepository(env.DB),
       sendMail: createMailSender(env.EMAIL, env.CONTACT_TO_EMAIL),

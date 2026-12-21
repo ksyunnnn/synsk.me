@@ -1,3 +1,4 @@
+import { normalizeNewlines } from '@/shared/domain/newlines';
 import { isSlug } from '@/shared/domain/slug';
 import { routes } from '@/shared/routes';
 
@@ -21,10 +22,10 @@ export type ContactValues = Record<ContactField, string> & {
 
 const readText = (formData: FormData, name: string) => {
   const value = formData.get(name);
-  return typeof value === 'string' ? value : '';
+  return typeof value === 'string' ? normalizeNewlines(value) : '';
 };
 
-/** フォームの値を読む。送った先と、送れなかったブラウザの両方で使う */
+/** フォームの値を、改行を揃えて読む。送った先と、送れなかったブラウザの両方で使う */
 export const readContactForm = (
   formData: FormData,
 ): { values: ContactValues; confirmedContact: string; trap: string } => ({

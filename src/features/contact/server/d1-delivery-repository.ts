@@ -1,19 +1,29 @@
 import 'server-only';
 
 import { createReference, type ContactSource } from '@/features/contact/domain/contact';
-import type {
-  DeliveryRecord,
-  DeliveryRepository,
+import {
+  REJECTION_REASONS,
+  type DeliveryRecord,
+  type DeliveryRepository,
 } from '@/features/contact/domain/delivery-repository';
-
-/** 一覧に出す数 */
-const LIST_LIMIT = 200;
 
 /** 24 時間に送る数の上限。送り手を変えて送られても、オーナーに届くメールはここで止まる */
 export const MAX_DELIVERIES_PER_DAY = 50;
 
-/** 24 時間に残す、止めた送信の数の上限。自動のプログラムが記録を際限なく増やせないようにする */
-export const MAX_REJECTIONS_PER_DAY = 100;
+/**
+ * 24 時間に送信の仕組みが失敗する数の上限。送った数とは別に数え、数回の失敗で送れる数を減らさない。
+ * 失敗が続く間も、送ろうとする数と記録はここで止まる
+ */
+export const MAX_FAILURES_PER_DAY = 50;
+
+/** 24 時間に残す、止めた送信の理由ごとの上限。1 つの理由が増えても、ほかの理由の記録が残る */
+export const MAX_REJECTIONS_PER_REASON = 25;
+
+/** 一覧に出す数。どの上限に達した日も、24 時間の記録がすべて出る */
+const LIST_LIMIT =
+  MAX_DELIVERIES_PER_DAY +
+  MAX_FAILURES_PER_DAY +
+  MAX_REJECTIONS_PER_REASON * REJECTION_REASONS.length;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -61,6 +71,11 @@ export const createD1DeliveryRepository = (
            WHERE (
              SELECT COUNT(*) FROM contact_delivery WHERE created_at > ? AND status <> 'failed'
            ) < ?
+           AND (
+             SELECT COUNT(*) FROM contact_delivery
+             WHERE created_at > ? AND status = 'failed'
+               AND failure_reason NOT IN (${REJECTION_REASONS.map(() => '?').join(', ')})
+           ) < ?
            RETURNING id, reference`,
         )
         .bind(
@@ -70,6 +85,9 @@ export const createD1DeliveryRepository = (
           now.toISOString(),
           dayBefore(now),
           MAX_DELIVERIES_PER_DAY,
+          dayBefore(now),
+          ...REJECTION_REASONS,
+          MAX_FAILURES_PER_DAY,
         )
         .first<{ id: number; reference: string }>(),
     ),
@@ -82,7 +100,7 @@ export const createD1DeliveryRepository = (
              (reference, kind, source, page_title, page_path, created_at, status, failure_reason)
            SELECT ?, ?, ?, ?, ?, ?, 'failed', ?
            WHERE (
-             SELECT COUNT(*) FROM contact_delivery WHERE created_at > ? AND status = 'failed'
+             SELECT COUNT(*) FROM contact_delivery WHERE created_at > ? AND failure_reason = ?
            ) < ?`,
         )
         .bind(
@@ -92,7 +110,8 @@ export const createD1DeliveryRepository = (
           now.toISOString(),
           reason,
           dayBefore(now),
-          MAX_REJECTIONS_PER_DAY,
+          reason,
+          MAX_REJECTIONS_PER_REASON,
         )
         .run(),
     );

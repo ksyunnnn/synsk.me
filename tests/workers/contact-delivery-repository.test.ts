@@ -2,9 +2,11 @@ import { applyD1Migrations, env } from 'cloudflare:test';
 import { beforeAll, beforeEach, expect, it } from 'vitest';
 import {
   MAX_DELIVERIES_PER_DAY,
-  MAX_REJECTIONS_PER_DAY,
+  MAX_FAILURES_PER_DAY,
+  MAX_REJECTIONS_PER_REASON,
   createD1DeliveryRepository,
 } from '@/features/contact/server/d1-delivery-repository';
+import { REJECTION_REASONS } from '@/features/contact/domain/delivery-repository';
 import { insertContactDeliveries, readContactDeliveries } from '../support/contact-rows';
 
 /** 送信の記録の D1 の実装を、本番と同じ `migrations/` を当てた D1 で確かめる（specs/006-contact） */
@@ -68,13 +70,19 @@ it('照合 ID が重なったら作り直す', async () => {
   expect(second?.reference).not.toBe('2222');
 });
 
-it('送れなかったものは、24 時間の上限に数えない', async () => {
+it('送れなかったものは送った数に数えず、別の上限で止める（FR-024）', async () => {
   const deliveries = createD1DeliveryRepository(env.DB);
-  await insertContactDeliveries(env.DB, MAX_DELIVERIES_PER_DAY, NOW.toISOString());
+  await insertContactDeliveries(env.DB, MAX_FAILURES_PER_DAY - 1, NOW.toISOString());
   await env.DB.exec(
     "UPDATE contact_delivery SET status = 'failed', failure_reason = 'E_DELIVERY_FAILED'",
   );
-  expect(await deliveries.start(INPUT)).not.toBeNull();
+  const last = await deliveries.start(INPUT);
+  expect(last).not.toBeNull();
+  await deliveries.finish(last!.id, { status: 'failed', reason: 'not-configured' });
+  expect(await deliveries.start(INPUT)).toBeNull();
+  expect(
+    await deliveries.start({ ...INPUT, now: new Date(NOW.getTime() + 24 * 60 * 60 * 1000) }),
+  ).not.toBeNull();
 });
 
 it('新しい順に並べる（FR-033）', async () => {
@@ -105,13 +113,31 @@ it('来たページの題名と経路を残す（FR-031）', async () => {
   ]);
 });
 
-it('止めた送信を理由とともに残し、24 時間の上限で残すのをやめる', async () => {
+it('止めた送信を理由とともに残す（FR-031）', async () => {
   const deliveries = createD1DeliveryRepository(env.DB);
   await deliveries.reject({ ...INPUT, reason: 'rate-limited' });
   expect(await deliveries.list()).toMatchObject([
     { status: 'failed', failureReason: 'rate-limited', pagePath: '/life-events/a-1' },
   ]);
-  for (let i = 0; i < MAX_REJECTIONS_PER_DAY; i += 1)
-    await deliveries.reject({ ...INPUT, reason: 'bot' });
-  expect(await deliveries.list()).toHaveLength(MAX_REJECTIONS_PER_DAY);
+});
+
+it('すべての上限に達しても、理由ごとに残り、送信を妨げず、24 時間の記録が一覧にすべて出る', async () => {
+  const deliveries = createD1DeliveryRepository(env.DB);
+  for (const reason of REJECTION_REASONS)
+    for (let i = 0; i < MAX_REJECTIONS_PER_REASON + 1; i += 1)
+      await deliveries.reject({ ...INPUT, reason });
+  for (let i = 0; i < MAX_FAILURES_PER_DAY - 1; i += 1) {
+    const started = await deliveries.start(INPUT);
+    await deliveries.finish(started!.id, { status: 'failed', reason: 'unknown' });
+  }
+  for (let i = 0; i < MAX_DELIVERIES_PER_DAY; i += 1)
+    expect(await deliveries.start(INPUT)).not.toBeNull();
+  expect(await deliveries.start(INPUT)).toBeNull();
+
+  const listed = await deliveries.list();
+  expect(listed).toHaveLength((await readContactDeliveries(env.DB)).length);
+  for (const reason of REJECTION_REASONS)
+    expect(listed.filter(({ failureReason }) => failureReason === reason)).toHaveLength(
+      MAX_REJECTIONS_PER_REASON,
+    );
 });

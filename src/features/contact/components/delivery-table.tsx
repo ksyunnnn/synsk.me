@@ -24,7 +24,7 @@ const SOURCE_LABELS: Record<ContactSourceType, string> = {
 
 const REASON_LABELS: Record<string, string> = {
   'rate-limited': '同じ送り手が短い間に続けて送った',
-  'daily-limit': '1 日に送れる数の上限に達した',
+  'daily-limit': '1 日の送信の上限に達した',
   'sender-unknown': '送り手が分からない',
   bot: '自動のプログラムと判断した',
   'not-configured': 'メールの宛先が設定されていない',

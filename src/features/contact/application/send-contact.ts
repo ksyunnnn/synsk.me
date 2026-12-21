@@ -20,6 +20,8 @@ import type {
 export type ContactDeps = {
   /** 送り手ごとの上限の内か。数えられなければ偽 */
   allowSend: (senderKey: string) => Promise<boolean>;
+  /** 止めた送信を記録してよいか。`allowSend` とは別に、送り手ごとに数える。数えられなければ偽 */
+  allowReject: (senderKey: string | null) => Promise<boolean>;
   /** 訪問者が読めるページなら、題名と経路。読めなければ null */
   resolvePage: (ref: ContactPageRef) => Promise<ContactPage | null>;
   deliveries: DeliveryRepository;
@@ -68,7 +70,9 @@ const resolveSource = async (
  *
  * 上限の内かを確かめられないときと、送信の記録を作れないときは送らない
  * （docs/SOFTWARE_DESIGN.md の設計原則 2）。送った後に結果を書けなくても、届いているので
- * 送れたと返す
+ * 送れたと返す。
+ *
+ * D1 の読み書きは、送り手ごとの上限の内でだけ行う。上限の外では、書いた値だけで決まる結果を返す
  */
 export const sendContact = async (
   deps: ContactDeps,
@@ -79,6 +83,7 @@ export const sendContact = async (
   const isConfirmed = isContactConfirmed(values, submission.confirmedContact);
   const failed: ContactResult = { status: 'failed', values, isConfirmed };
   const reject = async (reason: RejectionReason) => {
+    if (!(await deps.allowReject(senderKey))) return failed;
     const source = await resolveSource(values, deps.resolvePage);
     await deps.deliveries.reject({ kind: values.kind, source, reason, now }).catch(() => undefined);
     return failed;
