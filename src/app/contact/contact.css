@@ -100,10 +100,12 @@
   font-size: 13px;
   line-height: 1.9;
 }
-/* 読んでいたページは添え書き。DESIGN.md の label-sm の大きさ */
+/* 物を名指す小さな字（項目名とページのカード）は、DESIGN.md の label-sm にそろえる */
+.ct-label,
 .ct-about {
   font-size: var(--text-label-sm);
-  line-height: 1.9;
+  line-height: var(--leading-label-sm);
+  letter-spacing: var(--tracking-label-sm);
 }
 /* 「CONTACT」と案内は 1 つのまとまり。まとまりの中は 8px、まとまりの間は 24px */
 .ct-lead {
@@ -125,9 +127,7 @@
 .ct-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 13px;
   font-weight: 300;
-  letter-spacing: 0.06em;
   color: var(--color-text-secondary);
 }
 /* 紙のどこを押しても、その紙の欄に入る */
@@ -174,17 +174,20 @@
 }
 
 /*
- * 題名だけのリンクカード。書く欄ではなく、どこから来たかを指す添え物なので、書く欄と分ける：
- * 幅は題名の長さに合わせ（長ければ列の幅で止める）、内側の余白は書く欄より狭くし、「CONTACT」と案内のまとまりに入れる
+ * 題名だけのリンクカード。書く欄ではなく、何について話すかを指す添え物なので、書く欄と分ける：
+ * 幅は題名の長さに合わせ（長ければ列の幅で止める）、内側の余白は書く欄より狭くする。
+ * 本文と 1 つのまとまりにし、本文の真上に付ける（まとまりの中は 8px、まとまりの間は 24px）
  */
 .ct-paper.ct-about {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-self: start;
   min-width: 0;
   max-width: 100%;
-  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
   padding: 0 0 0 var(--spacing-stack-sm);
+}
+.ct-about + .ct-paper.ct-body {
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
 }
 /* 輪はカードではなく、押したリンクか × に付ける */
 .ct-paper.ct-about:focus-within {
@@ -196,9 +199,9 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-stack-sm);
   min-width: 0;
-  min-height: 44px;
+  padding-block: var(--spacing-stack-sm);
 }
 .ct-ref-title {
   position: relative;
@@ -214,14 +217,13 @@
 a.ct-ref:hover .ct-ref-mark {
   color: var(--color-text);
 }
-/* 押せる広さは 32px × 44px（WCAG 2.5.8 の 24px 四方を満たす） */
+/* 押せる広さはカードの高さ × 32px（WCAG 2.5.8 の 24px 四方を満たす） */
 .ct-about-remove {
   display: grid;
   flex: none;
   place-items: center;
   position: relative;
   width: 32px;
-  height: 44px;
   cursor: pointer;
   color: var(--color-text-secondary);
   font-size: var(--text-body-md);
