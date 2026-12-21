@@ -58,6 +58,7 @@ const note = (overrides: Partial<Note> = {}): Note => ({
   publishedRevisionUid: null,
   mediaStorageKeys: [],
   syndicationUrls: [],
+  tags: [],
   ...overrides,
 });
 
@@ -73,6 +74,7 @@ const fakeNotes = (current: Note | null = note(), overrides: Partial<NoteReposit
     hasVisitorSlug: vi.fn(async () => false),
     findForEdit: vi.fn(async () => current),
     findIdByUid: vi.fn(async () => current?.id ?? null),
+    listTags: vi.fn(async () => current?.tags ?? []),
     list: vi.fn(async () => []),
     create: vi.fn(async () => ({
       ok: true as const,
@@ -173,7 +175,7 @@ describe('saveNote', () => {
     });
     expect(notes.save).toHaveBeenCalledWith(
       1,
-      { slug: 'sample-note', title: '新しい題', description: null, body: '作り物の本文' },
+      { slug: 'sample-note', title: '新しい題', description: null, body: '作り物の本文', tags: [] },
       OPENED,
     );
   });

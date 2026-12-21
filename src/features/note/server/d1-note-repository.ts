@@ -92,6 +92,10 @@ const LATEST_REVISION_UID =
 const WRITABLE = `${LATEST_REVISION_UID} = ?
   AND EXISTS (SELECT 1 FROM note WHERE id = ? AND deleted_at IS NULL)`;
 
+/** note に付いたタグの名前を、書き手が入力した順に読む文。バインドする値は note の id */
+const TAGS_OF_NOTE = `SELECT t.name FROM note_tag nt JOIN tag t ON t.id = nt.tag_id
+  WHERE nt.note_id = ? ORDER BY nt.position`;
+
 const errorIncludes = (error: unknown, text: string) =>
   error instanceof Error && error.message.includes(text);
 
@@ -157,6 +161,18 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
          WHERE url IN (SELECT value FROM json_each(?))`,
       )
       .bind(JSON.stringify(urls));
+
+  /**
+   * タグの名前を tag の表に足す文。名前ごとに 1 行（`tag.name` の UNIQUE）で、ある名前は足さない。
+   * `condition` は書いてよい条件で、`bindings` はその条件にバインドする値
+   */
+  const addTagNames = (tags: string[], condition: string, bindings: unknown[]) =>
+    db
+      .prepare(
+        `INSERT INTO tag (name) SELECT value FROM json_each(?) WHERE ${condition}
+         ON CONFLICT (name) DO NOTHING`,
+      )
+      .bind(JSON.stringify(tags), ...bindings);
 
   /** 版の行を訪問者向けの形に詰める。公開した版（訪問者）と最も新しい版（見た目の確認）が使う */
   const toNotePreview = async (row: PreviewRow): Promise<NotePreview> => {
@@ -281,8 +297,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
     },
 
     findForEdit: async (id) => {
-      const [noteResult, latestResult, mediaResult, syndicationResult] = await db.batch<
-        NoteRow | RevisionRow | { storage_key: string } | { url: string }
+      const [noteResult, latestResult, mediaResult, syndicationResult, tagResult] = await db.batch<
+        NoteRow | RevisionRow | { storage_key: string } | { url: string } | { name: string }
       >([
         db
           .prepare(
@@ -303,6 +319,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
           .bind(id),
         db.prepare('SELECT storage_key FROM media WHERE note_id = ? ORDER BY id').bind(id),
         db.prepare('SELECT url FROM syndication WHERE note_id = ? ORDER BY id').bind(id),
+        db.prepare(TAGS_OF_NOTE).bind(id),
       ]);
       const row = noteResult.results[0] as NoteRow | undefined;
       const latest = latestResult.results[0] as RevisionRow | undefined;
@@ -323,8 +340,14 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
           (r) => r.storage_key,
         ),
         syndicationUrls: (syndicationResult.results as { url: string }[]).map((r) => r.url),
+        tags: (tagResult.results as { name: string }[]).map((r) => r.name),
       };
       return note;
+    },
+
+    listTags: async (id) => {
+      const { results } = await db.prepare(TAGS_OF_NOTE).bind(id).all<{ name: string }>();
+      return results.map((row) => row.name);
     },
 
     findIdByUid: async (uid) =>
@@ -366,6 +389,14 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
                SELECT id, ?, ?, ? FROM note WHERE slug = ?`,
             )
             .bind(input.title, input.description, input.body, input.slug),
+          addTagNames(input.tags, 'true', []),
+          db
+            .prepare(
+              `INSERT INTO note_tag (note_id, tag_id, position)
+               SELECT n.id, t.id, j.key FROM note n, json_each(?) j JOIN tag t ON t.name = j.value
+               WHERE n.slug = ?`,
+            )
+            .bind(JSON.stringify(input.tags), input.slug),
         ]);
         const row = noteResult?.results[0];
         if (!row) throw new Error('note の行を作れなかった');
@@ -381,11 +412,21 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
     save: async (id, input, openedRevisionUid) => {
       const guard = [id, openedRevisionUid, id];
       // 識別子の書き換えを、版の追加より前に置く。どちらも同じ条件で、条件に合わなければどちらも
-      // 書かない。重複は UNIQUE が、公開した note の書き換えはトリガが拒み、batch() 全体が戻る
+      // 書かない。重複は UNIQUE が、公開した note の書き換えはトリガが拒み、batch() 全体が戻る。
+      // タグの付け直しも版の追加より前に置く。版を足すと最も新しい版が変わり、条件に合わなくなる
       const statements = [
         db
           .prepare(`UPDATE note SET slug = ? WHERE id = ? AND slug <> ? AND ${WRITABLE}`)
           .bind(input.slug, id, input.slug, ...guard),
+        addTagNames(input.tags, WRITABLE, guard),
+        db.prepare(`DELETE FROM note_tag WHERE note_id = ? AND ${WRITABLE}`).bind(id, ...guard),
+        db
+          .prepare(
+            `INSERT INTO note_tag (note_id, tag_id, position)
+             SELECT ?, t.id, j.key FROM json_each(?) j JOIN tag t ON t.name = j.value
+             WHERE ${WRITABLE}`,
+          )
+          .bind(id, JSON.stringify(input.tags), ...guard),
         db
           .prepare(
             `INSERT INTO note_revision (note_id, title, description, body)
@@ -396,7 +437,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       let inserted: number;
       try {
         const results = await db.batch(statements);
-        inserted = results[1]?.meta.changes ?? 0;
+        inserted = results.at(-1)?.meta.changes ?? 0;
       } catch (error) {
         if (errorIncludes(error, 'UNIQUE constraint failed: note.slug')) {
           return { ok: false, reason: 'slug-taken' };
@@ -602,11 +643,13 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       // の冒頭）ため、指す先を空にせずにこの順で消せる。公開したことのある note の
       // published_revision_id は CHECK とトリガが空にさせない（research.md の R6）。消す画像の
       // キーは、同じ batch() の最初の文で読む
-      const [mediaResult, , , , , noteResult] = await db.batch<{ storage_key: string }>([
+      // tag の行は、ほかの note が指すことがあるため消さない（migrations/0035）
+      const [mediaResult, , , , , , noteResult] = await db.batch<{ storage_key: string }>([
         db.prepare('SELECT storage_key FROM media WHERE note_id = ? ORDER BY id').bind(id),
         db.prepare('DELETE FROM media WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM syndication WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM note_clap WHERE note_id = ?').bind(id),
+        db.prepare('DELETE FROM note_tag WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM note_revision WHERE note_id = ?').bind(id),
         db.prepare('DELETE FROM note WHERE id = ?').bind(id),
       ]);

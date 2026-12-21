@@ -73,6 +73,8 @@ export type Note = {
   mediaStorageKeys: MediaStorageKey[];
   /** 転載先の URL。記録した順（FR-031） */
   syndicationUrls: string[];
+  /** タグの名前。書き手が入力した順。版でなく note が持つ（migrations/0035） */
+  tags: string[];
 };
 
 /** オーナーの一覧の 1 行 */
@@ -108,7 +110,7 @@ export const isVisibleToVisitors = (note: Pick<Note, 'status' | 'deletedAt'>): b
   note.status === 'published' && note.deletedAt === null;
 
 /** 入力の項目の名前。フォームの値の名前と同じ */
-export const NOTE_FIELDS = ['slug', 'title', 'description', 'body'] as const;
+export const NOTE_FIELDS = ['slug', 'title', 'description', 'body', 'tags'] as const;
 export type NoteField = (typeof NOTE_FIELDS)[number];
 
 /** 編集の画面のフォームが、入力の項目とは別に送る値 */
@@ -222,8 +224,27 @@ export type LinkPreviewRefetchFormResult = ActionResult<
   LinkPreviewRefetchError
 >;
 
-/** 保存する内容 */
-export type NoteInput = NoteRevisionContent & { slug: string };
+/** 保存する内容。タグは版に入れず、note に付け直す */
+export type NoteInput = NoteRevisionContent & { slug: string; tags: string[] };
+
+/** タグの入力の区切り。読点・半角のカンマ・全角のカンマ */
+const TAG_SEPARATOR = /[、,，]/;
+
+/** 編集の欄にタグを出すときのつなぎ */
+const TAG_JOINER = '、';
+
+/**
+ * タグの入力を、タグの名前の並びに読み替える。区切りで分け、前後の空白を除き、空を捨てる。
+ * 同じ名前は最初の 1 つだけを残し、入力した順を保つ
+ */
+export const parseTags = (value: string): string[] => [
+  ...new Set(
+    value
+      .split(TAG_SEPARATOR)
+      .map((name) => name.trim())
+      .filter((name) => name !== ''),
+  ),
+];
 
 /**
  * フォームの値を保存する内容に読み替える。題は前後の空白を除き、空でもよい（下書きは題が空でも
@@ -251,6 +272,7 @@ export const parseNoteInput = (
       title,
       description: emptyToNull(normalizeNewlines(values.description)),
       body,
+      tags: parseTags(values.tags),
     },
   };
 };
@@ -272,16 +294,22 @@ export const checkSlugChange = (
 export const checkPublishable = (revision: Pick<NoteRevisionContent, 'title'>): NoteFieldErrors =>
   revision.title.trim() === '' ? { title: 'missing' } : {};
 
-/** フォームの初めの値。作成の画面は空、編集の画面は最も新しい版（FR-007） */
-export const toNoteFormValues = (note?: Pick<Note, 'slug' | 'latestRevision'>): NoteFormValues =>
+/**
+ * フォームの初めの値。作成の画面は空、編集の画面は最も新しい版（FR-007）と、note に付いたタグを
+ * `、` でつないだ値
+ */
+export const toNoteFormValues = (
+  note?: Pick<Note, 'slug' | 'latestRevision' | 'tags'>,
+): NoteFormValues =>
   note
     ? {
         slug: note.slug,
         title: note.latestRevision.title,
         description: note.latestRevision.description ?? '',
         body: note.latestRevision.body,
+        tags: note.tags.join(TAG_JOINER),
       }
-    : { slug: '', title: '', description: '', body: '' };
+    : { slug: '', title: '', description: '', body: '', tags: '' };
 
 /*
  * 訪問者向けの DTO（contracts/visitor-note.md）。Repository の実装が、公開で削除していない

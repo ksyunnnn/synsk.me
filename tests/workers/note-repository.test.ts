@@ -29,6 +29,7 @@ const input = (overrides: Partial<NoteInput> = {}): NoteInput => ({
   title: '作り物の題',
   description: null,
   body: '作り物の本文',
+  tags: [],
   ...overrides,
 });
 
