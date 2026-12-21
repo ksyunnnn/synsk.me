@@ -8,6 +8,23 @@ import type { MarkdownHeading } from '@/shared/domain/markdown';
 /** 画面の上からこの割合の高さを過ぎた見出しを、読んでいる節とみなす */
 const READING_LINE = 0.3;
 
+/**
+ * 広い画面で、記事の終わりに上へ去る目次を消す所。画面の上からの高さ（px）。240px に留まるサイト名
+ * （detail-nav.tsx、高さ 18px）のすぐ下で、FADE の間に薄れる
+ */
+const TUCK_EDGE = 262;
+const TUCK_FADE = 26;
+
+/** サイト名の下の縁より上に出た分を隠す。見えない項目がサイト名のリンクを塞がないよう、押せる範囲も切る */
+const tuck = (nav: HTMLElement) => {
+  const cut = TUCK_EDGE - nav.getBoundingClientRect().top;
+  const isTucking = cut > -TUCK_FADE;
+  nav.style.clipPath = isTucking && cut > 0 ? `inset(${cut}px 0 0)` : '';
+  nav.style.maskImage = isTucking
+    ? `linear-gradient(transparent ${cut}px, black ${cut + TUCK_FADE}px)`
+    : '';
+};
+
 const LINK =
   'block py-[6px] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
@@ -19,6 +36,7 @@ const LINK =
 export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
   const details = useRef<HTMLDetailsElement>(null);
   const rail = useRef<HTMLDivElement>(null);
+  const railNav = useRef<HTMLElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -31,6 +49,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
         return element !== null && element.getBoundingClientRect().top <= line;
       });
       setCurrentId(passed.at(-1)?.id ?? null);
+      if (railNav.current?.offsetParent) tuck(railNav.current);
     };
     const schedule = () => {
       if (frame === 0) frame = requestAnimationFrame(update);
@@ -113,6 +132,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
         className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] min-[1280px]:[.vt-page_&]:block"
       >
         <nav
+          ref={railNav}
           aria-label="目次"
           className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[176px] overflow-y-auto text-label-sm"
         >
