@@ -4,8 +4,6 @@ import { TopNav } from '@/app/_top/nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { notoSansJp, sourceSans } from '@/lib/fonts';
 import { routes } from '@/shared/routes';
-import '@/app/_top/layout.css';
-import './privacy.css';
 
 // 開発中のページは検索エンジンに載せない
 export const metadata: Metadata = {
@@ -45,6 +43,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
 ];
 
 const Page = async () => {
+  'use cache';
   return (
     <div
       className={`${notoSansJp.className} relative min-h-dvh overflow-x-clip bg-surface font-light text-text`}

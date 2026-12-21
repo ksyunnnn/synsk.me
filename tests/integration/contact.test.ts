@@ -239,5 +239,5 @@ it('問い合わせ画面から、プライバシーのページへ進める（F
   expect((await open()).html).toContain('href="/privacy"');
   const res = await ctx.server.fetch('/privacy');
   expect(res.status).toBe(200);
-  expect(await res.text()).toContain('notStored');
+  expect(await res.text()).toContain('返事のためだけに使います');
 });

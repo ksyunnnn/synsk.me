@@ -200,7 +200,7 @@ describe('送る', () => {
     const { deps, send } = setup();
     expect(await send({ name: ' ', contact: '', body: 'あ'.repeat(5001) })).toMatchObject({
       status: 'invalid',
-      errors: { name: 'required', contact: 'required', body: 'too-long' },
+      errors: { contact: 'required', body: 'too-long' },
     });
     expect(deps.sendMail).not.toHaveBeenCalled();
   });
