@@ -39,12 +39,10 @@ const glideTo = async (heading: HTMLElement, isCancelled: () => boolean) => {
 
 type Options = {
   heading: HTMLElement;
-  /** 本文が流れ出るのと一緒に消す物（開いた目次の、押していない項目） */
+  /** 本文が流れ出るのと一緒に消す物（開いた目次の項目） */
   leaving: Element[];
   /** 目次を閉じ、今の節を着く節に変える。見えない間に呼ぶ */
   onSwap: () => void;
-  /** 着く本文と一緒に始める動き */
-  onArrive: () => Animation | null;
 };
 
 /**
@@ -52,7 +50,7 @@ type Options = {
  * 上の節へは下向きに流れる。離れた節へも同じ長さで着き、途中の本文は見せない。1 画面以内の節へは、消さずに
  * 続けて動く
  */
-export const jumpTo = async ({ heading, leaving, onSwap, onArrive }: Options) => {
+export const jumpTo = async ({ heading, leaving, onSwap }: Options) => {
   cancelCurrent?.();
   const running: Animation[] = [];
   let isCancelled = false;
@@ -68,8 +66,6 @@ export const jumpTo = async ({ heading, leaving, onSwap, onArrive }: Options) =>
     onSwap();
     // 開いていた目次が畳まれて、本文がずれた分を戻す
     window.scrollBy(0, heading.getBoundingClientRect().top - top);
-    const extra = onArrive();
-    if (extra) running.push(extra);
     await glideTo(heading, () => isCancelled);
     if (isCancelled) return;
     if (window.location.hash !== `#${heading.id}`) window.location.hash = heading.id;
@@ -119,8 +115,7 @@ export const jumpTo = async ({ heading, leaving, onSwap, onArrive }: Options) =>
     ),
   );
   hidden.forEach((animation) => animation.cancel());
-  const extra = onArrive();
-  running.splice(0, running.length, ...arriving, ...(extra ? [extra] : []));
+  running.splice(0, running.length, ...arriving);
   await Promise.allSettled(running.map((animation) => animation.finished));
   if (cancelCurrent === cancel) cancelCurrent = null;
 };

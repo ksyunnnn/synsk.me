@@ -18,8 +18,6 @@ const LINK =
  */
 export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
   const details = useRef<HTMLDetailsElement>(null);
-  /** 上に留まる目次の行の「今の節」 */
-  const here = useRef<HTMLSpanElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,30 +55,12 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
     event.preventDefault();
     const link = event.currentTarget;
     const isFolded = details.current?.contains(link) ?? false;
-    // 試作の切り替え（#482）。`?jump=b` で B、ほかは A。選んだ後に消す
-    const isB = new URLSearchParams(window.location.search).get('jump') === 'b';
-    let from: DOMRect | null = null;
     void jumpTo({
       heading,
-      leaving: isFolded
-        ? [...(link.closest('ol')?.querySelectorAll('a') ?? [])].filter((a) => !isB || a !== link)
-        : [],
+      leaving: isFolded ? [...(link.closest('ol')?.querySelectorAll('a') ?? [])] : [],
       onSwap: () => {
-        from = link.getBoundingClientRect();
         flushSync(() => setCurrentId(id));
         close();
-      },
-      // B：押した項目が、上に留まる目次の行の「今の節」の位置に収まる
-      onArrive: () => {
-        const to = here.current;
-        if (!isB || !isFolded || !to || !from) return null;
-        const rect = to.getBoundingClientRect();
-        const x = from.left + parseFloat(getComputedStyle(link).paddingLeft) - rect.left;
-        const y = from.top + from.height / 2 - (rect.top + rect.height / 2);
-        return to.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
-          duration: 340,
-          easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
-        });
       },
     });
   };
@@ -122,11 +102,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
       >
         <summary className="flex min-h-11 cursor-pointer items-center gap-[1em] text-text-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
           <span className="shrink-0">目次</span>
-          {current && (
-            <span ref={here} className="truncate text-text">
-              {current.text}
-            </span>
-          )}
+          {current && <span className="truncate text-text">{current.text}</span>}
         </summary>
         <nav aria-label="目次" className="max-h-[60svh] overflow-y-auto pb-inset">
           {list}
