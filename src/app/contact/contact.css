@@ -24,7 +24,15 @@
 
 .ct-page {
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  padding: 124px var(--spacing-margin) 170px;
+  /* スマホの幅（390px）から左右の余白を引いた幅。広い画面でも同じ */
+  --sheet: calc(390px - 2 * var(--spacing-margin));
+  /* 狭い画面では、右下のナビに「送る」が隠れないよう、下を広く空ける */
+  padding: var(--spacing-stack-lg) var(--spacing-margin) 170px;
+}
+@media (min-width: 976px) {
+  .ct-page {
+    padding-bottom: var(--spacing-stack-lg);
+  }
 }
 
 /* ---- 組み方：2 列。狭い画面でも広い画面でも同じ ---- */
@@ -44,7 +52,7 @@
     '. send'
     'foot foot';
   gap: var(--spacing-gutter);
-  max-width: 600px;
+  max-width: var(--sheet);
   margin: 0 auto;
 }
 .ct-mark {
@@ -212,7 +220,8 @@ input.ct-area {
   opacity: 1;
 }
 .ct-paper.ct-body {
-  min-height: 350px;
+  /* 縦書きの題が収まる高さ。中身が増えると伸びる */
+  min-height: calc(13 * var(--text-headline-md) + 28px);
   padding-right: 66px;
 }
 
@@ -271,8 +280,8 @@ input.ct-area {
 
 /* ---- 送った後 ---- */
 .ct-sent {
-  max-width: 600px;
-  margin: 12dvh auto 0;
+  max-width: var(--sheet);
+  margin: 0 auto;
 }
 .ct-sent .ct-paper {
   padding: 24px var(--spacing-inset) 28px;
