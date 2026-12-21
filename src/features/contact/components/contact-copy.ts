@@ -13,17 +13,17 @@ type DmService = (typeof DM_ACCOUNTS)[number]['service'];
  * 文面は仮の文で、#410 の Voice の方向（やわらかい「です・ます」に、気さくな話し言葉を混ぜる）に寄せた
  */
 export const CONTACT_COPY = {
-  /** 書く前に読む一言。DM も選べること（FR-008）と、書いたものを公開しないこと（FR-007） */
+  /** 書く前に読む一言。DM も選べること（FR-008） */
   lead: {
     before: '',
-    after:
-      ' の DM で声をかけるのも歓迎です。そのほうが、反応が早いかもしれません。ここに書いたものは、サイトに載せません。',
+    after: ' の DM のほうが早いかも。',
   },
   dmJoin: ' か ',
-  dmNames: { messenger: 'Messenger', x: 'X' } satisfies Record<DmService, string>,
+  dmNames: { messenger: 'Messenger', x: 'Twitter' } satisfies Record<DmService, string>,
 
-  /** 対象のページを添えるか（FR-012・FR-013） */
-  about: (title: string) => `「${title}」についての話として送る`,
+  /** どのページから来た問い合わせか。消すと、ページを添えずに送る（FR-012・FR-013） */
+  about: (title: string) => `「${title}」からの問い合わせ`,
+  aboutRemove: (title: string) => `「${title}」を外す`,
 
   labels: { body: '話したいこと', name: '名前', contact: '連絡先' } satisfies Record<
     ContactField,

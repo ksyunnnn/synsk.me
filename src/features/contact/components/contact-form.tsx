@@ -91,6 +91,7 @@ const Writing = ({
 }) => {
   const { result, values, errors, page } = form;
   const [filled, setFilled] = useState(() => filledOf(values));
+  const [withPage, setWithPage] = useState(values.withPage);
   // 必須は本文だけ。連絡先を書くと、返事を待つ相談になる（domain/contact.ts の kindOfContact）
   const ready = filled.has('body');
   const awaitsReply = filled.has('contact');
@@ -170,10 +171,23 @@ const Writing = ({
           // 題名を引けなかったときは、外す選択肢を出さない。送った先が、確かめられなかったと記録する
           <input type="hidden" name="withPage" value="on" />
         ) : (
-          <label className="ct-about">
-            <input type="checkbox" name="withPage" defaultChecked={values.withPage} />
-            {COPY.about(pageTitle)}
-          </label>
+          withPage && (
+            <p className="ct-about">
+              <input type="hidden" name="withPage" value="on" />
+              {COPY.about(pageTitle)}
+              <button
+                type="button"
+                aria-label={COPY.aboutRemove(pageTitle)}
+                className="ct-about-remove"
+                onClick={() => {
+                  setWithPage(false);
+                  document.getElementById('contact-body')?.focus();
+                }}
+              >
+                ×
+              </button>
+            </p>
+          )
         )}
 
         <div className="ct-paper ct-body" data-see>

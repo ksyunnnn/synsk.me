@@ -172,10 +172,22 @@
 .ct-about {
   display: flex;
   align-items: center;
-  gap: 10px;
   justify-self: start;
   min-height: 44px;
+}
+/* 押せる広さは 44px 四方 */
+.ct-about-remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -6px;
   cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-md);
+}
+.ct-about-remove:hover {
+  color: var(--color-text);
 }
 
 /* ---- 書く所 ---- */
