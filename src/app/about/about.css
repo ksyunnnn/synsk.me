@@ -1,0 +1,86 @@
+/* About ページ（#488）。紙面の幅と列はトップの 3 列の紙面に揃える。値は design/DESIGN.md が持つ */
+.about-sheet {
+  width: min(var(--spacing-lg-sheet), 100% - 2 * var(--spacing-margin));
+  margin-inline: auto;
+  /* 下は、狭い画面で右下に留まるナビに最後の行が隠れない高さ */
+  padding-block: var(--top-pad) 170px;
+}
+.about-introduction {
+  display: grid;
+  gap: var(--spacing-gutter);
+}
+/* 白い地の線画を、乗算で地に刷る。絵の上下は白いので、線の近くで切る */
+.about-photo {
+  width: 225px;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: 50% 45%;
+  mix-blend-mode: multiply;
+}
+@media (min-width: 744px) {
+  .about-introduction,
+  .about-continued {
+    grid-template-columns: 225px 1fr;
+  }
+}
+
+/* A：地にそのまま縦に書く。右から読む。1 項目の長さは項目名の長さで決まる */
+.about-vertical {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px 16px;
+  align-items: start;
+  direction: rtl;
+}
+.about-vertical > li {
+  direction: ltr;
+  writing-mode: vertical-rl;
+  min-height: 270px;
+}
+.about-vertical h2 {
+  white-space: nowrap;
+}
+.about-vertical p {
+  height: 0;
+  min-height: 100%;
+  margin-right: var(--spacing-stack-sm);
+}
+@media (min-width: 744px) {
+  .about-vertical {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* B：自己紹介と同じ列で、横書きのまま続ける */
+.about-continued {
+  display: grid;
+  gap: var(--spacing-gutter);
+}
+.about-continued > ul {
+  display: grid;
+  gap: var(--spacing-stack-md);
+}
+@media (min-width: 744px) {
+  .about-continued > ul {
+    grid-column: 2;
+  }
+}
+
+/* C：トップのカードと同じ紙に 1 項目ずつ書き、高さを揃えずに積む */
+.about-papers {
+  columns: 2;
+  column-gap: var(--spacing-gutter);
+}
+.about-papers > li {
+  position: relative;
+  break-inside: avoid;
+  margin-bottom: var(--spacing-gutter);
+  padding: var(--spacing-inset);
+  border-radius: var(--radius-paper);
+  background: var(--color-surface-secondary);
+}
+@media (min-width: 744px) {
+  .about-papers {
+    columns: 3;
+  }
+}

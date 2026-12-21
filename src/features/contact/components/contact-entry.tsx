@@ -14,9 +14,11 @@ export const ContactEntry = ({
   page,
   className,
   children,
+  ...rest
 }: {
   page: string;
   className?: string;
+  'aria-current'?: 'page';
   children: ReactNode;
 }) => {
   const ref = parseContactPage(page);
@@ -24,6 +26,7 @@ export const ContactEntry = ({
     <a
       href={contactHref(page)}
       className={className}
+      {...rest}
       onClick={() => {
         if (ref?.type === 'resume') rememberResumePage(page);
         recordContactOperation(CONTACT_OPERATIONS.entry, { page, kind: defaultKindOf(ref) });
