@@ -175,16 +175,15 @@ const Writing = ({
         ) : (
           withPage && (
             // リンクカード。書きかけを残したまま見返せるよう、別のタブで開く
-            <section aria-label={COPY.about.label} className="ct-about">
+            <section aria-label={COPY.about.label} className="ct-about ct-paper">
+              <Grain seed="ref" />
               <input type="hidden" name="withPage" value="on" />
               {pagePath === null ? (
-                <span className="ct-ref ct-paper">
-                  <Grain seed="ref" />
+                <span className="ct-ref">
                   <span className="ct-ref-title">{pageTitle}</span>
                 </span>
               ) : (
-                <a href={pagePath} target="_blank" rel="noopener" className="ct-ref ct-paper">
-                  <Grain seed="ref" />
+                <a href={pagePath} target="_blank" rel="noopener" className="ct-ref">
                   <span className="ct-ref-title">{pageTitle}</span>
                   <span aria-hidden className="ct-ref-mark">
                     ↗

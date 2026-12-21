@@ -26,12 +26,12 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* スマホの幅（390px）から左右の余白を引いた幅。広い画面でも同じ */
   --sheet: calc(390px - 2 * var(--spacing-margin));
-  /* 狭い画面では、右下のナビに「送る」が隠れないよう、下を広く空ける */
-  padding: var(--spacing-stack-lg) var(--spacing-margin) 170px;
+  /* 狭い画面では、左上の「synsk.me」と重ならないよう上を、右下のナビに「送る」が隠れないよう下を広く空ける */
+  padding: 124px var(--spacing-margin) 170px;
 }
 @media (min-width: 976px) {
   .ct-page {
-    padding-bottom: var(--spacing-stack-lg);
+    padding-block: var(--spacing-stack-lg);
   }
 }
 
@@ -49,8 +49,7 @@
     'name .'
     'contact contact'
     'failed failed'
-    '. send'
-    'foot foot';
+    'foot send';
   gap: var(--spacing-gutter);
   max-width: var(--sheet);
   margin: 0 auto;
@@ -106,11 +105,13 @@
   font-size: var(--text-label-sm);
   line-height: 1.9;
 }
+/* 「CONTACT」と案内は 1 つのまとまり。まとまりの中は 8px、まとまりの間は 24px */
 .ct-lead {
-  margin-top: -8px;
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
 }
+/* 「送る」の左の空きに置き、下の端をそろえる */
 .ct-foot {
-  margin-top: 24px;
+  align-self: end;
   color: var(--color-text-secondary);
 }
 .ct-link {
@@ -172,21 +173,26 @@
   }
 }
 
-/* 読んでいたページを添えるか */
-.ct-about {
+/* 題名だけのリンクカード。紙は書く欄と同じで、× も紙の中に置き、列の幅いっぱいに広げる */
+.ct-paper.ct-about {
   display: flex;
   align-items: center;
   min-width: 0;
+  padding: 0 0 0 var(--spacing-inset);
 }
-/* 題名だけのリンクカード。紙は書く欄と同じ。題名は 1 行に収め、はみ出た分は「…」にする */
-.ct-paper.ct-ref {
+/* 輪はカードではなく、押したリンクか × に付ける */
+.ct-paper.ct-about:focus-within {
+  outline: none;
+}
+/* 題名は 1 行に収め、はみ出た分は「…」にする */
+.ct-ref {
+  position: relative;
   display: flex;
   flex: 1;
   align-items: center;
   gap: 8px;
   min-width: 0;
   min-height: 44px;
-  padding-block: 0;
 }
 .ct-ref-title {
   position: relative;
@@ -207,6 +213,7 @@ a.ct-ref:hover .ct-ref-mark {
   display: grid;
   flex: none;
   place-items: center;
+  position: relative;
   width: 44px;
   height: 44px;
   cursor: pointer;
