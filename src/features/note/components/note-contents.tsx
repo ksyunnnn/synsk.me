@@ -1,54 +1,15 @@
 'use client';
 
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { jumpTo } from '@/features/note/components/note-jump';
 import type { MarkdownHeading } from '@/shared/domain/markdown';
 
 /** 画面の上からこの割合の高さを過ぎた見出しを、読んでいる節とみなす */
 const READING_LINE = 0.3;
 
-/** 移る文字の view-transition-name。note-body.css と揃える */
-const JUMP_NAME = 'note-jump';
-
 const LINK =
   'block py-[6px] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-
-/** 動きを減らす設定と、View Transitions の無いブラウザでは、リンクのまま一瞬で移る */
-const canAnimateJump = () =>
-  'startViewTransition' in document &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** 動いている途中の移動を片付ける関数。続けて押されたら、前の移動を片付けてから始める */
-let settle: (() => void) | null = null;
-
-/** 押した項目の文字を、着いた節の見出しの位置まで移す（note-body.css の note-jump） */
-const animateJump = (label: HTMLElement, heading: HTMLElement, close: () => void) => {
-  settle?.();
-  const root = document.documentElement;
-  const clean = () => {
-    if (settle !== clean) return;
-    settle = null;
-    label.style.viewTransitionName = '';
-    heading.style.viewTransitionName = '';
-    heading.style.width = '';
-    delete root.dataset.noteJump;
-  };
-  settle = clean;
-  root.dataset.noteJump = '';
-  label.style.viewTransitionName = JUMP_NAME;
-  const transition = document.startViewTransition(() => {
-    close();
-    if (window.location.hash !== `#${heading.id}`) window.location.hash = heading.id;
-    heading.scrollIntoView();
-    if (settle !== clean) return;
-    label.style.viewTransitionName = '';
-    heading.style.viewTransitionName = JUMP_NAME;
-    // 文字の幅に合わせ、項目の文字が見出しの大きさまで育つようにする
-    heading.style.width = 'fit-content';
-  });
-  // 次の移動に押し出されると ready は失敗する。移動そのものは済んでいる
-  transition.ready.catch(() => {});
-  void transition.finished.finally(clean);
-};
 
 /**
  * 目次。広い画面では本文の左の余白に留まり、狭い画面では題の下から上の端に留まる 1 行に畳む。
@@ -57,6 +18,8 @@ const animateJump = (label: HTMLElement, heading: HTMLElement, close: () => void
  */
 export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
   const details = useRef<HTMLDetailsElement>(null);
+  /** 上に留まる目次の行の「今の節」 */
+  const here = useRef<HTMLSpanElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -85,15 +48,41 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
 
   const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const close = () => details.current?.removeAttribute('open');
-    const label = event.currentTarget.querySelector('span');
     const heading = document.getElementById(id);
-    if (label && heading && canAnimateJump()) {
-      event.preventDefault();
-      animateJump(label, heading, close);
-    } else {
+    const close = () => details.current?.removeAttribute('open');
+    if (!heading || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       close();
+      return;
     }
+    event.preventDefault();
+    const link = event.currentTarget;
+    const isFolded = details.current?.contains(link) ?? false;
+    // 試作の切り替え（#482）。`?jump=b` で B、ほかは A。選んだ後に消す
+    const isB = new URLSearchParams(window.location.search).get('jump') === 'b';
+    let from: DOMRect | null = null;
+    void jumpTo({
+      heading,
+      leaving: isFolded
+        ? [...(link.closest('ol')?.querySelectorAll('a') ?? [])].filter((a) => !isB || a !== link)
+        : [],
+      onSwap: () => {
+        from = link.getBoundingClientRect();
+        flushSync(() => setCurrentId(id));
+        close();
+      },
+      // B：押した項目が、上に留まる目次の行の「今の節」の位置に収まる
+      onArrive: () => {
+        const to = here.current;
+        if (!isB || !isFolded || !to || !from) return null;
+        const rect = to.getBoundingClientRect();
+        const x = from.left + parseFloat(getComputedStyle(link).paddingLeft) - rect.left;
+        const y = from.top + from.height / 2 - (rect.top + rect.height / 2);
+        return to.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
+          duration: 340,
+          easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+        });
+      },
+    });
   };
 
   const top = Math.min(...headings.map(({ depth }) => depth));
@@ -108,7 +97,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
             onClick={(event) => jump(event, id)}
             className={`${LINK} ${id === currentId ? 'font-semibold text-text' : 'text-text-secondary'}`}
           >
-            <span className="inline-block">{text}</span>
+            {text}
           </a>
         </li>
       ))}
@@ -133,7 +122,11 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
       >
         <summary className="flex min-h-11 cursor-pointer items-center gap-[1em] text-text-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
           <span className="shrink-0">目次</span>
-          {current && <span className="truncate text-text">{current.text}</span>}
+          {current && (
+            <span ref={here} className="truncate text-text">
+              {current.text}
+            </span>
+          )}
         </summary>
         <nav aria-label="目次" className="max-h-[60svh] overflow-y-auto pb-inset">
           {list}

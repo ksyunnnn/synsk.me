@@ -155,31 +155,6 @@
   }
 }
 
-/* 目次で節へ移るとき：押した項目の文字が、着いた節の見出しの位置まで移る。動くのはその文字だけで、
-   ページの間の切り替え（detail-transition.css）の名前は、移る間だけ外す。長さと緩急は design/DESIGN.md の
-   motion.reflow。印（data-note-jump）と名前は note-contents.tsx が付ける */
-html[data-note-jump] .vt-page,
-html[data-note-jump] .vt-page * {
-  view-transition-name: none;
-}
-html[data-note-jump]::view-transition {
-  pointer-events: none;
-}
-/* 見出しの写しだけを、項目の大きさから育てる。項目の写しも出すと、文字が二重に見える */
-html[data-note-jump]::view-transition-old(root),
-html[data-note-jump]::view-transition-old(note-jump) {
-  display: none;
-}
-html[data-note-jump]::view-transition-group(root),
-html[data-note-jump]::view-transition-new(root),
-html[data-note-jump]::view-transition-new(note-jump) {
-  animation: none;
-}
-html[data-note-jump]::view-transition-group(note-jump) {
-  animation-duration: 300ms;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
 /* 拍手：手と数のピントが外れ、合い直す。長さは note-clap.tsx の CLAP_DURATION と揃える */
 @keyframes note-clap-hand {
   0% {
