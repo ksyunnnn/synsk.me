@@ -114,6 +114,7 @@ export const VisitorNoteView = ({
               ))}
             </p>
           )}
+          {note.tags.length > 0 && <p>タグ {note.tags.join('、')}</p>}
         </div>
         {note.cardImage.kind === 'media' && (
           // 画像は R2 の原本を変換せずに返す。next/image の変換を通さない

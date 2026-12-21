@@ -129,8 +129,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
    */
   const readBodyReferences = async (noteId: number, body: string) => {
     const { mediaKeys, urlLines, firstParagraph } = readMarkdown(body);
-    const [mediaResult, previewResult, syndicationResult] = await db.batch<
-      { storage_key: string } | LinkPreviewRow | { url: string }
+    const [mediaResult, previewResult, syndicationResult, tagResult] = await db.batch<
+      { storage_key: string } | LinkPreviewRow | { url: string } | { name: string }
     >([
       db
         .prepare(
@@ -141,6 +141,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       linkPreviewsOf(urlLines),
       // 転載先は記録した順に返す（FR-038）
       db.prepare('SELECT url FROM syndication WHERE note_id = ? ORDER BY id').bind(noteId),
+      db.prepare(TAGS_OF_NOTE).bind(noteId),
     ]);
     const owned = new Set(
       (mediaResult.results as { storage_key: string }[]).map((r) => r.storage_key),
@@ -150,6 +151,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       linkPreviews: toLinkPreviews(urlLines, previewResult.results as LinkPreviewRow[]),
       firstParagraph,
       syndicationUrls: (syndicationResult.results as { url: string }[]).map((r) => r.url),
+      tags: (tagResult.results as { name: string }[]).map((r) => r.name),
     };
   };
 
@@ -176,7 +178,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
 
   /** 版の行を訪問者向けの形に詰める。公開した版（訪問者）と最も新しい版（見た目の確認）が使う */
   const toNotePreview = async (row: PreviewRow): Promise<NotePreview> => {
-    const { media, linkPreviews, firstParagraph, syndicationUrls } = await readBodyReferences(
+    const { media, linkPreviews, firstParagraph, syndicationUrls, tags } = await readBodyReferences(
       row.id,
       row.body,
     );
@@ -195,6 +197,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       linkPreviews,
       clapCount: row.clap_count,
       syndicationUrls,
+      tags,
       editedAt: editedAtOf(row.revision_created_at, row.published_at),
     };
   };

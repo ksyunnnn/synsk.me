@@ -21,6 +21,7 @@ const note = (body: string, linkPreviews: VisitorNote['linkPreviews']): VisitorN
   linkPreviews,
   clapCount: 0,
   syndicationUrls: [],
+  tags: [],
   editedAt: null,
 });
 

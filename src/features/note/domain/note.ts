@@ -357,6 +357,8 @@ export type VisitorNote = {
   clapCount: number;
   /** 記録した転載先の URL。記録した順（FR-038） */
   syndicationUrls: string[];
+  /** 付けたタグの名前。付けた順（#484）。版には属さないため、公開した版でも最も新しい版でも同じ */
+  tags: string[];
   /**
    * 編集した日（FR-039）。描く版を保存した日時で、初めて公開した日時より後のときだけ持つ。
    * そうでなければ null
