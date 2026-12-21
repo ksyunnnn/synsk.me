@@ -167,15 +167,15 @@
   }
   .note-rail a[data-cut] span {
     display: block;
-    mask-image: linear-gradient(to left, transparent 20px, black 44px);
+    mask-image: linear-gradient(to left, transparent 6px, black 24px);
   }
   .note-rail a[data-cut]::after {
     position: absolute;
     inset: 6px 0 auto;
     /* 読み上げでは、重ねた文字を読まない */
     content: attr(data-text) / '';
-    filter: blur(2px);
-    mask-image: linear-gradient(to left, transparent, black 24px, transparent 44px);
+    filter: blur(1.2px);
+    mask-image: linear-gradient(to left, transparent, black 10px, transparent 24px);
   }
 }
 
