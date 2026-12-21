@@ -132,19 +132,19 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
           左端をサイト名に揃える */}
       <div
         ref={rail}
-        className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] min-[1280px]:[.vt-page_&]:block"
+        className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] lg:[.vt-page_&]:block"
       >
         <nav
           ref={railNav}
           aria-label="目次"
-          className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[176px] overflow-y-auto text-label-sm"
+          className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[min(176px,100%-24px)] overflow-y-auto text-label-sm"
         >
           {list}
         </nav>
       </div>
       <details
         ref={details}
-        className="sticky top-0 z-10 mb-stack-md bg-surface text-body-sm [.vt-page_&]:-mx-margin [.vt-page_&]:px-margin min-[1280px]:[.vt-page_&]:hidden"
+        className="sticky top-0 z-10 mb-stack-md bg-surface text-body-sm [.vt-page_&]:-mx-margin [.vt-page_&]:px-margin lg:[.vt-page_&]:hidden"
       >
         <summary className="flex min-h-11 cursor-pointer items-center gap-[1em] text-text-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
           <span className="shrink-0">目次</span>

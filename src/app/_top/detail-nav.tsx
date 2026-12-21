@@ -10,14 +10,14 @@ const LINK = `text-text-secondary hover:text-text max-lg:py-[8px] ${FOCUS}`;
  * `section` を渡すと、サイト名に続けて「／ note」のように、そのページの区分を出す（パンくず）。
  * サイト名の書体はサイト名だけに使う。
  *
- * 1280px 以上で目次（note-contents.tsx）があるときは、上がってきた目次がサイト名を 380px から 240px まで
+ * 広い画面で目次（note-contents.tsx）があるときは、上がってきた目次がサイト名を 380px から 240px まで
  * 押し上げる。サイト名は囲みの下の端に押され、囲みも途中で留まる。囲みの高さは、目次の始まる高さ
  * （`--contents-top`）から、サイト名（高さ 18px）と目次の頭の差が 52px になるように決める。無ければ 380px に留まる
  */
 export const DetailNav = ({ section }: { section?: string }) => (
   <>
     <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:z-10 lg:pt-0">
-      <div className="lg:h-full min-[1280px]:sticky min-[1280px]:top-[calc(292px-var(--contents-top,292px))] min-[1280px]:h-[calc(var(--contents-top,100%)-34px)]">
+      <div className="lg:sticky lg:top-[calc(292px-var(--contents-top,292px))] lg:h-[calc(var(--contents-top,100%)-34px)]">
         <p className="flex items-baseline lg:sticky lg:top-[380px]">
           <a
             href={routes.top}
