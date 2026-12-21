@@ -28,10 +28,11 @@ const filledOf = (values: ContactValues) =>
   new Set(FIELDS.filter((field) => values[field].trim() !== ''));
 
 /** 高さを中身に合わせる */
-const fitHeight = ({ currentTarget }: FormEvent<HTMLTextAreaElement>) => {
-  currentTarget.style.height = 'auto';
-  currentTarget.style.height = `${currentTarget.scrollHeight}px`;
+const fit = (element: HTMLTextAreaElement) => {
+  element.style.height = 'auto';
+  element.style.height = `${element.scrollHeight}px`;
 };
+const fitHeight = ({ currentTarget }: FormEvent<HTMLTextAreaElement>) => fit(currentTarget);
 
 /** 開いたときに本文の欄へ入る画面。マウスなどで操作する広い画面 */
 const OPEN_FOCUS_MEDIA = '(hover: hover) and (pointer: fine) and (min-width: 976px)';
@@ -119,6 +120,12 @@ const Writing = ({
     : asking || failed
       ? 'contact-send'
       : null;
+
+  // 送った結果で描き直すと、書いた本文が戻る。戻った本文が隠れないよう、描いた直後に高さを合わせる
+  useEffect(() => {
+    const body = document.getElementById('contact-body');
+    if (body instanceof HTMLTextAreaElement) fit(body);
+  }, []);
 
   useEffect(() => {
     // 開いたときは、マウスで操作する広い画面だけ、すぐ書けるよう本文の欄に入る。キーボードが画面を隠すスマホでは入らない
