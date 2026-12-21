@@ -109,9 +109,6 @@
 }
 .note-body hr::before {
   content: '・・・';
-  letter-spacing: 0.5em;
-  /* 最後の字の後ろの字間の分だけ、真ん中へ戻す */
-  margin-right: -0.5em;
 }
 /* 区切りのすぐ後の見出しは、区切りの間だけで分かれる */
 .note-body hr + :is(h1, h2, h3) {
