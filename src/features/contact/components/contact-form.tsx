@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { CONTACT_COPY as COPY } from '@/features/contact/components/contact-copy';
 import {
   useContactForm,
@@ -10,6 +10,7 @@ import { ViewFilm } from '@/features/contact/components/view-film';
 import type { ContactResult } from '@/features/contact/application/send-contact';
 import type { ContactField, ContactValues } from '@/features/contact/domain/contact';
 import { DM_ACCOUNTS } from '@/features/contact/domain/dm';
+import { paperGrain, paperSeed } from '@/shared/components/paper-grain';
 import { TypedTextarea } from '@/shared/components/typed-textarea';
 import { routes } from '@/shared/routes';
 
@@ -27,6 +28,11 @@ const fitHeight = ({ currentTarget }: FormEvent<HTMLTextAreaElement>) => {
   currentTarget.style.height = 'auto';
   currentTarget.style.height = `${currentTarget.scrollHeight}px`;
 };
+
+/** トップのカードと同じ、紙のざらつき。紙ごとに模様を変える */
+const Grain = ({ seed }: { seed: string }) => (
+  <span aria-hidden className="ct-grain" style={paperGrain(paperSeed(seed), 'light')} />
+);
 
 const DmLinks = ({ onSelect }: { onSelect: () => void }) =>
   DM_ACCOUNTS.map(({ service, href }, index) => (
@@ -48,6 +54,7 @@ const DmLinks = ({ onSelect }: { onSelect: () => void }) =>
 const Sent = ({ form, result }: { form: Form; result: ContactResult & { status: 'sent' } }) => (
   <div className="ct-sent">
     <div role="status" className="ct-paper">
+      <Grain seed="sent" />
       <h1 className="ct-sent-title">{COPY.sentTitle}</h1>
       <p className="mt-[16px] [overflow-wrap:anywhere]">
         {COPY.sent[result.values.kind](result.values.contact.trim())}
@@ -172,6 +179,7 @@ const Writing = ({
 
         <h1 className="ct-title">{COPY.title}</h1>
         <div className="ct-paper ct-body" data-see>
+          <Grain seed="body" />
           {label('body')}
           <TypedTextarea
             {...fieldProps('body')}
@@ -182,12 +190,14 @@ const Writing = ({
           {error('body')}
         </div>
         <div className="ct-paper ct-name" data-see>
+          <Grain seed="name" />
           {label('name')}
           <input {...fieldProps('name')} autoComplete="name" />
           {error('name')}
         </div>
         <div className="ct-contact-wrap">
           <div className="ct-paper" data-see>
+            <Grain seed="contact" />
             {label('contact')}
             <input {...fieldProps('contact')} />
             <p id="contact-contact-hint" className="ct-hint">
@@ -229,7 +239,6 @@ const Writing = ({
             id="contact-send"
             disabled={form.isPending}
             data-ready={ready ? '1' : '0'}
-            style={{ '--ready': ready ? 1 : 0 } as CSSProperties}
             className="ct-send"
             {...(form.confirmedContact === null
               ? {}
