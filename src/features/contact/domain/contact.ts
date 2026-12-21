@@ -32,7 +32,7 @@ export const kindOfContact = (contact: string): ContactKind =>
 /** フォームの値を、改行を揃えて読む。送った先と、送れなかったブラウザの両方で使う */
 export const readContactForm = (
   formData: FormData,
-): { values: ContactValues; confirmedContact: string; trap: string } => ({
+): { values: ContactValues; confirmedContact: string | null; trap: string } => ({
   values: {
     kind: kindOfContact(readText(formData, 'contact')),
     name: readText(formData, 'name'),
@@ -41,13 +41,19 @@ export const readContactForm = (
     page: readText(formData, 'page'),
     withPage: formData.has('withPage'),
   },
-  confirmedContact: readText(formData, 'confirmedContact'),
+  // 確かめる前は欄が無い。連絡先を書かずに確かめたときは空の値で届く
+  confirmedContact: formData.has('confirmedContact')
+    ? readText(formData, 'confirmedContact')
+    : null,
   trap: readText(formData, 'website'),
 });
 
-/** 相談の連絡先を、訪問者が確かめたか（FR-010） */
-export const isContactConfirmed = (values: ContactValues, confirmedContact: string) =>
-  values.kind === 'inquiry' && confirmedContact === values.contact;
+/**
+ * 訪問者が、送る前に連絡先を確かめたか（FR-010）。連絡先が無いときは、返事ができないことを確かめる。
+ * 確かめた後に書き換えたら、もう一度確かめる
+ */
+export const isContactConfirmed = (values: ContactValues, confirmedContact: string | null) =>
+  confirmedContact === values.contact;
 
 /** 文字数の上限（FR-011） */
 export const CONTACT_MAX_LENGTH: Record<ContactField, number> = {

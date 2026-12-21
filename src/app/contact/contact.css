@@ -41,7 +41,7 @@
   grid-template-areas:
     'mark mark'
     'lead lead'
-    'about about'
+    'quote quote'
     'body body'
     'name .'
     'contact contact'
@@ -62,8 +62,8 @@
 .ct-lead {
   grid-area: lead;
 }
-.ct-about {
-  grid-area: about;
+.ct-quote {
+  grid-area: quote;
 }
 .ct-title,
 .ct-body {
@@ -104,7 +104,6 @@
   pointer-events: none;
 }
 .ct-lead,
-.ct-about,
 .ct-foot {
   font-size: 13px;
   line-height: 1.9;
@@ -202,7 +201,7 @@ input.ct-area {
 /* ---- 紙：カードと同じ角。影では浮かせず、明るさとざらつきで地と分ける ---- */
 .ct-paper,
 .ct-send,
-.ct-about {
+.ct-quote {
   position: relative;
   isolation: isolate;
   border-radius: var(--radius-paper);
@@ -231,15 +230,40 @@ input.ct-area {
   opacity: 0.16;
 }
 
-.ct-about {
+/* 引用：読んでいたページを、トップのカードの題のように小さな紙に置く。外すと薄くなる */
+.ct-quote {
+  display: grid;
+  gap: 4px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 12px var(--spacing-inset) 6px;
+  border-left: 2px solid var(--color-surface-secondary);
+  background: color-mix(in srgb, var(--color-surface) 70%, var(--lit));
+  transition: opacity 600ms var(--ease);
+}
+.ct-quote:has(input:not(:checked)) {
+  opacity: 0.45;
+}
+.ct-quote-label {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+.ct-quote-title {
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ct-quote-keep {
   display: flex;
   align-items: center;
-  gap: 10px;
-  justify-self: start;
+  gap: 8px;
   min-height: 44px;
   cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text-secondary);
 }
-.ct-about input {
+.ct-quote-keep input {
   width: 15px;
   height: 15px;
   accent-color: var(--color-text);
