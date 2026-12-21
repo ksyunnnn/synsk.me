@@ -52,7 +52,7 @@ export const NoteAfterword = ({
         />
         <div className="text-body-sm">
           <p>{AUTHOR_INTRODUCTION.name}</p>
-          <p className="text-text-secondary [text-wrap:balance]">{AUTHOR_INTRODUCTION.text}</p>
+          <p className="text-text-secondary">{AUTHOR_INTRODUCTION.text}</p>
           <ul className="mt-stack-sm flex gap-stack-md">
             {[...AUTHOR_INTRODUCTION.links, { label: 'RSS', href: routes.noteFeed }].map(
               ({ label, href }) => (
