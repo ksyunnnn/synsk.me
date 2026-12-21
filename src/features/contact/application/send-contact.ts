@@ -32,8 +32,8 @@ export type ContactDeps = {
 
 export type ContactSubmission = {
   values: ContactValues;
-  /** 訪問者が確かめた連絡先（FR-010）。連絡先が無いことを確かめたときは空。まだ確かめていなければ null */
-  confirmedContact: string | null;
+  /** 訪問者が確かめた連絡先（FR-010）。まだ確かめていなければ空 */
+  confirmedContact: string;
   /** 人には見えない欄の値。自動のプログラムだけが埋める（FR-024） */
   trap: string;
   /** 送り手を分ける値。分からなければ null */
@@ -92,7 +92,7 @@ export const sendContact = async (
 
   const errors = validateContact(values);
   if (Object.keys(errors).length > 0) return { status: 'invalid', errors, values };
-  if (!isConfirmed) return { status: 'confirm', values };
+  if (values.kind === 'inquiry' && !isConfirmed) return { status: 'confirm', values };
 
   if (senderKey === null) return reject('sender-unknown');
   if (!(await deps.allowSend(senderKey))) return reject('rate-limited');

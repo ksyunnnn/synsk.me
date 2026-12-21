@@ -44,29 +44,28 @@ const DmLinks = ({ onSelect }: { onSelect: () => void }) =>
     </Fragment>
   ));
 
-/** 送り終えた後。届いたことと、連絡先があれば返事の期限を出す（FR-017・FR-018） */
-const Sent = ({ form, result }: { form: Form; result: ContactResult & { status: 'sent' } }) => {
-  const contact = result.values.contact.trim();
-  return (
-    <div className="ct-sent">
-      <div role="status" className="ct-paper">
-        <h1 className="ct-sent-title">{COPY.sentTitle}</h1>
-        <p className="mt-[16px] [overflow-wrap:anywhere]">
-          {contact === '' ? COPY.sent.withoutContact : COPY.sent.withContact(contact)}
-        </p>
-      </div>
-      <p className="ct-after">
+/** 送り終えた後。届いたことと、相談なら返事の期限を出す（FR-017・FR-018） */
+const Sent = ({ form, result }: { form: Form; result: ContactResult & { status: 'sent' } }) => (
+  <div className="ct-sent">
+    <div role="status" className="ct-paper">
+      <h1 className="ct-sent-title">{COPY.sentTitle}</h1>
+      <p className="mt-[16px] [overflow-wrap:anywhere]">
+        {COPY.sent[result.values.kind](result.values.contact.trim())}
+      </p>
+    </div>
+    <p className="ct-after">
+      {result.values.kind === 'inquiry' && (
         <span className="block">
           DM：
           <DmLinks onSelect={form.onSelectDm} />
         </span>
-        <a href={form.backPath} className="ct-link">
-          {form.backPath === routes.home ? COPY.back.top : COPY.back.page}
-        </a>
-      </p>
-    </div>
-  );
-};
+      )}
+      <a href={form.backPath} className="ct-link">
+        {form.backPath === routes.home ? COPY.back.top : COPY.back.page}
+      </a>
+    </p>
+  </div>
+);
 
 /**
  * 書く所。送った結果が返るたびに描き直す（呼び手が key を変える）。描き直したら、直す欄か、確かめる・送れなかった
@@ -89,7 +88,6 @@ const Writing = ({
   const ready = filled.has('body');
   const awaitsReply = filled.has('contact');
   const asking = result?.status === 'confirm';
-  const hasContact = values.contact.trim() !== '';
   const failed = result?.status === 'failed';
   const firstInvalid = FIELDS.find((field) => errors[field]);
   const focusTarget = firstInvalid
@@ -166,15 +164,10 @@ const Writing = ({
           // 題名を引けなかったときは、外す選択肢を出さない。送った先が、確かめられなかったと記録する
           <input type="hidden" name="withPage" value="on" />
         ) : (
-          // 読んでいたページを、引用の紙として本文の上に置く。外すと薄くなり、添えずに送る
-          <figure className="ct-quote">
-            <figcaption className="ct-quote-label">{COPY.quote.label}</figcaption>
-            <blockquote className="ct-quote-title">{pageTitle}</blockquote>
-            <label className="ct-quote-keep">
-              <input type="checkbox" name="withPage" defaultChecked={values.withPage} />
-              {COPY.quote.keep}
-            </label>
-          </figure>
+          <label className="ct-about">
+            <input type="checkbox" name="withPage" defaultChecked={values.withPage} />
+            {COPY.about(pageTitle)}
+          </label>
         )}
 
         <h1 className="ct-title">{COPY.title}</h1>
@@ -205,18 +198,11 @@ const Writing = ({
           {awaitsReply && !asking && <p className="ct-reply">{COPY.replyNote}</p>}
           {asking && (
             <p role="alert" className="ct-confirm">
-              {hasContact ? (
-                <>
-                  {COPY.confirm.withContact.before}
-                  <span className="font-normal break-all">{values.contact}</span>
-                  {COPY.confirm.withContact.after}
-                </>
-              ) : (
-                COPY.confirm.withoutContact.text
-              )}{' '}
-              {/* 連絡先の欄へ移る。押すと欄にフォーカスが入る */}
+              {COPY.confirm.before}
+              <span className="font-normal break-all">{values.contact}</span>
+              {COPY.confirm.after} {/* 連絡先の欄へ移る。押すと欄にフォーカスが入る */}
               <a href="#contact-contact" className="ct-link">
-                {hasContact ? COPY.confirm.withContact.fix : COPY.confirm.withoutContact.fix}
+                {COPY.fix}
               </a>
             </p>
           )}
@@ -250,11 +236,7 @@ const Writing = ({
               : { name: 'confirmedContact', value: form.confirmedContact })}
           >
             <span>
-              {form.isPending
-                ? COPY.send.pending
-                : asking
-                  ? COPY.send.confirm[hasContact ? 'withContact' : 'withoutContact']
-                  : COPY.send.write}
+              {form.isPending ? COPY.send.pending : asking ? COPY.send.confirm : COPY.send.write}
             </span>
           </button>
         </div>

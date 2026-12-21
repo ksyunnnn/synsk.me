@@ -2,6 +2,7 @@ import {
   CONTACT_MAX_LENGTH,
   type ContactError,
   type ContactField,
+  type ContactKind,
 } from '@/features/contact/domain/contact';
 import type { DM_ACCOUNTS } from '@/features/contact/domain/dm';
 
@@ -23,8 +24,8 @@ export const CONTACT_COPY = {
   dmJoin: ' か ',
   dmNames: { messenger: 'Messenger', x: 'X' } satisfies Record<DmService, string>,
 
-  /** 読んでいたページを、引用として添える（FR-012・FR-013） */
-  quote: { label: '引用', keep: '引用して送る' },
+  /** 対象のページを添えるか（FR-012・FR-013） */
+  about: (title: string) => `「${title}」についての話として送る`,
 
   labels: { body: '話したいこと', name: '名前', contact: '連絡先' } satisfies Record<
     ContactField,
@@ -50,33 +51,24 @@ export const CONTACT_COPY = {
     },
   } satisfies Record<ContactError, Record<ContactField, string>>,
 
-  /** 送る前に、連絡先を確かめる（FR-010）。無いときは、返事ができないことを確かめる */
-  confirm: {
-    withContact: { before: '返事は、', after: ' に送ります。合っていますか？', fix: '直す' },
-    withoutContact: {
-      text: '連絡先が書かれていません。このままだと返事ができませんが、大丈夫ですか？',
-      fix: '連絡先を書く',
-    },
-  },
+  /** 相談を送る前に、連絡先を確かめる（FR-010） */
+  confirm: { before: '返事は、', after: ' に送ります。合っていますか？' },
+  fix: '直す',
 
-  send: {
-    write: '送る',
-    confirm: { withContact: '合っています、送る', withoutContact: 'このまま送る' },
-    pending: '送っています',
-  },
+  send: { write: '送る', confirm: '合っています、送る', pending: '送っています' },
 
   /** 送れなかったとき（FR-019） */
   failed:
     'うまく送れませんでした。書いたものは、そのまま残っています。少しおいてもう一度送るか、DM で声をかけてください。',
 
   sentTitle: '届きました。',
-  /** 送った後（FR-018）。返事の期限は、連絡先があるときだけ出す */
+  /** 送った後（FR-018）。返事の期限は相談だけに出す */
   sent: {
-    withContact: (contact: string) =>
+    inquiry: (contact: string) =>
       `${contact} に返信します。3 営業日以内に返事が無いときは、DM でも声をかけてください。`,
-    withoutContact:
+    feedback: () =>
       '読ませてもらいます。ありがとうございます。連絡先が無いので、返事はしません。返事がほしくなったら、DM でも声をかけてください。',
-  },
+  } satisfies Record<ContactKind, (contact: string) => string>,
   back: { page: '読んでいたページへ戻る', top: 'トップへ戻る' },
 
   privacy: '受け取ったものの扱い',
