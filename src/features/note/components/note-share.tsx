@@ -31,13 +31,13 @@ export const NoteShare = ({ title, url }: { title: string; url: string }) => {
         {/* アイコンの右端を、本文の列の右端に揃える */}
         <Menu.Trigger
           aria-label="共有"
-          className="-mr-[12px] flex size-12 cursor-pointer items-center justify-center text-text-secondary hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          className="-mr-[12px] flex size-12 cursor-pointer items-center justify-center text-text-secondary hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus data-popup-open:text-text"
         >
           <DotsThreeIcon size={24} aria-hidden />
         </Menu.Trigger>
         <Menu.Portal container={container}>
           <Menu.Positioner align="end" alignOffset={12} className="z-20">
-            <Menu.Popup className="rounded-paper min-w-[176px] bg-surface-secondary outline-none">
+            <Menu.Popup className="note-share-menu min-w-[176px] outline-none">
               <Menu.LinkItem
                 href={`https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`}
                 target="_blank"
