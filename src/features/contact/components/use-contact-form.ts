@@ -63,8 +63,7 @@ export const useContactForm = ({ action, page: givenPage }: ContactFormInput) =>
   const values: ContactValues =
     result && result.status !== 'sent'
       ? result.values
-      : { kind: 'feedback', name: '', contact: '', body: '', page: givenPage, withPage: true };
-  const { kind } = values;
+      : { name: '', contact: '', body: '', page: givenPage, withPage: true, followUpOf: '' };
   const hasStarted = useRef(false);
 
   // 職務経歴書の識別子は URL に無いので、入口が残した経路を読む
@@ -79,7 +78,7 @@ export const useContactForm = ({ action, page: givenPage }: ContactFormInput) =>
 
   useEffect(() => {
     if (result?.status === 'sent' || result?.status === 'failed')
-      recordContactOperation(CONTACT_OPERATIONS[result.status], { page, kind: result.values.kind });
+      recordContactOperation(CONTACT_OPERATIONS[result.status], { page });
   }, [result, page]);
 
   return {
@@ -88,8 +87,6 @@ export const useContactForm = ({ action, page: givenPage }: ContactFormInput) =>
     isPending,
     values,
     errors: result?.status === 'invalid' ? result.errors : {},
-    /** 送った値の種類。書いている間の種類は、連絡先の欄から決まる（kindOfContact） */
-    kind,
     /** 対象のページの経路。`page` の欄で送る */
     page,
     /** 対象のページへ戻る経路。戻れるページが分からなければトップ */
@@ -107,9 +104,9 @@ export const useContactForm = ({ action, page: givenPage }: ContactFormInput) =>
       const { name } = event.target as HTMLInputElement | HTMLTextAreaElement;
       if (hasStarted.current || !WRITTEN_FIELDS.has(name)) return;
       hasStarted.current = true;
-      recordContactOperation(CONTACT_OPERATIONS.start, { page, kind });
+      recordContactOperation(CONTACT_OPERATIONS.start, { page });
     },
-    onSelectDm: () => recordContactOperation(CONTACT_OPERATIONS.selectDm, { page, kind }),
-    onSelectForm: () => recordContactOperation(CONTACT_OPERATIONS.selectForm, { page, kind }),
+    onSelectDm: () => recordContactOperation(CONTACT_OPERATIONS.selectDm, { page }),
+    onSelectForm: () => recordContactOperation(CONTACT_OPERATIONS.selectForm, { page }),
   };
 };

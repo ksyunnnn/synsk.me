@@ -131,7 +131,7 @@ describe('入口（FR-001・FR-016）', () => {
 });
 
 describe('送る', () => {
-  it('連絡先を書くと相談になり、連絡先を確かめてから届き、記録に書いた値を残さない（FR-010・FR-018・FR-031・SC-005）', async () => {
+  it('連絡先を書くと、連絡先を確かめてから届き、記録に書いた値を残さない（FR-010・FR-018・FR-031・SC-005）', async () => {
     const page = await open('/projects/contact-masked');
     const values = { ...VALUES, page: '/projects/contact-masked', withPage: 'on' };
     const confirm = await send(page, values);
@@ -143,21 +143,36 @@ describe('送る', () => {
     expect(visibleText(sent)).toContain(SHOWN.sent);
     expect(visibleText(sent)).toContain(VALUES.contact);
     const rows = await readContactDeliveries(ctx.db);
-    expect(rows).toMatchObject([{ kind: 'inquiry', source: 'project', status: 'sent' }]);
+    expect(rows).toMatchObject([{ source: 'project', status: 'sent' }]);
     expect(rows[0]?.external_id).toBeTruthy();
     expect(JSON.stringify(rows)).not.toContain('7391');
   });
 
-  it('連絡先が無ければ感想になり、本文だけで届く（FR-006）', async () => {
-    const html = await send(await open('/notes/contact-note'), {
-      body: VALUES.body,
-      page: '/notes/contact-note',
-      withPage: 'on',
-    });
-    expect(visibleText(html)).toContain(SHOWN.sent);
-    expect(await readContactDeliveries(ctx.db)).toMatchObject([
-      { kind: 'feedback', source: 'note', status: 'sent' },
-    ]);
+  it('連絡先が無ければ本文だけで届き、送った後の画面から連絡先を後から足せる（FR-006）', async () => {
+    const { path, html } = await open('/notes/contact-note');
+    const sent = await send(
+      { path, html },
+      {
+        body: VALUES.body,
+        page: '/notes/contact-note',
+        withPage: 'on',
+      },
+    );
+    expect(visibleText(sent)).toContain(SHOWN.sent);
+    const [first] = await readContactDeliveries(ctx.db);
+    expect(first).toMatchObject({ source: 'note', status: 'sent' });
+
+    const later = await send(
+      { path, html: sent },
+      {
+        followUpOf: first?.reference ?? '',
+        contact: VALUES.contact,
+        page: '/notes/contact-note',
+        withPage: 'on',
+      },
+    );
+    expect(visibleText(later)).toContain(VALUES.contact);
+    expect(await readContactDeliveries(ctx.db)).toHaveLength(2);
   });
 
   it.each([

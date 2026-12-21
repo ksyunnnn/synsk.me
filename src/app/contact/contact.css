@@ -345,6 +345,21 @@ input.ct-area {
   line-height: 1.9;
 }
 
+/* 連絡先を後から足す。送った後の紙の下に、同じ幅で置く */
+.ct-later {
+  display: grid;
+  gap: var(--spacing-stack-sm);
+  margin-top: var(--spacing-gutter);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+.ct-later .ct-send {
+  justify-self: end;
+  width: auto;
+  min-height: 0;
+  padding: var(--spacing-stack-sm) var(--spacing-inset);
+}
+
 /* ---- 視界：物はぼかさない。画面に 1 枚の膜を重ね、書いている所にピントを合わせる ---- */
 .ct-film {
   --see-blur: 1.1px;

@@ -2,7 +2,6 @@ import {
   CONTACT_MAX_LENGTH,
   type ContactError,
   type ContactField,
-  type ContactKind,
 } from '@/features/contact/domain/contact';
 import type { DM_ACCOUNTS } from '@/features/contact/domain/dm';
 
@@ -59,13 +58,14 @@ export const CONTACT_COPY = {
     'うまく送れませんでした。書いたものは、そのまま残っています。少しおいてもう一度送るか、DM で声をかけてください。',
 
   sentTitle: '届きました。',
-  /** 送った後（FR-018）。返事の期限は相談だけに出す */
+  /** 送った後（FR-018）。返事の期限は、連絡先があるときだけ出す */
   sent: {
-    inquiry: (contact: string) =>
+    withContact: (contact: string) =>
       `${contact} に返信します。3 営業日以内に返事が無いときは、DM でも声をかけてください。`,
-    feedback: () =>
-      '読ませてもらいます。ありがとうございます。連絡先が無いので、返事はしません。返事がほしくなったら、DM でも声をかけてください。',
-  } satisfies Record<ContactKind, (contact: string) => string>,
+    withoutContact: '読ませてもらいます。ありがとうございます。',
+  },
+  /** 連絡先が無かったときに、後から足す。読み込み直すと出なくなる */
+  later: '連絡先がありませんでした。返事がほしいときは、ここに書いて送ってください。',
   back: { page: '読んでいたページへ戻る', top: 'トップへ戻る' },
 
   privacy: 'プライバシー方針',

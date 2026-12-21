@@ -58,18 +58,93 @@ const DmLinks = ({ onSelect }: { onSelect: () => void }) =>
     </Fragment>
   ));
 
-/** 送り終えた後。届いたことと、相談なら返事の期限を出す（FR-017・FR-018） */
-const Sent = ({ form, result }: { form: Form; result: ContactResult & { status: 'sent' } }) => (
+/**
+ * 連絡先を後から足す。連絡先を書かずに送ったときだけ出す。送った問い合わせの照合 ID を付けて、
+ * 連絡先だけを送る。直す欄があれば、描き直した後にその欄へフォーカスを移す
+ */
+const LaterContact = ({
+  form,
+  reference,
+  withPage,
+  later,
+}: {
+  form: Form;
+  reference: string;
+  withPage: boolean;
+  later: Exclude<ContactResult, { status: 'sent' }> | null;
+}) => {
+  const error = later?.status === 'invalid' ? later.errors.contact : undefined;
+  useEffect(() => {
+    if (later) document.getElementById('contact-later')?.focus();
+  }, [later]);
+  return (
+    <form action={form.submit} className="ct-later">
+      <p>{COPY.later}</p>
+      <input type="hidden" name="followUpOf" value={reference} />
+      <input type="hidden" name="page" value={form.page} />
+      {withPage && <input type="hidden" name="withPage" value="on" />}
+      <div className="ct-paper">
+        <Grain seed="later" />
+        <label htmlFor="contact-later" className="ct-label">
+          {COPY.labels.contact}
+        </label>
+        <input
+          id="contact-later"
+          name="contact"
+          defaultValue={later?.values.contact}
+          placeholder={COPY.contactPlaceholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'contact-later-error' : undefined}
+          className="ct-area"
+        />
+        {error && (
+          <p id="contact-later-error" className="ct-error">
+            {COPY.errors[error].contact}
+          </p>
+        )}
+      </div>
+      {later?.status === 'failed' && (
+        <p role="alert" className="ct-failed">
+          {COPY.failed}
+        </p>
+      )}
+      <button type="submit" disabled={form.isPending} data-ready="1" className="ct-send">
+        <span>{form.isPending ? COPY.send.pending : COPY.send.write}</span>
+      </button>
+    </form>
+  );
+};
+
+/**
+ * 送り終えた後。届いたことと、連絡先があれば返事の期限を出す（FR-017・FR-018）。連絡先が無ければ、
+ * 後から足せる。`later` は、後から足そうとして送れなかった結果
+ */
+const Sent = ({
+  form,
+  reference,
+  contact,
+  withPage,
+  later,
+}: {
+  form: Form;
+  reference: string;
+  contact: string;
+  withPage: boolean;
+  later: Exclude<ContactResult, { status: 'sent' }> | null;
+}) => (
   <div className="ct-sent">
     <div role="status" className="ct-paper">
       <Grain seed="sent" />
       <h1 className="ct-sent-title">{COPY.sentTitle}</h1>
       <p className="mt-[16px] [overflow-wrap:anywhere]">
-        {COPY.sent[result.values.kind](result.values.contact.trim())}
+        {contact === '' ? COPY.sent.withoutContact : COPY.sent.withContact(contact)}
       </p>
     </div>
+    {contact === '' && (
+      <LaterContact form={form} reference={reference} withPage={withPage} later={later} />
+    )}
     <p className="ct-after">
-      {result.values.kind === 'inquiry' && (
+      {contact !== '' && (
         <span className="block">
           DM：
           <DmLinks onSelect={form.onSelectDm} />
@@ -321,7 +396,30 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
   if (attempts.result !== form.result)
     setAttempts({ result: form.result, count: attempts.count + 1 });
 
-  if (form.result?.status === 'sent') return <Sent form={form} result={form.result} />;
+  const { result } = form;
+  if (result?.status === 'sent')
+    return (
+      <Sent
+        key={attempts.count}
+        form={form}
+        reference={result.reference}
+        contact={result.values.contact.trim()}
+        withPage={result.values.withPage}
+        later={null}
+      />
+    );
+  // 後から足す連絡先を送れなかったときは、送った後の画面のまま直してもらう
+  if (result && result.values.followUpOf !== '')
+    return (
+      <Sent
+        key={attempts.count}
+        form={form}
+        reference={result.values.followUpOf}
+        contact=""
+        withPage={result.values.withPage}
+        later={result}
+      />
+    );
   return (
     <Writing
       key={attempts.count}

@@ -4,20 +4,18 @@ import { routes } from '@/shared/routes';
 
 /** 問い合わせ（specs/006-contact）の型と、値だけで決まる計算 */
 
-/** inquiry は相談、feedback は感想 */
-export type ContactKind = 'inquiry' | 'feedback';
-
 export type ContactField = 'name' | 'contact' | 'body';
 export type ContactError = 'required' | 'too-long';
 
 /**
  * 訪問者が書いた値と、どこから来たか。`page` は入口から届いた経路で、直接開いたときは空。
- * `withPage` は対象のページを添えるかで、訪問者が外したら偽（FR-013）
+ * `withPage` は対象のページを添えるかで、訪問者が外したら偽（FR-013）。`followUpOf` は、
+ * 連絡先を書かずに送った問い合わせへ、後から連絡先を足すときの照合 ID で、ふだんは空
  */
 export type ContactValues = Record<ContactField, string> & {
-  kind: ContactKind;
   page: string;
   withPage: boolean;
+  followUpOf: string;
 };
 
 const readText = (formData: FormData, name: string) => {
@@ -25,29 +23,34 @@ const readText = (formData: FormData, name: string) => {
   return typeof value === 'string' ? normalizeNewlines(value) : '';
 };
 
-/** 連絡先が書いてあれば、返事を待つ相談。無ければ感想 */
-export const kindOfContact = (contact: string): ContactKind =>
-  contact.trim() === '' ? 'feedback' : 'inquiry';
-
 /** フォームの値を、改行を揃えて読む。送った先と、送れなかったブラウザの両方で使う */
 export const readContactForm = (
   formData: FormData,
 ): { values: ContactValues; confirmedContact: string; trap: string } => ({
   values: {
-    kind: kindOfContact(readText(formData, 'contact')),
     name: readText(formData, 'name'),
     contact: readText(formData, 'contact'),
     body: readText(formData, 'body'),
     page: readText(formData, 'page'),
     withPage: formData.has('withPage'),
+    followUpOf: isReference(readText(formData, 'followUpOf'))
+      ? readText(formData, 'followUpOf')
+      : '',
   },
   confirmedContact: readText(formData, 'confirmedContact'),
   trap: readText(formData, 'website'),
 });
 
-/** 相談の連絡先を、訪問者が確かめたか（FR-010） */
+/** 連絡先を、訪問者が確かめたか（FR-010） */
 export const isContactConfirmed = (values: ContactValues, confirmedContact: string) =>
-  values.kind === 'inquiry' && confirmedContact === values.contact;
+  values.contact.trim() !== '' && confirmedContact === values.contact;
+
+/**
+ * 送る前に、連絡先を確かめてもらうか（FR-010）。連絡先を書いたときだけ確かめる。後から足す連絡先は、
+ * それだけを書いて送るので確かめない
+ */
+export const needsContactConfirmation = (values: ContactValues) =>
+  values.followUpOf === '' && values.contact.trim() !== '';
 
 /** 文字数の上限（FR-011） */
 export const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
@@ -102,17 +105,9 @@ export const contactHref = (path: string) => {
   return `${routes.contact}?${new URLSearchParams({ from })}`;
 };
 
-/** 入口を押したときに見込む種類。note と実験ページは感想、ほかは相談（操作の記録に使う） */
-export const defaultKindOf = (page: ContactPageRef | null): ContactKind =>
-  page?.type === 'note' || page?.type === 'lab' ? 'feedback' : 'inquiry';
-
-const REQUIRED: Record<ContactKind, readonly ContactField[]> = {
-  inquiry: ['contact', 'body'],
-  feedback: ['body'],
-};
-
-export const isContactFieldRequired = (kind: ContactKind, field: ContactField) =>
-  REQUIRED[kind].includes(field);
+/** 必須の欄。ふだんは本文だけで、後から足すときは連絡先だけ */
+const isContactFieldRequired = (values: ContactValues, field: ContactField) =>
+  field === (values.followUpOf === '' ? 'body' : 'contact');
 
 /** 直す欄と理由。無ければ空（FR-006・FR-009・FR-011） */
 export const validateContact = (
@@ -121,7 +116,7 @@ export const validateContact = (
   const errors: Partial<Record<ContactField, ContactError>> = {};
   for (const field of ['name', 'contact', 'body'] as const) {
     if (values[field].length > CONTACT_MAX_LENGTH[field]) errors[field] = 'too-long';
-    else if (isContactFieldRequired(values.kind, field) && values[field].trim() === '')
+    else if (isContactFieldRequired(values, field) && values[field].trim() === '')
       errors[field] = 'required';
   }
   return errors;
@@ -129,6 +124,10 @@ export const validateContact = (
 
 /** 紛らわしい文字（0・O・1・I・L・U）を除いた 30 種類（FR-029） */
 const REFERENCE_LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/** 照合 ID の形か */
+const isReference = (value: string) =>
+  value.length === 4 && [...value].every((letter) => REFERENCE_LETTERS.includes(letter));
 
 /** 照合 ID。`random` は 0 以上 1 未満の値を返す */
 export const createReference = (random: () => number): string =>
@@ -146,8 +145,6 @@ const EMAIL =
 
 export type ContactMail = { subject: string; text: string; replyTo: string | null };
 
-const KIND_LABELS: Record<ContactKind, string> = { inquiry: '相談', feedback: '感想' };
-
 const SOURCE_TEXTS = {
   direct: '問い合わせ画面を直接開いた',
   removed: '訪問者が外した',
@@ -160,7 +157,10 @@ const sourceText = (source: ContactSource, origin: string) => {
   return `${title}\n${path === null ? '（URL は分からなかった）' : new URL(path, origin).href}`;
 };
 
-/** オーナーへ送るメール（FR-020・FR-021・FR-030）。件名に、訪問者が書いた値を入れない */
+/**
+ * オーナーへ送るメール（FR-020・FR-021・FR-030）。件名に、訪問者が書いた値を入れない。後から足す
+ * 連絡先は、先に送った問い合わせの照合 ID を件名と本文に入れ、本文は持たない
+ */
 export const buildContactMail = (
   values: ContactValues,
   source: ContactSource,
@@ -169,15 +169,18 @@ export const buildContactMail = (
   const about =
     source.status === 'page' ? `「${source.page.title.replace(/\s+/g, ' ')}」について ` : '';
   const contact = values.contact.trim();
+  const { followUpOf } = values;
   return {
-    subject: `【${KIND_LABELS[values.kind]}】${about}[${reference}]`,
+    subject:
+      followUpOf === ''
+        ? `${about}[${reference}]`
+        : `${about}[${followUpOf}] の連絡先 [${reference}]`,
     text: [
-      `種類: ${KIND_LABELS[values.kind]}`,
+      ...(followUpOf === '' ? [] : [`[${followUpOf}] で送った問い合わせの連絡先です。`, '']),
       `名前: ${values.name.trim() || '（書かれていない）'}`,
       `連絡先: ${contact || '（書かれていない）'}`,
       `対象のページ: ${sourceText(source, origin)}`,
-      '',
-      values.body,
+      ...(followUpOf === '' ? ['', values.body] : []),
     ].join('\n'),
     replyTo: EMAIL.test(contact) ? contact : null,
   };

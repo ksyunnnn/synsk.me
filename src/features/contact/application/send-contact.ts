@@ -1,6 +1,7 @@
 import {
   buildContactMail,
   isContactConfirmed,
+  needsContactConfirmation,
   parseContactPage,
   validateContact,
   type ContactError,
@@ -42,7 +43,12 @@ export type ContactSubmission = {
 
 /** 画面に返す結果。送れなかったときは、書いた値を返す（FR-011・FR-019） */
 export type ContactResult =
-  | { status: 'sent'; values: Pick<ContactValues, 'kind' | 'contact'> }
+  /** `reference` は照合 ID。連絡先が無ければ、後から足すときに使う */
+  | {
+      status: 'sent';
+      values: Pick<ContactValues, 'contact' | 'page' | 'withPage'>;
+      reference: string;
+    }
   | {
       status: 'invalid';
       errors: Partial<Record<ContactField, ContactError>>;
@@ -66,7 +72,7 @@ const resolveSource = async (
 };
 
 /**
- * 相談か感想を、オーナーへメールで送る（specs/006-contact）。
+ * 問い合わせを、オーナーへメールで送る（specs/006-contact）。後から足す連絡先も、同じ流れで送る。
  *
  * 上限の内かを確かめられないときと、送信の記録を作れないときは送らない
  * （docs/SOFTWARE_DESIGN.md の設計原則 2）。送った後に結果を書けなくても、届いているので
@@ -85,21 +91,21 @@ export const sendContact = async (
   const reject = async (reason: RejectionReason) => {
     if (!(await deps.allowReject(senderKey))) return failed;
     const source = await resolveSource(values, deps.resolvePage);
-    await deps.deliveries.reject({ kind: values.kind, source, reason, now }).catch(() => undefined);
+    await deps.deliveries.reject({ source, reason, now }).catch(() => undefined);
     return failed;
   };
   if (submission.trap !== '') return reject('bot');
 
   const errors = validateContact(values);
   if (Object.keys(errors).length > 0) return { status: 'invalid', errors, values };
-  if (values.kind === 'inquiry' && !isConfirmed) return { status: 'confirm', values };
+  if (needsContactConfirmation(values) && !isConfirmed) return { status: 'confirm', values };
 
   if (senderKey === null) return reject('sender-unknown');
   if (!(await deps.allowSend(senderKey))) return reject('rate-limited');
   const source = await resolveSource(values, deps.resolvePage);
   let delivery: Awaited<ReturnType<DeliveryRepository['start']>>;
   try {
-    delivery = await deps.deliveries.start({ kind: values.kind, source, now });
+    delivery = await deps.deliveries.start({ source, now });
   } catch {
     return failed;
   }
@@ -110,6 +116,10 @@ export const sendContact = async (
   );
   await deps.deliveries.finish(delivery.id, outcome).catch(() => undefined);
   return outcome.status === 'sent'
-    ? { status: 'sent', values: { kind: values.kind, contact: values.contact } }
+    ? {
+        status: 'sent',
+        values: { contact: values.contact, page: values.page, withPage: values.withPage },
+        reference: values.followUpOf || delivery.reference,
+      }
     : failed;
 };

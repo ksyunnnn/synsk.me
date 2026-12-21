@@ -1,4 +1,4 @@
-import { parseContactPage, type ContactKind } from '@/features/contact/domain/contact';
+import { parseContactPage } from '@/features/contact/domain/contact';
 import type { ContactOperation } from '@/features/contact/domain/contact-operation';
 
 /** 操作の記録を知らせるブラウザのイベントの名前 */
@@ -10,14 +10,13 @@ const CONTACT_OPERATION_EVENT = 'synsk:contact-operation';
  */
 export const recordContactOperation = (
   name: ContactOperation['name'],
-  { page, kind }: { page: string; kind: ContactKind },
+  { page }: { page: string },
 ) => {
   const ref = parseContactPage(page);
   const detail: ContactOperation = {
     name,
     pageType: ref?.type ?? null,
     pagePath: ref ? page : null,
-    kind,
   };
   window.dispatchEvent(new CustomEvent(CONTACT_OPERATION_EVENT, { detail }));
 };

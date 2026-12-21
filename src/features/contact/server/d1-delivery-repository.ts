@@ -62,12 +62,12 @@ export const createD1DeliveryRepository = (
   db: D1Database,
   random: () => number = Math.random,
 ): DeliveryRepository => ({
-  start: ({ kind, source, now }) =>
+  start: ({ source, now }) =>
     withReference(random, (reference) =>
       db
         .prepare(
-          `INSERT INTO contact_delivery (reference, kind, source, page_title, page_path, created_at)
-           SELECT ?, ?, ?, ?, ?, ?
+          `INSERT INTO contact_delivery (reference, source, page_title, page_path, created_at)
+           SELECT ?, ?, ?, ?, ?
            WHERE (
              SELECT COUNT(*) FROM contact_delivery WHERE created_at > ? AND status <> 'failed'
            ) < ?
@@ -80,7 +80,6 @@ export const createD1DeliveryRepository = (
         )
         .bind(
           reference,
-          kind,
           ...sourceColumns(source),
           now.toISOString(),
           dayBefore(now),
@@ -92,20 +91,19 @@ export const createD1DeliveryRepository = (
         .first<{ id: number; reference: string }>(),
     ),
 
-  reject: async ({ kind, source, reason, now }) => {
+  reject: async ({ source, reason, now }) => {
     await withReference(random, (reference) =>
       db
         .prepare(
           `INSERT INTO contact_delivery
-             (reference, kind, source, page_title, page_path, created_at, status, failure_reason)
-           SELECT ?, ?, ?, ?, ?, ?, 'failed', ?
+             (reference, source, page_title, page_path, created_at, status, failure_reason)
+           SELECT ?, ?, ?, ?, ?, 'failed', ?
            WHERE (
              SELECT COUNT(*) FROM contact_delivery WHERE created_at > ? AND failure_reason = ?
            ) < ?`,
         )
         .bind(
           reference,
-          kind,
           ...sourceColumns(source),
           now.toISOString(),
           reason,
@@ -135,7 +133,7 @@ export const createD1DeliveryRepository = (
     (
       await db
         .prepare(
-          `SELECT reference, kind, source, page_title AS pageTitle, page_path AS pagePath, status, failure_reason AS failureReason,
+          `SELECT reference, source, page_title AS pageTitle, page_path AS pagePath, status, failure_reason AS failureReason,
              created_at AS createdAt
            FROM contact_delivery ORDER BY id DESC LIMIT ?`,
         )
