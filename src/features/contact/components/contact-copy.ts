@@ -31,7 +31,7 @@ export const CONTACT_COPY = {
     string
   >,
   /** 連絡先の例。メールでも SNS でもよいと伝える */
-  contactPlaceholder: 'メールアドレスや Twitter の @name',
+  contactPlaceholder: 'you@example.com、Twitter @you',
   /** 連絡先を書くと、その下に出る */
   replyNote: 'ここに返事します。',
 
