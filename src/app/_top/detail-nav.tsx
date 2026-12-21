@@ -16,7 +16,7 @@ const LINK = `text-text-secondary hover:text-text max-lg:py-[8px] ${FOCUS}`;
  */
 export const DetailNav = ({ section }: { section?: string }) => (
   <>
-    <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:pt-0">
+    <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:z-10 lg:pt-0">
       <div className="lg:h-full min-[1280px]:sticky min-[1280px]:top-[calc(292px-var(--contents-top,292px))] min-[1280px]:h-[calc(var(--contents-top,100%)-34px)]">
         <p className="flex items-baseline lg:sticky lg:top-[380px]">
           <a

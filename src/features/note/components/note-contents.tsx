@@ -9,20 +9,23 @@ import type { MarkdownHeading } from '@/shared/domain/markdown';
 const READING_LINE = 0.3;
 
 /**
- * 広い画面で、記事の終わりに上へ去る目次を消す所。画面の上からの高さ（px）。240px に留まるサイト名
- * （detail-nav.tsx、高さ 18px）のすぐ下で、FADE の間に薄れる
+ * 広い画面で、記事の終わりに上へ去る目次がくぐるサイト名（detail-nav.tsx）の、上の端と下の端。画面の上からの
+ * 高さ（px）。サイト名は、そのときここに留まっている
  */
-const TUCK_EDGE = 262;
-const TUCK_FADE = 26;
+const SITE_NAME = { top: 240, bottom: 258 };
+/** 項目の文字がこの距離（px）まで近づいたら、ピントを外し始める */
+const UNFOCUS_APPROACH = 14;
 
-/** サイト名の下の縁より上に出た分を隠す。見えない項目がサイト名のリンクを塞がないよう、押せる範囲も切る */
-const tuck = (nav: HTMLElement) => {
-  const cut = TUCK_EDGE - nav.getBoundingClientRect().top;
-  const isTucking = cut > -TUCK_FADE;
-  nav.style.clipPath = isTucking && cut > 0 ? `inset(${cut}px 0 0)` : '';
-  nav.style.maskImage = isTucking
-    ? `linear-gradient(transparent ${cut}px, black ${cut + TUCK_FADE}px)`
-    : '';
+/** サイト名のまわりだけ、視界のピントを外す。項目は消さず、後ろを抜けたらはっきりさせる */
+const unfocusAroundSiteName = (nav: HTMLElement) => {
+  for (const item of nav.querySelectorAll('li')) {
+    const { top, bottom } = item.getBoundingClientRect();
+    // 6px は、項目の上下の余白（LINK の py）
+    const gap = Math.max(top + 6 - SITE_NAME.bottom, SITE_NAME.top - (bottom - 6));
+    const amount = Math.min(Math.max(1 - gap / UNFOCUS_APPROACH, 0), 1);
+    item.style.filter = amount > 0 ? `blur(${4 * amount}px)` : '';
+    item.style.opacity = amount > 0 ? `${1 - 0.8 * amount}` : '';
+  }
 };
 
 const LINK =
@@ -49,7 +52,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
         return element !== null && element.getBoundingClientRect().top <= line;
       });
       setCurrentId(passed.at(-1)?.id ?? null);
-      if (railNav.current?.offsetParent) tuck(railNav.current);
+      if (railNav.current?.offsetParent) unfocusAroundSiteName(railNav.current);
     };
     const schedule = () => {
       if (frame === 0) frame = requestAnimationFrame(update);
