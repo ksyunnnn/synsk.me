@@ -111,11 +111,7 @@ export const VisitorNoteView = ({
         {note.cardImage.kind === 'media' && (
           // 画像は R2 の原本を変換せずに返す。next/image の変換を通さない
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={`${mediaBase}/${note.cardImage.storageKey}`}
-            alt=""
-            className="note-cover brightness-[1.04] contrast-125 grayscale mix-blend-multiply"
-          />
+          <img src={`${mediaBase}/${note.cardImage.storageKey}`} alt="" className="note-cover" />
         )}
       </header>
       <div className="relative mt-[80px]">
