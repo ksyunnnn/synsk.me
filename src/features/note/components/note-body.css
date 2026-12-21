@@ -133,7 +133,24 @@
   outline: 2px solid var(--color-focus);
 }
 
-/* カバー画像は、詳細ページでは本文より少し広く、トップの紙面の幅まで出す */
+/* 入口：広い空白の中に、題と日付だけを置く。カバー画像があれば、最初の画面の下の端に、画像の頭がのぞく */
+.note-entrance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-block: 120px;
+  text-align: center;
+}
+.vt-page .note-entrance {
+  min-height: min(56svh, 600px);
+}
+.vt-page .note-entrance[data-has-cover] {
+  min-height: min(84svh, 900px);
+}
+
+/* カバー画像は、詳細ページでは、狭い画面で画面の端まで、広い画面でトップの紙面の幅まで出す */
 .note-cover {
   aspect-ratio: 3 / 2;
   width: 100%;
@@ -143,8 +160,9 @@
 .vt-page .note-cover {
   position: relative;
   left: 50%;
-  width: min(var(--spacing-lg-sheet), 100vw - 2 * var(--spacing-margin));
+  width: 100vw;
   max-width: none;
+  border-radius: 0;
   translate: -50%;
 }
 /* 広い画面では、左の余白の「現在地の列」（サイト名・パンくず・目次、detail-nav.tsx・note-contents.tsx）に
@@ -152,6 +170,7 @@
 @media (min-width: 976px) {
   .vt-page .note-cover {
     width: min(var(--spacing-lg-sheet), 100vw - 320px);
+    border-radius: var(--radius-paper);
   }
 }
 

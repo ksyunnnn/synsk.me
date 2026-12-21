@@ -98,12 +98,12 @@ const Page = async ({ params }: Props) => {
     // 背景はトップと同じ地の色とざらつき
     <div
       lang="ja"
-      className={`${notoSansJp.className} vt-page relative min-h-svh bg-surface font-light text-text`}
+      className={`${notoSansJp.className} vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
     >
       <DetailTransition />
       <TopGrain />
       <DetailNav section="note" />
-      <main className="relative mx-auto w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] pt-[var(--top-pad)] pb-[200px] text-[1rem] leading-[1.9] min-[744px]:text-body-md lg:pt-[120px] lg:pb-[160px]">
+      <main className="relative mx-auto w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] pb-[200px] text-[1rem] leading-[1.9] min-[744px]:text-body-md lg:pb-[160px]">
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
         <NoteAfterword
           slug={note.slug}

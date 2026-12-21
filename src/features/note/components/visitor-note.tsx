@@ -64,44 +64,20 @@ export const VisitorNoteView = ({
   return (
     <article lang="ja">
       <header>
-        <h1 className="text-[1.625rem] leading-[1.45] [text-wrap:balance] [word-break:auto-phrase] min-[744px]:text-headline-lg">
-          {note.title}
-        </h1>
-        {note.description && (
-          <p className="mt-stack-md text-text-secondary [line-break:strict]">{note.description}</p>
-        )}
-        <div className="mt-stack-md flex flex-wrap gap-x-stack-md text-label-sm text-text-secondary">
-          {note.publishedAt === null ? (
-            <p>公開していません</p>
-          ) : (
-            <p>
-              公開 <time dateTime={note.publishedAt}>{formatDateTime(note.publishedAt)}</time>
-            </p>
-          )}
-          {note.editedAt !== null && (
-            <p>
-              更新 <time dateTime={note.editedAt}>{formatDate(note.editedAt)}</time>
-            </p>
-          )}
-          {note.syndicationUrls.length > 0 && (
-            <p>
-              転載{' '}
-              {note.syndicationUrls.map((url, index) => (
-                <span key={url}>
-                  {index > 0 && '、'}
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                  >
-                    {syndicationNameOf(url)}
-                  </a>
-                </span>
-              ))}
-            </p>
-          )}
-          {note.tags.length > 0 && <p>タグ {note.tags.join('、')}</p>}
+        <div
+          className="note-entrance"
+          data-has-cover={note.cardImage.kind === 'media' || undefined}
+        >
+          <h1 className="text-headline-sm leading-[1.6] tracking-[0.04em] [text-wrap:balance] [word-break:auto-phrase] min-[744px]:text-headline-md">
+            {note.title}
+          </h1>
+          <p className="text-label-sm text-text-secondary">
+            {note.publishedAt === null ? (
+              '公開していません'
+            ) : (
+              <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
+            )}
+          </p>
         </div>
         {note.cardImage.kind === 'media' && (
           // 画像は R2 の原本を変換せずに返す。next/image の変換を通さない
@@ -109,11 +85,11 @@ export const VisitorNoteView = ({
           <img
             src={`${mediaBase}/${note.cardImage.storageKey}`}
             alt=""
-            className="note-cover mt-[48px] brightness-[1.04] contrast-125 grayscale mix-blend-multiply"
+            className="note-cover brightness-[1.04] contrast-125 grayscale mix-blend-multiply"
           />
         )}
       </header>
-      <div className="relative mt-[56px]">
+      <div className="relative mt-[80px]">
         {headings.length > 1 && <NoteContents headings={headings} />}
         <div className="note-body">
           <MarkdownBody
@@ -137,6 +113,53 @@ export const VisitorNoteView = ({
           />
         </div>
       </div>
+      {/* 奥付：誰が、いつ、どこに書いたかのうち、日付とまわりの事を、本文の後にまとめる */}
+      <footer className="mt-stack-lg text-label-sm text-text-secondary">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-stack-md gap-y-[6px]">
+          {note.publishedAt !== null && (
+            <>
+              <dt>公開</dt>
+              <dd>
+                <time dateTime={note.publishedAt}>{formatDateTime(note.publishedAt)}</time>
+              </dd>
+            </>
+          )}
+          {note.editedAt !== null && (
+            <>
+              <dt>更新</dt>
+              <dd>
+                <time dateTime={note.editedAt}>{formatDate(note.editedAt)}</time>
+              </dd>
+            </>
+          )}
+          {note.syndicationUrls.length > 0 && (
+            <>
+              <dt>転載</dt>
+              <dd>
+                {note.syndicationUrls.map((url, index) => (
+                  <span key={url}>
+                    {index > 0 && '、'}
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      {syndicationNameOf(url)}
+                    </a>
+                  </span>
+                ))}
+              </dd>
+            </>
+          )}
+          {note.tags.length > 0 && (
+            <>
+              <dt>タグ</dt>
+              <dd>{note.tags.join('、')}</dd>
+            </>
+          )}
+        </dl>
+      </footer>
     </article>
   );
 };

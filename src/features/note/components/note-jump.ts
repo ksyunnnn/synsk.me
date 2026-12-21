@@ -11,10 +11,12 @@ let cancelCurrent: (() => void) | null = null;
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
-/** 流す物：題とカバー画像・本文・本文の後。上に留まる目次の行・サイト名・ナビ・地は流さない */
+/** 流す物：題とカバー画像・本文・奥付・本文の後。上に留まる目次の行・サイト名・ナビ・地は流さない */
 const flowOf = (heading: HTMLElement) => {
   const article = heading.closest('article');
-  const flow = [...(article?.querySelectorAll(':scope > header, .note-body') ?? [])];
+  const flow = [
+    ...(article?.querySelectorAll(':scope > header, .note-body, :scope > footer') ?? []),
+  ];
   for (let next = article?.nextElementSibling; next; next = next.nextElementSibling) {
     flow.push(next);
   }
