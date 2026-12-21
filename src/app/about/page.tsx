@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { About, VerticalWorks } from '@/app/about/_about';
+import { About } from '@/app/about/_about';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 
 // 検索結果に出さない
@@ -9,7 +9,7 @@ export const viewport = PUBLIC_VIEWPORT;
 
 const Page = async () => {
   'use cache';
-  return <About works={<VerticalWorks />} />;
+  return <About />;
 };
 
 export default Page;
