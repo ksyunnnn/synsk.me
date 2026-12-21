@@ -18,6 +18,7 @@ const LINK =
  */
 export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
   const details = useRef<HTMLDetailsElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,6 +44,24 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
       window.removeEventListener('resize', schedule);
     };
   }, [headings]);
+
+  // 目次の始まる高さを、サイト名（detail-nav.tsx）に伝える。画面の大きさか上の中身が変わったら測り直す
+  useEffect(() => {
+    const element = rail.current;
+    const page = element?.closest<HTMLElement>('.vt-page');
+    if (!element || !page) return;
+    const observer = new ResizeObserver(() => {
+      const top = element.getBoundingClientRect().top - page.getBoundingClientRect().top;
+      if (element.offsetParent) page.style.setProperty('--contents-top', `${top}px`);
+    });
+    observer.observe(page);
+    const header = element.closest('article')?.querySelector(':scope > header');
+    if (header) observer.observe(header);
+    return () => {
+      observer.disconnect();
+      page.style.removeProperty('--contents-top');
+    };
+  }, []);
 
   const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -86,12 +105,16 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
 
   return (
     <>
-      {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（detail-nav.tsx、380px に留まる）の下に置く。
+      {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（detail-nav.tsx）の下に置く。
+          上がってサイト名に着いたら、一緒に押し上げて止まる。
           左端をサイト名に揃える */}
-      <div className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] min-[1280px]:[.vt-page_&]:block">
+      <div
+        ref={rail}
+        className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] min-[1280px]:[.vt-page_&]:block"
+      >
         <nav
           aria-label="目次"
-          className="pointer-events-auto sticky top-[432px] max-h-[calc(100svh-480px)] w-[176px] overflow-y-auto text-label-sm"
+          className="pointer-events-auto sticky top-[292px] max-h-[calc(100svh-340px)] w-[176px] overflow-y-auto text-label-sm"
         >
           {list}
         </nav>
