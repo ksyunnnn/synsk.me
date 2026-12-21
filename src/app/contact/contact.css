@@ -232,14 +232,17 @@ a.ct-ref:hover .ct-ref-mark {
 .ct-about-restore:hover {
   color: var(--color-text);
 }
+/* 記号 1 字。カードと同じ高さの 34px 四方 */
 .ct-about-restore {
+  display: grid;
+  place-items: center;
   justify-self: start;
-  padding: var(--spacing-stack-sm);
+  width: 34px;
+  height: 34px;
   cursor: pointer;
   color: var(--color-text-secondary);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  font-size: var(--text-body-md);
+  line-height: 1;
 }
 
 /* ---- 書く所 ---- */

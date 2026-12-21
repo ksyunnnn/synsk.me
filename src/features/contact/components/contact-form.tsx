@@ -211,10 +211,11 @@ const Writing = ({
           <button
             type="button"
             id="contact-ref-restore"
+            aria-label={COPY.aboutRestore}
             className="ct-about ct-about-restore"
             onClick={() => toggleWithPage(true)}
           >
-            {COPY.aboutRestore}
+            <span aria-hidden>↺</span>
           </button>
         )}
 
