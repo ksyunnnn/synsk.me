@@ -26,6 +26,26 @@ const formatDateTime = (dateTime: string) =>
   }).format(new Date(dateTime));
 const formatDate = (dateTime: string) => formatDateTime(dateTime).slice(0, 10);
 
+/** リード（13px）が、幅 320px の画面で 1 行に収まる文字数 */
+const LEAD_LINE_LENGTH = 20;
+
+/**
+ * リードを、折り返してよい 2 つに分ける。Safari は `word-break: auto-phrase` に対応せず、言葉の途中で折り返すため。
+ * 句点の後を、無ければ読点の後を選ぶ。どちらかが 1 行に収まらないなら、2 行を超えないように分けない
+ */
+const leadLinesOf = (text: string) => {
+  const half = text.length / 2;
+  for (const mark of [/[。！？]/g, /、/g]) {
+    const [cut] = [...text.matchAll(mark)]
+      .map(({ index }) => index + 1)
+      .filter((at) => at <= LEAD_LINE_LENGTH && text.length - at <= LEAD_LINE_LENGTH)
+      .filter((at) => at < text.length)
+      .sort((a, b) => Math.abs(a - half) - Math.abs(b - half));
+    if (cut !== undefined) return [text.slice(0, cut), text.slice(cut)];
+  }
+  return [text];
+};
+
 /** 転載先の名前。知らないサービスはホスト名で出す */
 const SYNDICATION_NAMES: ReadonlyMap<string, string> = new Map([
   ['medium.com', 'Medium'],
@@ -71,6 +91,15 @@ export const VisitorNoteView = ({
           <h1 className="text-headline-sm leading-[1.6] tracking-[0.04em] [text-wrap:balance] [word-break:auto-phrase] min-[744px]:text-headline-md">
             {note.title}
           </h1>
+          {note.description && (
+            <p className="text-body-sm text-text-secondary [text-wrap:balance] [word-break:auto-phrase]">
+              {leadLinesOf(note.description).map((line, index) => (
+                <span key={index} className="inline-block">
+                  {line}
+                </span>
+              ))}
+            </p>
+          )}
           <p className="text-label-sm text-text-secondary">
             {note.publishedAt === null ? (
               '公開していません'

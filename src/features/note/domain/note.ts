@@ -32,6 +32,12 @@ export type NoteId = number;
 /** 題と本文の長さの上限（FR-005、`note_revision.title`・`body` の CHECK） */
 export const NOTE_TITLE_MAX_LENGTH = 200;
 export const NOTE_BODY_MAX_LENGTH = 100_000;
+/**
+ * 説明文（リード）の文字数。題に添える一言で、題のすぐそばで一瞬だけ触れる。上限は、詳細の入口で幅 320px の画面でも
+ * 2 行に収まる長さ。空にもできる（https://github.com/ksyunnnn/synsk.me/issues/482#issuecomment-7919168990 ）
+ */
+export const NOTE_DESCRIPTION_MIN_LENGTH = 10;
+export const NOTE_DESCRIPTION_MAX_LENGTH = 40;
 
 /** SQLite の `length()` と同じく、文字（コードポイント）の数で数える */
 const lengthOf = (value: string) => [...value].length;
@@ -124,6 +130,7 @@ export type NoteFieldError =
   | 'missing'
   | 'invalid'
   | 'too-long'
+  | 'too-short'
   | 'slug-taken'
   /** 一度でも公開した note の識別子を変えようとした（FR-003） */
   | 'slug-locked';
@@ -261,6 +268,13 @@ export const parseNoteInput = (
   const title = values.title.trim();
   if (lengthOf(title) > NOTE_TITLE_MAX_LENGTH) errors.title = 'too-long';
 
+  const description = emptyToNull(normalizeNewlines(values.description).trim());
+  if (description !== null) {
+    const length = lengthOf(description);
+    if (length < NOTE_DESCRIPTION_MIN_LENGTH) errors.description = 'too-short';
+    if (length > NOTE_DESCRIPTION_MAX_LENGTH) errors.description = 'too-long';
+  }
+
   const body = normalizeNewlines(values.body);
   if (lengthOf(body) > NOTE_BODY_MAX_LENGTH) errors.body = 'too-long';
 
@@ -270,7 +284,7 @@ export const parseNoteInput = (
     input: {
       slug: values.slug,
       title,
-      description: emptyToNull(normalizeNewlines(values.description)),
+      description,
       body,
       tags: parseTags(values.tags),
     },

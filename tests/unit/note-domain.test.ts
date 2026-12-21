@@ -53,6 +53,19 @@ describe('parseCardImageChoice（FR-024）', () => {
 });
 
 describe('parseNoteInput', () => {
+  it('説明文は 10〜40 文字か、空にする。前後の空白は数えない', () => {
+    const errorOf = (description: string) => {
+      const result = parseNoteInput(values({ description }));
+      return result.ok ? null : result.errors.description;
+    };
+    expect(errorOf('')).toBeNull();
+    expect(errorOf('あ'.repeat(9))).toBe('too-short');
+    expect(errorOf(` ${'あ'.repeat(9)} `)).toBe('too-short');
+    expect(errorOf('あ'.repeat(10))).toBeNull();
+    expect(errorOf('✌'.repeat(40))).toBeNull();
+    expect(errorOf('あ'.repeat(41))).toBe('too-long');
+  });
+
   it('題の前後の空白を除き、説明文の空を null にし、本文の改行を揃える', () => {
     expect(
       parseNoteInput(values({ title: '  作り物の題 ', description: ' ', body: '1行目\r\n2行目' })),
