@@ -1,8 +1,9 @@
 import 'server-only';
 
-import { clapNote, type ClapLimiter } from '@/features/note/application/clap-note';
+import { clapNote } from '@/features/note/application/clap-note';
 import { createD1NoteRepository } from '@/features/note/server/d1-note-repository';
 import { readEnv } from '@/shared/server/env';
+import { createRateLimiter } from '@/shared/server/rate-limit';
 
 /**
  * 別のサイトのページが、そのページを開いた人のブラウザから送らせた要求か。ブラウザが付ける
@@ -23,28 +24,17 @@ const isCrossSite = (request: Request) => {
  * 別のサイトのページから送らせた拍手は、D1 を読まずに 403 で断る。
  *
  * 送り手は、Cloudflare が要求に付ける接続元の IP アドレス（`CF-Connecting-IP`）で分け、保存しない。
- * 上限は Workers の Rate Limiting の binding（`CLAP_LIMITER`、`wrangler.jsonc`）が持つ
- * （https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/）。binding が無いときと、
- * 数えるのに失敗したときは拍手を受けない（docs/SOFTWARE_DESIGN.md の設計原則 2）。Cloudflare に
- * 固有の値は、このファイルの外へ出さない
+ * 上限は Workers の Rate Limiting の binding（`CLAP_LIMITER`、`wrangler.jsonc`）が持ち、数えられない
+ * ときは拍手を受けない（src/shared/server/rate-limit.ts）
  */
 export const respondToNoteClap = async (slug: string, request: Request): Promise<Response> => {
   const init = { headers: { 'Cache-Control': 'no-store' } };
   if (isCrossSite(request)) return new Response(null, { ...init, status: 403 });
 
   const env = await readEnv();
-  const limiter = env.CLAP_LIMITER;
-  const allowClap: ClapLimiter = async (key) => {
-    if (!limiter) return false;
-    try {
-      return (await limiter.limit({ key })).success;
-    } catch {
-      return false;
-    }
-  };
   const result = await clapNote(
     createD1NoteRepository(env.DB),
-    allowClap,
+    createRateLimiter(env.CLAP_LIMITER),
     slug,
     request.headers.get('cf-connecting-ip'),
   );

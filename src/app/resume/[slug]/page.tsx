@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { VisitorResumeView } from '@/features/resume/components/visitor-resume';
 import { ToolbarBackLink } from '@/features/resume/components/toolbar-link';
 import { getVisitorLimitedResume } from '@/features/resume/server/queries';
@@ -55,6 +56,10 @@ const Page = async ({ params }: Props) => {
           </Link>
         }
       />
+      {/* 紙では押せないので印刷に出さない */}
+      <ContactEntry page={routes.resume(slug)} className="print:hidden">
+        contact
+      </ContactEntry>
     </main>
   );
 };
