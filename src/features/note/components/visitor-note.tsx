@@ -64,20 +64,7 @@ export const VisitorNoteView = ({
   return (
     <article lang="ja">
       <header>
-        <p className="text-label-sm text-text-secondary">
-          <a
-            href={routes.top}
-            data-back-to-top
-            className="hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            トップ
-          </a>
-          <span aria-hidden className="mx-[0.75em] text-separator">
-            ／
-          </span>
-          note
-        </p>
-        <h1 className="mt-stack-md text-[1.625rem] leading-[1.45] [text-wrap:balance] [word-break:auto-phrase] min-[744px]:text-headline-lg">
+        <h1 className="text-[1.625rem] leading-[1.45] [text-wrap:balance] [word-break:auto-phrase] min-[744px]:text-headline-lg">
           {note.title}
         </h1>
         {note.description && (

@@ -6,18 +6,30 @@ const LINK = `text-text-secondary hover:text-text max-lg:py-[8px] ${FOCUS}`;
 /**
  * 詳細ページのサイト名とナビ。広い画面では、トップ（nav.tsx）と同じ位置で両脇に留まる。976px より狭い画面では、
  * 読む文字に重ならないよう留めず、サイト名をページの始まり、ナビをページの終わりに置く。
- * 切り替えの間に同じ物として残るよう、view-transition-name はトップと揃える
+ * 切り替えの間に同じ物として残るよう、view-transition-name はトップと揃える。
+ * `section` を渡すと、サイト名に続けて「／ note」のように、そのページの区分を出す（パンくず）。
+ * サイト名の書体はサイト名だけに使う
  */
-export const DetailNav = () => (
+export const DetailNav = ({ section }: { section?: string }) => (
   <>
     <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:pt-[380px]">
-      <a
-        href={routes.top}
-        data-back-to-top
-        className={`pointer-events-auto block font-site-name text-site-name text-text-secondary hover:text-text [view-transition-name:top-nav-left] lg:sticky lg:top-[380px] ${FOCUS}`}
-      >
-        synsk.me
-      </a>
+      <p className="flex items-baseline lg:sticky lg:top-[380px]">
+        <a
+          href={routes.top}
+          data-back-to-top
+          className={`pointer-events-auto block font-site-name text-site-name text-text-secondary hover:text-text [view-transition-name:top-nav-left] ${FOCUS}`}
+        >
+          synsk.me
+        </a>
+        {section && (
+          <span className="text-label-sm text-text-secondary">
+            <span aria-hidden className="mx-[0.75em] text-separator">
+              ／
+            </span>
+            {section}
+          </span>
+        )}
+      </p>
     </header>
     <div className="pointer-events-none absolute inset-y-0 right-[var(--top-edge)] flex items-end pb-[var(--top-nav-bottom)] lg:right-[clamp(24px,24px+(100vw-976px)*40/464,64px)] lg:items-start lg:pt-[340px] lg:pb-0">
       <nav

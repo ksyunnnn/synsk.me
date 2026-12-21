@@ -147,6 +147,12 @@
   max-width: none;
   translate: -50%;
 }
+/* 広い画面では、左に留まるサイト名とパンくず（右端が約 134px、detail-nav.tsx）に重ならないよう、両脇を空ける */
+@media (min-width: 976px) {
+  .vt-page .note-cover {
+    width: min(var(--spacing-lg-sheet), 100vw - 320px);
+  }
+}
 
 /* 拍手：手と数のピントが外れ、合い直す。長さは note-clap.tsx の CLAP_DURATION と揃える */
 @keyframes note-clap-hand {
