@@ -8,12 +8,7 @@ import {
 } from '@/features/contact/components/use-contact-form';
 import { ViewFilm } from '@/features/contact/components/view-film';
 import type { ContactResult } from '@/features/contact/application/send-contact';
-import {
-  isContactFieldRequired,
-  type ContactField,
-  type ContactKind,
-  type ContactValues,
-} from '@/features/contact/domain/contact';
+import type { ContactField, ContactValues } from '@/features/contact/domain/contact';
 import { DM_ACCOUNTS } from '@/features/contact/domain/dm';
 import { TypedTextarea } from '@/shared/components/typed-textarea';
 import { routes } from '@/shared/routes';
@@ -21,7 +16,6 @@ import { routes } from '@/shared/routes';
 type Form = ReturnType<typeof useContactForm>;
 
 const FIELDS = ['body', 'name', 'contact'] as const satisfies readonly ContactField[];
-const KINDS = ['inquiry', 'feedback'] as const satisfies readonly ContactKind[];
 
 const isField = (name: string): name is ContactField =>
   (FIELDS as readonly string[]).includes(name);
@@ -88,9 +82,11 @@ const Writing = ({
   latin: string;
   onSelectForm: () => void;
 }) => {
-  const { result, values, errors, kind, page } = form;
+  const { result, values, errors, page } = form;
   const [filled, setFilled] = useState(() => filledOf(values));
-  const ready = FIELDS.every((field) => !isContactFieldRequired(kind, field) || filled.has(field));
+  // 必須は本文だけ。連絡先を書くと、返事を待つ相談になる（domain/contact.ts の kindOfContact）
+  const ready = filled.has('body');
+  const awaitsReply = filled.has('contact');
   const asking = result?.status === 'confirm';
   const failed = result?.status === 'failed';
   const firstInvalid = FIELDS.find((field) => errors[field]);
@@ -108,7 +104,7 @@ const Writing = ({
     id: `contact-${field}`,
     name: field,
     defaultValue: values[field],
-    'aria-required': isContactFieldRequired(kind, field),
+    'aria-required': field === 'body',
     'aria-invalid': errors[field] ? true : undefined,
     'aria-describedby':
       [field === 'contact' && 'contact-contact-hint', errors[field] && `contact-${field}-error`]
@@ -119,7 +115,7 @@ const Writing = ({
   const label = (field: ContactField) => (
     <label htmlFor={`contact-${field}`} className="ct-label">
       {COPY.labels[field]}
-      {!isContactFieldRequired(kind, field) && <span className="ct-optional">{COPY.optional}</span>}
+      {field !== 'body' && <span className="ct-optional">{COPY.optional[field]}</span>}
     </label>
   );
   const error = (field: ContactField) => {
@@ -157,33 +153,10 @@ const Writing = ({
           CONTACT
         </p>
 
-        <fieldset className="ct-kinds">
-          <legend className="sr-only">{COPY.kindLegend}</legend>
-          {KINDS.map((value) => (
-            <label key={value} className="ct-kind">
-              <input
-                type="radio"
-                name="kind"
-                value={value}
-                defaultChecked={kind === value}
-                onChange={() => form.setKind(value)}
-                className="sr-only"
-              />
-              {COPY.kinds[value]}
-            </label>
-          ))}
-        </fieldset>
-
         <p className="ct-lead">
-          {kind === 'inquiry' ? (
-            <>
-              {COPY.lead.inquiry.before}
-              <DmLinks onSelect={form.onSelectDm} />
-              {COPY.lead.inquiry.after}
-            </>
-          ) : (
-            COPY.lead.feedback
-          )}
+          {COPY.lead.before}
+          <DmLinks onSelect={form.onSelectDm} />
+          {COPY.lead.after}
         </p>
 
         <input type="hidden" name="page" value={page} />
@@ -197,13 +170,13 @@ const Writing = ({
           </label>
         )}
 
-        <h1 className="ct-title">{COPY.title[kind]}</h1>
+        <h1 className="ct-title">{COPY.title}</h1>
         <div className="ct-paper ct-body" data-see>
           {label('body')}
           <TypedTextarea
             {...fieldProps('body')}
             rows={4}
-            placeholder={COPY.placeholder[kind]}
+            placeholder={COPY.placeholder}
             onInput={fitHeight}
           />
           {error('body')}
@@ -222,6 +195,7 @@ const Writing = ({
             </p>
             {error('contact')}
           </div>
+          {awaitsReply && !asking && <p className="ct-reply">{COPY.replyNote}</p>}
           {asking && (
             <p role="alert" className="ct-confirm">
               {COPY.confirm.before}

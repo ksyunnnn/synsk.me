@@ -13,21 +13,13 @@ type DmService = (typeof DM_ACCOUNTS)[number]['service'];
  * 文面は仮の文で、#410 の Voice の方向（やわらかい「です・ます」に、気さくな話し言葉を混ぜる）に寄せた
  */
 export const CONTACT_COPY = {
-  kindLegend: '送るもの',
-  kinds: { inquiry: '相談', feedback: '感想' } satisfies Record<ContactKind, string>,
+  title: '気軽に声をかけてください。',
 
-  title: {
-    inquiry: '気軽に声をかけてください。',
-    feedback: 'ひとことでも、うれしいです。',
-  } satisfies Record<ContactKind, string>,
-
-  /** 書く前に読む一言。相談は DM も選べること（FR-008）、感想は公開しないこと（FR-007） */
+  /** 書く前に読む一言。DM も選べること（FR-008）と、書いたものを公開しないこと（FR-007） */
   lead: {
-    inquiry: {
-      before: '',
-      after: ' の DM で声をかけるのも歓迎です。そのほうが、反応が早いかもしれません。',
-    },
-    feedback: '感想は、サイトに載せません。読むのは私だけです。',
+    before: '',
+    after:
+      ' の DM で声をかけるのも歓迎です。そのほうが、反応が早いかもしれません。ここに書いたものは、サイトに載せません。',
   },
   dmJoin: ' か ',
   dmNames: { messenger: 'Messenger', x: 'X' } satisfies Record<DmService, string>,
@@ -39,13 +31,12 @@ export const CONTACT_COPY = {
     ContactField,
     string
   >,
-  /** 感想で任意の欄に添える */
-  optional: '（なくても大丈夫です）',
-  placeholder: {
-    inquiry: 'まだ何も決まっていなくて大丈夫です。',
-    feedback: '思ったことを、そのまま。',
-  } satisfies Record<ContactKind, string>,
+  /** 任意の欄に添える */
+  optional: { name: '（なくても大丈夫です）', contact: '（返事がほしいときに）' },
+  placeholder: 'まだ何も決まっていなくて大丈夫です。ひとことでも。',
   contactHint: 'メールアドレスか、SNS のサービス名とアカウント',
+  /** 連絡先を書くと、その下に出る */
+  replyNote: 'ここに返事します。',
 
   errors: {
     required: {
@@ -75,7 +66,8 @@ export const CONTACT_COPY = {
   sent: {
     inquiry: (contact: string) =>
       `${contact} に返信します。3 営業日以内に返事が無いときは、DM でも声をかけてください。`,
-    feedback: () => '読ませてもらいます。ありがとうございます。',
+    feedback: () =>
+      '読ませてもらいます。ありがとうございます。連絡先が無いので、返事はしません。返事がほしくなったら、DM でも声をかけてください。',
   } satisfies Record<ContactKind, (contact: string) => string>,
   back: { page: '読んでいたページへ戻る', top: 'トップへ戻る' },
 

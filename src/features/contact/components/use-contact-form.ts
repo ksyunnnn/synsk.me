@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  useActionState,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from 'react';
+import { useActionState, useEffect, useRef, useSyncExternalStore, type FormEvent } from 'react';
 import type { ContactResult } from '@/features/contact/application/send-contact';
 import { recordContactOperation } from '@/features/contact/components/record-operation';
 import { keepResumePage, takeResumePage } from '@/features/contact/components/resume-page';
@@ -15,7 +8,6 @@ import {
   isContactConfirmed,
   parseContactPage,
   readContactForm,
-  type ContactKind,
   type ContactValues,
 } from '@/features/contact/domain/contact';
 import { CONTACT_OPERATIONS } from '@/features/contact/domain/contact-operation';
@@ -27,7 +19,6 @@ export type ContactFormInput = {
   page: string;
   /** 対象のページの題名。確かめられなければ null */
   pageTitle: string | null;
-  initialKind: ContactKind;
 };
 
 const neverChanges = () => () => {};
@@ -61,7 +52,7 @@ const keepValuesOnError =
  * `values` は入力の初めの値（`defaultValue`・`defaultChecked`）に渡す。React は送り終えたフォームを
  * 初めの値に戻すので、送られた値を初めの値として描き直し、書いた値を残す
  */
-export const useContactForm = ({ action, page: givenPage, initialKind }: ContactFormInput) => {
+export const useContactForm = ({ action, page: givenPage }: ContactFormInput) => {
   // サーバーで描くときは Server Action をそのまま渡す。包むと、JavaScript なしで送れる形にならない
   const [result, submit, isPending] = useActionState(
     typeof window === 'undefined' ? action : keepValuesOnError(action),
@@ -70,8 +61,8 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
   const values: ContactValues =
     result && result.status !== 'sent'
       ? result.values
-      : { kind: initialKind, name: '', contact: '', body: '', page: givenPage, withPage: true };
-  const [kind, setKind] = useState<ContactKind>(values.kind);
+      : { kind: 'feedback', name: '', contact: '', body: '', page: givenPage, withPage: true };
+  const { kind } = values;
   const hasStarted = useRef(false);
 
   // 職務経歴書の識別子は URL に無いので、入口が残した経路を読む
@@ -95,9 +86,8 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
     isPending,
     values,
     errors: result?.status === 'invalid' ? result.errors : {},
-    /** 選んでいる種類。必須の欄が変わる */
+    /** 送った値の種類。書いている間の種類は、連絡先の欄から決まる（kindOfContact） */
     kind,
-    setKind,
     /** 対象のページの経路。`page` の欄で送る */
     page,
     /** 対象のページへ戻る経路。戻れるページが分からなければトップ */

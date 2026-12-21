@@ -5,7 +5,7 @@ import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { resolveContactPage } from '@/app/contact/_resolve-page';
 import { sendContactAction } from '@/app/contact/actions';
 import { ContactForm } from '@/features/contact/components/contact-form';
-import { defaultKindOf, parseContactPage } from '@/features/contact/domain/contact';
+import { parseContactPage } from '@/features/contact/domain/contact';
 import { notoSansJp, sourceSans } from '@/lib/fonts';
 import '@/app/_top/layout.css';
 import './contact.css';
@@ -43,7 +43,6 @@ const Page = async ({ searchParams }: Props) => {
           action={sendContactAction}
           page={page}
           pageTitle={resolved?.title ?? null}
-          initialKind={defaultKindOf(ref)}
           latin={sourceSans.className}
         />
       </main>

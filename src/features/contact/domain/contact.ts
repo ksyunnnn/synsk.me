@@ -25,12 +25,16 @@ const readText = (formData: FormData, name: string) => {
   return typeof value === 'string' ? normalizeNewlines(value) : '';
 };
 
+/** 連絡先が書いてあれば、返事を待つ相談。無ければ感想 */
+export const kindOfContact = (contact: string): ContactKind =>
+  contact.trim() === '' ? 'feedback' : 'inquiry';
+
 /** フォームの値を、改行を揃えて読む。送った先と、送れなかったブラウザの両方で使う */
 export const readContactForm = (
   formData: FormData,
 ): { values: ContactValues; confirmedContact: string; trap: string } => ({
   values: {
-    kind: readText(formData, 'kind') === 'feedback' ? 'feedback' : 'inquiry',
+    kind: kindOfContact(readText(formData, 'contact')),
     name: readText(formData, 'name'),
     contact: readText(formData, 'contact'),
     body: readText(formData, 'body'),
@@ -98,12 +102,12 @@ export const contactHref = (path: string) => {
   return `${routes.contact}?${new URLSearchParams({ from })}`;
 };
 
-/** note と実験ページから来たときは感想、ほかは相談から始める（FR-003） */
+/** 入口を押したときに見込む種類。note と実験ページは感想、ほかは相談（操作の記録に使う） */
 export const defaultKindOf = (page: ContactPageRef | null): ContactKind =>
   page?.type === 'note' || page?.type === 'lab' ? 'feedback' : 'inquiry';
 
 const REQUIRED: Record<ContactKind, readonly ContactField[]> = {
-  inquiry: ['name', 'contact', 'body'],
+  inquiry: ['contact', 'body'],
   feedback: ['body'],
 };
 
