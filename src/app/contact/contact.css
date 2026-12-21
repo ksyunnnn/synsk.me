@@ -49,7 +49,8 @@
     'name .'
     'contact contact'
     'failed failed'
-    'foot send';
+    '. send'
+    '. foot';
   gap: var(--spacing-gutter);
   max-width: var(--sheet);
   margin: 0 auto;
@@ -95,14 +96,14 @@
     1px 1px 0 rgb(250 246 236 / 0.8),
     -1px -1px 0 color-mix(in srgb, var(--color-text) 42%, transparent);
 }
-.ct-lead,
-.ct-foot {
+.ct-lead {
   font-size: 13px;
   line-height: 1.9;
 }
-/* 物を名指す小さな字（項目名とページのカード）は、DESIGN.md の label-sm にそろえる */
+/* 物を名指す小さな字（項目名・ページのカード・プライバシー方針）は、DESIGN.md の label-sm にそろえる */
 .ct-label,
-.ct-about {
+.ct-about,
+.ct-foot {
   font-size: var(--text-label-sm);
   line-height: var(--leading-label-sm);
   letter-spacing: var(--tracking-label-sm);
@@ -111,10 +112,14 @@
 .ct-lead {
   margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
 }
-/* 「送る」の左の空きに置き、下の端をそろえる */
+/* 「送る」の真下に、控えめに置く。「送る」と 1 つのまとまりなので、間は 8px */
 .ct-foot {
-  align-self: end;
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
   color: var(--color-text-secondary);
+}
+.ct-foot .ct-link {
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  text-underline-offset: 4px;
 }
 .ct-link {
   text-decoration: underline;
