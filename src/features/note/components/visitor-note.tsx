@@ -95,10 +95,7 @@ export const VisitorNoteView = ({
             {note.publishedAt === null ? (
               '公開していません'
             ) : (
-              <>
-                <span lang="en">Published</span>{' '}
-                <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
-              </>
+              <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
             )}
           </p>
           {note.description && (
