@@ -97,9 +97,13 @@
     -1px -1px 0 color-mix(in srgb, var(--color-text) 42%, transparent);
 }
 .ct-lead,
-.ct-about,
 .ct-foot {
   font-size: 13px;
+  line-height: 1.9;
+}
+/* 経路は添え書き。DESIGN.md の label-sm の大きさ */
+.ct-about {
+  font-size: var(--text-label-sm);
   line-height: 1.9;
 }
 .ct-lead {
