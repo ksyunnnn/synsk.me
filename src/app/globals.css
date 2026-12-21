@@ -108,21 +108,6 @@
 
 @layer base {
   /*
-   * フォーカスの輪と、チェックボックス・ラジオの色。DESIGN.md の focus（朱）を輪に、選んだ印は文字の色にする。
-   * 管理画面と職務経歴書は、それぞれの色（dash/colors.css・resume/colors.css）で輪の色を替える
-   */
-  :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-  input[type='checkbox'],
-  input[type='radio'] {
-    accent-color: currentcolor;
-  }
-}
-
-@layer base {
-  /*
    * 画面の下端に留めた送信のボタンの行（`src/shared/components/form-actions.tsx`）が、
    * フォーカスを移した入力を隠さないよう、行の高さの分だけ下の余白を取る（WCAG 2.2 SC 2.4.11）
    */

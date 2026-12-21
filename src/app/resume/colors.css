@@ -35,9 +35,6 @@
   .palette-resume {
     color: var(--color-resume-text);
   }
-  .palette-resume :focus-visible {
-    outline-color: var(--color-resume-focus);
-  }
   .palette-resume *,
   .palette-resume ::after,
   .palette-resume ::before,

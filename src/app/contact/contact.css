@@ -1,7 +1,4 @@
-/*
- * 問い合わせ画面（specs/006-contact、#410）。トップのカードと同じ紙に書き、視界は書いている紙にピントが合う。
- * 値は design/DESIGN.md のトークンから取る
- */
+/* 問い合わせ画面（specs/006-contact、#410）。トップのカードと同じ紙に書き、視界は書いている紙にピントが合う */
 @property --see-x {
   syntax: '<length>';
   inherits: true;
@@ -22,19 +19,20 @@
   inherits: true;
   initial-value: 0px;
 }
+/* 必須の欄がそろったか（0 か 1）。「送る」の紙の明るさを決める */
+@property --ready {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 
 .ct-page {
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* 狭い画面では、右下のナビに「送る」が隠れないよう、下を広く空ける */
-  padding: var(--spacing-stack-lg) var(--spacing-margin) calc(2 * var(--spacing-stack-lg));
-}
-@media (min-width: 976px) {
-  .ct-page {
-    padding-bottom: var(--spacing-stack-lg);
-  }
+  --lit: #fdfbf6;
+  padding: 124px var(--spacing-margin) 170px;
 }
 
-/* ---- 組み方：狭い画面は 1 列に積み、広い画面は名前と連絡先を並べる ---- */
+/* ---- 組み方：2 列。狭い画面でも広い画面でも同じ ---- */
 .ct-form {
   /* 縦書きの題の重なりを、この中に閉じる。視界の膜より手前に出さない */
   isolation: isolate;
@@ -45,38 +43,30 @@
     'lead lead'
     'about about'
     'body body'
-    'name name'
+    'name .'
     'contact contact'
     'failed failed'
-    'foot send';
-  gap: var(--spacing-stack-sm);
-  max-width: var(--spacing-sm-sheet);
+    '. send'
+    'foot foot';
+  gap: var(--spacing-gutter);
+  max-width: 600px;
   margin: 0 auto;
-}
-@media (min-width: 640px) {
-  .ct-form {
-    grid-template-areas:
-      'mark mark'
-      'lead lead'
-      'about about'
-      'body body'
-      'name contact'
-      'failed failed'
-      'foot send';
-  }
 }
 .ct-mark {
   grid-area: mark;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 .ct-lead {
   grid-area: lead;
-  margin-bottom: var(--spacing-stack-sm);
 }
 .ct-about {
   grid-area: about;
 }
 .ct-title,
-.ct-paper.ct-body {
+.ct-body {
   grid-area: body;
 }
 .ct-name {
@@ -93,16 +83,9 @@
 }
 .ct-foot {
   grid-area: foot;
-  align-self: end;
 }
 
 /* ---- 字 ---- */
-.ct-mark {
-  font-size: var(--text-headline-lg);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
 .ct-press {
   color: var(--color-surface-secondary);
   text-shadow:
@@ -110,76 +93,77 @@
     -1px -1px 0 color-mix(in srgb, var(--color-text) 42%, transparent);
 }
 .ct-title {
-  z-index: 2;
+  z-index: 1;
   align-self: start;
   justify-self: end;
-  margin: var(--spacing-stack-sm) var(--spacing-stack-sm) 0 0;
-  font-size: var(--text-headline-sm);
-  font-weight: var(--font-weight-headline-sm);
-  line-height: var(--leading-headline-sm);
+  margin: 14px 14px 0 0;
+  font-size: var(--text-headline-md);
+  font-weight: 300;
+  line-height: 1.4;
   writing-mode: vertical-rl;
   pointer-events: none;
 }
 .ct-lead,
 .ct-about,
-.ct-foot,
-.ct-hint,
-.ct-reply {
-  font-size: var(--text-body-sm);
-  line-height: var(--leading-body-sm);
+.ct-foot {
+  font-size: 13px;
+  line-height: 1.9;
 }
-.ct-foot,
-.ct-hint {
+.ct-lead {
+  margin-top: -8px;
+}
+.ct-foot {
+  margin-top: 24px;
   color: var(--color-text-secondary);
 }
 .ct-link {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  text-underline-offset: 5px;
 }
 .ct-link:hover {
   color: var(--color-text);
 }
 .ct-label {
   display: block;
-  font-family: var(--font-label-sm);
-  font-size: var(--text-label-sm);
-  line-height: var(--leading-label-sm);
-  letter-spacing: var(--tracking-label-sm);
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
   color: var(--color-text-secondary);
-}
-/* 紙のどこを押しても、その紙の欄に入る */
-.ct-label::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  cursor: text;
 }
 .ct-optional {
   margin-left: 0.4em;
   letter-spacing: 0;
 }
+.ct-hint {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+}
 .ct-error {
-  margin-top: 2px;
-  font-size: var(--text-body-sm);
-  line-height: var(--leading-body-sm);
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.8;
   font-weight: 400;
   color: var(--color-danger);
 }
-.ct-reply,
+/* 連絡先を書くと、その紙の下に返事の約束が出る */
+.ct-reply {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.9;
+  animation: ct-appear 700ms var(--ease) backwards;
+}
 .ct-confirm,
 .ct-failed {
-  animation: ct-appear 600ms var(--ease) backwards;
+  font-size: 16px;
+  line-height: 1.9;
+  animation: ct-appear 700ms var(--ease) backwards;
 }
-.ct-reply,
 .ct-confirm {
-  margin-top: var(--spacing-stack-sm);
-}
-.ct-confirm,
-.ct-failed {
-  font-size: var(--text-body-md);
-  line-height: var(--leading-body-md);
+  margin-top: 16px;
 }
 @keyframes ct-appear {
   from {
@@ -187,20 +171,8 @@
   }
 }
 
-/* 読んでいたページを添えるか */
-.ct-about {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-stack-sm);
-  justify-self: start;
-  min-height: 44px;
-  cursor: pointer;
-}
-
 /* ---- 書く所 ---- */
 .ct-area {
-  position: relative;
-  z-index: 2;
   display: block;
   width: 100%;
   padding: 0;
@@ -210,75 +182,113 @@
   background: transparent;
   color: var(--color-text);
   caret-color: var(--color-accent);
-  font-size: var(--text-body-md);
-  font-weight: var(--font-weight-body-md);
-  line-height: var(--leading-body-md);
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.9;
   outline: none;
 }
 input.ct-area {
-  height: calc(var(--leading-body-md) * 1em);
+  height: 1.9em;
 }
 .ct-area::placeholder {
   color: var(--color-text-secondary);
   opacity: 1;
 }
-/* 縦書きの題が収まる高さ。題の右に、書く所が入り込まない */
-.ct-paper.ct-body {
-  min-height: calc(13 * var(--text-headline-sm) + 2 * var(--spacing-stack-sm));
-  padding-right: calc(
-    var(--text-headline-sm) * var(--leading-headline-sm) + var(--spacing-stack-sm) +
-      var(--spacing-inset)
-  );
+.ct-body {
+  min-height: 350px;
+  padding-right: 66px;
 }
 
-/* ---- 紙：トップのカードと同じ。地と同じ色の紙を置き、ざらつきで分ける。影では浮かせない ---- */
+/* ---- 紙：カードと同じ角。影では浮かせず、明るさとざらつきで地と分ける ---- */
 .ct-paper,
-.ct-send {
+.ct-send,
+.ct-about {
   position: relative;
   isolation: isolate;
   border-radius: var(--radius-paper);
 }
 .ct-paper {
-  padding: var(--spacing-stack-sm) var(--spacing-inset);
-  background: var(--color-surface);
+  padding: 14px var(--spacing-inset) 16px;
+  background: color-mix(in srgb, var(--color-surface) 55%, var(--lit));
+  transition: background 600ms var(--ease);
 }
-.ct-grain {
+:is(.ct-paper, .ct-send)::after {
+  content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
+  background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27g%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.64%200.6%27%20numOctaves%3D%273%27%20seed%3D%2717%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20type%3D%27matrix%27%20values%3D%270%200%200%200%200.137%20%200%200%200%200%200.125%20%200%200%200%200%200.122%20%200.9%200%200%200%20-0.32%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27/%3E%3C/svg%3E');
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  transition: opacity 600ms var(--ease);
 }
-/* 書いている紙に、フォーカスの輪を引く */
+/* 書いている紙に、窓の光が差す */
 .ct-paper:focus-within {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 0;
+  background: var(--lit);
+}
+.ct-paper:focus-within::after {
+  opacity: 0.16;
 }
 
-/* 「送る」：書けるまでは地に沈んだ紙。書けると暗い紙になる */
+.ct-about {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-height: 44px;
+  cursor: pointer;
+}
+.ct-about input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-text);
+}
+
+/* 「送る」：そろうまでは地に近い紙。そろうと暗い紙になる */
 .ct-send {
   display: flex;
   align-items: flex-end;
-  justify-content: flex-end;
   width: 100%;
-  min-height: calc(2 * var(--spacing-stack-md));
-  padding: var(--spacing-stack-sm) var(--spacing-inset);
+  min-height: 132px;
+  padding: var(--spacing-inset);
   cursor: pointer;
-  font-size: var(--text-body-md);
-  font-weight: 400;
-  line-height: var(--leading-body-md);
-  background: var(--color-surface-secondary);
-  color: var(--color-text-secondary);
+  text-align: left;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.6;
+  background: color-mix(
+    in srgb,
+    var(--color-surface-secondary) calc((1 - var(--ready)) * 100%),
+    var(--lit)
+  );
+  color: color-mix(in srgb, var(--color-text) calc(64% + var(--ready) * 36%), transparent);
   transition:
     background 600ms var(--ease),
     color 600ms var(--ease);
 }
 /* 「合っています、」で折り返す */
 .ct-send > span {
-  position: relative;
   word-break: keep-all;
 }
 .ct-send[data-ready='1'] {
   background: var(--color-text);
   color: var(--color-surface);
+}
+.ct-send[data-ready='1']::after {
+  background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27g%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.64%200.6%27%20numOctaves%3D%273%27%20seed%3D%2717%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20type%3D%27matrix%27%20values%3D%270%200%200%200%200.937%20%200%200%200%200%200.929%20%200%200%200%200%200.918%20%200.9%200%200%200%20-0.38%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23g%29%27/%3E%3C/svg%3E');
+  mix-blend-mode: screen;
+  opacity: 0.3;
+}
+.ct-send:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+.ct-send:active {
+  background: var(--color-surface-secondary);
+}
+.ct-send[data-ready='1']:active {
+  background: color-mix(in srgb, var(--color-text) 88%, var(--color-surface));
 }
 .ct-send:disabled {
   cursor: progress;
@@ -286,24 +296,24 @@ input.ct-area {
 
 /* ---- 送った後 ---- */
 .ct-sent {
-  max-width: var(--spacing-sm-sheet);
-  margin: 0 auto;
+  max-width: 600px;
+  margin: 12dvh auto 0;
 }
 .ct-sent .ct-paper {
-  padding: var(--spacing-inset);
-  font-size: var(--text-body-md);
-  line-height: var(--leading-body-md);
+  padding: 24px var(--spacing-inset) 28px;
+  font-size: 16px;
+  line-height: 1.9;
 }
 .ct-sent-title {
-  font-size: var(--text-headline-md);
-  line-height: var(--leading-headline-md);
+  font-size: clamp(24px, 3.4vw, 36px);
+  line-height: 1.6;
 }
 .ct-after {
   display: grid;
-  gap: var(--spacing-stack-sm);
-  margin-top: var(--spacing-stack-md);
-  font-size: var(--text-body-sm);
-  line-height: var(--leading-body-sm);
+  gap: 8px;
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 1.9;
 }
 
 /* ---- 視界：物はぼかさない。画面に 1 枚の膜を重ね、書いている所にピントを合わせる ---- */
@@ -321,10 +331,10 @@ input.ct-area {
 }
 .ct-film[data-moving] {
   transition:
-    --see-x 600ms var(--ease),
-    --see-y 600ms var(--ease),
-    --see-rx 600ms var(--ease),
-    --see-ry 600ms var(--ease);
+    --see-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    --see-y 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    --see-rx 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    --see-ry 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
