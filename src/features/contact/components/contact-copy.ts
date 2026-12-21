@@ -68,5 +68,5 @@ export const CONTACT_COPY = {
   } satisfies Record<ContactKind, (contact: string) => string>,
   back: { page: '読んでいたページへ戻る', top: 'トップへ戻る' },
 
-  privacy: '受け取ったものの扱い',
+  privacy: 'プライバシー方針',
 } as const;
