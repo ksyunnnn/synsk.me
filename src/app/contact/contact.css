@@ -228,8 +228,18 @@ a.ct-ref:hover .ct-ref-mark {
   color: var(--color-text-secondary);
   font-size: var(--text-body-md);
 }
-.ct-about-remove:hover {
+.ct-about-remove:hover,
+.ct-about-restore:hover {
   color: var(--color-text);
+}
+.ct-about-restore {
+  justify-self: start;
+  padding: var(--spacing-stack-sm);
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 /* ---- 書く所 ---- */

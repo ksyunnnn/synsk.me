@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { CONTACT_COPY as COPY } from '@/features/contact/components/contact-copy';
 import {
   useContactForm,
@@ -94,6 +95,11 @@ const Writing = ({
   const { result, values, errors, page } = form;
   const [filled, setFilled] = useState(() => filledOf(values));
   const [withPage, setWithPage] = useState(values.withPage);
+  // 外す・戻すの後は、反対の操作へフォーカスを移す。キーボードでもすぐに元に戻せる
+  const toggleWithPage = (next: boolean) => {
+    flushSync(() => setWithPage(next));
+    document.getElementById(next ? 'contact-ref-remove' : 'contact-ref-restore')?.focus();
+  };
   // 必須は本文だけ。連絡先を書くと、返事を待つ相談になる（domain/contact.ts の kindOfContact）
   const ready = filled.has('body');
   const awaitsReply = filled.has('contact');
@@ -172,38 +178,44 @@ const Writing = ({
         {pageTitle === null ? (
           // 題名を引けなかったときは、外す選択肢を出さない。送った先が、確かめられなかったと記録する
           <input type="hidden" name="withPage" value="on" />
-        ) : (
-          withPage && (
-            // リンクカード。書きかけを残したまま見返せるよう、別のタブで開く
-            <section aria-label={COPY.about.label} className="ct-about ct-paper">
-              <Grain seed="ref" />
-              <input type="hidden" name="withPage" value="on" />
-              {pagePath === null ? (
-                <span className="ct-ref">
-                  <span className="ct-ref-title">{pageTitle}</span>
+        ) : withPage ? (
+          // リンクカード。書きかけを残したまま見返せるよう、別のタブで開く
+          <section aria-label={COPY.about.label} className="ct-about ct-paper">
+            <Grain seed="ref" />
+            <input type="hidden" name="withPage" value="on" />
+            {pagePath === null ? (
+              <span className="ct-ref">
+                <span className="ct-ref-title">{pageTitle}</span>
+              </span>
+            ) : (
+              <a href={pagePath} target="_blank" rel="noopener" className="ct-ref">
+                <span className="ct-ref-title">{pageTitle}</span>
+                <span aria-hidden className="ct-ref-mark">
+                  ↗
                 </span>
-              ) : (
-                <a href={pagePath} target="_blank" rel="noopener" className="ct-ref">
-                  <span className="ct-ref-title">{pageTitle}</span>
-                  <span aria-hidden className="ct-ref-mark">
-                    ↗
-                  </span>
-                  <span className="sr-only">{COPY.about.newTab}</span>
-                </a>
-              )}
-              <button
-                type="button"
-                aria-label={COPY.aboutRemove(pageTitle)}
-                className="ct-about-remove"
-                onClick={() => {
-                  setWithPage(false);
-                  document.getElementById('contact-body')?.focus();
-                }}
-              >
-                ×
-              </button>
-            </section>
-          )
+                <span className="sr-only">{COPY.about.newTab}</span>
+              </a>
+            )}
+            <button
+              type="button"
+              id="contact-ref-remove"
+              aria-label={COPY.aboutRemove(pageTitle)}
+              className="ct-about-remove"
+              onClick={() => toggleWithPage(false)}
+            >
+              ×
+            </button>
+          </section>
+        ) : (
+          // 外した後も、同じ場所・同じ高さで戻せる。紙が無いことで、添えていないと分かる
+          <button
+            type="button"
+            id="contact-ref-restore"
+            className="ct-about ct-about-restore"
+            onClick={() => toggleWithPage(true)}
+          >
+            {COPY.aboutRestore}
+          </button>
         )}
 
         <div className="ct-paper ct-body" data-see>

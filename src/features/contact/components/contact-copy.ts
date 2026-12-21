@@ -24,6 +24,7 @@ export const CONTACT_COPY = {
   /** 読んでいたページのカード。画面には題名だけを出し、残りは読み上げで伝える（FR-012・FR-013） */
   about: { label: '読んでいたページ', newTab: '新しいタブで開く' },
   aboutRemove: (title: string) => `「${title}」を外す`,
+  aboutRestore: '読んでいたページを戻す',
 
   labels: { body: '話したいこと', name: '名前', contact: '連絡先' } satisfies Record<
     ContactField,
