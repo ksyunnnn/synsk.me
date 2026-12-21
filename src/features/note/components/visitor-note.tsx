@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { CodeBlock } from '@/features/note/components/code-block';
 import { NoteContents } from '@/features/note/components/note-contents';
 import type { NotePreview, VisitorNote } from '@/features/note/domain/note';
-import { formatNoteDate } from '@/features/note/components/note-date';
 import { LinkCard } from '@/features/note/components/link-card';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import { readHeadings } from '@/shared/domain/markdown';
@@ -18,6 +17,15 @@ import { routes } from '@/shared/routes';
  * キーだけから作る。ほかのキーの画像は出さない。URL だけの段落は、DTO の `linkPreviews` が題を
  * 持てば URL カードで、持たなければ URL の文字列のリンクで出す（plan.md の U9、`link-card.tsx`）
  */
+
+/** 日時を、日本の時刻の `2026-12-19 13:58` の形で出す。トップのカードの日付と同じ並び */
+const formatDateTime = (dateTime: string) =>
+  new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Tokyo',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(dateTime));
+const formatDate = (dateTime: string) => formatDateTime(dateTime).slice(0, 10);
 
 /** リード（13px）が、幅 320px の画面で 1 行に収まる文字数 */
 const LEAD_LINE_LENGTH = 20;
@@ -37,6 +45,18 @@ const leadLinesOf = (text: string) => {
     if (cut !== undefined) return [text.slice(0, cut), text.slice(cut)];
   }
   return [text];
+};
+
+/** 転載先の名前。知らないサービスはホスト名で出す */
+const SYNDICATION_NAMES: ReadonlyMap<string, string> = new Map([
+  ['medium.com', 'Medium'],
+  ['note.com', 'note'],
+  ['zenn.dev', 'Zenn'],
+  ['qiita.com', 'Qiita'],
+]);
+const syndicationNameOf = (url: string) => {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return SYNDICATION_NAMES.get(host) ?? host;
 };
 
 /**
@@ -76,7 +96,7 @@ export const VisitorNoteView = ({
             {note.publishedAt === null ? (
               '公開していません'
             ) : (
-              <time dateTime={note.publishedAt}>{formatNoteDate(note.publishedAt)}</time>
+              <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
             )}
           </p>
           {note.description && (
@@ -120,6 +140,53 @@ export const VisitorNoteView = ({
           />
         </div>
       </div>
+      {/* 奥付：誰が、いつ、どこに書いたかのうち、日付とまわりの事を、本文の後にまとめる */}
+      <footer className="mt-stack-lg text-label-sm text-text-secondary">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-stack-md gap-y-[6px]">
+          {note.publishedAt !== null && (
+            <>
+              <dt>公開</dt>
+              <dd>
+                <time dateTime={note.publishedAt}>{formatDateTime(note.publishedAt)}</time>
+              </dd>
+            </>
+          )}
+          {note.editedAt !== null && (
+            <>
+              <dt>更新</dt>
+              <dd>
+                <time dateTime={note.editedAt}>{formatDate(note.editedAt)}</time>
+              </dd>
+            </>
+          )}
+          {note.syndicationUrls.length > 0 && (
+            <>
+              <dt>転載</dt>
+              <dd>
+                {note.syndicationUrls.map((url, index) => (
+                  <span key={url}>
+                    {index > 0 && '、'}
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      {syndicationNameOf(url)}
+                    </a>
+                  </span>
+                ))}
+              </dd>
+            </>
+          )}
+          {note.tags.length > 0 && (
+            <>
+              <dt>タグ</dt>
+              <dd>{note.tags.join('、')}</dd>
+            </>
+          )}
+        </dl>
+      </footer>
     </article>
   );
 };

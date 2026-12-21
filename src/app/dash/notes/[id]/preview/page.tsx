@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LinkPreviewRefetchForm } from '@/features/note/components/link-preview-refetch-form';
-import { NoteColophon } from '@/features/note/components/note-colophon';
 import { VisitorNoteView } from '@/features/note/components/visitor-note';
 import { refetchLinkPreview } from '@/features/note/server/actions';
 import { getNotePreview } from '@/features/note/server/queries';
@@ -51,7 +50,6 @@ const Page = async ({ params, searchParams }: Props) => {
         )}
         renderEmbed={renderNoteEmbed}
       />
-      <NoteColophon note={note} />
     </DashPage>
   );
 };
