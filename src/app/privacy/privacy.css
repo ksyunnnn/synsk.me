@@ -22,19 +22,7 @@
   line-height: var(--leading-body-sm);
 }
 
-/* 問い合わせ画面の「CONTACT」と同じ、地に押した字 */
-.pv-mark {
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--color-surface-secondary);
-  text-shadow:
-    1px 1px 0 rgb(250 246 236 / 0.8),
-    -1px -1px 0 color-mix(in srgb, var(--color-text) 42%, transparent);
-}
 .pv-title {
-  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
   font-size: var(--text-body-md);
   line-height: var(--leading-body-md);
   font-weight: 400;

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { TopGrain } from '@/app/_top/grain';
 import { TopNav } from '@/app/_top/nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
-import { notoSansJp, sourceSans } from '@/lib/fonts';
+import { notoSansJp } from '@/lib/fonts';
 import { routes } from '@/shared/routes';
 
 // 開発中のページは検索エンジンに載せない
@@ -19,7 +19,7 @@ export const viewport = PUBLIC_VIEWPORT;
  * （https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7920794976）
  */
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
-  { title: '運営者', body: 'こばしゅん。' },
+  { title: '運営者', body: 'こばしゅん' },
   {
     title: '受け取るもの',
     body: '問い合わせで送ってもらったもの。名前や連絡先など、書いてもらったことです。',
@@ -51,9 +51,6 @@ const Page = async () => {
       <TopGrain />
       <main className="pv-page relative min-h-dvh">
         <article className="pv-sheet">
-          <p aria-hidden className={`pv-mark ${sourceSans.className}`}>
-            PRIVACY
-          </p>
           <h1 className="pv-title">プライバシー方針</h1>
           {SECTIONS.map(({ title, body }) => (
             <section key={title} className="pv-section">
