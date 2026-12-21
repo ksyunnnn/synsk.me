@@ -143,11 +143,9 @@
   z-index: 1;
   cursor: text;
 }
-.ct-hint {
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.8;
+.ct-area::placeholder {
   color: var(--color-text-secondary);
+  opacity: 1;
 }
 .ct-error {
   margin-top: 6px;
@@ -270,10 +268,6 @@ a.ct-ref:hover .ct-ref-mark {
 }
 input.ct-area {
   height: 1.9em;
-}
-.ct-area::placeholder {
-  color: var(--color-text-secondary);
-  opacity: 1;
 }
 
 /* ---- 紙：トップのカードと同じ。地と同じ色の紙を置き、ざらつきで分ける。影では浮かせない ---- */

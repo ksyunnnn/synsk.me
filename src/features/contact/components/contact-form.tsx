@@ -125,10 +125,7 @@ const Writing = ({
     defaultValue: values[field],
     'aria-required': field === 'body',
     'aria-invalid': errors[field] ? true : undefined,
-    'aria-describedby':
-      [field === 'contact' && 'contact-contact-hint', errors[field] && `contact-${field}-error`]
-        .filter(Boolean)
-        .join(' ') || undefined,
+    'aria-describedby': errors[field] ? `contact-${field}-error` : undefined,
     className: 'ct-area',
   });
   const label = (field: ContactField) => (
@@ -223,12 +220,7 @@ const Writing = ({
         <div className="ct-paper ct-body" data-see>
           <Grain seed="body" />
           {label('body')}
-          <TypedTextarea
-            {...fieldProps('body')}
-            rows={4}
-            placeholder={COPY.placeholder}
-            onInput={fitHeight}
-          />
+          <TypedTextarea {...fieldProps('body')} rows={4} onInput={fitHeight} />
           {error('body')}
         </div>
         <div className="ct-paper ct-name" data-see>
@@ -241,10 +233,7 @@ const Writing = ({
           <div className="ct-paper" data-see>
             <Grain seed="contact" />
             {label('contact')}
-            <input {...fieldProps('contact')} />
-            <p id="contact-contact-hint" className="ct-hint">
-              {COPY.contactHint}
-            </p>
+            <input {...fieldProps('contact')} placeholder={COPY.contactPlaceholder} />
             {error('contact')}
           </div>
           {awaitsReply && !asking && <p className="ct-reply">{COPY.replyNote}</p>}

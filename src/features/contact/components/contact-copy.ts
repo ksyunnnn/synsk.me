@@ -30,8 +30,8 @@ export const CONTACT_COPY = {
     ContactField,
     string
   >,
-  placeholder: 'まだ何も決まっていなくて大丈夫です。ひとことでも。',
-  contactHint: 'メールアドレスか、SNS のサービス名とアカウント',
+  /** 連絡先の例。メールでも SNS でもよいと伝える */
+  contactPlaceholder: 'メールアドレスや Twitter の @name',
   /** 連絡先を書くと、その下に出る */
   replyNote: 'ここに返事します。',
 
