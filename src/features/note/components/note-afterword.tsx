@@ -10,7 +10,8 @@ const LINK =
   'underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /**
- * note を読み終えた後に置くもの。反応と書き手、ほかの記事と中身、サイトの紹介の 3 つに分け、間を大きく空ける
+ * note を読み終えた後に置くもの。この記事のこと（本文の後の日付などと、反応）、書き手、次に読むもの、サイトの紹介に分かれる。
+ * 話が変わる所は大きく空け、同じ話の中は寄せる
  */
 export const NoteAfterword = ({
   slug,
@@ -35,12 +36,12 @@ export const NoteAfterword = ({
   ];
   return (
     <>
-      <div className="mt-stack-lg flex flex-wrap items-start justify-between gap-x-stack-md">
+      <div className="mt-[48px] flex items-start justify-between gap-x-stack-md">
         <NoteClap slug={slug} initialCount={clapCount} />
         <NoteShare title={title} url={url} />
       </div>
 
-      <section aria-label="書き手の紹介" className="mt-[64px] flex items-center gap-stack-md">
+      <section aria-label="書き手の紹介" className="mt-stack-lg flex items-center gap-stack-md">
         {/* 白い地の線画を、乗算で地に刷る */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -88,7 +89,7 @@ export const NoteAfterword = ({
         )}
       </nav>
 
-      <div className="mt-stack-lg">{others}</div>
+      <div className="mt-[64px]">{others}</div>
 
       <section aria-label="サイトの紹介" className="mt-stack-lg">
         <p className="font-site-name text-site-name text-text-secondary">synsk.me</p>
