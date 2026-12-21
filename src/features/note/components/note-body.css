@@ -155,31 +155,29 @@
   }
 }
 
-/* 目次で節へ移ったとき：移るのは一瞬で、移った後の視界のぼけが消えて、ピントが合い直す。
-   ぼかすのは視界で、見出しを一つだけぼかさない。上に留まる目次の行（z-10）はぼかさない。
-   長さと緩急は design/DESIGN.md の motion.focus-shift */
-.note-refocus {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
+/* 目次で節へ移るとき：押した項目の文字が、着いた節の見出しの位置まで移る。動くのはその文字だけで、
+   ページの間の切り替え（detail-transition.css）の名前は、移る間だけ外す。長さと緩急は design/DESIGN.md の
+   motion.reflow。印（data-note-jump）と名前は note-contents.tsx が付ける */
+html[data-note-jump] .vt-page,
+html[data-note-jump] .vt-page * {
+  view-transition-name: none;
+}
+html[data-note-jump]::view-transition {
   pointer-events: none;
-  opacity: 0;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  animation: note-refocus 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-@keyframes note-refocus {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+/* 見出しの写しだけを、項目の大きさから育てる。項目の写しも出すと、文字が二重に見える */
+html[data-note-jump]::view-transition-old(root),
+html[data-note-jump]::view-transition-old(note-jump) {
+  display: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .note-refocus {
-    display: none;
-  }
+html[data-note-jump]::view-transition-group(root),
+html[data-note-jump]::view-transition-new(root),
+html[data-note-jump]::view-transition-new(note-jump) {
+  animation: none;
+}
+html[data-note-jump]::view-transition-group(note-jump) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* 拍手：手と数のピントが外れ、合い直す。長さは note-clap.tsx の CLAP_DURATION と揃える */
