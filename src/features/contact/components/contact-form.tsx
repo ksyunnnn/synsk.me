@@ -101,6 +101,8 @@ const Writing = ({
   const { result, values, errors, page } = form;
   const [filled, setFilled] = useState(() => filledOf(values));
   const [withPage, setWithPage] = useState(values.withPage);
+  // 職務経歴書は識別子を URL に出さないので、サーバーには経路が分からない。画面が覚えている経路でつなぐ（FR-016）
+  const pageHref = pagePath ?? (page.startsWith(routes.resume('')) ? page : null);
   // 外す・戻すの後は、反対の操作へフォーカスを移す。キーボードでもすぐに元に戻せる
   const toggleWithPage = (next: boolean) => {
     flushSync(() => setWithPage(next));
@@ -167,7 +169,9 @@ const Writing = ({
             return next;
           });
         }}
-        onFocus={onSelectForm}
+        // 開いたときに本文の欄へフォーカスを移すので、フォーカスでは数えない。押すか打ったときに数える
+        onPointerDownCapture={onSelectForm}
+        onKeyDownCapture={onSelectForm}
         className="ct-form"
       >
         <p aria-hidden className={`ct-mark ct-press ${latin}`}>
@@ -189,12 +193,12 @@ const Writing = ({
           <section aria-label={COPY.about.label} className="ct-about ct-paper">
             <Grain seed="ref" />
             <input type="hidden" name="withPage" value="on" />
-            {pagePath === null ? (
+            {pageHref === null ? (
               <span className="ct-ref">
                 <span className="ct-ref-title">{pageTitle}</span>
               </span>
             ) : (
-              <a href={pagePath} target="_blank" rel="noopener" className="ct-ref">
+              <a href={pageHref} target="_blank" rel="noopener" className="ct-ref">
                 <span className="ct-ref-title">{pageTitle}</span>
                 <ArrowUpRightIcon aria-hidden className="ct-ref-mark" />
                 <span className="sr-only">{COPY.about.newTab}</span>
