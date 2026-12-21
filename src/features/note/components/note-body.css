@@ -155,6 +155,33 @@
   }
 }
 
+/* 目次で節へ移ったとき：移るのは一瞬で、移った後の視界のぼけが消えて、ピントが合い直す。
+   ぼかすのは視界で、見出しを一つだけぼかさない。上に留まる目次の行（z-10）はぼかさない。
+   長さと緩急は design/DESIGN.md の motion.focus-shift */
+.note-refocus {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: note-refocus 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes note-refocus {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-refocus {
+    display: none;
+  }
+}
+
 /* 拍手：手と数のピントが外れ、合い直す。長さは note-clap.tsx の CLAP_DURATION と揃える */
 @keyframes note-clap-hand {
   0% {

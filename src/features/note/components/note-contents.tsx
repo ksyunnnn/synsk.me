@@ -17,6 +17,8 @@ const LINK =
 export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
   const details = useRef<HTMLDetailsElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
+  /** 節へ移った回数。移るたびに視界のぼけの層を作り直し、ピントが合い直す動きを始めからにする */
+  const [jumps, setJumps] = useState(0);
 
   useEffect(() => {
     let frame = 0;
@@ -51,7 +53,10 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
           <a
             href={`#${id}`}
             aria-current={id === currentId ? 'location' : undefined}
-            onClick={() => details.current?.removeAttribute('open')}
+            onClick={() => {
+              details.current?.removeAttribute('open');
+              setJumps((count) => count + 1);
+            }}
             className={`${LINK} ${id === currentId ? 'font-semibold text-text' : 'text-text-secondary'}`}
           >
             {text}
@@ -63,6 +68,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
 
   return (
     <>
+      {jumps > 0 && <div key={jumps} aria-hidden className="note-refocus" />}
       {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（detail-nav.tsx、380px に留まる）の下に置く。
           左端をサイト名に揃える */}
       <div className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] min-[1280px]:[.vt-page_&]:block">
