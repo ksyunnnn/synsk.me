@@ -107,11 +107,13 @@
   border-radius: var(--radius-paper);
 }
 .note-body figcaption {
-  margin-top: var(--spacing-stack-sm);
+  margin-top: 12px;
   color: var(--color-text-secondary);
-  font-size: var(--text-body-sm);
+  font-size: var(--text-label-sm);
   font-style: normal;
   line-height: var(--leading-body-sm);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .note-body code {
