@@ -1,5 +1,8 @@
 'use client';
 
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/ssr/ArrowCounterClockwise';
+import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
+import { XIcon } from '@phosphor-icons/react/dist/ssr/X';
 import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { CONTACT_COPY as COPY } from '@/features/contact/components/contact-copy';
@@ -190,9 +193,7 @@ const Writing = ({
             ) : (
               <a href={pagePath} target="_blank" rel="noopener" className="ct-ref">
                 <span className="ct-ref-title">{pageTitle}</span>
-                <span aria-hidden className="ct-ref-mark">
-                  ↗
-                </span>
+                <ArrowUpRightIcon aria-hidden className="ct-ref-mark" />
                 <span className="sr-only">{COPY.about.newTab}</span>
               </a>
             )}
@@ -203,7 +204,7 @@ const Writing = ({
               className="ct-about-remove"
               onClick={() => toggleWithPage(false)}
             >
-              ×
+              <XIcon aria-hidden />
             </button>
           </section>
         ) : (
@@ -215,7 +216,7 @@ const Writing = ({
             className="ct-about ct-about-restore"
             onClick={() => toggleWithPage(true)}
           >
-            <span aria-hidden>↺</span>
+            <ArrowCounterClockwiseIcon aria-hidden />
           </button>
         )}
 

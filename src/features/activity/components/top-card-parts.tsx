@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
+import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
 import { sourceSans } from '@/lib/fonts';
 import { paperGrain, paperSeed, type PaperTone } from '@/shared/components/paper-grain';
 
@@ -98,7 +99,7 @@ export const CardKind = ({ view }: { view: TopCardView }) => {
       )}
       <span>
         {view.kind}
-        <span className={sourceSans.className}>↗</span>
+        <ArrowUpRightIcon aria-hidden className="inline align-[-0.1em]" />
       </span>
     </span>
   );
