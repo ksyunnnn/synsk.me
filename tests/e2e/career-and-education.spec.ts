@@ -8,9 +8,10 @@ import { waitForHydration } from './support/note';
  * （2026-11-04 に、登録の画面から編集の画面へ移った後で確かめた）。`getByLabel` は隠れた画面の
  * 同じ名前の入力も拾い、`getByRole` は隠れた要素を除く。
  *
- * オーナーとしての職歴と学歴の登録・編集・削除と、同じ職歴を 2 つのタブで開いたときに後から
- * 保存した側が止まり入力が残ること（specs/001-career-and-project/spec.md の FR-007・FR-036・
- * FR-042・FR-044）。HTTP の状態コードと D1 の行は結合の検査が持つ。
+ * オーナーとしての職歴の登録・編集・削除と、同じ職歴を 2 つのタブで開いたときに後から
+ * 保存した側が止まり入力が残ること（specs/001-career-and-project/spec.md の FR-007・FR-042・
+ * FR-044）。HTTP の状態コードと D1 の行は結合の検査が持つ。学歴の登録と編集は
+ * tests/e2e/dash-operation.spec.ts、行の削除は tests/workers/education-repository.test.ts が持つ。
  *
  * テストは同じ手元の D1 を並行して使う。名前は、ほかのテストと重ならない値にする。
  */
@@ -94,27 +95,3 @@ test(
     await expect(other.getByRole('alert').filter({ hasText: '違う項目' })).toHaveCount(0);
   },
 );
-
-test('学歴を登録・編集・削除できる', { tag: '@level3' }, async ({ page, context }) => {
-  await actAsAuthor(context);
-  await page.goto('/dash/educations/new');
-  await page.getByRole('textbox', { name: '学校' }).fill('E2E の作り物大学');
-  await page.getByRole('textbox', { name: '始まりの日' }).fill('2014-04-01');
-  await page.getByRole('button', { name: '登録する' }).click();
-  await expect(page.getByRole('status')).toHaveText('保存しました');
-
-  // 一覧の行は学校・学部・期間の列を持つ
-  const row = page
-    .getByRole('row')
-    .filter({ has: page.getByRole('link', { name: 'E2E の作り物大学', exact: true }) });
-  await row.getByRole('link').click();
-  await page.getByRole('textbox', { name: '学部' }).fill('E2E の作り物学部');
-  await page.getByRole('button', { name: '保存する' }).click();
-  await expect(page.getByRole('status')).toHaveText('保存しました');
-  await expect(row.getByRole('cell').nth(1)).toHaveText('E2E の作り物学部');
-
-  await page.getByRole('link', { name: 'この学歴を削除する' }).click();
-  await page.getByRole('button', { name: '削除する' }).click();
-  await expect(page.getByRole('status')).toHaveText('学歴を削除しました');
-  await expect(page.getByRole('link', { name: /E2E の作り物大学/ })).toHaveCount(0);
-});

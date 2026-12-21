@@ -489,9 +489,10 @@ test(
     const detail = page.getByRole('region', { name: '選んだ実績' });
     await expect(detail.getByText('代表画像はありません')).toBeVisible();
 
-    await detail
-      .getByLabel(/画像を足す/)
-      .setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
+    // hydration の前に選んだファイルは、画面に伝わらず、チェックボックスが出ない
+    const file = detail.getByLabel(/画像を足す/);
+    await waitForHydration(file);
+    await file.setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
     await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
     await detail.getByRole('button', { name: '足す', exact: true }).click();
 
