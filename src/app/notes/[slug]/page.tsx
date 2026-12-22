@@ -12,7 +12,7 @@ import { routes } from '@/shared/routes';
 import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
-import { DetailNav } from '@/app/_top/detail-nav';
+import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
@@ -102,7 +102,7 @@ const Page = async ({ params }: Props) => {
     >
       <DetailTransition />
       <TopGrain />
-      <DetailNav section="note" page={routes.note(note.slug)} />
+      <SiteNav section="note" contactPage={routes.note(note.slug)} narrowNav="end" />
       <main className="relative mx-auto w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] pb-[200px] text-[1rem] leading-[1.9] md:text-body-md lg:pb-[160px]">
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
         <NoteAfterword

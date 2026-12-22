@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { VisitorProjectView } from '@/features/project/components/visitor-project';
 import { getAdjacentVisitorProjects, getVisitorProject } from '@/features/project/server/queries';
 import { otherFeedItems } from '@/features/activity/domain/feed';
@@ -8,7 +7,9 @@ import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server
 import { ConsoleJson } from '@/shared/components/console-json';
 import { routes } from '@/shared/routes';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
+import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
+import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
@@ -50,13 +51,14 @@ const Page = async ({ params }: Props) => {
 
   return (
     // 背景はトップと同じ地の色とざらつき
-    <div className="vt-page relative min-h-svh bg-surface">
+    <div lang="ja" className="vt-page relative min-h-svh bg-surface">
       <DetailTransition />
       <TopGrain />
-      <main className="relative mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
-        <BackToTopLink />
+      <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
+      {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
+      <main className="relative mx-auto max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
         <VisitorProjectView project={project} />
-        <ContactEntry page={routes.project(project.slug)}>contact</ContactEntry>
+        <BackToTopLink />
         {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
         <ConsoleJson
           label="実績のページに添える情報"

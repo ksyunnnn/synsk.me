@@ -112,6 +112,47 @@ test(
 );
 
 test(
+  '一覧のページで取得元を選ぶと、ほかの取得元の文は見えず押せなくなり、選んだ文は動かない（#503）',
+  { tag: '@level1' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const activities = [
+      { source: 'codepen', url: 'https://codepen.io/fake/pen/e2e-filter', title: 'E2E 絞るペン' },
+      { source: 'unlisted', url: 'https://example.com/e2e-filter', title: 'E2E 絞る記事' },
+    ];
+    for (const { source, url, title } of activities) {
+      await page.goto('/dash/activities/new');
+      await page.getByRole('combobox', { name: '取得元', exact: true }).selectOption(source);
+      await page.getByRole('textbox', { name: 'URL', exact: true }).fill(url);
+      await page.getByRole('textbox', { name: '題', exact: true }).fill(title);
+      await page.getByRole('textbox', { name: '日付', exact: true }).fill('2016-02-01');
+      await page.getByRole('button', { name: '登録する' }).click();
+      await expect(page.getByRole('status')).toHaveText('保存しました');
+    }
+
+    await page.goto('/activities');
+    const pen = page.getByRole('link', { name: 'E2E 絞るペン', exact: true });
+    const article = page.getByRole('link', { name: 'E2E 絞る記事', exact: true });
+    const codepen = page.getByRole('checkbox', { name: 'CodePen', exact: true });
+    const before = await pen.boundingBox();
+    await codepen.press('Space');
+    await expect(article).toBeHidden();
+    await expect(pen).toBeVisible();
+    expect(await pen.boundingBox()).toEqual(before);
+    await codepen.press('Space');
+    await expect(article).toBeVisible();
+
+    for (const { title } of activities) {
+      await page.goto('/dash/activities');
+      await page.getByRole('link', { name: title, exact: true }).click();
+      await page.getByRole('link', { name: 'この activity を削除する' }).click();
+      await page.getByRole('button', { name: '削除する' }).click();
+      await expect(page.getByRole('status')).toHaveText('activity を削除しました');
+    }
+  },
+);
+
+test(
   '切り替えただけでは保存せず、今回の変更を確かめて反映するとトップに表示している行に出る（#418）',
   { tag: '@level3' },
   async ({ page, context }) => {

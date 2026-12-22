@@ -44,7 +44,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-areas:
-    'mark mark'
+    'title title'
     'lead lead'
     'about about'
     'body body'
@@ -57,8 +57,8 @@
   max-width: var(--sheet);
   margin: 0 auto;
 }
-.ct-mark {
-  grid-area: mark;
+.ct-title {
+  grid-area: title;
 }
 .ct-lead {
   grid-area: lead;
@@ -86,17 +86,10 @@
 }
 
 /* ---- 字 ---- */
-.ct-mark {
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-.ct-press {
-  color: var(--color-surface-secondary);
-  text-shadow:
-    1px 1px 0 rgb(250 246 236 / 0.8),
-    -1px -1px 0 color-mix(in srgb, var(--color-text) 42%, transparent);
+/* 題は About の名前と同じく、本文の大きさ（DESIGN.md の body-md） */
+.ct-title {
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
 }
 .ct-lead {
   font-size: 13px;
@@ -109,10 +102,6 @@
   font-size: var(--text-label-sm);
   line-height: var(--leading-label-sm);
   letter-spacing: var(--tracking-label-sm);
-}
-/* 「CONTACT」と案内は 1 つのまとまり。まとまりの中は 8px、まとまりの間は 24px */
-.ct-lead {
-  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
 }
 /* 「送る」の真下に、控えめに置く。「送る」と 1 つのまとまりなので、間は 8px */
 .ct-foot {

@@ -179,9 +179,11 @@ const ORDER_BY = `ORDER BY sort_at DESC,
     CASE item_type ${typeLiterals.map((literal, index) => `WHEN ${literal} THEN ${index}`).join(' ')} END,
     item_number DESC`;
 
-const LIST_SQL = `SELECT ${COLUMNS} FROM activity_feed
+const LIST_ALL_SQL = `SELECT ${COLUMNS} FROM activity_feed
   WHERE item_type IN (${typeLiterals.join(', ')})
-  ${ORDER_BY}
+  ${ORDER_BY}`;
+
+const LIST_SQL = `${LIST_ALL_SQL}
   LIMIT ? OFFSET ?`;
 
 /**
@@ -191,6 +193,12 @@ const LIST_SQL = `SELECT ${COLUMNS} FROM activity_feed
 const FEATURED_SQL = `SELECT ${COLUMNS} FROM activity_feed
   WHERE item_type IN (${typeLiterals.join(', ')}) AND is_featured = 1
   ${ORDER_BY}`;
+
+/** 公開中の note から、ランダムに 1 つ。ビューは訪問者に見せる行だけを持つ */
+const PICK_NOTE_SQL = `SELECT ${COLUMNS} FROM activity_feed
+  WHERE item_type = 'note'
+  ORDER BY RANDOM()
+  LIMIT 1`;
 
 export const createD1FeedRepository = (db: D1Database): FeedRepository => ({
   list: async (page) => {
@@ -207,8 +215,16 @@ export const createD1FeedRepository = (db: D1Database): FeedRepository => ({
       hasNextPage: results.length > FEED_PAGE_SIZE,
     };
   },
+  listAll: async () => {
+    const { results } = await db.prepare(LIST_ALL_SQL).all<FeedRow>();
+    return results.flatMap((row) => toFeedItem(row) ?? []);
+  },
   listFeatured: async () => {
     const { results } = await db.prepare(FEATURED_SQL).all<FeedRow>();
     return results.flatMap((row) => toFeedItem(row) ?? []);
+  },
+  pickNote: async () => {
+    const row = await db.prepare(PICK_NOTE_SQL).first<FeedRow>();
+    return row === null ? null : toFeedItem(row);
   },
 });

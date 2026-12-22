@@ -1,39 +1,16 @@
 import { Fragment } from 'react';
-import { withMonoEmoji } from '@/features/activity/components/top-card-parts';
-import { sourceLabel } from '@/features/activity/domain/external-activity';
+import {
+  ActivitySentence,
+  SentenceSeparator,
+} from '@/features/activity/components/activity-sentence';
 import type { FeedItem } from '@/features/activity/domain/feed';
-import { linkOf, titleOf } from '@/features/activity/domain/top-card-view';
+import { routes } from '@/shared/routes';
 
 /**
  * トップの直近のアクティビティ一覧（#410 の刷り込み v15 の一覧、
- * https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7550739771 ）。1 段落に流し、両端を揃える。
- * 前後の言葉は v15 の言い回しのまま（文言は決まっていない）
+ * https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7550739771 ）。1 段落に流し、両端を揃える
  */
 
-/** 題の前後の言葉。v15 の「noteに … を公開しました」の形 */
-const phraseOf = (item: FeedItem): [string, string] | null => {
-  switch (item.type) {
-    case 'project':
-      return ['実績に', 'を追加しました'];
-    case 'note':
-      return ['noteに', 'を公開しました'];
-    case 'external_activity':
-      return [
-        `${sourceLabel(item.source)}に`,
-        item.source === 'github' ? 'リポジトリを公開しました' : 'を公開しました',
-      ];
-    case 'career':
-    case 'life_event':
-      return null;
-  }
-};
-
-const TITLE =
-  'text-recent-title tracking-normal text-text underline decoration-separator decoration-1 underline-offset-4';
-/** 実績の題を囲む罫。行をまたぐときは行ごとに囲む */
-const BOX =
-  'border border-text px-[5px] py-[1px] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]';
-const PHRASE = 'mx-[2px] text-recent-phrase text-text-secondary';
 /** 上下の印：中央に、24px の短い罫を文字から 18px 離して置く */
 const MARKS =
   'before:absolute before:-top-[18px] before:left-[calc(50%-12px)] before:h-px before:w-[24px] before:bg-separator after:absolute after:-bottom-[18px] after:left-[calc(50%-12px)] after:h-px after:w-[24px] after:bg-separator';
@@ -43,37 +20,19 @@ export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: bool
     aria-label="直近のアクティビティ"
     className={`relative text-justify font-recent text-recent ${MARKS}`}
   >
-    {items.map((item, index) => {
-      const link = linkOf(item);
-      const phrase = phraseOf(item);
-      const title = withMonoEmoji(titleOf(item));
-      const titleClass = `${TITLE} ${item.type === 'project' ? BOX : ''}`;
-      return (
-        <Fragment key={index}>
-          {index > 0 && <span className="mx-[4px] text-separator">／</span>}
-          <span>
-            {phrase !== null && <span className={PHRASE}>{phrase[0]}</span>}
-            {link === null ? (
-              <span className={titleClass}>{title}</span>
-            ) : (
-              <a
-                href={link.href}
-                {...(link.isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
-                className={`${titleClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
-              >
-                {title}
-              </a>
-            )}
-            {phrase !== null && <span className={PHRASE}>{phrase[1]}</span>}
-          </span>
-        </Fragment>
-      );
-    })}
-    {/* 行き先の一覧のページが無いため、リンクにしない */}
+    {items.map((item, index) => (
+      <Fragment key={index}>
+        {index > 0 && <SentenceSeparator />}
+        <ActivitySentence item={item} />
+      </Fragment>
+    ))}
     {hasMore && (
-      <span className="ml-[4px] text-[12px] whitespace-nowrap text-text-secondary">
+      <a
+        href={routes.activities}
+        className="ml-[4px] text-[12px] whitespace-nowrap text-text-secondary hover:text-text"
+      >
         … もっと見る
-      </span>
+      </a>
     )}
   </section>
 );

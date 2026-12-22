@@ -26,14 +26,17 @@ const lengthOf = (view: TopCardView) => [...view.title].length;
 const hasImage = (view: TopCardView) => view.image !== null;
 const isProjectWithImage = (view: TopCardView) => view.type === 'project' && hasImage(view);
 const textOnly = (view: TopCardView) => !hasImage(view);
-/** 縦組み・横組みの題が、その形の題の欄に収まる字数か */
-const fits = (max: number) => (view: TopCardView) => lengthOf(view) <= max;
+/** 縦組み・横組みの題が、その形の題の欄に収まる字数か。404 のカードも同じ判定を使う（src/app/not-found.tsx） */
+export const fits = (max: number) => (view: TopCardView) => lengthOf(view) <= max;
 /** Text の Plain の高さの見積もり：添え書き 1 行・題 24px（行の高さ 1.45）・間 10px・上の余白 13px（余白は 12px。消した罫の 1px が残っている） */
 const fitsTextPlain = (width: number, height: number) => (view: TopCardView) =>
   textOnly(view) &&
   13 + 18 + 10 + Math.ceil(lengthOf(view) / Math.floor(width / 24)) * 35 <= height;
-/** Stacked の題の欄：画像の下 16px から、添え書き 2 行の上まで。横 225px に 18px の字で 12 字 */
-const fitsStacked = (view: TopCardView) => {
+/**
+ * Stacked の題の欄：画像の下 16px から、添え書き 2 行の上まで。横 225px に 18px の字で 12 字。
+ * 404 のカードも同じ判定を使う（src/app/not-found.tsx）
+ */
+export const fitsStacked = (view: TopCardView) => {
   if (!hasImage(view)) return false;
   const room = stackedCardHeightOf(view) - stackedCardImageHeightOf(view) - 16 - 36;
   return Math.ceil(lengthOf(view) / 12) * 32.4 <= room;

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { TopGrain } from '@/app/_top/grain';
-import { TopNav } from '@/app/_top/nav';
+import { SiteNav } from '@/app/_site-nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { resolveContactPage } from '@/app/contact/_resolve-page';
 import { sendContactAction } from '@/app/contact/actions';
 import { ContactForm } from '@/features/contact/components/contact-form';
 import { parseContactPage } from '@/features/contact/domain/contact';
-import { notoSansJp, sourceSans } from '@/lib/fonts';
+import { notoSansJp } from '@/lib/fonts';
 import '@/app/_top/layout.css';
 import './contact.css';
 
@@ -44,10 +44,9 @@ const Page = async ({ searchParams }: Props) => {
           page={page}
           pageTitle={resolved?.title ?? null}
           pagePath={resolved?.path ?? null}
-          latin={sourceSans.className}
         />
       </main>
-      <TopNav siteName="link" current="contact" />
+      <SiteNav section="contact" />
     </div>
   );
 };

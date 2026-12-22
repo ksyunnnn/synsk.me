@@ -12,6 +12,8 @@ type DmService = (typeof DM_ACCOUNTS)[number]['service'];
  * 文面は仮の文で、#410 の Voice の方向（やわらかい「です・ます」に、気さくな話し言葉を混ぜる）に寄せた
  */
 export const CONTACT_COPY = {
+  /** 画面の題。About の名前と同じく、本文の大きさで置く */
+  title: 'お問い合わせ',
   /** 書く前に読む一言。DM も選べること（FR-008） */
   lead: {
     before: '',
