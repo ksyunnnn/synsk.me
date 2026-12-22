@@ -3,7 +3,16 @@ import { routes } from '@/shared/routes';
 
 /** サイトの中の区分。パンくずに、この言葉のまま出す */
 type SiteSection =
-  'about' | 'contact' | 'privacy' | 'activity' | 'note' | 'project' | 'life event' | '404';
+  | 'about'
+  | 'contact'
+  | 'privacy'
+  | 'activity'
+  | 'note'
+  | 'project'
+  | 'life event'
+  | '403'
+  | '404'
+  | '500';
 
 /** 区分がそのまま 1 つのページであるもの。ほかの区分は、開いているページを含むまとまりを指す */
 const SINGLE_PAGE_SECTIONS: ReadonlySet<SiteSection> = new Set([
@@ -11,7 +20,9 @@ const SINGLE_PAGE_SECTIONS: ReadonlySet<SiteSection> = new Set([
   'contact',
   'privacy',
   'activity',
+  '403',
   '404',
+  '500',
 ]);
 
 const SITE_NAME =

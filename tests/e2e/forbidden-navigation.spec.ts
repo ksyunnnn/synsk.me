@@ -7,7 +7,7 @@ import { actAsAuthor } from './support/author';
  */
 
 test(
-  'オーナーでなくなった後にリンクで移ると、開く権限がないことが出る',
+  'オーナーでなくなった後にリンクで移ると、認証が必要なことが出る',
   { tag: '@level1' },
   async ({ page, context }) => {
     await actAsAuthor(context);
@@ -17,8 +17,6 @@ test(
     await context.setExtraHTTPHeaders({});
     await page.getByRole('main').getByRole('link', { name: /^実績/ }).click();
 
-    await expect(
-      page.getByRole('heading', { name: 'このページを開く権限がありません' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: '認証が必要なページです' })).toBeVisible();
   },
 );
