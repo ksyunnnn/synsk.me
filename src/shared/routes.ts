@@ -81,6 +81,7 @@ export const routes = {
   top: '/',
   about: '/about',
   contact: '/contact',
+  privacy: '/privacy',
   lab: '/lab',
   labPage: (...segments: string[]) => ['/lab', ...segments].join('/'),
 
@@ -180,5 +181,7 @@ export const routes = {
     },
     lifeEvents: dashCollection('life-events'),
     activities: dashCollection('activities'),
+    /** 問い合わせの送信の記録（specs/006-contact の FR-033） */
+    contacts: '/dash/contacts',
   },
 } as const;

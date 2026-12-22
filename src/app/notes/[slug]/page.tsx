@@ -102,7 +102,7 @@ const Page = async ({ params }: Props) => {
     >
       <DetailTransition />
       <TopGrain />
-      <DetailNav section="note" />
+      <DetailNav section="note" page={routes.note(note.slug)} />
       <main className="relative mx-auto w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] pb-[200px] text-[1rem] leading-[1.9] min-[744px]:text-body-md lg:pb-[160px]">
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
         <NoteAfterword

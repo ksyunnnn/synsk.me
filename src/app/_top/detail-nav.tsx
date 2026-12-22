@@ -1,3 +1,4 @@
+import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { routes } from '@/shared/routes';
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -8,13 +9,13 @@ const LINK = `text-text-secondary hover:text-text max-lg:py-[8px] ${FOCUS}`;
  * 読む文字に重ならないよう留めず、サイト名をページの始まり、ナビをページの終わりに置く。
  * 切り替えの間に同じ物として残るよう、view-transition-name はトップと揃える。
  * `section` を渡すと、サイト名に続けて「／ note」のように、そのページの区分を出す（パンくず）。
- * サイト名の書体はサイト名だけに使う。
+ * サイト名の書体はサイト名だけに使う。`page` は、CONTACT から問い合わせ画面へ移るときに、来たページとして渡す。
  *
  * 広い画面で目次（note-contents.tsx）があるときは、上がってきた目次がサイト名を 380px から 240px まで
  * 押し上げる。サイト名は囲みの下の端に押され、囲みも途中で留まる。囲みの高さは、目次の始まる高さ
  * （`--contents-top`）から、サイト名（高さ 18px）と目次の頭の差が 52px になるように決める。無ければ 380px に留まる
  */
-export const DetailNav = ({ section }: { section?: string }) => (
+export const DetailNav = ({ section, page }: { section?: string; page: string }) => (
   <>
     <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] z-10 pt-[var(--top-name-y)] lg:pt-0">
       <div className="lg:sticky lg:top-[calc(292px-var(--contents-top,292px))] lg:h-[calc(var(--contents-top,100%)-34px)]">
@@ -45,9 +46,9 @@ export const DetailNav = ({ section }: { section?: string }) => (
         <a href={routes.about} className={LINK}>
           ABOUT
         </a>
-        <a href={routes.contact} className={LINK}>
+        <ContactEntry page={page} className={LINK}>
           CONTACT
-        </a>
+        </ContactEntry>
       </nav>
     </div>
   </>
