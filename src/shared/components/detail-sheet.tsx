@@ -336,7 +336,9 @@ export const DetailSheet = ({
       className={cn(
         // 留めたツールバーの下に、フォーカスを移した入力が隠れないようにする（WCAG 2.2 SC 2.4.11）
         'group/detail min-w-0 dash-lg:sticky dash-lg:top-4 dash-lg:block dash-lg:max-h-[calc(100dvh-var(--pane-top,1rem)-1rem)] dash-lg:scroll-pt-20 dash-lg:overflow-y-auto dash-lg:rounded-3xl dash-lg:p-0',
-        peek ? 'glass' : 'dash-lg:border-0 dash-lg:bg-dash-surface dash-lg:shadow-none dash-lg:backdrop-filter-none',
+        peek
+          ? 'glass'
+          : 'dash-lg:border-0 dash-lg:bg-dash-surface dash-lg:shadow-none dash-lg:backdrop-filter-none',
         // 狭い画面でこの形が出るのは、URL を直接開いたときだけ。全体の高さで一覧を覆う。広い画面では
         // fixed を外して sticky に戻し、ページをスクロールしてもペインの上端のツールバーを見せる
         open
@@ -432,7 +434,9 @@ export const DetailSheet = ({
       <div
         className={cn(
           'mx-auto min-h-0 w-full flex-1 overflow-y-auto px-4 pb-6 dash-lg:px-6 dash-lg:pt-2 dash-lg:pb-6',
-          peek ? 'dash-lg:scroll-pt-4 dash-lg:overflow-y-auto' : 'max-w-3xl dash-lg:overflow-visible',
+          peek
+            ? 'dash-lg:scroll-pt-4 dash-lg:overflow-y-auto'
+            : 'max-w-3xl dash-lg:overflow-visible',
         )}
       >
         <DetailFormContext value={formId}>{children}</DetailFormContext>

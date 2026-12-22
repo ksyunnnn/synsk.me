@@ -163,7 +163,9 @@ const PeriodFields = ({
       defaultValue={values.endedOn}
       error={errorText(errors, 'endedOn')}
     />
-    <p className="text-dash-caption text-dash-text-secondary dash-sm:col-span-2">終わりの日は、{endedHint}</p>
+    <p className="text-dash-caption text-dash-text-secondary dash-sm:col-span-2">
+      終わりの日は、{endedHint}
+    </p>
   </div>
 );
 

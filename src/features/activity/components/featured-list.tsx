@@ -3,7 +3,9 @@
  */
 export const FeaturedList = ({ rows }: { rows: { key: string; title: string; meta: string }[] }) =>
   rows.length === 0 ? (
-    <p className="py-4 text-dash-small text-dash-text-secondary">トップに表示している行はありません</p>
+    <p className="py-4 text-dash-small text-dash-text-secondary">
+      トップに表示している行はありません
+    </p>
   ) : (
     <ul>
       {rows.map((row) => (

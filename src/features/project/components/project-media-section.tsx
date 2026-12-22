@@ -181,7 +181,9 @@ const CardImagePicker = ({
     <Popover.Portal className="palette-dash">
       <Popover.Positioner sideOffset={6} align="start" className="z-50">
         <Popover.Popup className="flex max-h-[60dvh] w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-2xl bg-dash-surface p-3 shadow-lg ring-1 ring-dash-separator outline-none">
-          <Popover.Title className="text-dash-small font-medium">代表画像にする画像を選ぶ</Popover.Title>
+          <Popover.Title className="text-dash-small font-medium">
+            代表画像にする画像を選ぶ
+          </Popover.Title>
           <ul className="grid grid-cols-3 gap-2">
             {mediaStorageKeys.map((key, index) => (
               <li key={key}>
