@@ -60,14 +60,17 @@
   position: sticky;
   top: calc(var(--top-name-stuck) - 13px);
   display: flex;
-  pointer-events: auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  /* 1 段のまま、サイト名の右に入りきらない分は横にスクロールして見せる。fieldset は既定で中身より縮まない */
+  min-width: 0;
   max-width: calc(100vw - 156px);
+  overflow-x: auto;
+  pointer-events: auto;
+  scrollbar-width: none;
 }
 .source-filter label {
   position: relative;
   display: grid;
+  flex: none;
   place-items: center;
   width: 25px;
   height: 44px;
