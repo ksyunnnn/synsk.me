@@ -116,7 +116,7 @@ export const ExternalActivityForm = ({ action, initialValues, editing }: Props) 
             hint={
               editing
                 ? undefined
-                : 'CodePen と登録していないサイトでは必須です。ほかの取得元では、取得元から題を取れないときに使います'
+                : 'CodePen と登録していないサイトでは必須です。X では、空にすると投稿の本文が題になります。ほかの取得元では、取得元から題を取れないときに使います'
             }
             defaultValue={values.title}
             autoComplete="off"

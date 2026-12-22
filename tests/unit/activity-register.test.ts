@@ -134,13 +134,29 @@ describe('registerExternalActivity', () => {
     },
   );
 
-  it('題を返さない取得元（X）は、オーナーが入れた題で保存する（U11 の (a)）', async () => {
+  it('X の投稿は、題を入れなければ本文を切らずに題として保存する（#502）', async () => {
+    const { repository, rows } = createFakeExternalActivityRepository();
+    const url = 'https://x.com/fake_user/status/1';
+    const text = '二十字を超える長さの、作り物の投稿の本文をここに書く';
+
+    const outcome = await registerExternalActivity(
+      repository,
+      fetchReturning({ url, text }),
+      AUTHOR,
+      values({ source: 'x', url, publishedOn: '2024-03-01' }),
+    );
+
+    expect(outcome.status).toBe('registered');
+    expect([...rows.values()][0]).toMatchObject({ source: 'x', title: text });
+  });
+
+  it('X の投稿は、オーナーが題を入れれば、本文でなくその題で保存する', async () => {
     const { repository, rows } = createFakeExternalActivityRepository();
     const url = 'https://x.com/fake_user/status/1';
 
     const outcome = await registerExternalActivity(
       repository,
-      fetchReturning({ url }),
+      fetchReturning({ url, text: '作り物の投稿の本文' }),
       AUTHOR,
       values({ source: 'x', url, title: '作り物の投稿の題', publishedOn: '2024-03-01' }),
     );
