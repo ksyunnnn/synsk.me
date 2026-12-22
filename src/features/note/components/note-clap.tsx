@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { HandsClappingIcon } from '@phosphor-icons/react/dist/csr/HandsClapping';
 import { routes } from '@/shared/routes';
-import { breatheView } from '@/shared/view-breath';
 
 /** 拍手の動きの長さ（ms）。終わるまで次の拍手を受けない（note-body.css の 0.6 秒） */
 const CLAP_DURATION = 600;
@@ -17,7 +16,6 @@ export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: n
   const clap = async () => {
     if (isClapping) return;
     setIsClapping(true);
-    breatheView();
     setMessage('');
     setCount((value) => value + 1);
     setTimeout(() => setIsClapping(false), CLAP_DURATION);
@@ -40,7 +38,7 @@ export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: n
   };
 
   return (
-    <div className="shrink-0">
+    <div>
       <button
         type="button"
         onClick={clap}

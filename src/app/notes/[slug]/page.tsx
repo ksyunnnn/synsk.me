@@ -13,7 +13,6 @@ import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
 import { DetailNav } from '@/app/_top/detail-nav';
-import { ReadingView } from '@/app/_top/reading-view';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
@@ -104,7 +103,6 @@ const Page = async ({ params }: Props) => {
       <DetailTransition />
       <TopGrain />
       <DetailNav section="note" />
-      <ReadingView />
       <main className="relative mx-auto w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] pb-[200px] text-[1rem] leading-[1.9] min-[744px]:text-body-md lg:pb-[160px]">
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
         <NoteAfterword
