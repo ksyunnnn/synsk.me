@@ -1,3 +1,5 @@
+@reference '../globals.css';
+
 /*
  * 画面の幅による配置（#410）。カードの列は、決まった大きさの紙面として真ん中に置く。
  * 976px 以上：3 列、サイト名とナビは両脇。744〜975px：3 列（723px）、サイト名は左上・ナビは右下。
@@ -17,15 +19,15 @@
   /* ナビの下の余白。下の行（高さ 44px）の中心が、下の端から 49px に来る */
   --top-nav-bottom: 27px;
 }
-@media (min-width: 744px) {
+@media (width >= --theme(--breakpoint-md)) {
   :root {
-    --top-edge: clamp(16px, calc((100vw - var(--spacing-lg-sheet)) / 2 - 12px), 24px);
+    --top-edge: clamp(16px, calc((100vw - var(--spacing-md-sheet)) / 2 - 12px), 24px);
     --top-name-y: 4.5rem;
     --top-pad: 10rem;
     --top-nav-bottom: 35px;
   }
 }
-@media (min-width: 976px) {
+@media (width >= --theme(--breakpoint-lg)) {
   :root {
     --top-pad: 80px;
   }
@@ -37,8 +39,8 @@
   --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), var(--spacing-sm-sheet))));
 }
 .top-wide {
-  width: var(--spacing-lg-sheet);
-  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), var(--spacing-lg-sheet))));
+  width: var(--spacing-md-sheet);
+  --top-zoom: min(1, tan(atan2(100vw - 2 * var(--top-gutter), var(--spacing-md-sheet))));
 }
 .top-narrow,
 .top-wide {

@@ -1,10 +1,12 @@
+@reference '../globals.css';
+
 /* About ページ（#488）。1 列を画面の真ん中に置き、同じ話の中は 24px、話題が変わる所は 96px 空け、間の差で仕事の一覧をひとまとまりに見せる。値は design/DESIGN.md が持つ */
 /* 視界のぼけを残す範囲。広い画面では、左右と画面の上側だけに残し、文章の列はぼかさない。送りながら仕事の一覧を
    見渡せるようにするため。狭い画面では画面全体に残す */
 .about-view {
   --about-unfocus: linear-gradient(#000 0 0);
 }
-@media (min-width: 976px) {
+@media (width >= --theme(--breakpoint-lg)) {
   .about-view {
     --about-unfocus:
       linear-gradient(

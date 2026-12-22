@@ -78,5 +78,7 @@
   --spacing-stack-md: 24px;
   --spacing-stack-lg: 96px;
   --spacing-sm-sheet: 474px;
-  --spacing-lg-sheet: 723px;
+  --spacing-md-breakpoint: 744px;
+  --spacing-md-sheet: 723px;
+  --spacing-lg-breakpoint: 976px;
 }

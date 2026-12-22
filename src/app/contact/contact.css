@@ -1,3 +1,5 @@
+@reference '../globals.css';
+
 /*
  * 問い合わせ画面（specs/006-contact、#410）。トップのカードと同じ紙に書き、視界は書いている紙にピントが合う
  */
@@ -29,7 +31,7 @@
   /* 狭い画面では、左上の「synsk.me」と重ならないよう上を、右下のナビに「送る」が隠れないよう下を広く空ける */
   padding: 124px var(--spacing-margin) 170px;
 }
-@media (min-width: 976px) {
+@media (width >= --theme(--breakpoint-lg)) {
   .ct-page {
     padding-block: var(--spacing-stack-lg);
   }

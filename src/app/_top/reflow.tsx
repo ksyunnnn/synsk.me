@@ -11,7 +11,7 @@ import { useEffect } from 'react';
  * 変わったときだけで済む。スクロール中は、スクロールの量だけを控える
  */
 
-/** 配置が変わる幅（layout.css と同じ） */
+/** 配置が変わる幅。design/DESIGN.md の spacing.md.breakpoint・spacing.lg.breakpoint の写し */
 const EDGES = [744, 976];
 const CARDS = '.top-field [data-top-card], .top-field [data-top-name]';
 const SIDES = '[data-top-side]';
