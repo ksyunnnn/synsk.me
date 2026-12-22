@@ -1470,23 +1470,23 @@ describe('migration 0027 の activity_feed の代表画像', () => {
 });
 
 /**
- * migration 0035 のタグ（issue #484）。同じ名前は 1 行にまとまり、`、` でつないで読み直せる名前だけを
+ * migration 0036 のタグ（issue #484）。同じ名前は 1 行にまとまり、`、` でつないで読み直せる名前だけを
  * 持つ。行は作り物で、各検査の終わりに消す
  */
-describe('migration 0035 の tag と note_tag', () => {
+describe('migration 0036 の tag と note_tag', () => {
   const insertTag = (name: string) => insertId('INSERT INTO tag (name) VALUES (?)', name);
 
   const cleanUp = (noteId?: number) =>
     env.DB.batch([
       env.DB.prepare('DELETE FROM note_tag WHERE note_id = ?').bind(noteId ?? null),
-      env.DB.prepare("DELETE FROM tag WHERE name LIKE 'migration-0035-%'"),
+      env.DB.prepare("DELETE FROM tag WHERE name LIKE 'migration-0036-%'"),
       env.DB.prepare('DELETE FROM note_revision WHERE note_id = ?').bind(noteId ?? null),
       env.DB.prepare('DELETE FROM note WHERE id = ?').bind(noteId ?? null),
     ]);
 
   it('同じ名前のタグを 2 行にしない', async () => {
-    await insertTag('migration-0035-tag');
-    await expect(insertTag('migration-0035-tag')).rejects.toThrow(
+    await insertTag('migration-0036-tag');
+    await expect(insertTag('migration-0036-tag')).rejects.toThrow(
       /UNIQUE constraint failed: tag.name/,
     );
     await cleanUp();
@@ -1494,18 +1494,18 @@ describe('migration 0035 の tag と note_tag', () => {
 
   it.each([
     '',
-    ' migration-0035-space',
-    'migration-0035-a、b',
-    'migration-0035-a,b',
-    'migration-0035-a，b',
+    ' migration-0036-space',
+    'migration-0036-a、b',
+    'migration-0036-a,b',
+    'migration-0036-a，b',
   ])('空・前後の空白・区切りを含む名前「%s」を拒む', async (name) => {
     await expect(insertTag(name)).rejects.toThrow(/CHECK constraint failed/);
   });
 
   it('1 つの note に、同じタグを 2 度と、同じ順を 2 つ付けられない', async () => {
-    const noteId = await insertId("INSERT INTO note (slug) VALUES ('migration-0035-note')");
-    const first = await insertTag('migration-0035-first');
-    const second = await insertTag('migration-0035-second');
+    const noteId = await insertId("INSERT INTO note (slug) VALUES ('migration-0036-note')");
+    const first = await insertTag('migration-0036-first');
+    const second = await insertTag('migration-0036-second');
     const attach = (tagId: number, position: number) =>
       env.DB.prepare('INSERT INTO note_tag (note_id, tag_id, position) VALUES (?, ?, ?)')
         .bind(noteId, tagId, position)

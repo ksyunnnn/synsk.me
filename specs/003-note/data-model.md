@@ -53,7 +53,7 @@
 | 参照先の情報は URL ごとに 1 つ | `link_preview.url` の UNIQUE | FR-029 |
 | 同じ転載先の URL を 2 つ以上記録しない | `syndication.url` の UNIQUE | FR-032 |
 | 拍手の数は note ごとに 1 つ | `note_clap.note_id` の主キー | FR-037 |
-| タグの名前は 1 つずつ。空でなく、前後に空白が無く、区切りの文字を含まない | `tag.name` の UNIQUE と CHECK（`migrations/0035_create_tag.sql`） | FR-046・FR-047 |
+| タグの名前は 1 つずつ。空でなく、前後に空白が無く、区切りの文字を含まない | `tag.name` の UNIQUE と CHECK（`migrations/0036_create_tag.sql`） | FR-046・FR-047 |
 | 同じ note に同じタグを 2 つ付けない。付けた順は note の中で重ならない | `note_tag` の主キー `(note_id, tag_id)` と UNIQUE `(note_id, position)` | FR-046 |
 | 管理画面の URL の識別子は作った後に変えない | 共有担当の migration のトリガ | ADR-0051 |
 
