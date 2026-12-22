@@ -11,11 +11,11 @@ import { useEffect } from 'react';
  * 変わったときだけで済む。スクロール中は、スクロールの量だけを控える
  */
 
-/** 配置が変わる幅。design/DESIGN.md の spacing.md.breakpoint・spacing.lg.breakpoint の写し */
+/** 配置が変わる幅。DESIGN.md の spacing.md.breakpoint・spacing.lg.breakpoint の写し */
 const EDGES = [744, 976];
 const CARDS = '.top-field [data-top-card], .top-field [data-top-name]';
 const SIDES = '[data-top-side]';
-/** 動きの長さ（ms）。緩急とあわせて design/DESIGN.md の motion.reflow */
+/** 動きの長さ（ms）。緩急とあわせて DESIGN.md の motion.reflow */
 const DURATION = 300;
 
 type Box = { left: number; top: number; width: number; height: number };

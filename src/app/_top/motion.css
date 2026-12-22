@@ -1,11 +1,11 @@
 /*
- * トップの動き。経緯と判断は https://github.com/ksyunnnn/synsk.me/pull/453 にある。ぼけるのは物ではなく視界（design/DESIGN.md の Overview の「ピントを外した
+ * トップの動き。経緯と判断は https://github.com/ksyunnnn/synsk.me/pull/453 にある。ぼけるのは物ではなく視界（DESIGN.md の Overview の「ピントを外した
  * ときのぼやけた視界」）。人の眼の見え方にもとづく unfocus のぼけは unfocus.tsx が、視界の層
  * （`.top-view`）の上に重ねる膜で出す。左右の文字は膜の上にあり、ぼけない
  */
 
 /* lens breathing：指したとき、画像がわずかに膨らんで戻る。カードの外枠は CardFrame の data-top-card。
-   長さと緩急は design/DESIGN.md の motion.breathe */
+   長さと緩急は DESIGN.md の motion.breathe */
 @keyframes top-lens {
   0% {
     transform: scale(1);

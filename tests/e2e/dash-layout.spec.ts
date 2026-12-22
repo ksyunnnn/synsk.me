@@ -5,7 +5,7 @@ import { routes } from '../../src/shared/routes';
 
 /**
  * 管理画面のすべての画面が、上にサイトのトップへのリンクを持つ（`src/app/dash/layout.tsx`）。
- * キーボードでたどり着け、フォーカスが見える（design/guidelines.md の Inputs）
+ * キーボードでたどり着け、フォーカスが見える（WCAG 2.2 SC 2.1.1・SC 2.4.7）
  */
 
 const topLink = (page: Page) => page.getByRole('link', { name: 'サイトのトップへ', exact: true });

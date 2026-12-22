@@ -1,6 +1,6 @@
 @reference '../../../app/globals.css';
 
-/* note の本文の組み。字の段・色・余白は design/DESIGN.md の値を参照する */
+/* note の本文の組み。字の段・色・余白は DESIGN.md の値を参照する */
 .note-body {
   font-size: 1rem;
   line-height: 1.9;

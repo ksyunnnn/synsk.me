@@ -34,7 +34,7 @@ const fit = (element: HTMLTextAreaElement) => {
 };
 const fitHeight = ({ currentTarget }: FormEvent<HTMLTextAreaElement>) => fit(currentTarget);
 
-/** 開いたときに本文の欄へ入る画面。マウスなどで操作する広い画面。976px は design/DESIGN.md の spacing.lg.breakpoint の写し */
+/** 開いたときに本文の欄へ入る画面。マウスなどで操作する広い画面。976px は DESIGN.md の spacing.lg.breakpoint の写し */
 const OPEN_FOCUS_MEDIA = '(hover: hover) and (pointer: fine) and (min-width: 976px)';
 
 /** トップのカードと同じ、紙のざらつき。紙ごとに模様を変える */
