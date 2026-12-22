@@ -72,7 +72,7 @@ type Props = {
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 const BUTTON = cn(
-  'rounded-full px-4 py-1.5 text-small font-medium ring-1 ring-dash-separator hover:bg-dash-text/5 disabled:opacity-50',
+  'rounded-full px-4 py-1.5 text-dash-small font-medium ring-1 ring-dash-separator hover:bg-dash-text/5 disabled:opacity-50',
   FOCUS,
 );
 const MAX_MB = MEDIA_MAX_BYTES / 1024 / 1024;
@@ -115,7 +115,7 @@ const CardImageSlot = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <h5 className="text-caption font-medium text-dash-text-secondary">代表画像</h5>
+      <h5 className="text-dash-caption font-medium text-dash-text-secondary">代表画像</h5>
       {cardMediaKey ? (
         // eslint-disable-next-line @next/next/no-img-element -- オーナーにだけ返す経路で、最適化の経路を通さない
         <img
@@ -124,7 +124,7 @@ const CardImageSlot = ({
           className="aspect-video w-full max-w-sm rounded-xl bg-dash-surface-secondary object-cover"
         />
       ) : (
-        <div className="flex aspect-video w-full max-w-sm items-center justify-center rounded-xl border border-dashed border-dash-separator text-small text-dash-text-secondary">
+        <div className="flex aspect-video w-full max-w-sm items-center justify-center rounded-xl border border-dashed border-dash-separator text-dash-small text-dash-text-secondary">
           代表画像はありません
         </div>
       )}
@@ -149,7 +149,7 @@ const CardImageSlot = ({
         )}
       </div>
       {mediaStorageKeys.length === 0 && (
-        <p className="text-caption text-dash-text-secondary">
+        <p className="text-dash-caption text-dash-text-secondary">
           画像を足すと、その中から代表画像を設定できます
         </p>
       )}
@@ -181,7 +181,9 @@ const CardImagePicker = ({
     <Popover.Portal className="palette-dash">
       <Popover.Positioner sideOffset={6} align="start" className="z-50">
         <Popover.Popup className="flex max-h-[60dvh] w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-2xl bg-dash-surface p-3 shadow-lg ring-1 ring-dash-separator outline-none">
-          <Popover.Title className="text-small font-medium">代表画像にする画像を選ぶ</Popover.Title>
+          <Popover.Title className="text-dash-small font-medium">
+            代表画像にする画像を選ぶ
+          </Popover.Title>
           <ul className="grid grid-cols-3 gap-2">
             {mediaStorageKeys.map((key, index) => (
               <li key={key}>
@@ -220,8 +222,8 @@ const MediaGrid = ({
   addMedia,
 }: Props) => (
   <div className="flex flex-col gap-3">
-    <h5 className="text-caption font-medium text-dash-text-secondary">この実績の画像</h5>
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <h5 className="text-dash-caption font-medium text-dash-text-secondary">この実績の画像</h5>
+    <ul className="grid grid-cols-2 gap-3 dash-sm:grid-cols-3">
       {mediaStorageKeys.map((key, index) => (
         <MediaItem
           key={key}
@@ -238,7 +240,7 @@ const MediaGrid = ({
       <AddMediaTile projectUid={projectUid} addMedia={addMedia} />
     </ul>
     {mediaStorageKeys.length === 0 && (
-      <p className="text-caption text-dash-text-secondary">
+      <p className="text-dash-caption text-dash-text-secondary">
         本文の入力に画像を落とすか貼っても、ここに足されます
       </p>
     )}
@@ -309,7 +311,7 @@ const MediaItem = ({
           <Menu.Trigger
             aria-label={`${label}の操作`}
             className={cn(
-              'glass absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full text-small',
+              'glass absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full text-dash-small',
               FOCUS,
             )}
           >
@@ -317,7 +319,7 @@ const MediaItem = ({
           </Menu.Trigger>
           <Menu.Portal className="palette-dash">
             <Menu.Positioner sideOffset={6} align="end" className="z-50">
-              <Menu.Popup className="glass min-w-44 rounded-2xl p-1.5 text-small outline-none">
+              <Menu.Popup className="glass min-w-44 rounded-2xl p-1.5 text-dash-small outline-none">
                 <Menu.Item onClick={copyMark} className={MENU_ITEM}>
                   本文の印をコピー
                 </Menu.Item>
@@ -335,7 +337,7 @@ const MediaItem = ({
         <span
           aria-live="polite"
           className={cn(
-            'pointer-events-none absolute bottom-1.5 left-1.5 rounded-full text-caption',
+            'pointer-events-none absolute bottom-1.5 left-1.5 rounded-full text-dash-caption',
             copied && 'glass px-2.5 py-1',
           )}
         >
@@ -343,7 +345,7 @@ const MediaItem = ({
           {copied === 'failed' && 'コピーできませんでした'}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-1 text-caption">
+      <div className="flex flex-wrap items-center gap-1 text-dash-caption">
         {isCard && (
           <span className="rounded-full bg-dash-accent/12 px-2 py-0.5 font-medium text-dash-accent">
             代表画像
@@ -416,10 +418,10 @@ const DeleteMediaDialog = ({
             initialFocus={cancelRef}
             className="fixed top-1/2 left-1/2 z-50 flex w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl bg-dash-surface p-4 shadow-lg ring-1 ring-dash-separator outline-none"
           >
-            <AlertDialog.Title className="text-small font-medium">
+            <AlertDialog.Title className="text-dash-small font-medium">
               {label}を削除しますか
             </AlertDialog.Title>
-            <AlertDialog.Description className="text-small text-dash-text-secondary">
+            <AlertDialog.Description className="text-dash-small text-dash-text-secondary">
               削除すると戻せません。
               {resumeTitles.length > 0 &&
                 `次の職務経歴書の本文で使っています: ${resumeTitles.join('、')}`}
@@ -532,10 +534,10 @@ const AddMediaTile = ({
               alt={`足す画像: ${file.name}`}
               className="aspect-video w-full rounded-xl bg-dash-surface-secondary object-contain ring-2 ring-dash-accent"
             />
-            <p className="truncate text-caption text-dash-text-secondary" title={file.name}>
+            <p className="truncate text-dash-caption text-dash-text-secondary" title={file.name}>
               {file.name}
             </p>
-            <label className="flex items-center gap-2 text-small">
+            <label className="flex items-center gap-2 text-dash-small">
               <input
                 type="checkbox"
                 checked={asCard}
@@ -587,11 +589,11 @@ const AddMediaTile = ({
               dragging && 'border-dash-accent bg-dash-accent/8 text-dash-accent',
             )}
           >
-            <span aria-hidden className="text-heading-2 leading-none">
+            <span aria-hidden className="text-dash-heading-2 leading-none">
               ＋
             </span>
-            <span className="text-small font-medium">画像を足す</span>
-            <span id={hintId} className="flex flex-col text-caption">
+            <span className="text-dash-small font-medium">画像を足す</span>
+            <span id={hintId} className="flex flex-col text-dash-caption">
               <span>落とすか押して選ぶ</span>
               <span>{MAX_MB} MB まで</span>
             </span>

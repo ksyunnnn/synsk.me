@@ -49,7 +49,7 @@ const FieldFrame = ({
 }: Omit<ControlProps, 'name'> & { ids: ReturnType<typeof useFieldIds>; children: ReactNode }) => {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={ids.control} className="text-small font-medium">
+      <label htmlFor={ids.control} className="text-dash-small font-medium">
         {label}
       </label>
       {hint && (

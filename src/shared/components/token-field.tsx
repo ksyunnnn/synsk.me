@@ -129,7 +129,7 @@ export const TokenField = ({
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={`${id}-input`} className="text-small font-medium">
+      <label htmlFor={`${id}-input`} className="text-dash-small font-medium">
         {label}
       </label>
       {hint && (
@@ -169,7 +169,7 @@ export const TokenField = ({
                   <Combobox.Chip
                     key={item.value}
                     aria-label={item.label}
-                    className="flex items-center gap-1 rounded-full bg-dash-surface py-0.5 pr-1 pl-3 text-small shadow-sm outline-none data-[highlighted]:outline-2 data-[highlighted]:outline-dash-focus"
+                    className="flex items-center gap-1 rounded-full bg-dash-surface py-0.5 pr-1 pl-3 text-dash-small shadow-sm outline-none data-[highlighted]:outline-2 data-[highlighted]:outline-dash-focus"
                   >
                     {item.label}
                     <Combobox.ChipRemove
@@ -196,7 +196,7 @@ export const TokenField = ({
         <Combobox.Portal className="palette-dash">
           <Combobox.Positioner anchor={anchorRef} sideOffset={6} align="start" className="z-50">
             {/* 半分の高さのガラスのシートの上にも出るので、ガラスにせず塗りにする（glass on glass を避ける） */}
-            <Combobox.Popup className="max-h-[min(60dvh,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto rounded-2xl border border-dash-separator bg-dash-surface p-1.5 text-small outline-none">
+            <Combobox.Popup className="max-h-[min(60dvh,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto rounded-2xl border border-dash-separator bg-dash-surface p-1.5 text-dash-small outline-none">
               <Combobox.Empty className="px-3 py-1.5 text-dash-text-secondary empty:hidden">
                 {empty}
               </Combobox.Empty>
@@ -204,7 +204,7 @@ export const TokenField = ({
                 {groups
                   ? (group: OptionGroup) => (
                       <Combobox.Group key={group.value} items={group.items}>
-                        <Combobox.GroupLabel className="sticky -top-1.5 z-10 bg-dash-surface px-3 pt-2 pb-1 text-caption font-medium text-dash-text-secondary">
+                        <Combobox.GroupLabel className="sticky -top-1.5 z-10 bg-dash-surface px-3 pt-2 pb-1 text-dash-caption font-medium text-dash-text-secondary">
                           {group.value}
                         </Combobox.GroupLabel>
                         <Combobox.Collection>{renderItem}</Combobox.Collection>

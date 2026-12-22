@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 /* design/DESIGN.md から `npm run design:tokens` で書き出す。手で直さない */
 @import './design-tokens.css';
+/* @import はほかの指定より前に続けて並べる。後ろに置くと Vite が読まない */
+/* 画面ごとに切り出した色（#410）。design/DESIGN.md の色の影響を受けない */
+@import './dash/colors.css';
+@import './resume/colors.css';
+@import './lab/delay-visuals/colors.css';
+/* 管理画面の画面の幅・余白・文字。design/DESIGN.md とサイト全体の値の影響を受けない */
+@import './dash/theme.css';
 
 /*
  * 文字の束ねる層（#410）。design-tokens.css の段を、使い道の名前に束ねる。値はここに書かず、段を参照する。
@@ -43,18 +50,19 @@
   --text-recent-phrase--line-height: var(--leading-body-xs-mincho);
   --text-recent-phrase--font-weight: var(--font-weight-body-xs-mincho);
 }
-/* 画面ごとに切り出した色（#410）。design/DESIGN.md の色の影響を受けない */
-@import './dash/colors.css';
-@import './resume/colors.css';
-@import './lab/delay-visuals/colors.css';
-
+/*
+ * 画面の幅。Tailwind の既定のうち使わない 2xl だけを消す。`--breakpoint-*: initial` にすると、
+ * 先に読んだ管理画面の幅（dash/theme.css）まで消える
+ */
 @theme {
-  --breakpoint-*: initial;
+  --breakpoint-2xl: initial;
   --breakpoint-sm: 480px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 976px;
   --breakpoint-xl: 1440px;
+}
 
+@theme {
   /* 余白・文字のトークン。名前と値は design/foundations.pen の variables と Typography のカード */
   --spacing-space-xs: 8px;
   --spacing-space-sm: 16px;
