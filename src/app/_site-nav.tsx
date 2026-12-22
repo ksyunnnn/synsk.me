@@ -2,10 +2,15 @@ import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { routes } from '@/shared/routes';
 
 /** サイトの中の区分。パンくずに、この言葉のまま出す */
-type SiteSection = 'about' | 'contact' | 'privacy' | 'note' | 'project' | 'life event';
+type SiteSection = 'about' | 'contact' | 'privacy' | 'note' | 'project' | 'life event' | '404';
 
 /** 区分がそのまま 1 つのページであるもの。ほかの区分は、開いているページを含むまとまりを指す */
-const SINGLE_PAGE_SECTIONS: ReadonlySet<SiteSection> = new Set(['about', 'contact', 'privacy']);
+const SINGLE_PAGE_SECTIONS: ReadonlySet<SiteSection> = new Set([
+  'about',
+  'contact',
+  'privacy',
+  '404',
+]);
 
 const SITE_NAME =
   'font-site-name text-site-name text-text-secondary [view-transition-name:top-nav-left]';
