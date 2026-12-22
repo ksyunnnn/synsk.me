@@ -12,7 +12,7 @@ import {
 } from '@/features/activity/components/activity-sentence';
 import { groupByYear } from '@/features/activity/domain/feed';
 import { listAllFeedItems } from '@/features/activity/server/queries';
-import { notoSansJp, sourceSans } from '@/lib/fonts';
+import { notoSansJp } from '@/lib/fonts';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読む。トップと同じくキャッシュしない
 export const instant = false;
@@ -37,12 +37,8 @@ const Page = async () => {
       <main className="activities relative flex flex-col gap-stack-lg">
         <h1 className="sr-only">アクティビティ</h1>
         {years.map(({ year, items }) => (
-          <section key={year} className="flow-root text-justify font-recent text-recent">
-            <h2
-              className={`${sourceSans.className} activities-year font-bold tracking-[0.02em] text-surface-secondary`}
-            >
-              {year}
-            </h2>
+          <section key={year} className="text-justify font-recent text-recent">
+            <h2 className="mb-[8px] text-label-sm text-text-secondary">{year}</h2>
             {items.map((item, index) => (
               <Fragment key={index}>
                 {index > 0 && <SentenceSeparator />}
