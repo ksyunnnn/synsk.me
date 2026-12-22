@@ -63,9 +63,8 @@ const Page = async () => {
               </div>
             </div>
 
-            <footer className="pt-[120px] pb-[120px] text-[12px] text-text-secondary">
-              （フッター：中身は決まっていない）
-            </footer>
+            {/* フッターの中身は決めていない。下の余白だけを取る */}
+            <div aria-hidden className="pt-[120px] pb-[120px]" />
           </main>
         </div>
       </div>
