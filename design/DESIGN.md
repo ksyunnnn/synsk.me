@@ -122,6 +122,52 @@ motion:
     duration: 1800ms
     delay: 0ms
     timingFunction: cubic-bezier(0.2, 0.7, 0.2, 1)
+components:
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.paper}"
+  card-dark:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.paper}"
+    padding: "{spacing.inset}"
+  link-card:
+    backgroundColor: "{colors.surface-secondary}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.paper}"
+    padding: "{spacing.inset}"
+  link-nav:
+    textColor: "{colors.text-secondary}"
+    typography: "{typography.label-md}"
+  link-nav-hover:
+    textColor: "{colors.text}"
+  button-primary:
+    backgroundColor: "{colors.surface-secondary}"
+    textColor: "{colors.text-secondary}"
+    rounded: "{rounded.paper}"
+    padding: "{spacing.inset}"
+  button-primary-ready:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.surface}"
+  button-quiet:
+    textColor: "{colors.text-secondary}"
+    typography: "{typography.label-sm}"
+  button-quiet-hover:
+    textColor: "{colors.text}"
+  input-field:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.paper}"
+  link-call:
+    textColor: "{colors.accent}"
+  error-text:
+    textColor: "{colors.danger}"
+  menu:
+    backgroundColor: "{colors.surface-secondary}"
+    textColor: "{colors.text-secondary}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.paper}"
 ---
 
 ## Overview
@@ -254,28 +300,59 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 
 ## Voice & Content Strategy
 
+この節は、デザインとして承認した公開ページ（トップ・note・問い合わせ・プライバシー）から書いた。サイト全体を通して確かめてはいないので、足りない決まりがありうる。決まりがない場面は、Overview の原則で判断する。
+
 言葉は、奥のソファで作業していた作り手が、訪れた人に顔を上げて話す声にする。受付の案内や規約の文ではない。作り手は完璧な専門家像を演じないので、言葉も構えず、相手が気軽に声をかけ返せる距離に置く。
 
 - **調子：** 話しかける声のまま書く。言い切って押しつけず、相手に選ぶ余地を残す。声を張って気を引かない。
-- **用字：** 文は和文で書く。英字の語は大文字で組み、サイトの中でそろえる。固有の名前と入力の例は、元の綴りのまま書く。
-- **用語：** 訪れた人が作り手へ送るものは、どこから来ても「問い合わせ」と呼ぶ。読んでいたことの続きとして書けるように、用件で分けない。
+- **文体：** です・ます で書き、短い文で区切る。言い切らない話し言葉の終わり（「〜かも。」）も使ってよい。
+- **用字：** 文は和文で書く。英字の語は大文字で組み、サイトの中でそろえる。固有の名前と入力の例は、元の綴りのまま書く。和文と英字・数字のあいだは空ける（「3 営業日」「Twitter の DM」）。
+- **用語：** 訪れた人が作り手へ送るものは、どこから来ても「問い合わせ」と呼ぶ。「CONTACT」は移動のリンクと見出しの札にだけ使い、文の中では「問い合わせ」と書く。
+- **操作の言葉：** 起きることを短い動詞で言う（「送る」「直す」「コピー」）。進んでいる間は「〜しています」、終わったら「〜しました」と、形を変えずに言葉で示す。
 - **入力の欄：** 欄の名前は名前だけにし、補足を足さない。書き方は、説明を読ませず、プレースホルダーの例で見せる。
-- **誤りと失敗：** 誤りは相手のせいにせず、足りないことだけを言う。失敗しても書いたものは残し、別の道（DM）を示す。声をかけてくれた人を、行き止まりに置かない。
+- **誤りと失敗：** 誤りは相手のせいにせず、足りないことだけを言う。失敗は「〜できませんでした。」と言い、次にできること（もう一度、DM）を添える。書いたものは残す。
 - **数と日付：** 日付は `2026-12-22` の形で書く。
 
 ## Components
 
-部品は、地の上に置いた紙と、それを指す札として作る。影で浮かせず、目立たせるより、そこにあると分かることを先にする。
+この節は、デザインとして承認した公開ページ（トップ・note・問い合わせ・プライバシー）から書いた。サイト全体を通して確かめてはいないので、足りない部品や状態がありうる。決まりがない場面は、Overview の原則で判断する。
 
-- **入力の欄：** 地に置いた紙。書いた字が、紙に刷られたように見える。
-- **リンクカード：** 読んでいたページを指す札。書く紙とは別の物なので、内側の余白と並び方で分ける。書きながら確かめられるように、題名だけを示し、別のタブで開く。外しても戻せる。
-- **送るボタン：** 書く前は `surface-secondary` に沈め、声を張らない。送れるようになったら `text` の面に変え、次に押す所だと分かるようにする。
-- **控えめなリンク：** 主の操作の邪魔をしない。主の操作の下に置く。
-- **アイコン：** 端末によって形が変わらない SVG を使う。
+部品は、地の上に置いた紙として作る。影も枠も持たせず、面の差は明るさで出す。押せる物の返事は、色を 1 段濃くすることと、言葉で示す。
+
+### カードと面
+
+- **カード (`card`)：** トップの紙。地はページと同じ `surface` にする。暗いカード (`card-dark`) は `text` の面にする。
+- **リンクカード (`link-card`)：** 本文の中で外のページを指す、`surface-secondary` に沈めた面。題名だけを示し、題名が無ければ URL を示す。
+- **メニュー (`menu`)：** `surface-secondary` の面に、項目を `body-sm` で並べる。
+
+### リンクとボタン
+
+- **移動のリンク (`link-nav`)・控えめな操作 (`button-quiet`)：** `text-secondary` で置き、指すと `text` に濃くなる。面を持たない。
+- **文中のリンク：** `separator` の 1px の下線を引き、指すと下線が文字の色になる。
+- **呼びかけのリンク (`link-call`)：** 作り手へ声をかける誘いだけを、`accent` の文字にする。
+- **主の操作 (`button-primary`)：** 大きな紙の面。押せないうちは `surface-secondary` に沈め、押せるようになると `text` の面に変える (`button-primary-ready`)。
+
+### 入力の欄
+
+- **欄 (`input-field`)：** 枠の無い紙。紙のどこを押しても書ける。欄の名前は `label-sm`、プレースホルダーは `text-secondary`。
+- **誤り (`error-text`)：** 欄の下に `danger` の文字で出す。紙の色は変えない。
+
+### 状態
+
+- **フォーカス：** どの部品にも `focus` の 2px の輪を付ける。紙の欄は、紙ごと囲む。
+- **選んでいる・今いる所：** `text` に濃くする。
+- **送っている・押した後：** 形は変えず、言葉で示す。
+
+### アイコン
+
+Phosphor の SVG を、文字と同じ色で使う。太さは regular にする。文の中に置くときは文字と同じ大きさにする。↗ や × のような文字の記号を、アイコンの代わりに使わない。端末によって絵文字として出ることがある。
 
 ## Do's and Don'ts
 
-- **Don't** 作り手を完璧な専門家に見せる言葉や飾りを置かない。構えた入り口は、気軽に誘う気を削ぐ。
-- **Don't** 動きや色で、声をかけさせようとしない。朱は、声をかける所の印に留める。
+- **Don't** 影で浮かせない。面の差は、明るさとざらつきで出す。
+- **Don't** カードや画像を個別にぼかさない。ぼけるのは視界である。
+- **Don't** 朱を面に広げない。文字の題や飾りにも使わない。
+- **Don't** 広い画面で紙面を引き伸ばさない。残りは余白にする。
+- **Don't** 跳ねさせない。読んでいる文字は動かさない。
+- **Don't** 作り手を完璧な専門家に見せる言葉や飾りを置かない。
 - **Do** 声をかける所は、読んでいたことの延長に置く。分かれ道にしない。
-- **Don't** ↗ や × のような文字の記号を、アイコンの代わりに使わない。端末によって絵文字として出る。
