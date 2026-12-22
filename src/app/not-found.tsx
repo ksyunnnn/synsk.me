@@ -1,7 +1,7 @@
-import { SmileyXEyes } from '@phosphor-icons/react/dist/ssr/SmileyXEyes';
 import { TopGrain } from '@/app/_top/grain';
 import { TopNav } from '@/app/_top/nav';
 import { TopUnfocus } from '@/app/_top/unfocus';
+import { NotFoundFace } from '@/app/not-found-face';
 import { notoSansJp, sourceSans } from '@/lib/fonts';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/layout.css';
@@ -18,17 +18,14 @@ const NotFound = () => (
     <div className="top-view relative flex min-h-dvh items-center">
       <TopGrain />
       <main className="relative mx-auto w-[min(var(--spacing-sm-sheet),100%-2*var(--top-gutter))] py-stack-md">
-        {/* 地に押した形。名前（_top/name.tsx）の空押しと同じ影。顔は、0 と 4 の足元の空きに転がす。字の枠は下の見出しに
+        {/* 地に押した形。名前（_top/name.tsx）の空押しと同じ影。顔は、0 と 4 の足元の空きに転がす。押すと蹴れる（not-found-face.tsx）。字の枠は下の見出しに
             重なるので、見出しを選べるように、クリックを受けない */}
         <p
           aria-hidden
           className={`${sourceSans.className} pointer-events-none relative -ml-[0.01em] w-fit text-[min(240px,50vw,36dvh)] leading-none font-bold tracking-[0.02em] text-surface-secondary select-none [text-shadow:1px_1px_0_rgba(250,246,236,.7),-1px_-1px_0_color-mix(in_srgb,var(--color-text)_38%,transparent)]`}
         >
           404
-          <SmileyXEyes
-            weight="bold"
-            className="not-found-face absolute bottom-[0.175em] left-[1.06em] size-[0.17em] text-separator"
-          />
+          <NotFoundFace className="not-found-face absolute bottom-[0.175em] left-[1.06em] size-[0.17em] text-separator" />
         </p>
         <h1 className="mt-stack-md text-headline-sm font-light leading-headline-sm">
           ここには何もないみたいです。
