@@ -20,11 +20,7 @@ export const About = () => (
       <TopGrain />
       <main lang="ja" className="about-sheet relative">
         <h1 className={BODY}>{INTRODUCTION.name}</h1>
-        {INTRODUCTION.paragraphs.map((paragraph) => (
-          <p key={paragraph} className={`mt-stack-md ${BODY}`}>
-            {paragraph}
-          </p>
-        ))}
+        <p className={`mt-stack-md ${BODY}`}>{INTRODUCTION.text}</p>
         <div className="mt-stack-md grid max-w-[312px] grid-cols-[2fr_1fr] items-end gap-stack-md">
           {/* 白黒にして、乗算で地に刷る（トップのカードの写真と同じ）。黒は文字の色の濃さまで薄める */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
