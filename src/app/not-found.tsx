@@ -114,7 +114,7 @@ const NotFound = async () => {
         </main>
       </div>
       <TopUnfocus />
-      <SiteNav />
+      <SiteNav section="404" />
     </div>
   );
 };
