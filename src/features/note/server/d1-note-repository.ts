@@ -646,7 +646,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       // の冒頭）ため、指す先を空にせずにこの順で消せる。公開したことのある note の
       // published_revision_id は CHECK とトリガが空にさせない（research.md の R6）。消す画像の
       // キーは、同じ batch() の最初の文で読む
-      // tag の行は、ほかの note が指すことがあるため消さない（migrations/0035）
+      // tag の行は、ほかの note が指すことがあるため消さない（migrations/0036）
       const [mediaResult, , , , , , noteResult] = await db.batch<{ storage_key: string }>([
         db.prepare('SELECT storage_key FROM media WHERE note_id = ? ORDER BY id').bind(id),
         db.prepare('DELETE FROM media WHERE note_id = ?').bind(id),
