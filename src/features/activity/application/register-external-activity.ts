@@ -36,8 +36,8 @@ export type RegisterExternalActivityOutcome =
  * - 日付はオーナーが入れ、その日の UTC の 00:00 を公開日にする（U12 の (a)）。無ければ拒む（FR-011）
  * - 手で入力する取得元（CodePen・登録していないサイト）は、入れた URL・題をそのまま保存する（FR-010）
  * - URL を指名する取得元は、取得元から題などを取る（FR-009）。取得元が題を返さないか取れない
- *   ときは、オーナーが入れた題で保存する。題も入れていなければ拒む（U11 の (a)。URL から取った
- *   値を初期値にする形は #281）
+ *   ときは、オーナーが入れた題で保存する。題も入れていなければ、投稿の本文（X）を題にし（#502）、
+ *   それも無ければ拒む（U11 の (a)。URL から取った値を初期値にする形は #281）
  * - 同じ取得元に同じ URL が既にあれば拒む（FR-005・FR-008）
  */
 export const registerExternalActivity = async (
@@ -65,7 +65,7 @@ export const registerExternalActivity = async (
     } catch {
       return invalid({ url: 'fetch-failed' });
     }
-    const savedTitle = item?.title ?? title;
+    const savedTitle = item?.title ?? title ?? item?.text ?? null;
     if (savedTitle === null) return invalid({ title: 'title-unavailable' });
     content = {
       url: item?.url ?? url,

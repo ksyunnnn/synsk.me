@@ -114,7 +114,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
 - 頁を辿る取得元（Qiita・dev.to・GitHub・connpass）で、R8 の要求の数の上限に当たって辿るのを止めたときは、`isComplete` を偽にする。上限で止めた一覧に無い activity を消す候補にしないため（FR-018・FR-020）
 - 注意（検証記録から）: dev.to は User-Agent が空だと 403 を返し、Workers の `fetch` は既定の User-Agent を付けない。CodeSandbox は無い ID でもサイト既定の OG を 200 で返すので、`og:title` が既定値なら「取れない」とする。GitHub の `pushed_at` は null がありうる（公開日に使わない）。Medium の `link` は問い合わせの部分を除いて使う。connpass は API キーが必須で、要求は 5 秒に 1 回まで
 - URL を指名する取得元の応答の実測（2026-11-09、`curl` で作り物の URL を指名した）: Spotify と YouTube の oEmbed は無い項目で 404。CodeSandbox の `/embed/<id>` は無い ID でも 200 で、`og:title` は `CodeSandbox`。取得元ごとの処理は、項目が無いことを表す 4xx（400・401・404・410）と、題を読めない応答（CodeSandbox は `og:title` が `CodeSandbox`）を「取れない」（null）にし、ほかの 4xx（bot の challenge の 403、429 など）・5xx・上限を超えたとき・リダイレクトで別のホストへ移ったときは失敗にする
-- X の oEmbed は題の項目を持たない（検証記録の「フィールド」）。X の取得元ごとの処理は、oEmbed で投稿があるか（4xx・`html` の無い応答なら取れない）だけを確かめ、題を返さない。登録ではオーナーが入れた題で保存する（2026-11-10 に PM が決めた）。根拠: オーナーの U11 の答え（URL から取った値を初期値に入れる形は #281 で後回しにし、それまでは手で入れる）と同じ扱いにする。投稿の文を題にする案は、取った値を題として決め打ちすることになり、#281 でオーナーが望んだ「取った値を初期値にして直す」形と違うため採らない
+- X の oEmbed は題の項目を持たず、`html` の中に投稿の本文を返す。問い合わせ先は `publish.x.com`（2026-12-22 実測。`publish.twitter.com` は `publish.x.com` へ 301 で移り、R10 により別のホストへの転送は辿らない）。X の取得元ごとの処理は、投稿があるか（4xx・`html` の無い応答なら取れない）を確かめ、本文から URL を除いて返す。登録では、オーナーが題を入れればその題を、入れなければ本文を切らずに題として保存する（2026-12-22 にオーナーが決めた。[issue #502](https://github.com/ksyunnnn/synsk.me/issues/502)）。根拠: X の投稿に題は無く、本文が何を投稿したかを表すため。トップでは 20 字で切って出し、「…」は保存しない。2026-11-10 に PM が決めた、投稿の本文を題にせず手で入れた題だけを使う形を置き換える
 - issue #177「CodePen と CodeSandbox を手で登録できるようにする」は CodeSandbox を手で入力するとするが、spec の Assumptions と ADR-0052 は URL を指名するとする。spec に従う（2026-11-09、PM の回答）
 
 ## R8 外への要求の上限
@@ -201,7 +201,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
   - YouTube: `youtu.be/<ID>`・`m.youtube.com/watch?v=<ID>`・`www.youtube.com/shorts/<ID>`・`/live/<ID>`・`/embed/<ID>`・共有の印 `si` などの付いた形を `https://www.youtube.com/watch?v=<ID>` にする（`canonicalYouTubeUrl`）。`sources.ts` の YouTube のホストの URL だけを揃える。`list` の付いたプレイリストの中の再生は揃えない（動画 1 本の URL にすると、先頭の動画が同じ別のプレイリストが 1 つにまとまる）
   - Spotify: アプリの「共有」が付ける `si` を除く。ほかのクエリは残す（`canonicalSpotifyUrl`）
   - CodeSandbox: `/s/<id>`・`/embed/<id>`・`/p/sandbox/<id>` が同じ sandbox を指すかを確かめていないので、揃えない
-  - X: 題の扱い（U11）が決まってから決める
+  - X: 揃えるかを決めていない
 - 登録していないサイトの URL は `normalizeWebUrl` だけで揃える。フラグメントを消すので、1 つのページの中の位置（`#` から後）で項目を分けるサイトでは、別の項目が同じ URL になり、後から登録する方が「同じ URL が既にある」で拒まれる（FR-005）。オーナーの登録していないサイトの候補として PR #47 の検証記録が挙げるのは TECHPLAY と eventdots の URL（記事の本文に 14 件）で、イベントごとに別のページだと推測する（URL の一覧は確かめていない）。登録していないサイトの登録は U11 で止まっているので、U11 を決めるときに合わせて決める
 - 削除（FR-033）は、URL を指名した・手で入力した activity だけに出す。一覧を取る取得元の activity には削除の操作を持たない（FR-022）
 
