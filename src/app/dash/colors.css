@@ -1,5 +1,5 @@
 /*
- * 管理画面の色（名前空間 dash）。design/DESIGN.md から切り出し、DESIGN.md の色が変わっても
+ * 管理画面の色（名前空間 dash）。DESIGN.md から切り出し、DESIGN.md の色が変わっても
  * 見た目を変えない（#410）。1 層目は値の名前、2 層目は役割の名前で、部品は役割の名前
  * （bg-dash-surface など）を使う。根の要素に palette-dash を付けると、文字と境界線の色が決まる。
  * 値は shadcn/ui の初期値（neutral）と、主な操作の青（HIG Color の Blue の Increased contrast (light)）

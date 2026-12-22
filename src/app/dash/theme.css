@@ -1,5 +1,5 @@
 /*
- * 管理画面の画面の幅・余白・文字（名前空間 dash）。design/DESIGN.md とサイト全体の値から切り離し、
+ * 管理画面の画面の幅・余白・文字（名前空間 dash）。DESIGN.md とサイト全体の値から切り離し、
  * それらが変わっても管理画面の見た目を変えない（#410）。色は dash/colors.css が持つ。
  * 部品は dash の名前（`dash-lg:`・`p-dash-md`・`text-dash-body` など）を使う
  */

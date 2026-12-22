@@ -22,7 +22,7 @@ const notoSerifJp = Noto_Serif_JP({
   variable: '--font-noto-serif-jp',
 });
 
-// サイト名の書体（design/DESIGN.md の Typography 節、#410）
+// サイト名の書体（DESIGN.md の Typography 節、#410）
 const shipporiMincho = Shippori_Mincho({
   weight: '400',
   preload: false,

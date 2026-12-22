@@ -5,7 +5,7 @@ decision-makers: synsk
 consulted: Claude
 ---
 
-# 公開ページのデザインの決まりと値を design/DESIGN.md だけに置く
+# 公開ページのデザインの決まりと値を、リポジトリの直下の DESIGN.md だけに置く
 
 ## Context and Problem Statement
 
@@ -35,11 +35,11 @@ consulted: Claude
 
 Chosen option: "DESIGN.md を公開ページの正本にし、guidelines.md と foundations.pen を消す", because 正本が 1 つになり、管理画面との境目が名前空間で切れているため。
 
-- 公開ページのデザインの決まりと値は、`design/DESIGN.md` だけが持つ。DESIGN.md は管理画面に触れない
+- 公開ページのデザインの決まりと値は、`DESIGN.md` だけが持つ。DESIGN.md は管理画面に触れない
 - 公開ページの基本の値（色・文字の段・余白・角）は、DESIGN.md の書き出しから取る。書き出せない値（画面の幅・動き・`clamp()`）は DESIGN.md に値を書き、コードの写しに DESIGN.md を指すコメントを付ける。動きの値もこの形にし、2026-12-01 に #410 で決めた「DESIGN.md は動きを文章だけで持つ」（`@google/design.md` 0.4.0 が動きのトークンを持たなかったため）を置き換える
 - 管理画面は、自分の名前空間の値を使い、DESIGN.md を使わない。決まりは HIG に直接従う
 - guidelines.md のうち、公開ページにも当てはまる Feedback・Loading・Focus・Keyboards の決まりは、DESIGN.md の Components に写した。原則は DESIGN.md の Overview、アカウントは ADR-0013、headless のライブラリは ADR-0032 が持つ
-- `design/guidelines.md`・`design/foundations.pen`・`design/foundations_archived.pen` を消す。`.pen` は探索と案の比べに使う
+- `DESIGN.md` は、リポジトリの直下に置く（[@google/design.md の README](https://github.com/google-labs-code/design.md) の例と同じ置き場）。`design/` は消す。中にあった `guidelines.md`・`foundations.pen`・`foundations_archived.pen` と、使われていなかった探索の `.pen`・Simple Icons の写し（ADR-0004 のときに `.pen` 用に保存したもの）・シェーダーも消す
 
 この記録は ADR-0005・ADR-0037・ADR-0038・ADR-0039 を置き換える。
 
