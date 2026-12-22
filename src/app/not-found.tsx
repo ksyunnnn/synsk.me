@@ -89,7 +89,7 @@ const NotFound = async () => {
           {note && (
             <section className="mt-stack-md">
               <p className="mb-stack-sm text-body-sm leading-body-sm text-text-secondary">
-                まあよかったらこれでも読んでって
+                まあこれでも読んでって
               </p>
               <div style={{ width: CARD_WIDTH }}>
                 <TopCard shape={note.shape} view={note.view} width={CARD_WIDTH} />
