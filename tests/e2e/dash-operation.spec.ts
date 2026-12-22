@@ -341,8 +341,9 @@ test.describe('404 の画面', () => {
         `/notes/e2e-no-such-${crypto.randomUUID().slice(0, 8)}`,
       ]) {
         expect(await visit(visitor, path)).toBe(404);
+        // 見出しは、ふだんの言い方か、ときどき出る 2 つの方言のどれか（src/app/not-found.tsx）
         await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(
-          'ページが見つかりません',
+          /^(サイトが見つかりません|サイトが見つからんのじゃ|サイト見つかれへん)$/,
         );
         await visitor.getByRole('link', { name: 'トップへ戻る', exact: true }).click();
         await expect(visitor).toHaveURL(routes.top);

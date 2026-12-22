@@ -173,7 +173,7 @@ export const ResumeCreateForm = ({
         selected={values?.educationIds ?? null}
       />
       <FormActions>
-        <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
+        <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-dash-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           作る
         </SubmitButton>
       </FormActions>

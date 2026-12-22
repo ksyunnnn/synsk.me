@@ -834,3 +834,15 @@ describe('オーナーが選んだ行（ADR-0057）', () => {
     expect(await feed.listFeatured()).toEqual([listed[1], listed[2], listed[4]]);
   });
 });
+
+describe('404 の note', () => {
+  it('公開中の note だけから選び、note が無ければ null を返す', async () => {
+    expect(await feed.pickNote()).toBeNull();
+    await insertNote(env.DB, { title: '下書きの note' });
+    const published = await insertNote(env.DB, { slug: 'picked-note', title: '公開の note' });
+    await publishNoteRow(env.DB, published.id);
+
+    for (let i = 0; i < 5; i++)
+      expect(await feed.pickNote()).toMatchObject({ type: 'note', title: '公開の note' });
+  });
+});

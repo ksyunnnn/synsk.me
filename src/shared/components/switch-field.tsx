@@ -31,7 +31,7 @@ export const SwitchField = ({
           {label}
         </label>
         {hint && (
-          <p id={`${id}-hint`} className="text-small text-dash-text-secondary">
+          <p id={`${id}-hint`} className="text-dash-small text-dash-text-secondary">
             {hint}
           </p>
         )}

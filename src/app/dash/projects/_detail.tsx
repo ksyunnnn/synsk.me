@@ -132,7 +132,7 @@ export const ProjectDetail = async ({
               },
             ]}
           />
-          <p className="text-small">
+          <p className="text-dash-small">
             <TextLink href={routes.project(project.slug)}>訪問者に見せるページを開く</TextLink>
           </p>
         </>
