@@ -8,7 +8,6 @@ import { fits, fitsStacked } from '@/features/activity/components/top-layout';
 import { toTopCardView, type TopCardView } from '@/features/activity/domain/top-card-view';
 import { pickFeedNote } from '@/features/activity/server/queries';
 import Link from 'next/link';
-import { connection } from 'next/server';
 import { routes } from '@/shared/routes';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
@@ -63,8 +62,8 @@ const pickNote = async (): Promise<{ view: TopCardView; shape: TopCardShape } | 
 };
 
 const NotFound = async () => {
-  // 開くたびに見出しと note を選び直すので、ビルドのときに描き置かず、要求のたびに描く
-  await connection();
+  // 本番の 404 は要求のたびに描くので、開くたびに見出しと note を選び直す。connection() は呼ばない。404 の部品は
+  // どのページにも組み込まれるので、呼ぶとほかのページまでビルドのときに描き置けなくなる
   const note = await pickNote();
   return (
     <div
