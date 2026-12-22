@@ -1,32 +1,14 @@
 import { Fragment } from 'react';
 import { withMonoEmoji } from '@/features/activity/components/top-card-parts';
-import { sourceLabel } from '@/features/activity/domain/external-activity';
+import { activityPhraseOf } from '@/features/activity/domain/activity-phrase';
 import type { FeedItem } from '@/features/activity/domain/feed';
 import { linkOf, titleOf } from '@/features/activity/domain/top-card-view';
 
 /**
  * トップの直近のアクティビティ一覧（#410 の刷り込み v15 の一覧、
  * https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7550739771 ）。1 段落に流し、両端を揃える。
- * 前後の言葉は v15 の言い回しのまま（文言は決まっていない）
+ * 題の前後の言葉は activity-phrase.ts が持つ
  */
-
-/** 題の前後の言葉。v15 の「noteに … を公開しました」の形 */
-const phraseOf = (item: FeedItem): [string, string] | null => {
-  switch (item.type) {
-    case 'project':
-      return ['実績に', 'を追加しました'];
-    case 'note':
-      return ['noteに', 'を公開しました'];
-    case 'external_activity':
-      return [
-        `${sourceLabel(item.source)}に`,
-        item.source === 'github' ? 'リポジトリを公開しました' : 'を公開しました',
-      ];
-    case 'career':
-    case 'life_event':
-      return null;
-  }
-};
 
 const TITLE =
   'text-recent-title tracking-normal text-text underline decoration-separator decoration-1 underline-offset-4';
@@ -45,14 +27,14 @@ export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: bool
   >
     {items.map((item, index) => {
       const link = linkOf(item);
-      const phrase = phraseOf(item);
+      const [before, after] = activityPhraseOf(item);
       const title = withMonoEmoji(titleOf(item));
       const titleClass = `${TITLE} ${item.type === 'project' ? BOX : ''}`;
       return (
         <Fragment key={index}>
           {index > 0 && <span className="mx-[4px] text-separator">／</span>}
           <span>
-            {phrase !== null && <span className={PHRASE}>{phrase[0]}</span>}
+            {before !== '' && <span className={PHRASE}>{before}</span>}
             {link === null ? (
               <span className={titleClass}>{title}</span>
             ) : (
@@ -64,7 +46,7 @@ export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: bool
                 {title}
               </a>
             )}
-            {phrase !== null && <span className={PHRASE}>{phrase[1]}</span>}
+            <span className={PHRASE}>{after}</span>
           </span>
         </Fragment>
       );
