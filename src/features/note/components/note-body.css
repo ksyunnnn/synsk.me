@@ -1,10 +1,12 @@
+@reference '../../../app/globals.css';
+
 /* note の本文の組み。字の段・色・余白は design/DESIGN.md の値を参照する */
 .note-body {
   font-size: 1rem;
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
-@media (min-width: 744px) {
+@media (width >= --theme(--breakpoint-md)) {
   .note-body {
     font-size: var(--text-body-md);
     line-height: var(--leading-body-md);
@@ -184,9 +186,9 @@
 }
 /* 広い画面では、左の余白の「現在地の列」（サイト名・パンくず・目次、detail-nav.tsx・note-contents.tsx）に
    重ならないよう、両脇を空ける */
-@media (min-width: 976px) {
+@media (width >= --theme(--breakpoint-lg)) {
   .vt-page .note-cover {
-    width: min(var(--spacing-lg-sheet), 100vw - 320px);
+    width: min(var(--spacing-md-sheet), 100vw - 320px);
     border-radius: var(--radius-paper);
   }
 }

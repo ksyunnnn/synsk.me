@@ -51,15 +51,16 @@
   --text-recent-phrase--font-weight: var(--font-weight-body-xs-mincho);
 }
 /*
- * 画面の幅。Tailwind の既定のうち使わない 2xl だけを消す。`--breakpoint-*: initial` にすると、
- * 先に読んだ管理画面の幅（dash/theme.css）まで消える
+ * 公開ページの画面の幅。値は design/DESIGN.md の spacing.md.breakpoint・spacing.lg.breakpoint の写し。
+ * 書き出し（npm run design:tokens）は画面の幅を出さず、メディアクエリは変数を読めないので、ここに写す。
+ * `--breakpoint-*: initial` にすると先に読んだ管理画面の幅（dash/theme.css）まで消えるので、既定を 1 つずつ消す
  */
 @theme {
+  --breakpoint-sm: initial;
+  --breakpoint-xl: initial;
   --breakpoint-2xl: initial;
-  --breakpoint-sm: 480px;
-  --breakpoint-md: 768px;
+  --breakpoint-md: 744px;
   --breakpoint-lg: 976px;
-  --breakpoint-xl: 1440px;
 }
 
 @theme {

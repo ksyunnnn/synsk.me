@@ -38,7 +38,7 @@ export const LinkCard = ({ url, preview }: { url: string; preview?: VisitorLinkP
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="w-28 shrink-0 rounded-none! object-cover min-[744px]:w-40"
+          className="w-28 shrink-0 rounded-none! object-cover md:w-40"
         />
       )}
     </a>

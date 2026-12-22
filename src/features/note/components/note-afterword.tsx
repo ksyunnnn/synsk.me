@@ -68,10 +68,7 @@ export const NoteAfterword = ({
         </div>
       </section>
 
-      <nav
-        aria-label="前後の note"
-        className="mt-stack-lg grid gap-stack-md min-[744px]:grid-cols-2"
-      >
+      <nav aria-label="前後の note" className="mt-stack-lg grid gap-stack-md md:grid-cols-2">
         {neighbors.map(
           ({ label, note }) =>
             note && (
