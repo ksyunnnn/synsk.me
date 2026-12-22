@@ -1,6 +1,7 @@
 ---
 version: alpha
 name: synsk.me
+description: ピントの合い方で奥行きを出す、紙と質感のポートフォリオのデザインシステム。
 colors:
   arch-light: "#EFEDEA"
   lit-wall: "#DCD9D5"
