@@ -310,7 +310,9 @@ describe('/notes/{slug}（FR-004・FR-012・FR-015・SC-001）', () => {
 
     expect(html).toContain('訪問者のカードの題');
     expect(html).toContain('src="https://example.com/integration-visitor-known.png"');
-    expect(html).toContain(`<p><a href="${unknown}">${unknown}</a></p>`);
+    expect(html).toContain(
+      `<p><a href="${unknown}" target="_blank" rel="noopener noreferrer">${unknown}</a></p>`,
+    );
     expect(await countRows()).toBe(before);
   });
 
@@ -851,7 +853,9 @@ describe('見た目の確認（REQUIREMENTS.md の FR-13、T049）', () => {
     const html = await res.text();
     expect(html).toContain('見た目の確認のカードの題');
     expect(html).toContain('src="https://example.com/integration-preview-known.png"');
-    expect(html).toContain(`<p><a href="${unfetched}">${unfetched}</a></p>`);
+    expect(html).toContain(
+      `<p><a href="${unfetched}" target="_blank" rel="noopener noreferrer">${unfetched}</a></p>`,
+    );
     expect(
       await ctx.db
         .prepare('SELECT count(*) AS n FROM link_preview WHERE url = ?')
