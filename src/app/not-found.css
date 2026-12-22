@@ -1,0 +1,27 @@
+/*
+ * 404 の顔。画面の左の外から、数字の足元を転がってきて、0 と 4 の空きで止まる。長さは design/DESIGN.md の
+ * motion.breathe。緩急は、床を転がる物のように一定に遅くなる形（2 次の ease-out）にする。
+ * 視界の端のピントが外れ終わってから（motion.focus-out の 0.6 秒）始める。
+ * 滑って見えないよう、進んだ長さ ÷ 顔の半径（見えている輪の外側で 0.072em）を、回る角度にする。
+ * 長さどうしの割り算は tan(atan2()) で数にする
+ */
+.not-found-face {
+  --roll: calc(50vw + 0.5em);
+  transform: rotate(24deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .not-found-face {
+    animation: not-found-roll 1.8s cubic-bezier(0.5, 1, 0.89, 1) 0.6s both;
+  }
+}
+
+@keyframes not-found-roll {
+  from {
+    transform: translateX(calc(-1 * var(--roll)))
+      rotate(calc(24deg - tan(atan2(var(--roll), 0.072em)) * 1rad));
+  }
+  to {
+    transform: translateX(0) rotate(24deg);
+  }
+}
