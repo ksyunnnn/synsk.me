@@ -46,7 +46,7 @@ export const DeliveryTable = ({ deliveries }: { deliveries: DeliveryRecord[] }) 
     <p>送信の記録はありません</p>
   ) : (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-small [&_td]:py-2 [&_td]:pr-6 [&_td]:align-top [&_th]:py-2 [&_th]:pr-6">
+      <table className="w-full min-w-[720px] text-left text-dash-small [&_td]:py-2 [&_td]:pr-6 [&_td]:align-top [&_th]:py-2 [&_th]:pr-6">
         <thead className="text-dash-text-secondary">
           <tr>
             <th scope="col">日時</th>
@@ -75,7 +75,7 @@ export const DeliveryTable = ({ deliveries }: { deliveries: DeliveryRecord[] }) 
                   </a>
                 )}
                 {delivery.pagePath !== null && (
-                  <span className="block text-caption text-dash-text-secondary">
+                  <span className="block text-dash-caption text-dash-text-secondary">
                     {delivery.pagePath}
                   </span>
                 )}
@@ -83,7 +83,7 @@ export const DeliveryTable = ({ deliveries }: { deliveries: DeliveryRecord[] }) 
               <td>
                 {STATUS_LABELS[delivery.status]}
                 {delivery.failureReason !== null && (
-                  <span className="block text-caption text-dash-text-secondary">
+                  <span className="block text-dash-caption text-dash-text-secondary">
                     {reasonText(delivery.failureReason)}
                   </span>
                 )}

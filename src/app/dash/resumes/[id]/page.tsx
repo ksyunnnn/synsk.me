@@ -36,7 +36,7 @@ const Page = async ({ params, searchParams }: Props) => {
   const common = { resumeUid: resume.uid, updatedAt: resume.updatedAt };
 
   return (
-    <main className="flex flex-col gap-8 rounded-3xl bg-dash-surface px-6 py-8 md:px-12">
+    <main className="flex flex-col gap-8 rounded-3xl bg-dash-surface px-6 py-8 dash-md:px-12">
       <h2 className="sr-only">設定</h2>
       {saved === '1' && (
         <SavedNotice key={`saved-${resume.updatedAt}`} flags={['saved']}>

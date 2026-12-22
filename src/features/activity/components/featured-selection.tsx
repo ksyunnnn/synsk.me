@@ -103,7 +103,7 @@ export const FeaturedSwitch = ({
       {/* 印の幅は常に取り、切り替えても列の幅を動かさない */}
       <span
         aria-hidden={!changed}
-        className={`inline-flex items-center gap-1 text-caption font-medium text-dash-accent ${changed ? '' : 'invisible'}`}
+        className={`inline-flex items-center gap-1 text-dash-caption font-medium text-dash-accent ${changed ? '' : 'invisible'}`}
       >
         <span aria-hidden className="size-1.5 rounded-full bg-dash-accent" />
         未反映
@@ -113,19 +113,19 @@ export const FeaturedSwitch = ({
 };
 
 const BUTTON =
-  'rounded-full px-4 py-1.5 text-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
+  'rounded-full px-4 py-1.5 text-dash-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 const ChangeList = ({ label, rows }: { label: string; rows: FeaturedRowSummary[] }) =>
   rows.length === 0 ? null : (
     <section className="flex flex-col">
-      <h3 className="pb-1 text-caption font-medium text-dash-text-secondary">
+      <h3 className="pb-1 text-dash-caption font-medium text-dash-text-secondary">
         {label} {rows.length} 件
       </h3>
       <ul>
         {rows.map((row) => (
           <li key={row.key} className="border-t border-dash-separator/60 py-2">
-            <span className="block text-small font-medium">{row.title}</span>
-            <span className="block text-caption text-dash-text-secondary">{row.meta}</span>
+            <span className="block text-dash-small font-medium">{row.title}</span>
+            <span className="block text-dash-caption text-dash-text-secondary">{row.meta}</span>
           </li>
         ))}
       </ul>
@@ -171,7 +171,7 @@ export const FeaturedChangeBar = ({
   });
   if (changed.length === 0)
     return result && noticeShown ? (
-      <div className="glass sticky bottom-4 z-10 mx-2 mt-3 rounded-[28px] px-5 py-2.5 text-small">
+      <div className="glass sticky bottom-4 z-10 mx-2 mt-3 rounded-[28px] px-5 py-2.5 text-dash-small">
         {/* 反映のたびに置き直し、知らせへフォーカスを移す */}
         <SavedNotice key={result.id} keepScroll>
           {result.written} 件の変更を反映しました
@@ -183,7 +183,7 @@ export const FeaturedChangeBar = ({
   const after = featuredCount + added.length - removed.length;
   return (
     <div className="glass sticky bottom-4 z-10 mx-2 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[28px] py-1.5 pr-1.5 pl-5">
-      <p aria-live="polite" className="text-small">
+      <p aria-live="polite" className="text-dash-small">
         <span className="font-medium">変更 {changed.length} 件</span>
         <span className="ml-2 text-dash-text-secondary">
           足す {added.length}・外す {removed.length}
@@ -203,7 +203,7 @@ export const FeaturedChangeBar = ({
               <Dialog.Title className="font-semibold">変更を確認する</Dialog.Title>
               <ChangeList label="トップに足す" rows={added} />
               <ChangeList label="トップから外す" rows={removed} />
-              <Dialog.Description className="text-small text-dash-text-secondary">
+              <Dialog.Description className="text-dash-small text-dash-text-secondary">
                 {after === featuredCount
                   ? `反映すると、トップに表示する行は ${after} 件のままです。`
                   : `反映すると、トップに表示する行は ${featuredCount} 件から ${after} 件になります。`}

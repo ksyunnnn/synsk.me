@@ -7,8 +7,8 @@ import { PROJECT_KINDS, PROJECT_KIND_LABELS } from '@/shared/domain/project-kind
  */
 export const KindField = ({ value, error }: { value: string; error?: string }) => (
   <fieldset className="flex flex-col gap-1">
-    <legend className="text-small font-medium">種類</legend>
-    <div className="grid grid-cols-4 rounded-xl bg-dash-surface-secondary p-0.5 text-small">
+    <legend className="text-dash-small font-medium">種類</legend>
+    <div className="grid grid-cols-4 rounded-xl bg-dash-surface-secondary p-0.5 text-dash-small">
       {PROJECT_KINDS.map((kind) => (
         <label key={kind} className="relative">
           <input

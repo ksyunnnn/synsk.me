@@ -165,13 +165,11 @@ const Writing = ({
   form,
   pageTitle,
   pagePath,
-  latin,
   onSelectForm,
 }: {
   form: Form;
   pageTitle: string | null;
   pagePath: string | null;
-  latin: string;
   onSelectForm: () => void;
 }) => {
   const { result, values, errors, page } = form;
@@ -256,9 +254,7 @@ const Writing = ({
         onKeyDownCapture={onSelectForm}
         className="ct-form"
       >
-        <p aria-hidden className={`ct-mark ct-press ${latin}`}>
-          CONTACT
-        </p>
+        <h1 className="ct-title">{COPY.title}</h1>
 
         <p className="ct-lead">
           {COPY.lead.before}
@@ -388,7 +384,7 @@ const Writing = ({
  * 問い合わせ画面（specs/006-contact）。トップの紙面の延長として、カードと同じ紙に書く。視界は書いている紙に
  * ピントが合い、必須の欄がそろうと「送る」が暗い紙になる。動きは use-contact-form.ts、言葉は contact-copy.ts が持つ
  */
-export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: string }) => {
+export const ContactForm = (input: ContactFormInput) => {
   const form = useContactForm(input);
   // 「フォームを選んだ」は、フォームに初めて触れたときに 1 回だけ残す
   const [selectedForm, setSelectedForm] = useState(false);
@@ -426,7 +422,6 @@ export const ContactForm = ({ latin, ...input }: ContactFormInput & { latin: str
       form={form}
       pageTitle={input.pageTitle}
       pagePath={input.pagePath}
-      latin={latin}
       onSelectForm={() => {
         if (selectedForm) return;
         setSelectedForm(true);

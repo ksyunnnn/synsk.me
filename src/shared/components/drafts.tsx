@@ -254,7 +254,7 @@ export const DraftConflict = ({
         ref={ref}
         tabIndex={-1}
         role="alert"
-        className="rounded-2xl bg-dash-accent/10 p-4 text-small"
+        className="rounded-2xl bg-dash-accent/10 p-4 text-dash-small"
       >
         保存する前に、別の画面でこの{noun}
         を含む内容が保存されていたため、保存していません。この画面の項目に違いはありません。もう一度保存してください
@@ -270,7 +270,7 @@ export const DraftConflict = ({
       ref={ref}
       tabIndex={-1}
       role="alert"
-      className="flex flex-col gap-3 rounded-2xl bg-dash-accent/10 p-4 text-small"
+      className="flex flex-col gap-3 rounded-2xl bg-dash-accent/10 p-4 text-dash-small"
     >
       <p>
         直しかけを始めた後に、別の画面でこの{noun}が保存されました。違う項目:{' '}
@@ -307,7 +307,7 @@ export const DraftMark = ({ draftKey }: { draftKey: string }) => {
   const store = useContext(DraftContext);
   if (!store?.drafts.has(draftKey)) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-caption font-medium text-dash-accent">
+    <span className="inline-flex items-center gap-1 text-dash-caption font-medium text-dash-accent">
       <span aria-hidden className="size-1.5 rounded-full bg-dash-accent" />
       直しかけ
     </span>

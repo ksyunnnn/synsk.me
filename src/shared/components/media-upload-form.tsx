@@ -59,7 +59,7 @@ export const MediaUploadForm = ({
   return (
     <section aria-labelledby={labelledBy ?? 'media-upload-heading'} className="flex flex-col gap-3">
       {labelledBy === undefined && (
-        <h2 id="media-upload-heading" className="text-heading-2">
+        <h2 id="media-upload-heading" className="text-dash-heading-2">
           画像
         </h2>
       )}
