@@ -13,7 +13,6 @@ import { insertContactDeliveries, readContactDeliveries } from '../support/conta
 
 const NOW = new Date('2026-12-19T12:00:00.000Z');
 const INPUT = {
-  kind: 'feedback',
   source: {
     status: 'page',
     page: { type: 'life-event', title: '作り物の出来事', path: '/life-events/a-1' },
@@ -33,7 +32,7 @@ it('送る前に行を作り、送れた結果を書く', async () => {
   const deliveries = createD1DeliveryRepository(env.DB);
   const started = await deliveries.start(INPUT);
   expect(await readContactDeliveries(env.DB)).toMatchObject([
-    { reference: started?.reference, kind: 'feedback', source: 'life-event', status: 'sending' },
+    { reference: started?.reference, source: 'life-event', status: 'sending' },
   ]);
   await deliveries.finish(started!.id, { status: 'sent', externalId: 'mail-1' });
   expect(await readContactDeliveries(env.DB)).toMatchObject([
@@ -88,14 +87,9 @@ it('送れなかったものは送った数に数えず、別の上限で止め�
 it('新しい順に並べる（FR-033）', async () => {
   const deliveries = createD1DeliveryRepository(env.DB);
   await deliveries.start(INPUT);
-  const latest = await deliveries.start({
-    ...INPUT,
-    kind: 'inquiry',
-    source: { status: 'direct' },
-  });
+  const latest = await deliveries.start({ ...INPUT, source: { status: 'direct' } });
   expect((await deliveries.list())[0]).toEqual({
     reference: latest?.reference,
-    kind: 'inquiry',
     source: 'direct',
     pageTitle: null,
     pagePath: null,

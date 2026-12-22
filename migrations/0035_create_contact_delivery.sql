@@ -8,8 +8,6 @@ CREATE TABLE contact_delivery (
   reference TEXT NOT NULL UNIQUE CHECK (
     length(reference) = 4 AND reference NOT GLOB '*[^2-9A-HJKMNP-TV-Z]*'
   ),
-  -- inquiry: 相談、feedback: 感想
-  kind TEXT NOT NULL CHECK (kind IN ('inquiry', 'feedback')),
   -- 来たページの種類。direct: 直接開いた、removed: 訪問者が外した、unverified: 確かめられなかった
   source TEXT NOT NULL CHECK (
     source IN (

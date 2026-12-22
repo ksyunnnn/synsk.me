@@ -7,7 +7,7 @@ export const insertContactDeliveries = async (db: D1Database, count: number, cre
     Array.from({ length: count }, (_, i) =>
       db
         .prepare(
-          "INSERT INTO contact_delivery (reference, kind, source, created_at) VALUES (?, 'inquiry', 'direct', ?)",
+          "INSERT INTO contact_delivery (reference, source, created_at) VALUES (?, 'direct', ?)",
         )
         .bind(`AA${letters[Math.floor(i / 8)]}${letters[i % 8]}`, createdAt),
     ),
@@ -16,7 +16,6 @@ export const insertContactDeliveries = async (db: D1Database, count: number, cre
 
 type DeliveryRow = {
   reference: string;
-  kind: string;
   source: string;
   status: string;
   failure_reason: string | null;

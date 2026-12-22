@@ -1,0 +1,394 @@
+/*
+ * 問い合わせ画面（specs/006-contact、#410）。トップのカードと同じ紙に書き、視界は書いている紙にピントが合う
+ */
+@property --see-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --see-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --see-rx {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --see-ry {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.ct-page {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* スマホの幅（390px）から左右の余白を引いた幅。広い画面でも同じ */
+  --sheet: calc(390px - 2 * var(--spacing-margin));
+  /* 狭い画面では、左上の「synsk.me」と重ならないよう上を、右下のナビに「送る」が隠れないよう下を広く空ける */
+  padding: 124px var(--spacing-margin) 170px;
+}
+@media (min-width: 976px) {
+  .ct-page {
+    padding-block: var(--spacing-stack-lg);
+  }
+}
+
+/* ---- 組み方：2 列。狭い画面でも広い画面でも同じ ---- */
+.ct-form {
+  /* 縦書きの題の重なりを、この中に閉じる。視界の膜より手前に出さない */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    'mark mark'
+    'lead lead'
+    'about about'
+    'body body'
+    'name .'
+    'contact contact'
+    'failed failed'
+    '. send'
+    'foot foot';
+  gap: var(--spacing-gutter);
+  max-width: var(--sheet);
+  margin: 0 auto;
+}
+.ct-mark {
+  grid-area: mark;
+}
+.ct-lead {
+  grid-area: lead;
+}
+.ct-about {
+  grid-area: about;
+}
+.ct-paper.ct-body {
+  grid-area: body;
+}
+.ct-name {
+  grid-area: name;
+}
+.ct-contact-wrap {
+  grid-area: contact;
+}
+.ct-failed {
+  grid-area: failed;
+}
+.ct-send-wrap {
+  grid-area: send;
+}
+.ct-foot {
+  grid-area: foot;
+}
+
+/* ---- 字 ---- */
+.ct-mark {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.ct-press {
+  color: var(--color-surface-secondary);
+  text-shadow:
+    1px 1px 0 rgb(250 246 236 / 0.8),
+    -1px -1px 0 color-mix(in srgb, var(--color-text) 42%, transparent);
+}
+.ct-lead {
+  font-size: 13px;
+  line-height: 1.9;
+}
+/* 物を名指す小さな字（項目名・ページのカード・プライバシー方針）は、DESIGN.md の label-sm にそろえる */
+.ct-label,
+.ct-about,
+.ct-foot {
+  font-size: var(--text-label-sm);
+  line-height: var(--leading-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+}
+/* 「CONTACT」と案内は 1 つのまとまり。まとまりの中は 8px、まとまりの間は 24px */
+.ct-lead {
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
+}
+/* 「送る」の真下に、控えめに置く。「送る」と 1 つのまとまりなので、間は 8px */
+.ct-foot {
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
+  color: var(--color-text-secondary);
+}
+.ct-foot .ct-link {
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  text-underline-offset: 4px;
+}
+.ct-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.ct-link:hover {
+  color: var(--color-text);
+}
+.ct-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 300;
+  color: var(--color-text-secondary);
+}
+/* 紙のどこを押しても、その紙の欄に入る */
+.ct-label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: text;
+}
+.ct-area::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+.ct-error {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.8;
+  font-weight: 400;
+  color: var(--color-danger);
+}
+/* 連絡先を書くと、その紙の下に返事の約束が出る */
+.ct-reply {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.9;
+  animation: ct-appear 700ms var(--ease) backwards;
+}
+.ct-confirm,
+.ct-failed {
+  font-size: 16px;
+  line-height: 1.9;
+  animation: ct-appear 700ms var(--ease) backwards;
+}
+.ct-confirm {
+  margin-top: 16px;
+}
+@keyframes ct-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * 題名だけのリンクカード。書く欄ではなく、何について話すかを指す添え物なので、書く欄と分ける：
+ * 幅は題名の長さに合わせ（長ければ列の幅で止める）、内側の余白は書く欄より狭くする。
+ * 本文と 1 つのまとまりにし、本文の真上に付ける（まとまりの中は 8px、まとまりの間は 24px）
+ */
+.ct-paper.ct-about {
+  display: flex;
+  align-items: stretch;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 0 0 var(--spacing-stack-sm);
+}
+.ct-about + .ct-paper.ct-body {
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
+}
+/* 輪はカードではなく、押したリンクか × に付ける */
+.ct-paper.ct-about:focus-within {
+  outline: none;
+}
+/* 題名は 1 行に収め、はみ出た分は「…」にする */
+.ct-ref {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-stack-sm);
+  min-width: 0;
+  padding-block: var(--spacing-stack-sm);
+}
+.ct-ref-title {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-ref-mark {
+  position: relative;
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}
+a.ct-ref:hover .ct-ref-mark {
+  color: var(--color-text);
+}
+/* 押せる広さはカードの高さ × 32px（WCAG 2.5.8 の 24px 四方を満たす） */
+.ct-about-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  position: relative;
+  width: 32px;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-md);
+}
+.ct-about-remove:hover,
+.ct-about-restore:hover {
+  color: var(--color-text);
+}
+/* 記号 1 字。カードと同じ高さの 34px 四方 */
+.ct-about-restore {
+  display: grid;
+  place-items: center;
+  justify-self: start;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-md);
+  line-height: 1;
+}
+
+/* ---- 書く所 ---- */
+.ct-area {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-text);
+  caret-color: var(--color-accent);
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.9;
+  outline: none;
+}
+input.ct-area {
+  height: 1.9em;
+}
+
+/* ---- 紙：トップのカードと同じ。地と同じ色の紙を置き、ざらつきで分ける。影では浮かせない ---- */
+.ct-paper,
+.ct-send {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-paper);
+}
+.ct-paper {
+  padding: var(--spacing-stack-sm) var(--spacing-inset);
+  background: var(--color-surface);
+}
+.ct-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* 書いている紙に、フォーカスの輪を引く */
+.ct-paper:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+/* 「送る」：書けるまでは地に沈んだ紙。書けると暗い紙になる */
+.ct-send {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-height: 132px;
+  padding: var(--spacing-inset);
+  cursor: pointer;
+  text-align: left;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.6;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  transition:
+    background 600ms var(--ease),
+    color 600ms var(--ease);
+}
+/* 「合っています、」で折り返す */
+.ct-send > span {
+  position: relative;
+  word-break: keep-all;
+}
+.ct-send[data-ready='1'] {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+.ct-send:disabled {
+  cursor: progress;
+}
+
+/* ---- 送った後 ---- */
+.ct-sent {
+  max-width: var(--sheet);
+  margin: 0 auto;
+}
+.ct-sent .ct-paper {
+  padding: 24px var(--spacing-inset) 28px;
+  font-size: 16px;
+  line-height: 1.9;
+}
+.ct-sent-title {
+  font-size: clamp(24px, 3.4vw, 36px);
+  line-height: 1.6;
+}
+.ct-after {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* 連絡先を後から足す。送った後の紙の下に、同じ幅で置く */
+.ct-later {
+  display: grid;
+  gap: var(--spacing-stack-sm);
+  margin-top: var(--spacing-gutter);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+.ct-later .ct-send {
+  justify-self: end;
+  width: auto;
+  min-height: 0;
+  padding: var(--spacing-stack-sm) var(--spacing-inset);
+}
+
+/* ---- 視界：物はぼかさない。画面に 1 枚の膜を重ね、書いている所にピントを合わせる ---- */
+.ct-film {
+  --see-blur: 1.1px;
+  backdrop-filter: blur(var(--see-blur));
+  mask-image: radial-gradient(
+    var(--see-rx) var(--see-ry) at var(--see-x) var(--see-y),
+    transparent 70%,
+    #000 100%
+  );
+}
+.ct-film[data-at='rest'] {
+  --see-blur: 2.5px;
+}
+.ct-film[data-moving] {
+  transition:
+    --see-x 600ms var(--ease),
+    --see-y 600ms var(--ease),
+    --see-rx 600ms var(--ease),
+    --see-ry 600ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-film,
+  .ct-page * {
+    transition: none !important;
+  }
+  .ct-reply,
+  .ct-confirm,
+  .ct-failed {
+    animation: none;
+  }
+}

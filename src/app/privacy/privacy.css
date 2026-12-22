@@ -1,0 +1,54 @@
+/*
+ * プライバシー方針（specs/006-contact の FR-032）。問い合わせ画面と同じ地・幅・字の段にそろえる。
+ * まとまりの中は 8px、まとまりの間は 24px
+ */
+.pv-page {
+  /* 狭い画面では、左上の「synsk.me」と重ならないよう上を、右下のナビに隠れないよう下を広く空ける */
+  padding: 124px var(--spacing-margin) 170px;
+}
+@media (min-width: 976px) {
+  .pv-page {
+    padding-block: var(--spacing-stack-lg);
+  }
+}
+
+/* スマホの幅（390px）から左右の余白を引いた幅。広い画面でも同じ */
+.pv-sheet {
+  display: grid;
+  gap: var(--spacing-gutter);
+  max-width: calc(390px - 2 * var(--spacing-margin));
+  margin: 0 auto;
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+}
+
+.pv-title {
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  font-weight: 400;
+}
+
+.pv-section {
+  display: grid;
+  gap: var(--spacing-stack-sm);
+}
+/* 項目の名前は、問い合わせ画面の項目名と同じ label-sm */
+.pv-heading {
+  font-size: var(--text-label-sm);
+  line-height: var(--leading-label-sm);
+  letter-spacing: var(--tracking-label-sm);
+  color: var(--color-text-secondary);
+}
+.pv-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.pv-link:hover {
+  color: var(--color-text);
+}
+.pv-date {
+  font-size: var(--text-label-sm);
+  line-height: var(--leading-label-sm);
+  color: var(--color-text-secondary);
+}

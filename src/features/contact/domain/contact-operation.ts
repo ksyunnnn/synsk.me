@@ -1,4 +1,4 @@
-import type { ContactKind, ContactPageRef } from '@/features/contact/domain/contact';
+import type { ContactPageRef } from '@/features/contact/domain/contact';
 
 /**
  * 問い合わせの操作の名前（specs/006-contact の FR-025）。計測のツールに送る名前になるので、
@@ -26,5 +26,4 @@ export type ContactOperation = {
   pageType: ContactPageRef['type'] | null;
   /** 対象のページの経路。直接開いたときは null */
   pagePath: string | null;
-  kind: ContactKind;
 };

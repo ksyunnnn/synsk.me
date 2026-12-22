@@ -1,8 +1,6 @@
 import type { ContactSourceType } from '@/features/contact/domain/contact';
 import type { DeliveryRecord } from '@/features/contact/domain/delivery-repository';
 
-const KIND_LABELS: Record<DeliveryRecord['kind'], string> = { inquiry: '相談', feedback: '感想' };
-
 const STATUS_LABELS: Record<DeliveryRecord['status'], string> = {
   sending: '結果が不明',
   sent: '送れた',
@@ -52,7 +50,6 @@ export const DeliveryTable = ({ deliveries }: { deliveries: DeliveryRecord[] }) 
           <tr>
             <th scope="col">日時</th>
             <th scope="col">照合 ID</th>
-            <th scope="col">種類</th>
             <th scope="col">来たページ</th>
             <th scope="col">結果</th>
           </tr>
@@ -64,7 +61,6 @@ export const DeliveryTable = ({ deliveries }: { deliveries: DeliveryRecord[] }) 
                 <time dateTime={delivery.createdAt}>{formatDateTime(delivery.createdAt)}</time>
               </td>
               <td className="font-mono">{delivery.reference}</td>
-              <td>{KIND_LABELS[delivery.kind]}</td>
               <td>
                 {SOURCE_LABELS[delivery.source]}
                 {delivery.pagePath !== null && (

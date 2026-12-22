@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { recordContactOperation } from '@/features/contact/components/record-operation';
 import { rememberResumePage } from '@/features/contact/components/resume-page';
-import { contactHref, defaultKindOf, parseContactPage } from '@/features/contact/domain/contact';
+import { contactHref, parseContactPage } from '@/features/contact/domain/contact';
 import { CONTACT_OPERATIONS } from '@/features/contact/domain/contact-operation';
 
 /**
@@ -14,9 +14,11 @@ export const ContactEntry = ({
   page,
   className,
   children,
+  ...rest
 }: {
   page: string;
   className?: string;
+  'aria-current'?: 'page';
   children: ReactNode;
 }) => {
   const ref = parseContactPage(page);
@@ -24,9 +26,10 @@ export const ContactEntry = ({
     <a
       href={contactHref(page)}
       className={className}
+      {...rest}
       onClick={() => {
         if (ref?.type === 'resume') rememberResumePage(page);
-        recordContactOperation(CONTACT_OPERATIONS.entry, { page, kind: defaultKindOf(ref) });
+        recordContactOperation(CONTACT_OPERATIONS.entry, { page });
       }}
     >
       {children}

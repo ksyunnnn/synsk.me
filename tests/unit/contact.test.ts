@@ -8,7 +8,6 @@ import {
   buildContactMail,
   contactHref,
   createReference,
-  defaultKindOf,
   parseContactPage,
   readContactForm,
   type ContactSource,
@@ -17,12 +16,12 @@ import {
 import { createMailSender } from '@/features/contact/server/send-mail';
 
 const values = (overrides: Partial<ContactValues> = {}): ContactValues => ({
-  kind: 'inquiry',
   name: '作り物の名前',
   contact: 'visitor@example.com',
   body: '作り物の内容',
   page: '',
   withPage: true,
+  followUpOf: '',
   ...overrides,
 });
 
@@ -58,14 +57,6 @@ describe('対象のページの経路', () => {
     expect(contactHref('/resume/secret-slug')).toBe('/contact?from=%2Fresume');
     expect(contactHref('/notes/a-1')).toBe('/contact?from=%2Fnotes%2Fa-1');
   });
-
-  it('note と実験ページは感想、ほかと直接開いたときは相談から始める（FR-003）', () => {
-    const kindOf = (path: string) => defaultKindOf(parseContactPage(path));
-    expect(['/notes/a', '/lab/x'].map(kindOf)).toEqual(['feedback', 'feedback']);
-    expect(['/', '/about', '/projects/a', '/resume', ''].map(kindOf)).toEqual(
-      Array(5).fill('inquiry'),
-    );
-  });
 });
 
 describe('オーナーへ送るメール', () => {
@@ -76,9 +67,9 @@ describe('オーナーへ送るメール', () => {
   const build = (input: ContactValues, source: ContactSource) =>
     buildContactMail(input, source, { reference: 'K7QM', origin: 'https://synsk.me' });
 
-  it('件名は種類・題名・照合 ID だけを 1 行で持ち、本文に書かれた値とページの URL が入る（FR-020・FR-030）', () => {
+  it('件名は題名と照合 ID だけを 1 行で持ち、本文に書かれた値とページの URL が入る（FR-020・FR-030）', () => {
     const mail = build(values(), page);
-    expect(mail.subject).toBe('【相談】「作り物の 題」について [K7QM]');
+    expect(mail.subject).toBe('「作り物の 題」について [K7QM]');
     for (const text of [
       '作り物の名前',
       'visitor@example.com',
@@ -93,8 +84,8 @@ describe('オーナーへ送るメール', () => {
     ['removed', '訪問者が外した'],
     ['unverified', '確かめられなかった'],
   ] as const)('対象のページが無い理由（%s）が分かり、件名の題名を省く', (status, text) => {
-    const mail = build(values({ kind: 'feedback', name: '', contact: '' }), { status });
-    expect(mail.subject).toBe('【感想】[K7QM]');
+    const mail = build(values({ name: '', contact: '' }), { status });
+    expect(mail.subject).toBe('[K7QM]');
     expect(mail.text).toContain(text);
     expect(mail.text.match(/（書かれていない）/g)).toHaveLength(2);
   });
@@ -110,6 +101,13 @@ describe('オーナーへ送るメール', () => {
     ['a@example.com\r\nBcc: b@example.com', null],
   ])('連絡先 %j の返信先は %j（FR-021・FR-023）', (contact, replyTo) => {
     expect(build(values({ contact }), page).replyTo).toBe(replyTo);
+  });
+
+  it('後から足す連絡先は、先に送った問い合わせの照合 ID を件名と本文に持ち、本文は持たない', () => {
+    const mail = build(values({ followUpOf: 'AB23', body: '' }), page);
+    expect(mail.subject).toBe('「作り物の 題」について [AB23] の連絡先 [K7QM]');
+    expect(mail.text).toContain('[AB23] で送った問い合わせの連絡先です。');
+    expect(mail.text).toContain('visitor@example.com');
   });
 
   it('照合 ID は紛らわしい文字を含まない 4 文字', () => {
@@ -155,11 +153,12 @@ describe('送る', () => {
     return { deps, send };
   };
 
-  it('連絡先を確かめた相談を送り、結果を記録する', async () => {
+  it('連絡先を確かめた問い合わせを送り、結果を記録する', async () => {
     const { deps, send } = setup();
     expect(await send()).toEqual({
       status: 'sent',
-      values: { kind: 'inquiry', contact: 'visitor@example.com' },
+      values: { contact: 'visitor@example.com', page: '', withPage: true },
+      reference: 'K7QM',
     });
     expect(deps.sendMail).toHaveBeenCalledOnce();
     expect(deps.deliveries.finish).toHaveBeenCalledWith(1, {
@@ -171,26 +170,28 @@ describe('送る', () => {
   it('記録に、名前・連絡先・内容を渡さない（FR-022）', async () => {
     const { deps, send } = setup();
     await send();
-    expect(deps.deliveries.start).toHaveBeenCalledWith({
-      kind: 'inquiry',
-      source: { status: 'direct' },
-      now: NOW,
-    });
+    expect(deps.deliveries.start).toHaveBeenCalledWith({ source: { status: 'direct' }, now: NOW });
   });
 
-  it('感想は本文だけで、確認を挟まずに送れる（FR-006・SC-002）', async () => {
+  it('連絡先が無ければ、本文だけで、確認を挟まずに送れる（FR-006・SC-002）', async () => {
     const { send } = setup();
-    const result = await send(
-      { kind: 'feedback', name: '', contact: '' },
-      { confirmedContact: '' },
-    );
+    const result = await send({ name: '', contact: '' }, { confirmedContact: '' });
     expect(result.status).toBe('sent');
+  });
+
+  it('後から足す連絡先は、本文が無くても確認を挟まずに送れ、先に送った照合 ID を返す', async () => {
+    const { send } = setup();
+    expect(await send({ followUpOf: 'AB23', body: '' }, { confirmedContact: '' })).toMatchObject({
+      status: 'sent',
+      reference: 'AB23',
+    });
+    expect((await send({ followUpOf: 'AB23', body: '', contact: '' })).status).toBe('invalid');
   });
 
   it.each([
     ['まだ確かめていない', ''],
     ['確かめた後に書き換えた', 'old@example.com'],
-  ])('相談の連絡先を%sとき、送らずに確かめてもらう（FR-010）', async (_, confirmedContact) => {
+  ])('連絡先を%sとき、送らずに確かめてもらう（FR-010）', async (_, confirmedContact) => {
     const { deps, send } = setup();
     expect(await send({}, { confirmedContact })).toEqual({ status: 'confirm', values: values() });
     expect(deps.sendMail).not.toHaveBeenCalled();
@@ -200,7 +201,7 @@ describe('送る', () => {
     const { deps, send } = setup();
     expect(await send({ name: ' ', contact: '', body: 'あ'.repeat(5001) })).toMatchObject({
       status: 'invalid',
-      errors: { name: 'required', contact: 'required', body: 'too-long' },
+      errors: { body: 'too-long' },
     });
     expect(deps.sendMail).not.toHaveBeenCalled();
   });
@@ -220,7 +221,6 @@ describe('送る', () => {
       });
       expect(deps.sendMail).not.toHaveBeenCalled();
       expect(deps.deliveries.reject).toHaveBeenCalledWith({
-        kind: 'inquiry',
         source: { status: 'direct' },
         reason,
         now: NOW,
@@ -250,7 +250,6 @@ describe('送る', () => {
 
   it('ブラウザが改行を 2 文字で送っても、改行を 1 文字と数える（FR-011）', async () => {
     const formData = new FormData();
-    formData.set('kind', 'feedback');
     formData.set('body', 'あ\r\n'.repeat(2500));
     const { values: read } = readContactForm(formData);
     expect(read.body).toBe('あ\n'.repeat(2500));
@@ -284,9 +283,9 @@ describe('送る', () => {
     expect(deps.deliveries.finish).toHaveBeenCalledWith(1, outcome);
   });
 
-  it('感想の送信に失敗しても、連絡先を確かめたことにしない（FR-010）', async () => {
+  it('連絡先が無い送信に失敗しても、連絡先を確かめたことにしない（FR-010）', async () => {
     const { send } = setup({ allowSend: async () => false });
-    expect(await send({ kind: 'feedback' })).toMatchObject({
+    expect(await send({ contact: '' }, { confirmedContact: '' })).toMatchObject({
       status: 'failed',
       isConfirmed: false,
     });

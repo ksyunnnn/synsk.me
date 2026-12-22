@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  useActionState,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from 'react';
+import { useActionState, useEffect, useRef, useSyncExternalStore, type FormEvent } from 'react';
 import type { ContactResult } from '@/features/contact/application/send-contact';
 import { recordContactOperation } from '@/features/contact/components/record-operation';
 import { keepResumePage, takeResumePage } from '@/features/contact/components/resume-page';
@@ -15,7 +8,6 @@ import {
   isContactConfirmed,
   parseContactPage,
   readContactForm,
-  type ContactKind,
   type ContactValues,
 } from '@/features/contact/domain/contact';
 import { CONTACT_OPERATIONS } from '@/features/contact/domain/contact-operation';
@@ -27,7 +19,8 @@ export type ContactFormInput = {
   page: string;
   /** 対象のページの題名。確かめられなければ null */
   pageTitle: string | null;
-  initialKind: ContactKind;
+  /** 対象のページの URL。分からなければ null */
+  pagePath: string | null;
 };
 
 const neverChanges = () => () => {};
@@ -61,7 +54,7 @@ const keepValuesOnError =
  * `values` は入力の初めの値（`defaultValue`・`defaultChecked`）に渡す。React は送り終えたフォームを
  * 初めの値に戻すので、送られた値を初めの値として描き直し、書いた値を残す
  */
-export const useContactForm = ({ action, page: givenPage, initialKind }: ContactFormInput) => {
+export const useContactForm = ({ action, page: givenPage }: ContactFormInput) => {
   // サーバーで描くときは Server Action をそのまま渡す。包むと、JavaScript なしで送れる形にならない
   const [result, submit, isPending] = useActionState(
     typeof window === 'undefined' ? action : keepValuesOnError(action),
@@ -70,8 +63,7 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
   const values: ContactValues =
     result && result.status !== 'sent'
       ? result.values
-      : { kind: initialKind, name: '', contact: '', body: '', page: givenPage, withPage: true };
-  const [kind, setKind] = useState<ContactKind>(values.kind);
+      : { name: '', contact: '', body: '', page: givenPage, withPage: true, followUpOf: '' };
   const hasStarted = useRef(false);
 
   // 職務経歴書の識別子は URL に無いので、入口が残した経路を読む
@@ -86,7 +78,7 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
 
   useEffect(() => {
     if (result?.status === 'sent' || result?.status === 'failed')
-      recordContactOperation(CONTACT_OPERATIONS[result.status], { page, kind: result.values.kind });
+      recordContactOperation(CONTACT_OPERATIONS[result.status], { page });
   }, [result, page]);
 
   return {
@@ -95,9 +87,6 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
     isPending,
     values,
     errors: result?.status === 'invalid' ? result.errors : {},
-    /** 選んでいる種類。必須の欄が変わる */
-    kind,
-    setKind,
     /** 対象のページの経路。`page` の欄で送る */
     page,
     /** 対象のページへ戻る経路。戻れるページが分からなければトップ */
@@ -115,9 +104,9 @@ export const useContactForm = ({ action, page: givenPage, initialKind }: Contact
       const { name } = event.target as HTMLInputElement | HTMLTextAreaElement;
       if (hasStarted.current || !WRITTEN_FIELDS.has(name)) return;
       hasStarted.current = true;
-      recordContactOperation(CONTACT_OPERATIONS.start, { page, kind });
+      recordContactOperation(CONTACT_OPERATIONS.start, { page });
     },
-    onSelectDm: () => recordContactOperation(CONTACT_OPERATIONS.selectDm, { page, kind }),
-    onSelectForm: () => recordContactOperation(CONTACT_OPERATIONS.selectForm, { page, kind }),
+    onSelectDm: () => recordContactOperation(CONTACT_OPERATIONS.selectDm, { page }),
+    onSelectForm: () => recordContactOperation(CONTACT_OPERATIONS.selectForm, { page }),
   };
 };
