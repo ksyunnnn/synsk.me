@@ -61,7 +61,7 @@ export const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
 
 /** 対象のページの指し方。`slug` が null の職務経歴書は、どれかが分からない */
 export type ContactPageRef =
-  | { type: 'home' | 'about' }
+  | { type: 'home' | 'about' | 'activities' }
   | { type: 'project' | 'note' | 'life-event'; slug: string }
   | { type: 'resume'; slug: string | null }
   | { type: 'lab'; path: string };
@@ -86,6 +86,7 @@ const SLUG_PAGES = {
 export const parseContactPage = (path: string): ContactPageRef | null => {
   if (path === routes.home) return { type: 'home' };
   if (path === routes.about) return { type: 'about' };
+  if (path === routes.activities) return { type: 'activities' };
   if (path === RESUME_PATH) return { type: 'resume', slug: null };
   if (path === routes.lab || path.startsWith(`${routes.lab}/`)) return { type: 'lab', path };
   const [, collection = '', slug = '', ...rest] = path.split('/');
