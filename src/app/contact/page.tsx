@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
+import { TopGrain } from '@/app/_top/grain';
+import { TopNav } from '@/app/_top/nav';
+import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { resolveContactPage } from '@/app/contact/_resolve-page';
 import { sendContactAction } from '@/app/contact/actions';
 import { ContactForm } from '@/features/contact/components/contact-form';
-import { defaultKindOf, parseContactPage } from '@/features/contact/domain/contact';
+import { parseContactPage } from '@/features/contact/domain/contact';
+import { notoSansJp, sourceSans } from '@/lib/fonts';
+import '@/app/_top/layout.css';
+import './contact.css';
 
 // 要求時のデータ（検索の値と D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。来たページで中身が変わるため
@@ -15,6 +21,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const viewport = PUBLIC_VIEWPORT;
+
 type Props = { searchParams: Promise<{ from?: string | string[] }> };
 
 /** 問い合わせ画面（specs/006-contact）。`from` は入口を置いたページの経路 */
@@ -26,14 +34,21 @@ const Page = async ({ searchParams }: Props) => {
   const resolved = ref && (await resolveContactPage(ref).catch(() => null));
 
   return (
-    <main>
-      <ContactForm
-        action={sendContactAction}
-        page={page}
-        pageTitle={resolved?.title ?? null}
-        initialKind={defaultKindOf(ref)}
-      />
-    </main>
+    <div
+      className={`${notoSansJp.className} relative min-h-dvh overflow-x-clip bg-surface font-light text-text`}
+    >
+      <TopGrain />
+      <main className="ct-page relative min-h-dvh">
+        <ContactForm
+          action={sendContactAction}
+          page={page}
+          pageTitle={resolved?.title ?? null}
+          pagePath={resolved?.path ?? null}
+          latin={sourceSans.className}
+        />
+      </main>
+      <TopNav siteName="link" current="contact" />
+    </div>
   );
 };
 

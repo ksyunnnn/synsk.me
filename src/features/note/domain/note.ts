@@ -32,6 +32,12 @@ export type NoteId = number;
 /** 題と本文の長さの上限（FR-005、`note_revision.title`・`body` の CHECK） */
 export const NOTE_TITLE_MAX_LENGTH = 200;
 export const NOTE_BODY_MAX_LENGTH = 100_000;
+/**
+ * 説明文（リード）の文字数。題に添える一言で、題のすぐそばで一瞬だけ触れる。上限は、詳細の入口で幅 320px の画面でも
+ * 2 行に収まる長さ。空にもできる。書いている途中の下書きは止めず、公開するときに確かめる（`checkPublishable`）（https://github.com/ksyunnnn/synsk.me/issues/482#issuecomment-7919168990 ）
+ */
+export const NOTE_DESCRIPTION_MIN_LENGTH = 10;
+export const NOTE_DESCRIPTION_MAX_LENGTH = 40;
 
 /** SQLite の `length()` と同じく、文字（コードポイント）の数で数える */
 const lengthOf = (value: string) => [...value].length;
@@ -124,6 +130,7 @@ export type NoteFieldError =
   | 'missing'
   | 'invalid'
   | 'too-long'
+  | 'too-short'
   | 'slug-taken'
   /** 一度でも公開した note の識別子を変えようとした（FR-003） */
   | 'slug-locked';
@@ -261,6 +268,8 @@ export const parseNoteInput = (
   const title = values.title.trim();
   if (lengthOf(title) > NOTE_TITLE_MAX_LENGTH) errors.title = 'too-long';
 
+  const description = emptyToNull(normalizeNewlines(values.description).trim());
+
   const body = normalizeNewlines(values.body);
   if (lengthOf(body) > NOTE_BODY_MAX_LENGTH) errors.body = 'too-long';
 
@@ -270,7 +279,7 @@ export const parseNoteInput = (
     input: {
       slug: values.slug,
       title,
-      description: emptyToNull(normalizeNewlines(values.description)),
+      description,
       body,
       tags: parseTags(values.tags),
     },
@@ -291,8 +300,16 @@ export const checkSlugChange = (
  * 版を公開できるか（FR-011）。題が空か空白だけの版は公開しない。トリガ
  * `note_published_revision_valid` を最後の守りに残す
  */
-export const checkPublishable = (revision: Pick<NoteRevisionContent, 'title'>): NoteFieldErrors =>
-  revision.title.trim() === '' ? { title: 'missing' } : {};
+export const checkPublishable = (
+  revision: Pick<NoteRevisionContent, 'title' | 'description'>,
+): NoteFieldErrors => {
+  if (revision.title.trim() === '') return { title: 'missing' };
+  if (revision.description === null) return {};
+  const length = lengthOf(revision.description.trim());
+  if (length < NOTE_DESCRIPTION_MIN_LENGTH) return { description: 'too-short' };
+  if (length > NOTE_DESCRIPTION_MAX_LENGTH) return { description: 'too-long' };
+  return {};
+};
 
 /**
  * フォームの初めの値。作成の画面は空、編集の画面は最も新しい版（FR-007）と、note に付いたタグを
@@ -357,6 +374,8 @@ export type VisitorNote = {
   clapCount: number;
   /** 記録した転載先の URL。記録した順（FR-038） */
   syndicationUrls: string[];
+  /** 付けたタグの名前。付けた順（#484）。版には属さないため、公開した版でも最も新しい版でも同じ */
+  tags: string[];
   /**
    * 編集した日（FR-039）。描く版を保存した日時で、初めて公開した日時より後のときだけ持つ。
    * そうでなければ null

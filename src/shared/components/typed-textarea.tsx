@@ -53,7 +53,10 @@ export const TypedTextarea = (props: ComponentPropsWithoutRef<'textarea'>) => {
     hydrated.add(element);
     const typed = typedBeforeHydration.get(element);
     typedBeforeHydration.delete(element);
-    if (typed !== undefined) element.value = typed;
+    if (typed === undefined) return;
+    element.value = typed;
+    // 打ったときと同じく、入力を知らせる。高さ合わせや、書けたかの数え方が、戻した値で動く
+    element.dispatchEvent(new Event('input', { bubbles: true }));
   }, []);
   return <textarea {...props} ref={ref} {...{ [MARK]: '' }} />;
 };

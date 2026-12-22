@@ -21,6 +21,7 @@ const note = (body: string, linkPreviews: VisitorNote['linkPreviews']): VisitorN
   linkPreviews,
   clapCount: 0,
   syndicationUrls: [],
+  tags: [],
   editedAt: null,
 });
 
@@ -68,10 +69,10 @@ describe('VisitorNoteView の URL カード', () => {
       ]),
     );
     expect(html).toContain(
-      '<p><a href="https://example.com/unknown">https://example.com/unknown</a></p>',
+      '<p><a href="https://example.com/unknown" target="_blank" rel="noopener noreferrer">https://example.com/unknown</a></p>',
     );
     expect(html).toContain(
-      '<p><a href="https://example.com/untitled">https://example.com/untitled</a></p>',
+      '<p><a href="https://example.com/untitled" target="_blank" rel="noopener noreferrer">https://example.com/untitled</a></p>',
     );
     expect(html).not.toContain('<img');
   });

@@ -35,6 +35,9 @@
   .palette-dash {
     color: var(--color-dash-text);
   }
+  .palette-dash :focus-visible {
+    outline-color: var(--color-dash-focus);
+  }
   .palette-dash *,
   .palette-dash ::after,
   .palette-dash ::before,

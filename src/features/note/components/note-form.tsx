@@ -3,6 +3,8 @@
 import { useActionState } from 'react';
 import {
   NOTE_BODY_MAX_LENGTH,
+  NOTE_DESCRIPTION_MAX_LENGTH,
+  NOTE_DESCRIPTION_MIN_LENGTH,
   NOTE_TITLE_MAX_LENGTH,
   NOTE_UID_FIELD,
   OPENED_REVISION_UID_FIELD,
@@ -135,7 +137,7 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
       <TextareaField
         name="description"
         label="説明文"
-        hint="空にすると、「説明文が空のとき」で選んだ説明を出します"
+        hint={`題に添える一言です。${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字。公開するときに確かめます。空にすると入口には出さず、検索や共有には「説明文が空のとき」で選んだ説明を使います`}
         rows={3}
         defaultValue={values.description}
         error={errorOf('description')}

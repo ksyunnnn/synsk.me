@@ -35,7 +35,7 @@ export const TopNav = ({
         <a
           href={routes.top}
           data-top-side="name"
-          className={`${SITE_NAME} pointer-events-auto self-start hover:text-text max-lg:static`}
+          className={`${SITE_NAME} block pointer-events-auto hover:text-text max-lg:static`}
         >
           synsk.me
         </a>

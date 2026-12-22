@@ -1,8 +1,4 @@
-import type {
-  ContactKind,
-  ContactSource,
-  ContactSourceType,
-} from '@/features/contact/domain/contact';
+import type { ContactSource, ContactSourceType } from '@/features/contact/domain/contact';
 
 export type DeliveryOutcome =
   { status: 'sent'; externalId: string } | { status: 'failed'; reason: string };
@@ -14,7 +10,6 @@ export type RejectionReason = (typeof REJECTION_REASONS)[number];
 /** オーナーに見せる、送信の記録の 1 件（FR-033） */
 export type DeliveryRecord = {
   reference: string;
-  kind: ContactKind;
   source: ContactSourceType;
   pageTitle: string | null;
   pagePath: string | null;
@@ -24,7 +19,7 @@ export type DeliveryRecord = {
 };
 
 /** 記録する送信。名前・連絡先・内容を持たない（FR-022） */
-type DeliveryInput = { kind: ContactKind; source: ContactSource; now: Date };
+type DeliveryInput = { source: ContactSource; now: Date };
 
 /** 送信の記録（specs/006-contact の FR-031） */
 export type DeliveryRepository = {

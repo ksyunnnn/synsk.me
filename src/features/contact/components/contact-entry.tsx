@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { recordContactOperation } from '@/features/contact/components/record-operation';
 import { rememberResumePage } from '@/features/contact/components/resume-page';
-import { contactHref, defaultKindOf, parseContactPage } from '@/features/contact/domain/contact';
+import { contactHref, parseContactPage } from '@/features/contact/domain/contact';
 import { CONTACT_OPERATIONS } from '@/features/contact/domain/contact-operation';
 
 /**
@@ -29,7 +29,7 @@ export const ContactEntry = ({
       {...rest}
       onClick={() => {
         if (ref?.type === 'resume') rememberResumePage(page);
-        recordContactOperation(CONTACT_OPERATIONS.entry, { page, kind: defaultKindOf(ref) });
+        recordContactOperation(CONTACT_OPERATIONS.entry, { page });
       }}
     >
       {children}

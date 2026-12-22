@@ -107,6 +107,7 @@ describe('findForEdit（FR-007）', () => {
       publishedRevisionUid: note.revision.uid,
       mediaStorageKeys: [],
       syndicationUrls: [],
+      tags: [],
     });
   });
 
@@ -298,6 +299,7 @@ describe('findVisitorBySlug（FR-012・FR-015、research.md の R7）', () => {
       linkPreviews: [],
       clapCount: 0,
       syndicationUrls: [],
+      tags: [],
       // 作り物の版は今の日時で保存し、初めて公開した日時（2026-11-01）より後になる
       editedAt: expect.any(String),
     });
