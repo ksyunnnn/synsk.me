@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { TopGrain } from '@/app/_top/grain';
-import { TopNav } from '@/app/_top/nav';
+import { SiteNav } from '@/app/_site-nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { resolveContactPage } from '@/app/contact/_resolve-page';
 import { sendContactAction } from '@/app/contact/actions';
@@ -46,7 +46,7 @@ const Page = async ({ searchParams }: Props) => {
           pagePath={resolved?.path ?? null}
         />
       </main>
-      <TopNav siteName="link" current="contact" />
+      <SiteNav section="contact" />
     </div>
   );
 };

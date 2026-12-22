@@ -309,15 +309,19 @@ test.describe('戻る道', () => {
       await setResumeVisible(page, true);
 
       const visitor = await openVisitor(browser);
-      for (const path of [
-        projectPath,
-        `/notes/${noteSlug}`,
-        `/life-events/${lifeEventSlug}`,
-        new URL(resumeUrl).pathname,
-      ]) {
+      for (const [path, breadcrumb] of [
+        [projectPath, /project$/],
+        [`/notes/${noteSlug}`, /note$/],
+        [`/life-events/${lifeEventSlug}`, /life event$/],
+        [new URL(resumeUrl).pathname, null],
+      ] as const) {
         await visitor.goto(path);
-        // 職務経歴書には、上の帯と結びの 2 か所に「トップへ戻る」がある。どのページにもある
-        // 上の帯の戻る道を確かめるため、文書の順で最初のリンクを押す
+        // 職務経歴書のほかは、サイト名に続くパンくずが、今いる区分を示す
+        if (breadcrumb)
+          await expect(visitor.getByRole('navigation', { name: 'パンくず' })).toHaveText(
+            breadcrumb,
+          );
+        // 職務経歴書には、上の帯と結びの 2 か所に「トップへ戻る」があるので、文書の順で最初のリンクを押す
         await visitor.getByRole('link', { name: 'トップへ戻る', exact: true }).first().click();
         await expect(visitor).toHaveURL(routes.top);
       }

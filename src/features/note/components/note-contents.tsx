@@ -9,7 +9,7 @@ import type { MarkdownHeading } from '@/shared/domain/markdown';
 const READING_LINE = 0.3;
 
 /**
- * 広い画面で、記事の終わりに上へ去る目次がくぐるサイト名（detail-nav.tsx）の、上の端と下の端。画面の上からの
+ * 広い画面で、記事の終わりに上へ去る目次がくぐるサイト名（src/app/_site-nav.tsx）の、上の端と下の端。画面の上からの
  * 高さ（px）。サイト名は、そのときここに留まっている
  */
 const SITE_NAME = { top: 240, bottom: 258 };
@@ -82,7 +82,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
     if (railNav.current) markCut(railNav.current);
   }, [currentId]);
 
-  // 目次の始まる高さを、サイト名（detail-nav.tsx）に伝える。画面の大きさか上の中身が変わったら測り直す
+  // 目次の始まる高さを、サイト名（src/app/_site-nav.tsx）に伝える。画面の大きさか上の中身が変わったら測り直す
   useEffect(() => {
     const element = rail.current;
     const page = element?.closest<HTMLElement>('.vt-page');
@@ -143,7 +143,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
 
   return (
     <>
-      {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（detail-nav.tsx）の下に置く。
+      {/* 広い画面では、左の余白の「現在地の列」で、サイト名とパンくず（src/app/_site-nav.tsx）の下に置く。
           上がってサイト名に着いたら、一緒に押し上げて止まる。
           左端をサイト名に揃える。
           1096px より狭いと、176px の幅が本文の列にぶつかるので、項目を折り返さずに切る（note-body.css の note-rail） */}

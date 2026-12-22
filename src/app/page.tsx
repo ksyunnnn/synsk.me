@@ -2,7 +2,7 @@
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
 import { TopName } from '@/app/_top/name';
-import { TopNav } from '@/app/_top/nav';
+import { SiteNav } from '@/app/_site-nav';
 import { layoutTop } from '@/features/activity/components/top-layout';
 import { TopPage } from '@/features/activity/components/top-page';
 import { TopRecent } from '@/features/activity/components/top-recent';
@@ -36,7 +36,7 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
     >
       <DetailTransition />
-      {/* 視界の層。その上に unfocus のぼけの膜（TopUnfocus）を重ね、左右の文字（TopNav）は膜の上に置く */}
+      {/* 視界の層。その上に unfocus のぼけの膜（TopUnfocus）を重ね、左右の文字（SiteNav）は膜の上に置く */}
       <div className="top-view relative min-h-screen">
         {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
         <TopGrain />
@@ -70,7 +70,7 @@ const Page = async () => {
         </div>
       </div>
       <TopUnfocus />
-      <TopNav />
+      <SiteNav />
       <TopReflow />
     </div>
   );
