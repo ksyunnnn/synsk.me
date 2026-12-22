@@ -349,7 +349,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 
 Phosphor の SVG を、文字と同じ色で使う。太さは regular にする。文の中に置くときは文字と同じ大きさにする。↗ や × のような文字の記号を、アイコンの代わりに使わない。端末によって絵文字として出ることがある。
 
-取得元（GitHub・Zenn・Spotify など、外部の activity の出どころ）のアイコンは、各サービスの Simple Icons の形を使う。Simple Icons に無い取得元は、Phosphor の形で出す。形を手で写さず、どの画面でも、同じ取得元を同じ形で出す。
+取得元（GitHub・Zenn・Spotify など）のアイコンは、各サービスの Simple Icons の形を使い、無いものは Phosphor の形で出す。部品：`@src/features/activity/components/source-icon.tsx`
 
 ## Do's and Don'ts
 
