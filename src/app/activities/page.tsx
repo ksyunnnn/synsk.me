@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export const viewport = PUBLIC_VIEWPORT;
 
-/** すべての activity の一覧（#503）。トップの段落と同じ文を、年ごとに流し込む */
+/** すべての activity の一覧（#503）。トップの段落と同じ文を、年を挟みながら 1 つの段落に流し込む */
 const Page = async () => {
   const years = groupByYear(await listAllFeedItems());
   return (
@@ -34,11 +34,13 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
     >
       <TopGrain />
-      <main className="activities relative flex flex-col gap-stack-lg">
+      <main className="activities relative text-justify font-recent text-recent">
         <h1 className="sr-only">アクティビティ</h1>
         {years.map(({ year, items }) => (
-          <section key={year} className="text-justify font-recent text-recent">
-            <h2 className="mb-[8px] text-label-sm text-text-secondary">{year}</h2>
+          <section key={year} className="inline">
+            {/* 年は行の高さを変えない。前の間は空白の字で空け、行の頭に来たときに消えるようにする */}
+            <span className="text-[24px] leading-[0]"> </span>
+            <h2 className="mr-[8px] inline text-[24px] leading-[0] text-text-secondary">{year}</h2>
             {items.map((item, index) => (
               <Fragment key={index}>
                 {index > 0 && <SentenceSeparator />}
