@@ -45,12 +45,22 @@ export const linkOf = (item: FeedItem): TopLink | null => {
   }
 };
 
+/** X の題は投稿の本文なので長くなりうる。トップに出す字数の上限（#502） */
+const POST_TITLE_LENGTH = 20;
+
+/** 見た目の 1 文字（絵文字の組など）を割らずに切り、続きがあれば「…」を付ける */
+const truncate = (text: string, length: number): string => {
+  const characters = [...new Intl.Segmenter('ja').segment(text)].map(({ segment }) => segment);
+  return characters.length > length ? `${characters.slice(0, length).join('')}…` : text;
+};
+
 export const titleOf = (item: FeedItem): string => {
   switch (item.type) {
     case 'career':
       return item.organizationName;
     case 'external_activity':
-      return item.title ?? item.url;
+      if (item.title === null) return item.url;
+      return item.source === 'x' ? truncate(item.title, POST_TITLE_LENGTH) : item.title;
     default:
       return item.title;
   }

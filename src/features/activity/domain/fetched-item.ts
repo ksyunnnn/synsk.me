@@ -40,10 +40,10 @@ export type FetchedItem = {
 };
 
 /**
- * URL を指名する取得元が 1 つの URL から取ったもの。題を返さない取得元（X）では題が無く、
- * オーナーが入れた題で保存する（plan.md の U11 の (a)）
+ * URL を指名する取得元が 1 つの URL から取ったもの。題の無いもの（X の投稿）では title が無く、本文があれば
+ * text に持つ。オーナーが題を入れなければ、text を題として保存する（#502）
  */
-export type UrlFetchedItem = Omit<FetchedItem, 'title'> & { title?: string };
+export type UrlFetchedItem = Omit<FetchedItem, 'title'> & { title?: string; text?: string };
 
 /**
  * 取得元が返した、変わったかを確かめる値（research.md の R9、migrations/0014）。ヘッダの文字列の
