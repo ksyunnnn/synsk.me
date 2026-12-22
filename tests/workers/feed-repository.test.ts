@@ -835,6 +835,7 @@ describe('404 の note', () => {
     const published = await insertNote(env.DB, { slug: 'picked-note', title: '公開の note' });
     await publishNoteRow(env.DB, published.id);
 
-    for (let i = 0; i < 5; i++) expect((await feed.pickNote())?.title).toBe('公開の note');
+    for (let i = 0; i < 5; i++)
+      expect(await feed.pickNote()).toMatchObject({ type: 'note', title: '公開の note' });
   });
 });
