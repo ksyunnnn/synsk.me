@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   FEED_ITEM_TYPES,
+  groupByYear,
   otherFeedItems,
   readFeedPage,
   type FeedItem,
@@ -498,6 +499,37 @@ describe('otherFeedItems（specs/003-note/spec.md の FR-041、001 の FR-050）
     };
     expect(otherFeedItems([note('self'), project], { type: 'project', slug: 'self' })).toEqual([
       note('self'),
+    ]);
+  });
+});
+
+describe('groupByYear（#503）', () => {
+  it('並びを変えずに年で分ける。日時は日本時間の年に入れる', () => {
+    const external = (publishedAt: string): FeedItem => ({
+      type: 'external_activity',
+      title: publishedAt,
+      url: 'https://example.com/fake',
+      publishedAt,
+      source: 'zenn',
+      sourceKind: 'article',
+      imageUrl: null,
+    });
+    const project: FeedItem = {
+      type: 'project',
+      isMasked: false,
+      title: '作り物の実績',
+      organizationName: '作り物の組織',
+      projectKind: 'develop',
+      period: { startedOn: '2023-06-01' as CalendarDate, endedOn: '2024-06-01' as CalendarDate },
+      slug: 'fake',
+      imageUrl: null,
+    };
+    const newYear = external('2023-12-31T15:00:00.000Z');
+    const newYearsEve = external('2023-12-31T14:59:59.000Z');
+
+    expect(groupByYear([newYear, newYearsEve, project])).toEqual([
+      { year: '2024', items: [newYear] },
+      { year: '2023', items: [newYearsEve, project] },
     ]);
   });
 });

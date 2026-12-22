@@ -82,6 +82,7 @@ export const routes = {
   about: '/about',
   contact: '/contact',
   privacy: '/privacy',
+  activities: '/activities',
   lab: '/lab',
   labPage: (...segments: string[]) => ['/lab', ...segments].join('/'),
 

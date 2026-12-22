@@ -1,0 +1,37 @@
+/*
+ * すべての activity の一覧。両脇のサイト名とナビの間を、文で端から端まで埋める。
+ * 文の大きさは、画面の幅に合わせて大きくする（トップの段落の 13px・11px から）
+ */
+.activities {
+  --text-body-sm-mincho: clamp(15px, 0.9rem + 0.6vw, 26px);
+  --text-body-xs-mincho: clamp(12px, 0.7rem + 0.3vw, 17px);
+  padding: 124px var(--spacing-margin) 200px;
+}
+@media (min-width: 976px) {
+  .activities {
+    /* 左はパンくず（右端が画面の左から約 150px）、右はナビ（幅 53px と、画面の右からの距離）の内側まで */
+    padding: 96px calc(clamp(24px, 24px + (100vw - 976px) * 40 / 464, 64px) + 53px + 24px) 160px
+      174px;
+  }
+}
+
+/* 年号は、トップの名前と同じ空押しにする。広い画面では、文を回り込ませる */
+.activities-year {
+  margin: 0 0 0.12em -0.04em;
+  font-size: clamp(112px, 17vw, 300px);
+  line-height: 0.8;
+  text-shadow:
+    1px 1px 0 rgba(250, 246, 236, 0.7),
+    -1px -1px 0 color-mix(in srgb, var(--color-text) 38%, transparent);
+}
+@media (min-width: 744px) {
+  .activities-year {
+    float: left;
+    margin: 0.02em 0.12em 0 -0.04em;
+  }
+}
+
+/* 横いっぱいの文を端まで読めるよう、ぼけは画面の上下だけに残す */
+:root {
+  --activities-unfocus: linear-gradient(#000, transparent 22%, transparent 78%, #000);
+}
