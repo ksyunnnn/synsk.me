@@ -6,8 +6,9 @@ import { notoSansJp, sourceSans } from '@/lib/fonts';
 import { TopCard, type TopCardShape } from '@/features/activity/components/top-card';
 import { fits, fitsStacked } from '@/features/activity/components/top-layout';
 import { toTopCardView, type TopCardView } from '@/features/activity/domain/top-card-view';
-import { listFeedItems } from '@/features/activity/server/queries';
+import { pickFeedNote } from '@/features/activity/server/queries';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { routes } from '@/shared/routes';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
@@ -51,8 +52,7 @@ const CARD_WIDTH = 225;
 
 const pickNote = async (): Promise<{ view: TopCardView; shape: TopCardShape } | null> => {
   try {
-    const { items } = await listFeedItems(1);
-    const note = pick(items.filter((item) => item.type === 'note'));
+    const note = await pickFeedNote();
     if (!note) return null;
     const view = toTopCardView(note);
     const shape = pick(shapesFor(view));
@@ -63,6 +63,8 @@ const pickNote = async (): Promise<{ view: TopCardView; shape: TopCardShape } | 
 };
 
 const NotFound = async () => {
+  // 開くたびに見出しと note を選び直すので、ビルドのときに描き置かず、要求のたびに描く
+  await connection();
   const note = await pickNote();
   return (
     <div

@@ -17,4 +17,6 @@ export type FeedRepository = {
    * （ADR-0057）
    */
   listFeatured: () => Promise<FeedItem[]>;
+  /** 公開中の note から、ランダムに 1 つ。note が無ければ null（404 の画面、src/app/not-found.tsx） */
+  pickNote: () => Promise<FeedItem | null>;
 };

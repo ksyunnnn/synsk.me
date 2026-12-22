@@ -77,6 +77,10 @@ export const listFeedItems = cache(async (page: number): Promise<FeedPage> =>
   (await createActivityDeps()).feed.list(page),
 );
 
+/** 公開中の note から、ランダムに 1 つ。note が無ければ null */
+export const pickFeedNote = async (): Promise<FeedItem | null> =>
+  (await createActivityDeps()).feed.pickNote();
+
 /** 訪問者に見せる、オーナーが選んだ行（ADR-0057）。並びは一覧と同じ */
 export const listFeaturedFeedItems = cache(async (): Promise<FeedItem[]> =>
   (await createActivityDeps()).feed.listFeatured(),
