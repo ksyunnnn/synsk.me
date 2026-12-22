@@ -85,11 +85,11 @@ const NotFound = async () => {
           <p className="mt-stack-sm text-body-sm leading-body-sm text-text-secondary">
             URL が違うか、公開をやめたページなのかも。気になったら連絡よろしゅう🙇‍♂️
           </p>
-          {/* 「気になったら…」から「まあよかったら…」は同じ声の続きなので、組と組の間（stack-md）で続ける */}
+          {/* 「気になったら…」から「まあこれでも…」は同じ声の続きなので、組と組の間（stack-md）で続ける */}
           {note && (
             <section className="mt-stack-md">
               <p className="mb-stack-sm text-body-sm leading-body-sm text-text-secondary">
-                まあこれでも読んでって
+                まあこれでも読んでって☕️
               </p>
               <div style={{ width: CARD_WIDTH }}>
                 <TopCard shape={note.shape} view={note.view} width={CARD_WIDTH} />
