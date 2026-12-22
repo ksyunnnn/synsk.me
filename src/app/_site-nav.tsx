@@ -24,7 +24,7 @@ const SITE_NAME =
  * 240px まで押し上げる。サイト名は囲みの下の端に押され、囲みも途中で留まる。囲みの高さは、目次の始まる高さ
  * （`--contents-top`）から、サイト名（高さ 18px）と目次の頭の差が 52px になるように決める
  */
-const SiteName = ({ section }: { section?: SiteSection }) => {
+const SiteName = ({ section, isPinned }: { section?: SiteSection; isPinned: boolean }) => {
   if (section === undefined)
     return (
       <div className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:pt-[380px]">
@@ -40,7 +40,7 @@ const SiteName = ({ section }: { section?: SiteSection }) => {
     <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] z-10 pt-[var(--top-name-y)] lg:pt-0">
       <div
         data-top-side="name"
-        className="lg:sticky lg:top-[calc(292px-var(--contents-top,292px))] lg:h-[calc(var(--contents-top,100%)-34px)]"
+        className={`lg:sticky lg:top-[calc(292px-var(--contents-top,292px))] lg:h-[calc(var(--contents-top,100%)-34px)] ${isPinned ? 'max-lg:sticky max-lg:top-[var(--top-name-stuck)]' : ''}`}
       >
         <nav aria-label="パンくず" className="lg:sticky lg:top-[380px]">
           <ol className="flex items-baseline">
@@ -95,18 +95,21 @@ export const SiteNav = ({
   section,
   contactPage = routes.home,
   narrowNav = 'pinned',
+  isNarrowNamePinned = false,
 }: {
   /** 今いる区分。トップでは渡さない */
   section?: SiteSection;
   /** 問い合わせ画面に、来たページとして渡す経路 */
   contactPage?: string;
   narrowNav?: keyof typeof NARROW_NAV;
+  /** 狭い画面で、スクロールしたときにサイト名を上に留めるか。トップでは常に留める */
+  isNarrowNamePinned?: boolean;
 }) => {
   const { column, list, link } = NARROW_NAV[narrowNav];
   const linkClass = `text-text-secondary hover:text-text max-lg:py-[8px] ${link}`;
   return (
     <>
-      <SiteName section={section} />
+      <SiteName section={section} isPinned={isNarrowNamePinned} />
       <div
         className={`pointer-events-none absolute inset-y-0 flex items-end pb-[var(--top-nav-bottom)] lg:right-[clamp(24px,24px+(100vw-976px)*40/464,64px)] lg:items-start lg:pt-[340px] lg:pb-0 ${column}`}
       >
