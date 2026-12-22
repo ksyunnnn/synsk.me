@@ -38,6 +38,10 @@ test(
   async ({ page }) => {
     const operations = await collectOperations(page);
     await page.goto('/about');
+    // サイト名に続くパンくずが、今いるページを読み上げにも伝える
+    await expect(
+      page.getByRole('navigation', { name: 'パンくず' }).getByText('about'),
+    ).toHaveAttribute('aria-current', 'page');
     const entry = page.getByRole('link', { name: 'contact' });
     await waitForHydration(entry);
     await entry.press('Enter');

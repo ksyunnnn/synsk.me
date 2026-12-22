@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { TopGrain } from '@/app/_top/grain';
-import { TopNav } from '@/app/_top/nav';
+import { SiteNav } from '@/app/_site-nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { notoSansJp } from '@/lib/fonts';
 import { routes } from '@/shared/routes';
@@ -61,7 +61,7 @@ const Page = async () => {
           <p className="pv-date">2026-12-22 から</p>
         </article>
       </main>
-      <TopNav siteName="link" />
+      <SiteNav section="privacy" />
     </div>
   );
 };

@@ -1,9 +1,10 @@
 import { AI_NOTE, INTRODUCTION, WORKS, WORKS_HEADING } from '@/app/about/_content';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { TopGrain } from '@/app/_top/grain';
-import { TopNav } from '@/app/_top/nav';
+import { SiteNav } from '@/app/_site-nav';
 import { TopUnfocus } from '@/app/_top/unfocus';
 import { notoSansJp } from '@/lib/fonts';
+import { routes } from '@/shared/routes';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
 import './about.css';
@@ -65,6 +66,6 @@ export const About = () => (
       </main>
     </div>
     <TopUnfocus within="var(--about-unfocus)" />
-    <TopNav siteName="link" current="about" />
+    <SiteNav section="about" contactPage={routes.about} />
   </div>
 );
