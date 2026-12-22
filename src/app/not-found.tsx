@@ -1,9 +1,10 @@
 import { TopGrain } from '@/app/_top/grain';
-import { TopNav } from '@/app/_top/nav';
+import { SiteNav } from '@/app/_site-nav';
 import { TopUnfocus } from '@/app/_top/unfocus';
 import { NotFoundFace } from '@/app/not-found-face';
 import { notoSansJp, sourceSans } from '@/lib/fonts';
 import { TopCard, type TopCardShape } from '@/features/activity/components/top-card';
+import { fits, fitsStacked } from '@/features/activity/components/top-layout';
 import { toTopCardView, type TopCardView } from '@/features/activity/domain/top-card-view';
 import { listFeedItems } from '@/features/activity/server/queries';
 import Link from 'next/link';
@@ -27,23 +28,24 @@ const pick = <T,>(items: readonly T[]): T | undefined =>
   items[Math.floor(Math.random() * items.length)];
 
 /**
- * note を置ける、1 列（225px）に収まるカードの形。画像のある note は、画像を出す形だけから選ぶ。
- * 数は題の字数の上限で、トップの配置の決まり（top-layout.ts の fits）と同じ。上限が無い形は null
+ * note を置ける、1 列（225px）に収まるカードの形と、題が収まるかの判定。画像のある note は、画像を出す形だけから
+ * 選ぶ。判定はトップの配置の決まり（top-layout.ts）と同じ。Text の Plain は高さが中身で決まるので、判定が要らない
  */
-const IMAGE_SHAPES: readonly [TopCardShape, number | null][] = [
-  ['stacked', null],
-  ['tallStrip', 35],
-  ['dark', 60],
-  ['columnPortrait', 16],
+const IMAGE_SHAPES: readonly [TopCardShape, (view: TopCardView) => boolean][] = [
+  ['stacked', fitsStacked],
+  ['tallStrip', fits(35)],
+  ['dark', fits(60)],
+  ['columnPortrait', fits(16)],
 ];
-const TEXT_SHAPES: readonly TopCardShape[] = ['textPlain', 'year'];
+const TEXT_SHAPES: readonly [TopCardShape, (view: TopCardView) => boolean][] = [
+  ['textPlain', () => true],
+  ['year', fits(30)],
+];
 
 const shapesFor = (view: TopCardView): TopCardShape[] =>
-  view.image === null
-    ? [...TEXT_SHAPES]
-    : IMAGE_SHAPES.filter(([, max]) => max === null || [...view.title].length <= max).map(
-        ([shape]) => shape,
-      );
+  (view.image === null ? TEXT_SHAPES : IMAGE_SHAPES)
+    .filter(([, accepts]) => accepts(view))
+    .map(([shape]) => shape);
 
 const CARD_WIDTH = 225;
 
@@ -112,7 +114,7 @@ const NotFound = async () => {
         </main>
       </div>
       <TopUnfocus />
-      <TopNav siteName="link" />
+      <SiteNav />
     </div>
   );
 };
