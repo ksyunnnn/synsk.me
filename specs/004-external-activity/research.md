@@ -201,7 +201,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
   - YouTube: `youtu.be/<ID>`・`m.youtube.com/watch?v=<ID>`・`www.youtube.com/shorts/<ID>`・`/live/<ID>`・`/embed/<ID>`・共有の印 `si` などの付いた形を `https://www.youtube.com/watch?v=<ID>` にする（`canonicalYouTubeUrl`）。`sources.ts` の YouTube のホストの URL だけを揃える。`list` の付いたプレイリストの中の再生は揃えない（動画 1 本の URL にすると、先頭の動画が同じ別のプレイリストが 1 つにまとまる）
   - Spotify: アプリの「共有」が付ける `si` を除く。ほかのクエリは残す（`canonicalSpotifyUrl`）
   - CodeSandbox: `/s/<id>`・`/embed/<id>`・`/p/sandbox/<id>` が同じ sandbox を指すかを確かめていないので、揃えない
-  - X: 揃えるかを決めていない
+  - X: oEmbed の応答の `url` にする。`twitter.com` の URL と、共有の印 `s` の付いた URL は、どちらも `https://x.com/<user>/status/<ID>` で返る（2026-12-22 実測）
 - 登録していないサイトの URL は `normalizeWebUrl` だけで揃える。フラグメントを消すので、1 つのページの中の位置（`#` から後）で項目を分けるサイトでは、別の項目が同じ URL になり、後から登録する方が「同じ URL が既にある」で拒まれる（FR-005）。オーナーの登録していないサイトの候補として PR #47 の検証記録が挙げるのは TECHPLAY と eventdots の URL（記事の本文に 14 件）で、イベントごとに別のページだと推測する（URL の一覧は確かめていない）。登録していないサイトの登録は U11 で止まっているので、U11 を決めるときに合わせて決める
 - 削除（FR-033）は、URL を指名した・手で入力した activity だけに出す。一覧を取る取得元の activity には削除の操作を持たない（FR-022）
 

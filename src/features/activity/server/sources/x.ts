@@ -26,7 +26,8 @@ const postTextOf = (html: string): string => {
 /**
  * X（#176「X を取り込む」）。オーナーが指名した投稿の URL を、公式の oEmbed
  * （`publish.x.com/oembed`）で確かめる。oEmbed は題の項目を返さない（research.md の R7）ので、
- * 題の代わりに投稿の本文を返す（#502）。画像と公開日は返さない。
+ * 題の代わりに投稿の本文を返す（#502）。画像と公開日は返さない。同じ投稿を二重に登録しないよう、URL は
+ * 応答の持つ正規の形（`https://x.com/<user>/status/<ID>`）に揃える（R10）。
  *
  * 項目が無い（4xx）か、応答が oEmbed の形でない（`html` が無い）ときは null、取得元の不調
  * （5xx・待ち時間・大きさ）は投げる。URL のホストは登録のユースケースが
@@ -49,5 +50,6 @@ export const fetchByUrl = async (
   const body = parseJson('X', text);
   if (!isRecord(body) || !isText(body.html)) return null;
   const postText = postTextOf(body.html);
-  return postText === '' ? { url } : { url, text: postText };
+  const canonical = isText(body.url) && body.url.startsWith('https://x.com/') ? body.url : url;
+  return postText === '' ? { url: canonical } : { url: canonical, text: postText };
 };

@@ -13,9 +13,10 @@ const URL_ = 'https://x.com/fake_user/status/1000000000000000000';
 const OEMBED = `https://publish.x.com/oembed?url=${encodeURIComponent(URL_)}&omit_script=true`;
 
 describe('X', () => {
-  it('投稿があれば URL と本文を返し、題・画像・公開日を持たない', async () => {
+  it('投稿があれば、正規の形に揃えた URL と本文を返し、題・画像・公開日を持たない', async () => {
+    const shared = `${URL_.replace('x.com', 'twitter.com')}?s=20`;
     const { fetcher } = createFakeFetcher({
-      [OEMBED]: jsonResponse({
+      [OEMBED.replace(encodeURIComponent(URL_), encodeURIComponent(shared))]: jsonResponse({
         url: URL_,
         author_name: '作り物の名前',
         author_url: 'https://twitter.com/fake_user',
@@ -24,7 +25,7 @@ describe('X', () => {
       }),
     });
 
-    expect(await fetchByUrl(fetcher, URL_, LIMITS)).toEqual({ url: URL_, text: '作り物の投稿' });
+    expect(await fetchByUrl(fetcher, shared, LIMITS)).toEqual({ url: URL_, text: '作り物の投稿' });
   });
 
   it.each([
