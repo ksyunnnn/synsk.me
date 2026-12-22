@@ -254,6 +254,8 @@ const Writing = ({
         onKeyDownCapture={onSelectForm}
         className="ct-form"
       >
+        <h1 className="ct-title">{COPY.title}</h1>
+
         <p className="ct-lead">
           {COPY.lead.before}
           <DmLinks onSelect={form.onSelectDm} />

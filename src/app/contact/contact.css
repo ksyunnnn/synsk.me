@@ -42,6 +42,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-areas:
+    'title title'
     'lead lead'
     'about about'
     'body body'
@@ -53,6 +54,9 @@
   gap: var(--spacing-gutter);
   max-width: var(--sheet);
   margin: 0 auto;
+}
+.ct-title {
+  grid-area: title;
 }
 .ct-lead {
   grid-area: lead;
@@ -80,6 +84,11 @@
 }
 
 /* ---- 字 ---- */
+/* 題は About の名前と同じく、本文の大きさ（DESIGN.md の body-md） */
+.ct-title {
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+}
 .ct-lead {
   font-size: 13px;
   line-height: 1.9;
