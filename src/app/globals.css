@@ -43,18 +43,22 @@
   --text-recent-phrase--line-height: var(--leading-body-xs-mincho);
   --text-recent-phrase--font-weight: var(--font-weight-body-xs-mincho);
 }
-/* 画面ごとに切り出した色（#410）。design/DESIGN.md の色の影響を受けない */
-@import './dash/colors.css';
-@import './resume/colors.css';
-@import './lab/delay-visuals/colors.css';
-
+/* 画面の幅。管理画面の幅（dash/theme.css）を消さないよう、それを読む前に初期化する */
 @theme {
   --breakpoint-*: initial;
   --breakpoint-sm: 480px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 976px;
   --breakpoint-xl: 1440px;
+}
+/* 画面ごとに切り出した色（#410）。design/DESIGN.md の色の影響を受けない */
+@import './dash/colors.css';
+@import './resume/colors.css';
+@import './lab/delay-visuals/colors.css';
+/* 管理画面の画面の幅・余白・文字。design/DESIGN.md とサイト全体の値の影響を受けない */
+@import './dash/theme.css';
 
+@theme {
   /* 余白・文字のトークン。名前と値は design/foundations.pen の variables と Typography のカード */
   --spacing-space-xs: 8px;
   --spacing-space-sm: 16px;
@@ -83,8 +87,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 }
-/* 管理画面の画面の幅・余白・文字。上の `--breakpoint-*: initial` に消されないよう、その後で読む */
-@import './dash/theme.css';
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
