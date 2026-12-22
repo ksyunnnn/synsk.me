@@ -146,6 +146,31 @@ export const toTokyoCalendarDate = (dateTime: string): CalendarDate => {
   return `${valueOf('year')}-${valueOf('month')}-${valueOf('day')}` as CalendarDate;
 };
 
+/** 並びの日付（FR-007）の、日本時間での暦の日付 */
+const feedDateOf = (item: FeedItem): CalendarDate => {
+  switch (item.type) {
+    case 'project':
+    case 'career':
+      return item.period.startedOn;
+    case 'note':
+      return toTokyoCalendarDate(item.createdAt);
+    case 'external_activity':
+      return toTokyoCalendarDate(item.publishedAt);
+    case 'life_event':
+      return item.happenedOn;
+  }
+};
+
+/** 新しい順に並んだ一覧を、並びを変えずに年ごとに分ける */
+export const groupByYear = (items: FeedItem[]): { year: string; items: FeedItem[] }[] => {
+  const years = new Map<string, FeedItem[]>();
+  for (const item of items) {
+    const year = feedDateOf(item).slice(0, 4);
+    years.set(year, [...(years.get(year) ?? []), item]);
+  }
+  return [...years].map(([year, grouped]) => ({ year, items: grouped }));
+};
+
 /**
  * 1 ページに並べる件数。仮の値（plan.md の U8）。読み取り行数は件数で変わらない
  * （research.md の R8）

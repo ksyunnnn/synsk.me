@@ -179,9 +179,11 @@ const ORDER_BY = `ORDER BY sort_at DESC,
     CASE item_type ${typeLiterals.map((literal, index) => `WHEN ${literal} THEN ${index}`).join(' ')} END,
     item_number DESC`;
 
-const LIST_SQL = `SELECT ${COLUMNS} FROM activity_feed
+const LIST_ALL_SQL = `SELECT ${COLUMNS} FROM activity_feed
   WHERE item_type IN (${typeLiterals.join(', ')})
-  ${ORDER_BY}
+  ${ORDER_BY}`;
+
+const LIST_SQL = `${LIST_ALL_SQL}
   LIMIT ? OFFSET ?`;
 
 /**
@@ -212,6 +214,10 @@ export const createD1FeedRepository = (db: D1Database): FeedRepository => ({
       items: results.slice(0, FEED_PAGE_SIZE).flatMap((row) => toFeedItem(row) ?? []),
       hasNextPage: results.length > FEED_PAGE_SIZE,
     };
+  },
+  listAll: async () => {
+    const { results } = await db.prepare(LIST_ALL_SQL).all<FeedRow>();
+    return results.flatMap((row) => toFeedItem(row) ?? []);
   },
   listFeatured: async () => {
     const { results } = await db.prepare(FEATURED_SQL).all<FeedRow>();

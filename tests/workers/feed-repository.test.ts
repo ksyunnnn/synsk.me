@@ -433,6 +433,13 @@ describe('ページ送り（tasks.md の T031）', () => {
     expect([...titles(first.items), ...titles(second.items)]).toEqual(expected);
   });
 
+  it('すべてを取り出すと、件数で区切らず、ページをつないだ並びと同じになる（#503）', async () => {
+    await insertProjects(FEED_PAGE_SIZE + 3);
+
+    const paged = [...(await feed.list(1)).items, ...(await feed.list(2)).items];
+    expect(await feed.listAll()).toEqual(paged);
+  });
+
   it('件数がちょうど 1 ページのとき、次のページは無い', async () => {
     await insertProjects(FEED_PAGE_SIZE);
 

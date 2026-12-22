@@ -23,6 +23,14 @@ test(
     await page.goto('/life-events/e2e-life-event');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E の出来事');
 
+    // すべての activity の一覧からも、起きた年の下で個別のページへ移れる（#503）
+    await page.goto('/activities');
+    await page
+      .locator('section', { has: page.getByRole('heading', { name: '2020', exact: true }) })
+      .getByRole('link', { name: 'E2E の出来事', exact: true })
+      .click();
+    await expect(page).toHaveURL('/life-events/e2e-life-event');
+
     await page.goto('/dash/life-events');
     await page.getByRole('link', { name: 'E2E の出来事', exact: true }).click();
     await page.getByRole('textbox', { name: '識別子', exact: true }).fill('e2e-life-event-renamed');
