@@ -29,6 +29,7 @@ describe('対象のページの経路', () => {
   it.each([
     ['/', { type: 'home' }],
     ['/about', { type: 'about' }],
+    ['/activities', { type: 'activities' }],
     ['/projects/a-1', { type: 'project', slug: 'a-1' }],
     ['/notes/a-1', { type: 'note', slug: 'a-1' }],
     ['/life-events/a-1', { type: 'life-event', slug: 'a-1' }],

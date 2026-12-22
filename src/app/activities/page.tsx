@@ -14,6 +14,7 @@ import {
 import { groupByYear } from '@/features/activity/domain/feed';
 import { listAllFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp } from '@/lib/fonts';
+import { routes } from '@/shared/routes';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読む。トップと同じくキャッシュしない
 export const instant = false;
@@ -67,7 +68,7 @@ const Page = async () => {
         ))}
       </main>
       <TopUnfocus within="var(--activities-unfocus)" />
-      <SiteNav section="activity" isNarrowNamePinned />
+      <SiteNav section="activity" contactPage={routes.activities} isNarrowNamePinned />
     </div>
   );
 };

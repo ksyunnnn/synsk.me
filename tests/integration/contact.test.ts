@@ -93,6 +93,7 @@ describe('来たページで変わる中身（FR-002・FR-003・FR-012〜FR-016�
   it.each([
     ['/', 'トップ'],
     ['/about', 'about'],
+    ['/activities', 'activity'],
     ['/projects/contact-masked', TITLES.masked],
     ['/notes/contact-note', '作り物の公開の note'],
     ['/resume', '職務経歴書'],
@@ -117,6 +118,7 @@ describe('入口（FR-001・FR-016）', () => {
   it.each([
     ['/', '/'],
     ['/about', '/about'],
+    ['/activities', '/activities'],
     ['/projects/contact-masked', '/projects/contact-masked'],
     ['/notes/contact-note', '/notes/contact-note'],
     ['/life-events/contact-life-event', '/life-events/contact-life-event'],

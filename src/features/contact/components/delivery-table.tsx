@@ -10,6 +10,7 @@ const STATUS_LABELS: Record<DeliveryRecord['status'], string> = {
 const SOURCE_LABELS: Record<ContactSourceType, string> = {
   home: 'トップ',
   about: 'about',
+  activities: 'activity',
   project: '実績',
   note: 'note',
   'life-event': 'life event',

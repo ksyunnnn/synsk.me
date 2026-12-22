@@ -25,6 +25,8 @@ export const resolveContactPage = async (ref: ContactPageRef): Promise<ContactPa
       return { type: ref.type, title: 'トップ', path: routes.home };
     case 'about':
       return { type: ref.type, title: 'about', path: routes.about };
+    case 'activities':
+      return { type: ref.type, title: 'activity', path: routes.activities };
     case 'project': {
       const project = await getVisitorProject(ref.slug);
       return project && { type: ref.type, title: project.title, path: routes.project(ref.slug) };
