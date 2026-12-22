@@ -1,27 +1,90 @@
 /*
- * 404 の顔。画面の左の外から、数字の足元を転がってきて、0 と 4 の空きで止まる。長さは design/DESIGN.md の
- * motion.breathe。緩急は、床を転がる物のように一定に遅くなる形（2 次の ease-out）にする。
+ * 404 の顔。カートゥーンの、硬い物が落ちてきたときの動きを、ゆっくりのテンポで使う。画面の上の外から左寄りの
+ * 地面へまっすぐ落ちる。着いた瞬間に左向きの力を受け、小さく跳ねながら左へ転がり、だんだん遅くなって止まる。
+ * はっきり止まってから（静と動の対比）、その場で空回りして勢いをため、右へ飛び出して、0 と 4 の空きで止まる。
+ * 跳ねるのは 404 だけの例外（design/DESIGN.md の Motion は「跳ねさせない」）。
+ *
+ * 横（と回転）と縦を、別の動きとして重ねる。
+ * 横：落ちる 0.7 秒は動かない。着いてから 0.9 秒で左へ（受けた力が摩擦で弱まるように ease-out）。
+ *     止まる 0.7 秒。空回り 0.6 秒（その場で 1 回転、だんだん速く回る ease-in。横には動かない）。
+ *     右へ 1.8 秒（motion.breathe。空回りの終わりの速さで飛び出し、だんだん遅くなる ease-out）。
+ * 縦：落ちる 0.7 秒（2 次の ease-in）。跳ねて上がる 0.2 秒（ease-out）・下りる 0.2 秒（ease-in）。
  * 視界の端のピントが外れ終わってから（motion.focus-out の 0.6 秒）始める。
- * 滑って見えないよう、進んだ長さ ÷ 顔の半径（見えている輪の外側で 0.072em）を、回る角度にする。
+ * 転がる間の回る角度は横の動きに結び、進んだ長さ ÷ 顔の半径（見えている輪の外側で 0.072em）にする。滑って見えない。
  * 長さどうしの割り算は tan(atan2()) で数にする
  */
 .not-found-face {
-  --roll: calc(50vw + 0.5em);
+  /*
+   * 落ちる所から止まる所までの横の長さ。画面の左の端から顔の止まる所まで（紙面の左の余白 + 0 と 4 の空きの
+   * 1.06em）の 5 分の 3。左へ転がる分（--back）を足しても、どの幅でも画面の中に収まる
+   */
+  --roll: calc(
+    0.6 * ((100vw - min(var(--spacing-sm-sheet), 100vw - 2 * var(--top-gutter))) / 2 + 1.06em)
+  );
+  /* 落ちる高さ。画面の上の外から */
+  --fall: 70dvh;
+  /* 跳ねる高さ（顔の高さ 0.17em より少し低く） */
+  --hop: 0.15em;
+  /* 落ちた所から、左へ転がる長さ */
+  --back: 0.3em;
+  /* 右へ転がり始めるときの向き。ここから転がった分だけ回って、止まる所で 24deg になる */
+  --turn-right: calc(24deg - tan(atan2(calc(var(--roll) + var(--back)), 0.072em)) * 1rad);
+  /* 落ちて着いたときの向き。ここから左へ転がった分だけ戻って、--turn-right になる */
+  --turn-land: calc(var(--turn-right) + tan(atan2(var(--back), 0.072em)) * 1rad);
   transform: rotate(24deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .not-found-face {
-    animation: not-found-roll 1.8s cubic-bezier(0.5, 1, 0.89, 1) 0.6s both;
+    animation:
+      not-found-across 4.7s linear 0.6s both,
+      not-found-drop 4.7s linear 0.6s both;
   }
 }
 
-@keyframes not-found-roll {
-  from {
-    transform: translateX(calc(-1 * var(--roll)))
-      rotate(calc(24deg - tan(atan2(var(--roll), 0.072em)) * 1rad));
+/*
+ * 全体 4.7 秒の区切り：着く 0.7 秒（14.89%）、跳ねの頂点 0.9 秒（19.15%）、跳ねて着く 1.1 秒（23.4%）、
+ * 左で止まる 1.6 秒（34.04%）、空回りを始める 2.3 秒（48.94%）、飛び出す 2.9 秒（61.7%）
+ */
+
+/* 横と回転 */
+@keyframes not-found-across {
+  0%,
+  14.89% {
+    transform: translateX(calc(-1 * var(--roll))) rotate(var(--turn-land));
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
   }
-  to {
-    transform: translateX(0) rotate(24deg);
+  34.04%,
+  48.94% {
+    transform: translateX(calc(-1 * var(--roll) - var(--back))) rotate(var(--turn-right));
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  61.7% {
+    transform: translateX(calc(-1 * var(--roll) - var(--back)))
+      rotate(calc(var(--turn-right) + 360deg));
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  100% {
+    transform: translateX(0) rotate(calc(24deg + 360deg));
+  }
+}
+
+/* 縦。transform の後に掛かる translate で、画面の縦に動かす */
+@keyframes not-found-drop {
+  0% {
+    translate: 0 calc(-1 * var(--fall));
+    animation-timing-function: cubic-bezier(0.11, 0, 0.5, 0);
+  }
+  14.89% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  19.15% {
+    translate: 0 calc(-1 * var(--hop));
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  23.4%,
+  100% {
+    translate: 0 0;
   }
 }
