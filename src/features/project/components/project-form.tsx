@@ -239,7 +239,7 @@ export const ProjectForm = ({
       </FormGroup>
 
       <FormGroup title="いつ">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 dash-sm:grid-cols-2">
           <InputField
             type="date"
             name="startedOn"
@@ -255,7 +255,7 @@ export const ProjectForm = ({
             error={errorOf('endedOn')}
           />
         </div>
-        <p className="-mt-2 text-caption text-dash-text-secondary">
+        <p className="-mt-2 text-dash-caption text-dash-text-secondary">
           終わりの日は、続いているなら空にします
         </p>
       </FormGroup>
@@ -286,7 +286,7 @@ export const ProjectForm = ({
         )}
         {mediaSection && (
           <section aria-labelledby="project-media-heading" className="flex flex-col gap-3">
-            <h4 id="project-media-heading" className="text-small font-medium">
+            <h4 id="project-media-heading" className="text-dash-small font-medium">
               画像
             </h4>
             {mediaSection}
@@ -310,7 +310,7 @@ export const ProjectForm = ({
         />
         {skillOptions.length === 0 ? (
           <div className="flex flex-col gap-1">
-            <p className="text-small font-medium">使ったスキル</p>
+            <p className="text-dash-small font-medium">使ったスキル</p>
             <p className="text-sm text-dash-text-secondary">
               スキルは、スキルの画面で登録するとここで選べます
             </p>
@@ -365,7 +365,7 @@ export const ProjectForm = ({
 
       {!detailForm && (
         <FormActions>
-          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
+          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-dash-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
             {project ? '保存する' : '登録する'}
           </SubmitButton>
         </FormActions>

@@ -78,7 +78,7 @@ export const useDetailForm = (pending: boolean) => {
 const DetailSubmit = ({ form }: { form: string }) => (
   <SubmitButton
     form={form}
-    className="hidden rounded-full bg-dash-accent px-4 py-1.5 text-small font-medium text-dash-on-accent group-has-[[data-detail-form]]/detail:block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
+    className="hidden rounded-full bg-dash-accent px-4 py-1.5 text-dash-small font-medium text-dash-on-accent group-has-[[data-detail-form]]/detail:block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
   >
     保存する
   </SubmitButton>
@@ -335,29 +335,29 @@ export const DetailSheet = ({
       inert={peek && leaving}
       className={cn(
         // 留めたツールバーの下に、フォーカスを移した入力が隠れないようにする（WCAG 2.2 SC 2.4.11）
-        'group/detail min-w-0 lg:sticky lg:top-4 lg:block lg:max-h-[calc(100dvh-var(--pane-top,1rem)-1rem)] lg:scroll-pt-20 lg:overflow-y-auto lg:rounded-3xl lg:p-0',
-        peek ? 'glass' : 'lg:border-0 lg:bg-dash-surface lg:shadow-none lg:backdrop-filter-none',
+        'group/detail min-w-0 dash-lg:sticky dash-lg:top-4 dash-lg:block dash-lg:max-h-[calc(100dvh-var(--pane-top,1rem)-1rem)] dash-lg:scroll-pt-20 dash-lg:overflow-y-auto dash-lg:rounded-3xl dash-lg:p-0',
+        peek ? 'glass' : 'dash-lg:border-0 dash-lg:bg-dash-surface dash-lg:shadow-none dash-lg:backdrop-filter-none',
         // 狭い画面でこの形が出るのは、URL を直接開いたときだけ。全体の高さで一覧を覆う。広い画面では
         // fixed を外して sticky に戻し、ページをスクロールしてもペインの上端のツールバーを見せる
         open
-          ? 'fixed inset-x-0 bottom-0 z-30 flex h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-t-3xl max-lg:bg-dash-surface lg:sticky lg:inset-x-auto lg:bottom-auto lg:h-auto lg:flex-none lg:overflow-y-auto'
+          ? 'fixed inset-x-0 bottom-0 z-30 flex h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-t-3xl max-dash-lg:bg-dash-surface dash-lg:sticky dash-lg:inset-x-auto dash-lg:bottom-auto dash-lg:h-auto dash-lg:flex-none dash-lg:overflow-y-auto'
           : 'hidden',
         // 詳細の列を隠しているときは、選んだ 1 件が無ければ出さない
-        hiddenPane && !open && 'lg:hidden',
+        hiddenPane && !open && 'dash-lg:hidden',
         // 一覧の右に重なるドロワー。幅は詳細の列の上限と同じにし、画面からはみ出さない。上の行を
         // 留め、本文だけをスクロールする（ガラスの上の行に本文が透けて重ならないようにする）
         peek &&
-          'lg:fixed lg:top-4 lg:right-4 lg:bottom-4 lg:left-auto lg:z-30 lg:flex lg:h-auto lg:max-h-none lg:w-[clamp(600px,50vw,960px)] lg:max-w-[calc(100vw-2rem)] lg:flex-col lg:overflow-hidden',
+          'dash-lg:fixed dash-lg:top-4 dash-lg:right-4 dash-lg:bottom-4 dash-lg:left-auto dash-lg:z-30 dash-lg:flex dash-lg:h-auto dash-lg:max-h-none dash-lg:w-[clamp(600px,50vw,960px)] dash-lg:max-w-[calc(100vw-2rem)] dash-lg:flex-col dash-lg:overflow-hidden',
         // 右から入り、右へ出ていく。入りは表示になった瞬間の位置（@starting-style）から動かす
         peek &&
-          'lg:transition-[translate] lg:duration-300 lg:ease-[cubic-bezier(0.32,0.72,0,1)] lg:starting:translate-x-[calc(100%+1rem)] motion-reduce:transition-none',
-        peek && leaving && 'lg:translate-x-[calc(100%+1rem)]',
+          'dash-lg:transition-[translate] dash-lg:duration-300 dash-lg:ease-[cubic-bezier(0.32,0.72,0,1)] dash-lg:starting:translate-x-[calc(100%+1rem)] motion-reduce:transition-none',
+        peek && leaving && 'dash-lg:translate-x-[calc(100%+1rem)]',
       )}
     >
       {open && (
         <div
           className={cn(
-            'relative flex shrink-0 items-center justify-center px-4 pt-2 pb-1 lg:hidden',
+            'relative flex shrink-0 items-center justify-center px-4 pt-2 pb-1 dash-lg:hidden',
             // 主な操作のボタンが、下の見出しに重ならない高さを取る。ボタンは詳細のフォームが
             // あるときだけ出る（DetailSubmit）ので、高さも同じ条件で取る
             actions && SUBMIT_ROW_HEIGHT,
@@ -373,7 +373,7 @@ export const DetailSheet = ({
               setCovered(false);
             }}
             className={cn(
-              'absolute top-2 rounded-full px-3 py-1 text-small text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
+              'absolute top-2 rounded-full px-3 py-1 text-dash-small text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
               actions ? CLOSE_BESIDE_SUBMIT : 'right-3',
             )}
           >
@@ -386,7 +386,7 @@ export const DetailSheet = ({
           しない。一覧の列を隠すボタンは、一覧のツールバーが持つ */}
       <div
         className={cn(
-          'z-10 hidden shrink-0 items-center justify-end gap-2 px-4 pt-3 pb-2 lg:flex',
+          'z-10 hidden shrink-0 items-center justify-end gap-2 px-4 pt-3 pb-2 dash-lg:flex',
           peek ? 'relative' : 'sticky top-0 bg-dash-surface',
         )}
       >
@@ -431,8 +431,8 @@ export const DetailSheet = ({
       {/* 一覧を隠して幅が広がっても、入力の行を読める長さに留める */}
       <div
         className={cn(
-          'mx-auto min-h-0 w-full flex-1 overflow-y-auto px-4 pb-6 lg:px-6 lg:pt-2 lg:pb-6',
-          peek ? 'lg:scroll-pt-4 lg:overflow-y-auto' : 'max-w-3xl lg:overflow-visible',
+          'mx-auto min-h-0 w-full flex-1 overflow-y-auto px-4 pb-6 dash-lg:px-6 dash-lg:pt-2 dash-lg:pb-6',
+          peek ? 'dash-lg:scroll-pt-4 dash-lg:overflow-y-auto' : 'max-w-3xl dash-lg:overflow-visible',
         )}
       >
         <DetailFormContext value={formId}>{children}</DetailFormContext>
@@ -543,7 +543,7 @@ const NarrowSheet = ({
               {/* 主な操作が出るときは、閉じるを先頭に、主な操作を末尾に置く */}
               <Drawer.Close
                 className={cn(
-                  'absolute top-2 rounded-full px-3 py-1 text-small text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
+                  'absolute top-2 rounded-full px-3 py-1 text-dash-small text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
                   actions ? CLOSE_BESIDE_SUBMIT : 'right-3',
                 )}
               >

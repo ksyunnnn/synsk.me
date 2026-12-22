@@ -83,6 +83,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 }
+/* 管理画面の画面の幅・余白・文字。上の `--breakpoint-*: initial` に消されないよう、その後で読む */
+@import './dash/theme.css';
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,

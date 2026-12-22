@@ -26,7 +26,7 @@ const Page = async ({ params }: Props) => {
       <VisitorResumeView
         resume={resume}
         toolbarStart={
-          <span className="text-small text-dash-text-secondary">訪問者に見せたときの見た目</span>
+          <span className="text-dash-small text-dash-text-secondary">訪問者に見せたときの見た目</span>
         }
       />
     </main>

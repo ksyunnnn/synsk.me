@@ -47,9 +47,9 @@ export const LinkedProjectsField = ({
       <legend className="mb-4 font-bold">つながる実績 {projects.length - removed.size} 件</legend>
       <input type="hidden" name={name} value={[...removed].join(',')} />
       {projects.length === 0 ? (
-        <p className="text-small text-dash-text-secondary">なし</p>
+        <p className="text-dash-small text-dash-text-secondary">なし</p>
       ) : (
-        <ul className="flex flex-col text-small">
+        <ul className="flex flex-col text-dash-small">
           {projects.map((project) => {
             const isRemoved = removed.has(project.uid);
             return (
@@ -80,7 +80,7 @@ export const LinkedProjectsField = ({
           })}
         </ul>
       )}
-      <p className="text-small">
+      <p className="text-dash-small">
         <TextLink href={timeline}>実績の画面で時系列に見る</TextLink>
       </p>
     </fieldset>

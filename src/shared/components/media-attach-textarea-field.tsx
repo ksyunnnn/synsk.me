@@ -159,10 +159,10 @@ export const MediaAttachTextareaField = ({
       className="flex flex-col gap-1"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="text-small font-medium">
+        <label htmlFor={id} className="text-dash-small font-medium">
           {label}
         </label>
-        <Tabs.List aria-label={`${label}の表示`} className="flex gap-1 text-small">
+        <Tabs.List aria-label={`${label}の表示`} className="flex gap-1 text-dash-small">
           <Tabs.Tab value="write" className={TAB}>
             書く
           </Tabs.Tab>
@@ -206,7 +206,7 @@ export const MediaAttachTextareaField = ({
             }}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-dash-text-secondary">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-dash-caption text-dash-text-secondary">
           <button
             type="button"
             onClick={() => pickerRef.current?.click()}
@@ -248,7 +248,7 @@ export const MediaAttachTextareaField = ({
           <MarkdownBody body={previewBody} mediaSrc={mediaSrc} />
         )}
       </Tabs.Panel>
-      <p aria-live="polite" className="text-caption text-dash-text-secondary empty:hidden">
+      <p aria-live="polite" className="text-dash-caption text-dash-text-secondary empty:hidden">
         {uploading > 0 ? `画像を置いています（${uploading} 枚）` : ''}
       </p>
       {uploadError && (

@@ -23,7 +23,7 @@ export const FilterMenu = ({
     <Menu.Root>
       <Menu.Trigger
         className={cn(
-          'flex items-center gap-1 rounded-full px-3 py-1 text-small focus-visible:outline-2 focus-visible:outline-dash-focus',
+          'flex items-center gap-1 rounded-full px-3 py-1 text-dash-small focus-visible:outline-2 focus-visible:outline-dash-focus',
           active
             ? 'bg-dash-accent/12 font-medium text-dash-accent'
             : 'bg-dash-text/6 text-dash-text-secondary',
@@ -35,7 +35,7 @@ export const FilterMenu = ({
       </Menu.Trigger>
       <Menu.Portal className="palette-dash">
         <Menu.Positioner sideOffset={6} align="start" className="z-50">
-          <Menu.Popup className="glass max-h-[60dvh] min-w-44 overflow-y-auto rounded-2xl p-1.5 text-small outline-none">
+          <Menu.Popup className="glass max-h-[60dvh] min-w-44 overflow-y-auto rounded-2xl p-1.5 text-dash-small outline-none">
             {options.map((option) => (
               <Menu.LinkItem
                 key={option.label}

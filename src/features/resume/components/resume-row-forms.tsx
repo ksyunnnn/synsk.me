@@ -125,7 +125,7 @@ const Frame = ({
       {children}
       {!detailForm && (
         <FormActions>
-          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
+          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-dash-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
             保存する
           </SubmitButton>
         </FormActions>
@@ -148,7 +148,7 @@ const PeriodFields = ({
   errors: Record<string, FieldError | undefined>;
   endedHint: string;
 }) => (
-  <div className="grid gap-4 sm:grid-cols-2">
+  <div className="grid gap-4 dash-sm:grid-cols-2">
     <InputField
       type="date"
       name="startedOn"
@@ -163,7 +163,7 @@ const PeriodFields = ({
       defaultValue={values.endedOn}
       error={errorText(errors, 'endedOn')}
     />
-    <p className="text-caption text-dash-text-secondary sm:col-span-2">終わりの日は、{endedHint}</p>
+    <p className="text-dash-caption text-dash-text-secondary dash-sm:col-span-2">終わりの日は、{endedHint}</p>
   </div>
 );
 

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
  * 「2. ビュー」）
  */
 export const DetailFacts = ({ facts }: { facts: { label: string; value: ReactNode }[] }) => (
-  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-small">
+  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-dash-small">
     {facts.map((fact) => (
       <div key={fact.label} className="contents">
         <dt className="text-dash-text-secondary">{fact.label}</dt>

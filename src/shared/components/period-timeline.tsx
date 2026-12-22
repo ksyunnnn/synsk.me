@@ -95,7 +95,7 @@ export const PeriodTimeline = ({
 
   return (
     <div
-      className="relative mx-4 mt-3 mb-2 [--lane:6px] [--years:40px] md:[--lane:10px] md:[--years:56px]"
+      className="relative mx-4 mt-3 mb-2 [--lane:6px] [--years:40px] dash-md:[--lane:10px] dash-md:[--years:56px]"
       style={{ height, '--lanes': laneEnds.length } as CSSProperties}
     >
       {/* 年の目盛り。その年の 1 月の位置に線を引く */}
@@ -106,7 +106,7 @@ export const PeriodTimeline = ({
           className="absolute border-t border-dash-separator/70"
           style={{ top: y(year * 12), left: 0, width: `calc(${LABEL_LEFT} - ${GAP / 2}px)` }}
         >
-          <span className="absolute -top-2.5 left-0 bg-dash-surface pr-2 text-caption font-medium text-dash-text-secondary tabular-nums">
+          <span className="absolute -top-2.5 left-0 bg-dash-surface pr-2 text-dash-caption font-medium text-dash-text-secondary tabular-nums">
             {year}
           </span>
         </div>
@@ -180,20 +180,20 @@ export const PeriodTimeline = ({
                   scroll={false}
                   aria-current={selected ? 'true' : undefined}
                   className={cn(
-                    'truncate text-small after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-dash-focus',
+                    'truncate text-dash-small after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-dash-focus',
                     selected ? 'font-bold' : 'font-medium',
                   )}
                 >
                   {item.title}
                 </Link>
                 {selected && (
-                  <span className="shrink-0 text-caption font-medium text-dash-accent">
+                  <span className="shrink-0 text-dash-caption font-medium text-dash-accent">
                     <span aria-hidden>✓ </span>選択中
                   </span>
                 )}
                 {item.draftKey && <DraftMark draftKey={item.draftKey} />}
               </div>
-              <span className="truncate text-caption text-dash-text-secondary">
+              <span className="truncate text-dash-caption text-dash-text-secondary">
                 {item.meta}・{item.periodText}
               </span>
             </li>

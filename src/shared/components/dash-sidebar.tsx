@@ -63,25 +63,25 @@ export const DashSidebar = () => {
   return (
     <nav
       aria-label="管理する項目"
-      className="glass flex gap-1 overflow-x-auto rounded-3xl p-2 text-small md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:flex-col md:gap-6 md:overflow-y-auto md:p-3"
+      className="glass flex gap-1 overflow-x-auto rounded-3xl p-2 text-dash-small dash-md:sticky dash-md:top-4 dash-md:max-h-[calc(100dvh-2rem)] dash-md:flex-col dash-md:gap-6 dash-md:overflow-y-auto dash-md:p-3"
     >
       <div className="flex shrink-0 items-center justify-between">
         <Link
           href={routes.dash.index}
-          className="shrink-0 rounded-xl px-3 py-1.5 font-semibold focus-visible:outline-2 focus-visible:outline-dash-focus md:py-2"
+          className="shrink-0 rounded-xl px-3 py-1.5 font-semibold focus-visible:outline-2 focus-visible:outline-dash-focus dash-md:py-2"
         >
           管理画面
         </Link>
         {/* 広い画面では Sidebar を隠せる（HIG Sidebars） */}
-        <PaneToggle pane="sidebar" className="hidden md:flex" />
+        <PaneToggle pane="sidebar" className="hidden dash-md:flex" />
       </div>
       {GROUPS.map((group) => (
         <div key={group.label} className="flex shrink-0 flex-col gap-1">
           {/* 狭い画面では、まとまりの名前を省いて横に並べる */}
-          <p className="hidden px-3 text-caption font-medium text-dash-text-secondary md:block">
+          <p className="hidden px-3 text-dash-caption font-medium text-dash-text-secondary dash-md:block">
             {group.label}
           </p>
-          <ul className="flex md:flex-col">
+          <ul className="flex dash-md:flex-col">
             {group.items.map(({ href, label }) => {
               const current = pathname === href || pathname.startsWith(`${href}/`);
               return (
@@ -96,7 +96,7 @@ export const DashSidebar = () => {
                   >
                     {label}
                     {drafted.has(href) && (
-                      <span className="ml-1.5 text-caption text-dash-accent">
+                      <span className="ml-1.5 text-dash-caption text-dash-accent">
                         <span aria-hidden>●</span>
                         <span className="sr-only">直しかけあり</span>
                       </span>
@@ -110,7 +110,7 @@ export const DashSidebar = () => {
       ))}
       <Link
         href={routes.top}
-        className="hidden rounded-xl px-3 py-2 text-dash-text-secondary md:mt-auto md:block hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus"
+        className="hidden rounded-xl px-3 py-2 text-dash-text-secondary dash-md:mt-auto dash-md:block hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus"
       >
         サイトのトップへ
       </Link>

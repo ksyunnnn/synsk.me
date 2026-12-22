@@ -74,7 +74,7 @@ export const CollectionToolbar = ({
     ) : (
       <h2 className={titleHidden ? 'sr-only' : 'font-semibold'}>{title}</h2>
     )}
-    <p aria-live="polite" className="text-small text-dash-text-secondary">
+    <p aria-live="polite" className="text-dash-small text-dash-text-secondary">
       {summary}
     </p>
     <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -82,7 +82,7 @@ export const CollectionToolbar = ({
       {action && (
         <Link
           href={action.href}
-          className="rounded-full bg-dash-accent px-4 py-1.5 text-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
+          className="rounded-full bg-dash-accent px-4 py-1.5 text-dash-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
         >
           {action.label}
         </Link>
@@ -92,7 +92,7 @@ export const CollectionToolbar = ({
 );
 
 /** 見せ方の切り替えの見た目。URL で切り替える `ViewSwitch` と、画面を移らずに切り替える部品が使う */
-export const VIEW_SWITCH = 'flex rounded-full bg-dash-text/6 p-0.5 text-small';
+export const VIEW_SWITCH = 'flex rounded-full bg-dash-text/6 p-0.5 text-dash-small';
 export const viewSwitchItem = (current: boolean) =>
   cn(
     'rounded-full px-3 py-1 focus-visible:outline-2 focus-visible:outline-dash-focus',
@@ -204,7 +204,7 @@ export const CollectionTable = <Row,>({
             </span>
           )}
           {sub != null && (
-            <span className="mt-0.5 block text-caption text-dash-text-secondary">{sub}</span>
+            <span className="mt-0.5 block text-dash-caption text-dash-text-secondary">{sub}</span>
           )}
         </td>
         {rest.map((column) => (
@@ -214,7 +214,7 @@ export const CollectionTable = <Row,>({
               'px-3 py-2.5',
               column.nowrap && 'whitespace-nowrap tabular-nums',
               column.muted && 'text-dash-text-secondary',
-              column.wide && 'hidden md:table-cell',
+              column.wide && 'hidden dash-md:table-cell',
             )}
           >
             {column.cell(row)}
@@ -225,8 +225,8 @@ export const CollectionTable = <Row,>({
   };
   return (
     <div className="overflow-x-auto px-2">
-      <table className="w-full border-collapse text-small">
-        <thead className="text-left text-caption text-dash-text-secondary">
+      <table className="w-full border-collapse text-dash-small">
+        <thead className="text-left text-dash-caption text-dash-text-secondary">
           <tr>
             {columns.map((column) => (
               <th
@@ -235,7 +235,7 @@ export const CollectionTable = <Row,>({
                 className={cn(
                   'px-3 py-2 font-medium',
                   column.nowrap && 'whitespace-nowrap',
-                  column.wide && 'hidden md:table-cell',
+                  column.wide && 'hidden dash-md:table-cell',
                 )}
               >
                 {column.header}
@@ -250,7 +250,7 @@ export const CollectionTable = <Row,>({
                 <th
                   scope="rowgroup"
                   colSpan={columns.length}
-                  className="px-3 pt-5 pb-1.5 text-left text-caption font-medium text-dash-text-secondary"
+                  className="px-3 pt-5 pb-1.5 text-left text-dash-caption font-medium text-dash-text-secondary"
                 >
                   {section.label}
                 </th>
@@ -282,7 +282,7 @@ export type DetailSection = { heading: string; headingId?: string; content: Reac
 
 const DetailSectionBlock = ({ heading, headingId, content }: DetailSection) => (
   <section className="flex flex-col gap-4 border-t border-dash-separator pt-6">
-    <h3 id={headingId} className="text-caption text-dash-text-secondary">
+    <h3 id={headingId} className="text-dash-caption text-dash-text-secondary">
       {heading}
     </h3>
     {content}
@@ -328,7 +328,7 @@ export const DetailBody = ({
       <DetailSectionBlock key={section.heading} {...section} />
     ))}
     {deletion && (
-      <p className="border-t border-dash-separator pt-6 text-small">
+      <p className="border-t border-dash-separator pt-6 text-dash-small">
         <TextLink href={deletion.href}>{deletion.label}</TextLink>
       </p>
     )}
