@@ -42,7 +42,8 @@ const Page = async ({ params }: Props) => {
         contactPage={routes.lifeEvent(lifeEvent.slug)}
         narrowNav="end"
       />
-      <main className="relative mx-auto max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:pt-stack-lg lg:pb-[160px]">
+      {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
+      <main className="relative mx-auto max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
         <VisitorLifeEventView lifeEvent={lifeEvent} />
         <BackToTopLink />
       </main>

@@ -55,7 +55,8 @@ const Page = async ({ params }: Props) => {
       <DetailTransition />
       <TopGrain />
       <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
-      <main className="relative mx-auto max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:pt-stack-lg lg:pb-[160px]">
+      {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
+      <main className="relative mx-auto max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
         <VisitorProjectView project={project} />
         <BackToTopLink />
         {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
