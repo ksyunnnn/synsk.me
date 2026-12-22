@@ -1,0 +1,35 @@
+/* About ページ（#488）。1 列を画面の真ん中に置き、同じ話の中は 24px、話題が変わる所は 96px 空け、間の差で仕事の一覧をひとまとまりに見せる。値は design/DESIGN.md が持つ */
+/* 視界のぼけを残す範囲。広い画面では、左右と画面の上側だけに残し、文章の列はぼかさない。送りながら仕事の一覧を
+   見渡せるようにするため。狭い画面では画面全体に残す */
+.about-view {
+  --about-unfocus: linear-gradient(#000 0 0);
+}
+@media (min-width: 976px) {
+  .about-view {
+    --about-unfocus:
+      linear-gradient(
+        to right,
+        #000 calc(50% - 460px),
+        transparent calc(50% - 340px),
+        transparent calc(50% + 340px),
+        #000 calc(50% + 460px)
+      ),
+      linear-gradient(#000 0, transparent 160px);
+  }
+}
+.about-sheet {
+  /* measure は em なので、本文の字の大きさを基準にする */
+  font-size: var(--text-body-md);
+  width: min(var(--spacing-measure), 100% - 2 * var(--spacing-margin));
+  margin-inline: auto;
+  /* 上は、狭い画面で左上のサイト名と重ならない高さ。下は、最後の行が画面の真ん中まで上がる高さ */
+  padding-block: max(8rem, 16svh) 40svh;
+}
+.about-works {
+  margin-top: var(--spacing-stack-lg);
+}
+.about-works > ul {
+  display: grid;
+  gap: var(--spacing-stack-md);
+  margin-top: var(--spacing-stack-md);
+}

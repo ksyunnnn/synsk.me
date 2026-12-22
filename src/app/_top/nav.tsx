@@ -55,7 +55,7 @@ export const TopNav = ({
           ABOUT
         </a>
         <ContactEntry
-          page={routes.home}
+          page={current === 'about' ? routes.about : routes.home}
           aria-current={current === 'contact' ? 'page' : undefined}
           className={LINK}
         >
