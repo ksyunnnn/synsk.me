@@ -17,7 +17,7 @@ export const Article = () => (
       fontFamily,
     }}
   >
-    {/* 文字と余白は design/foundations.pen の Typography と space トークンに合わせる。
+    {/* 文字と余白は src/app/globals.css の Typography と space トークンに合わせる。
         新しく書いた Tailwind のクラスの CSS が出ないことがあったので、値は要素に直接書く */}
     <article
       style={{

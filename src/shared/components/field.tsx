@@ -4,7 +4,7 @@ import { TypedTextarea } from '@/shared/components/typed-textarea';
 
 /**
  * ネイティブの入力の要素に、ラベル・項目ごとの誤りの表示・フォーカスの見た目をかぶせる
- * （design/guidelines.md の Inputs）。操作はブラウザのネイティブの要素が持ち、ここは
+ * （WCAG 2.2 SC 2.4.7）。操作はブラウザのネイティブの要素が持ち、ここは
  * 見た目と、ラベル・誤りと要素のつながりだけを持つ。値はトークンの名前で使う。
  *
  * 使い手は 001 の職歴・実績・学歴・スキル・組織の入力（specs/001-career-and-project/research.md の R11）。

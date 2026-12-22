@@ -42,7 +42,7 @@ npm run cf-typegen # binding の型を cloudflare-env.d.ts に生成
 npm run design:tokens # design/DESIGN.md を検査し、トークンを src/app/design-tokens.css に書き出す
 ```
 
-デザインは `design/*.pen` が持つ。[pen.dev](https://pen.dev) のアプリで開く。アプリ名は `Pen` である。
+公開ページのデザインの決まりと値は `design/DESIGN.md` が持つ。`design/*.pen` は探索と案の比べに使い、[pen.dev](https://pen.dev) のアプリで開く。アプリ名は `Pen` である。
 
 ```bash
 open -a Pen design/<file>.pen                    # 開く

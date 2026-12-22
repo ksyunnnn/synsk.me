@@ -9,7 +9,7 @@ description: Designs and implements screen UI and interaction from sourced guide
 
 ## 出典の優先順位
 
-1. リポジトリの規約（`docs/PRINCIPLES.md`・`design/guidelines.md`・`docs/VISION.md`・ADR）
+1. リポジトリの規約（`docs/PRINCIPLES.md`・`design/DESIGN.md`（公開ページ）・`docs/VISION.md`・ADR）
 2. Apple Human Interface Guidelines（HIG）
 3. Liquid Glass の技術概要と WWDC のセッション
 
@@ -37,7 +37,7 @@ description: Designs and implements screen UI and interaction from sourced guide
 
 - 操作・フォーカス・キーボードは headless のライブラリに任せ、見た目だけをかぶせる
 - ガラスの決まりは [reference/glass.md](reference/glass.md) に従う
-- 足した値（色・ぼかし・影など）は、foundations にない値として一覧にし、レビューの対象にする
+- 足した値（色・ぼかし・影など）は、DESIGN.md（公開ページ）や `src/app/dash/` の CSS（管理画面）にない値として一覧にし、レビューの対象にする
 - 色は、白い文字で WCAG AA（4.5:1）を満たす値を選び、比を計算して添える
 
 ### 4. 小さく作って見せる

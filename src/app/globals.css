@@ -64,7 +64,7 @@
 }
 
 @theme {
-  /* 余白・文字のトークン。名前と値は design/foundations.pen の variables と Typography のカード */
+  /* 余白・文字のトークン。DESIGN.md に載せ替えていない公開ページ（forbidden・実績と life event の詳細）と lab が使う */
   --spacing-space-xs: 8px;
   --spacing-space-sm: 16px;
   --spacing-space-md: 24px;

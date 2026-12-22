@@ -234,7 +234,7 @@
 **ほかの文書との関係**
 
 - 表示の速さ（NFR-03〜NFR-07）と、公開していない内容を応答に含めないこと（NFR-08）は [REQUIREMENTS.md](../../docs/REQUIREMENTS.md) が持つ
-- 入口と問い合わせ画面の形・置き場所・見た目は、画面設計で決める。[design/DESIGN.md](../../design/DESIGN.md) と [design/guidelines.md](../../design/guidelines.md) に従う
+- 入口と問い合わせ画面の形・置き場所・見た目は、画面設計で決める。[design/DESIGN.md](../../design/DESIGN.md) に従う
 - 要件が決まっていなくても問い合わせできることは、[VISION.md](../../docs/VISION.md) の FAQ による。必須の欄を本文だけにすること（FR-006）で満たす
 
 **実装の前に決めるもの**

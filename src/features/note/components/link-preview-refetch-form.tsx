@@ -13,7 +13,7 @@ import { SubmitButton } from '@/shared/components/submit-button';
 /**
  * URL カードの「取り直す」（User Story 6 の 3、FR-029、specs/003-note/contracts/dash.md）。見た目の
  * 確認の画面が URL だけの段落ごとに置く。取れなかったときは、そのカードのすぐ下に何が取れなかった
- * かを出す（design/guidelines.md の Feedback）
+ * かを出す（ADR-0032 の失敗の表し方）
  */
 
 type Action = (
