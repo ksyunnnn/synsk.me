@@ -1,5 +1,9 @@
 'use client';
 
+import {
+  NOTE_DESCRIPTION_MAX_LENGTH,
+  NOTE_DESCRIPTION_MIN_LENGTH,
+} from '@/features/note/domain/note';
 import { useActionState } from 'react';
 import {
   NOTE_STATUS_LABELS,
@@ -27,6 +31,7 @@ type Props = {
 const MESSAGES = {
   forbidden: FORBIDDEN_MESSAGE,
   untitled: '題が空の版は公開できません。題を入力して保存してから公開してください',
+  description: `説明文が ${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字でない版は公開できません。直すか空にして保存してから公開してください`,
   failed: '状態を変えられませんでした',
 } as const;
 
@@ -37,6 +42,7 @@ const messageOf = (result: NoteFormResult | null) => {
   if (!result || result.status === 'saved') return null;
   if (result.status === 'forbidden') return MESSAGES.forbidden;
   if (result.status === 'invalid' && result.errors.title === 'missing') return MESSAGES.untitled;
+  if (result.status === 'invalid' && result.errors.description) return MESSAGES.description;
   return MESSAGES.failed;
 };
 

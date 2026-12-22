@@ -34,7 +34,7 @@ export const NOTE_TITLE_MAX_LENGTH = 200;
 export const NOTE_BODY_MAX_LENGTH = 100_000;
 /**
  * 説明文（リード）の文字数。題に添える一言で、題のすぐそばで一瞬だけ触れる。上限は、詳細の入口で幅 320px の画面でも
- * 2 行に収まる長さ。空にもできる（https://github.com/ksyunnnn/synsk.me/issues/482#issuecomment-7919168990 ）
+ * 2 行に収まる長さ。空にもできる。書いている途中の下書きは止めず、公開するときに確かめる（`checkPublishable`）（https://github.com/ksyunnnn/synsk.me/issues/482#issuecomment-7919168990 ）
  */
 export const NOTE_DESCRIPTION_MIN_LENGTH = 10;
 export const NOTE_DESCRIPTION_MAX_LENGTH = 40;
@@ -269,11 +269,6 @@ export const parseNoteInput = (
   if (lengthOf(title) > NOTE_TITLE_MAX_LENGTH) errors.title = 'too-long';
 
   const description = emptyToNull(normalizeNewlines(values.description).trim());
-  if (description !== null) {
-    const length = lengthOf(description);
-    if (length < NOTE_DESCRIPTION_MIN_LENGTH) errors.description = 'too-short';
-    if (length > NOTE_DESCRIPTION_MAX_LENGTH) errors.description = 'too-long';
-  }
 
   const body = normalizeNewlines(values.body);
   if (lengthOf(body) > NOTE_BODY_MAX_LENGTH) errors.body = 'too-long';
@@ -305,8 +300,16 @@ export const checkSlugChange = (
  * 版を公開できるか（FR-011）。題が空か空白だけの版は公開しない。トリガ
  * `note_published_revision_valid` を最後の守りに残す
  */
-export const checkPublishable = (revision: Pick<NoteRevisionContent, 'title'>): NoteFieldErrors =>
-  revision.title.trim() === '' ? { title: 'missing' } : {};
+export const checkPublishable = (
+  revision: Pick<NoteRevisionContent, 'title' | 'description'>,
+): NoteFieldErrors => {
+  if (revision.title.trim() === '') return { title: 'missing' };
+  if (revision.description === null) return {};
+  const length = lengthOf(revision.description.trim());
+  if (length < NOTE_DESCRIPTION_MIN_LENGTH) return { description: 'too-short' };
+  if (length > NOTE_DESCRIPTION_MAX_LENGTH) return { description: 'too-long' };
+  return {};
+};
 
 /**
  * フォームの初めの値。作成の画面は空、編集の画面は最も新しい版（FR-007）と、note に付いたタグを

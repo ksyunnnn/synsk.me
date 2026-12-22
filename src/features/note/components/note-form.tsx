@@ -52,8 +52,6 @@ type Props = {
   embedNames?: readonly string[];
 };
 
-const DESCRIPTION_LENGTH_MESSAGE = `説明文は ${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字にするか、空にしてください`;
-
 const ERROR_MESSAGES: Record<NoteField, Partial<Record<NoteFieldError, string>>> = {
   slug: {
     missing: '識別子を入力してください',
@@ -65,10 +63,7 @@ const ERROR_MESSAGES: Record<NoteField, Partial<Record<NoteFieldError, string>>>
     missing: '公開するには題を入力してください',
     'too-long': `題は ${NOTE_TITLE_MAX_LENGTH} 文字までにしてください`,
   },
-  description: {
-    'too-short': DESCRIPTION_LENGTH_MESSAGE,
-    'too-long': DESCRIPTION_LENGTH_MESSAGE,
-  },
+  description: {},
   body: {
     'too-long': `本文は ${NOTE_BODY_MAX_LENGTH.toLocaleString('ja-JP')} 文字までにしてください`,
   },
@@ -142,7 +137,7 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
       <TextareaField
         name="description"
         label="説明文"
-        hint={`題に添える一言です。${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字。空にすると入口には出さず、検索や共有には「説明文が空のとき」で選んだ説明を使います`}
+        hint={`題に添える一言です。${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字。公開するときに確かめます。空にすると入口には出さず、検索や共有には「説明文が空のとき」で選んだ説明を使います`}
         rows={3}
         defaultValue={values.description}
         error={errorOf('description')}
