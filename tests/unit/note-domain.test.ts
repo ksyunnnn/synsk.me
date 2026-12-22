@@ -53,6 +53,10 @@ describe('parseCardImageChoice（FR-024）', () => {
 });
 
 describe('parseNoteInput', () => {
+  it('説明文の文字数では保存を止めない（公開のときに確かめる）', () => {
+    expect(parseNoteInput(values({ description: 'あ'.repeat(41) })).ok).toBe(true);
+  });
+
   it('題の前後の空白を除き、説明文の空を null にし、本文の改行を揃える', () => {
     expect(
       parseNoteInput(values({ title: '  作り物の題 ', description: ' ', body: '1行目\r\n2行目' })),
@@ -143,12 +147,23 @@ describe('checkSlugChange（FR-003）', () => {
 });
 
 describe('checkPublishable（FR-011）', () => {
+  it('説明文は 10〜40 文字か、空でなければ公開できない。前後の空白は数えない', () => {
+    const errorOf = (description: string | null) =>
+      checkPublishable({ title: '題', description }).description ?? null;
+    expect(errorOf(null)).toBeNull();
+    expect(errorOf('あ'.repeat(9))).toBe('too-short');
+    expect(errorOf(` ${'あ'.repeat(9)} `)).toBe('too-short');
+    expect(errorOf('あ'.repeat(10))).toBeNull();
+    expect(errorOf('✌'.repeat(40))).toBeNull();
+    expect(errorOf('あ'.repeat(41))).toBe('too-long');
+  });
+
   it.each(['', '   '])('題が「%s」の版を公開しない', (title) => {
-    expect(checkPublishable({ title })).toEqual({ title: 'missing' });
+    expect(checkPublishable({ title, description: null })).toEqual({ title: 'missing' });
   });
 
   it('題があれば公開できる', () => {
-    expect(checkPublishable({ title: '作り物の題' })).toEqual({});
+    expect(checkPublishable({ title: '作り物の題', description: null })).toEqual({});
   });
 });
 

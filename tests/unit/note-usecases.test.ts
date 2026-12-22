@@ -541,6 +541,7 @@ describe('getVisitorNoteMedia（FR-026）', () => {
     linkPreviews: [],
     clapCount: 0,
     syndicationUrls: [],
+    tags: [],
     editedAt: null,
   };
 
@@ -623,6 +624,7 @@ describe('getPreviewNoteMedia（REQUIREMENTS.md の FR-13）', () => {
     linkPreviews: [],
     clapCount: 0,
     syndicationUrls: [],
+    tags: [],
     editedAt: null,
   };
 
@@ -660,6 +662,7 @@ describe('getNotePreview（U9、research.md の R13）', () => {
     linkPreviews,
     clapCount: 0,
     syndicationUrls: [],
+    tags: [],
     editedAt: null,
   });
 
@@ -736,6 +739,7 @@ describe('refetchLinkPreview（User Story 6 の 3、FR-029、2026-11-10 のオ�
     linkPreviews: [{ url: A, title: '前に取った題', imageUrl: null }],
     clapCount: 0,
     syndicationUrls: [],
+    tags: [],
     editedAt: null,
   });
   const notesWith = (body: string) =>
