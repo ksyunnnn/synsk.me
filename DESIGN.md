@@ -339,7 +339,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 ### カードと面
 
 - **カード (`card`)：** トップの紙。地はページと同じ `surface` にする。暗いカード (`card-dark`) は `text` の面にする。
-- **リンクカード (`link-card`)：** 本文の中で外のページを指す、`surface-secondary` に沈めた面。題名だけを示し、題名が無ければ URL を示す。
+- **リンクカード (`link-card`)：** 本文の中で外のページを指す、`surface-secondary` に沈めた面。題名だけを示し、題名が無ければ URL を示す。題名は、どの幅でも `sm.body-md` の大きさにし、行間は `headline-sm` と同じに詰める。
 - **メニュー (`menu`)：** `surface-secondary` の面に、項目を `body-sm` で並べる。
 
 ### リンクとボタン

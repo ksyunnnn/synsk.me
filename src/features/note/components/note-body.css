@@ -158,7 +158,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--spacing-stack-sm);
   padding-block: 120px;
   text-align: center;
 }

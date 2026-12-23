@@ -48,8 +48,8 @@ const Page = async () => {
           <section key={year} className="inline">
             {/* 年は行の高さを変えない。前の間は空白の字で空け、行の頭に来たときに消えるようにする。
                 上の行の下線と囲みに触れないよう、4px 下げて行の中央に置く */}
-            <span className="text-[24px] leading-[0]"> </span>
-            <h2 className="relative top-[4px] mr-[8px] inline text-[24px] leading-[0] text-text-secondary">
+            <span className="text-headline-md leading-[0]"> </span>
+            <h2 className="relative top-[4px] mr-stack-sm inline text-headline-md leading-[0] text-text-secondary">
               {year}
             </h2>
             {items.map((item, index) => (

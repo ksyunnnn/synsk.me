@@ -17,7 +17,7 @@
 /* スマホの幅（390px）から左右の余白を引いた幅。広い画面でも同じ */
 .pv-sheet {
   display: grid;
-  gap: var(--spacing-gutter);
+  gap: var(--spacing-stack-md);
   max-width: calc(390px - 2 * var(--spacing-margin));
   margin: 0 auto;
   font-size: var(--text-body-sm);
