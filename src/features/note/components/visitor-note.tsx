@@ -89,7 +89,7 @@ export const VisitorNoteView = ({
           className="note-entrance"
           data-has-cover={note.cardImage.kind === 'media' || undefined}
         >
-          <h1 className="text-headline-sm leading-[1.6] tracking-[0.04em] [text-wrap:balance] [word-break:auto-phrase] md:text-headline-md">
+          <h1 className="text-sm-headline-lg leading-sm-headline-lg tracking-sm-headline-lg [text-wrap:balance] [word-break:auto-phrase] md:text-headline-lg md:leading-headline-lg md:tracking-headline-lg">
             {note.title}
           </h1>
           <p className="text-label-sm text-text-secondary">
