@@ -9,5 +9,5 @@ docs/archive/
 # 整形の対象にしない。内容の規約は .claude/rules/writing.md が持つ
 **/*.md
 
-# design/DESIGN.md から `npm run design:tokens` で書き出す
+# DESIGN.md から `npm run design:tokens` で書き出す
 src/app/design-tokens.css
