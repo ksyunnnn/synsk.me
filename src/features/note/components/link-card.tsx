@@ -27,7 +27,7 @@ export const LinkCard = ({ url, preview }: { url: string; preview?: VisitorLinkP
       className="flex items-stretch overflow-hidden rounded-paper bg-surface-secondary text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-inset">
-        <span className="line-clamp-2 text-[1rem] leading-[1.5]">{preview.title}</span>
+        <span className="line-clamp-2 text-sm-body-md leading-headline-sm">{preview.title}</span>
         <span className="truncate text-label-sm text-text-secondary">{new URL(url).hostname}</span>
       </span>
       {preview.imageUrl && (
