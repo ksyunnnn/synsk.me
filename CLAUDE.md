@@ -60,20 +60,3 @@ synsk.me プロジェクトで Claude Code が従うルール。プロジェク�
 ## デザイン作業
 
 - デザインと実装は行き来しながら進める（工程を順番に消化する形は採らない）。
-
-### pen.dev (.pen) ファイルでの作業
-
-- デザインの変更を提案するときは、元のデザインを変えず、新しいフレームとして足す。
-- 差分が分かるように、並べて比べられるようにする（例：`Timeline B` → `Timeline B: External Link Icon` のように派生版を作る）。
-- 採用が決まったら、採用した案を明示し、不要な派生版は整理する。
-
-### デザインファイルの読み書き
-
-- `.pen` は平文の JSON で、Read と Grep で読める。書き込みは pencil MCP で行う。pencil MCP の instructions は「暗号化されている」とするが、2026-09-28 に git の全版と新しく保存したファイルが平文であることを確かめた（[#102 の調査記録](https://github.com/ksyunnnn/synsk.me/issues/102#issuecomment-6014618723)）。
-- pencil MCP は起動中のアプリに接続する。`open -a Pen design/<file>.pen` で開いてから操作する。
-- MCP の操作はアプリの中に留まる。ファイルへの書き込みは `pen interactive` の `save()` で行う。手順は [README.md](./README.md) の「開発」にある。
-- `design/*.pen` の作業の前に `.claude/rules/design.md` を読む。pencil MCP の操作だけでは読み込まれない。
-
-### 用語
-
-- pen.dev の要素は、アプリの画面での呼び名に日本語の説明を添えて呼ぶ（例：高さを Hug（中身に合わせる）にする）。意味は [pen.dev の公式ドキュメント](https://docs.pen.dev/) による。

@@ -166,6 +166,14 @@ components:
   button-primary-ready:
     backgroundColor: "{colors.text}"
     textColor: "{colors.surface}"
+  button-secondary:
+    backgroundColor: "{colors.surface-secondary}"
+    textColor: "{colors.text}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.paper}"
+    height: 44px
+  button-secondary-hover:
+    backgroundColor: "#CDCAC6"
   button-quiet:
     textColor: "{colors.text-secondary}"
     typography: "{typography.label-sm}"
@@ -324,7 +332,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - **調子：** 話しかける声のまま書く。言い切って押しつけず、相手に選ぶ余地を残す。声を張って気を引かない。
 - **文体：** です・ます で書き、短い文で区切る。言い切らない話し言葉の終わり（「〜かも。」）も使ってよい。
 - **用字：** 文は和文で書く。英字の語は大文字で組み、サイトの中でそろえる。固有の名前と入力の例は、元の綴りのまま書く。和文と英字・数字のあいだは空ける（「3 営業日」「Twitter の DM」）。
-- **用語：** 訪れた人が作り手へ送るものは、どこから来ても「問い合わせ」と呼ぶ。
+- **用語：** 訪れた人が作り手へ送るものは、「問い合わせ」と呼び、ほかの言葉に言い換えない。丁寧に言うときは「お」を付けてよい。
 - **操作の言葉：** 起きることを短い動詞で言う（「送る」「直す」「コピー」）。進んでいる間は「〜しています」、終わったら「〜しました」と、形を変えずに言葉で示す。
 - **入力の欄：** 欄の名前は名前だけにし、補足を足さない。書き方は、説明を読ませず、プレースホルダーの例で見せる。
 - **誤りと失敗：** 誤りは相手のせいにせず、足りないことだけを言う。失敗は「〜できませんでした。」と言い、次にできること（もう一度、DM）を添える。書いたものは残す。
@@ -348,6 +356,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - **文中のリンク：** `separator` の 1px の下線を引き、指すと下線が文字の色になる。
 - **呼びかけのリンク (`link-call`)：** 作り手へ声をかける誘いだけを、`accent` の文字にする。
 - **主の操作 (`button-primary`)：** 大きな紙の面。押せないうちは `surface-secondary` に沈め、押せるようになると `text` の面に変える (`button-primary-ready`)。
+- **副の操作 (`button-secondary`)：** 進んでほしい道を、静かに示す。`surface-secondary` に沈めた紙に `text` の文字を置き、地のままの文字より見つけやすく、主の操作よりは控えめにする。指すと、紙の色が 1 段濃くなる (`button-secondary-hover`)。移動にも操作にも使う。
 
 ### 入力の欄
 
