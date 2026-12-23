@@ -53,7 +53,7 @@
     'failed failed'
     '. send'
     'foot foot';
-  gap: var(--spacing-gutter);
+  gap: var(--spacing-stack-md);
   max-width: var(--sheet);
   margin: 0 auto;
 }
@@ -92,8 +92,8 @@
   line-height: var(--leading-body-md);
 }
 .ct-lead {
-  font-size: 13px;
-  line-height: 1.9;
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
 }
 /* 物を名指す小さな字（項目名・ページのカード・プライバシー方針）は、DESIGN.md の label-sm にそろえる */
 .ct-label,
@@ -105,7 +105,7 @@
 }
 /* 「送る」の真下に、控えめに置く。「送る」と 1 つのまとまりなので、間は 8px */
 .ct-foot {
-  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-stack-md));
   color: var(--color-text-secondary);
 }
 .ct-foot .ct-link {
@@ -122,7 +122,7 @@
 }
 .ct-label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: var(--spacing-stack-sm);
   font-weight: 300;
   color: var(--color-text-secondary);
 }
@@ -140,26 +140,26 @@
 }
 .ct-error {
   margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
   font-weight: 400;
   color: var(--color-danger);
 }
 /* 連絡先を書くと、その紙の下に返事の約束が出る */
 .ct-reply {
   margin-top: 10px;
-  font-size: 14px;
-  line-height: 1.9;
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
   animation: ct-appear 700ms var(--ease) backwards;
 }
 .ct-confirm,
 .ct-failed {
-  font-size: 16px;
-  line-height: 1.9;
+  font-size: var(--text-sm-body-md);
+  line-height: var(--leading-sm-body-md);
   animation: ct-appear 700ms var(--ease) backwards;
 }
 .ct-confirm {
-  margin-top: 16px;
+  margin-top: 1rem;
 }
 @keyframes ct-appear {
   from {
@@ -181,7 +181,7 @@
   padding: 0 0 0 var(--spacing-stack-sm);
 }
 .ct-about + .ct-paper.ct-body {
-  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-gutter));
+  margin-top: calc(var(--spacing-stack-sm) - var(--spacing-stack-md));
 }
 /* 輪はカードではなく、押したリンクか × に付ける */
 .ct-paper.ct-about:focus-within {
@@ -252,13 +252,13 @@ a.ct-ref:hover .ct-ref-mark {
   background: transparent;
   color: var(--color-text);
   caret-color: var(--color-accent);
-  font-size: 18px;
+  font-size: var(--text-body-md);
   font-weight: 300;
-  line-height: 1.9;
+  line-height: var(--leading-body-md);
   outline: none;
 }
 input.ct-area {
-  height: 1.9em;
+  height: calc(1em * var(--leading-body-md));
 }
 
 /* ---- 紙：トップのカードと同じ。地と同じ色の紙を置き、ざらつきで分ける。影では浮かせない ---- */
@@ -292,9 +292,9 @@ input.ct-area {
   padding: var(--spacing-inset);
   cursor: pointer;
   text-align: left;
-  font-size: 18px;
+  font-size: var(--text-body-md);
   font-weight: 300;
-  line-height: 1.6;
+  line-height: var(--leading-body-md);
   background: var(--color-surface-secondary);
   color: var(--color-text-secondary);
   transition:
@@ -320,27 +320,36 @@ input.ct-area {
   margin: 0 auto;
 }
 .ct-sent .ct-paper {
-  padding: 24px var(--spacing-inset) 28px;
-  font-size: 16px;
-  line-height: 1.9;
+  padding: var(--spacing-stack-md) var(--spacing-inset) 28px;
+  font-size: var(--text-sm-body-md);
+  line-height: var(--leading-sm-body-md);
 }
+/* note の題と同じ段（DESIGN.md の headline-lg） */
 .ct-sent-title {
-  font-size: clamp(24px, 3.4vw, 36px);
-  line-height: 1.6;
+  font-size: var(--text-sm-headline-lg);
+  line-height: var(--leading-sm-headline-lg);
+  letter-spacing: var(--tracking-sm-headline-lg);
+}
+@media (width >= --theme(--breakpoint-md)) {
+  .ct-sent-title {
+    font-size: var(--text-headline-lg);
+    line-height: var(--leading-headline-lg);
+    letter-spacing: var(--tracking-headline-lg);
+  }
 }
 .ct-after {
   display: grid;
-  gap: 8px;
-  margin-top: 24px;
-  font-size: 14px;
-  line-height: 1.9;
+  gap: var(--spacing-stack-sm);
+  margin-top: var(--spacing-stack-md);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
 }
 
 /* 連絡先を後から足す。送った後の紙の下に、同じ幅で置く */
 .ct-later {
   display: grid;
   gap: var(--spacing-stack-sm);
-  margin-top: var(--spacing-gutter);
+  margin-top: var(--spacing-stack-md);
   font-size: var(--text-body-sm);
   line-height: var(--leading-body-sm);
 }

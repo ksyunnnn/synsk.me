@@ -136,7 +136,7 @@ const Sent = ({
     <div role="status" className="ct-paper">
       <Grain seed="sent" />
       <h1 className="ct-sent-title">{COPY.sentTitle}</h1>
-      <p className="mt-[16px] [overflow-wrap:anywhere]">
+      <p className="mt-4 [overflow-wrap:anywhere]">
         {contact === '' ? COPY.sent.withoutContact : COPY.sent.withContact(contact)}
       </p>
     </div>
