@@ -166,12 +166,14 @@ components:
   button-primary-ready:
     backgroundColor: "{colors.text}"
     textColor: "{colors.surface}"
-  link-button:
+  button-secondary:
     backgroundColor: "{colors.surface-secondary}"
     textColor: "{colors.text}"
     typography: "{typography.body-sm}"
     rounded: "{rounded.paper}"
     height: 44px
+  button-secondary-hover:
+    backgroundColor: "#CDCAC6"
   button-quiet:
     textColor: "{colors.text-secondary}"
     typography: "{typography.label-sm}"
@@ -353,8 +355,8 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - **移動のリンク (`link-nav`)・控えめな操作 (`button-quiet`)：** `text-secondary` で置き、指すと `text` に濃くなる。面を持たない。
 - **文中のリンク：** `separator` の 1px の下線を引き、指すと下線が文字の色になる。
 - **呼びかけのリンク (`link-call`)：** 作り手へ声をかける誘いだけを、`accent` の文字にする。
-- **リンクボタン (`link-button`)：** 行き止まりの画面で、次へ進む道を示す。文中のリンクより目立たせ、呼びかけのリンクほどは強くしない。`surface-secondary` に沈めた面に `text` の文字を置き、左右に `inset` の余白を取る。指すと面が少し濃くなる。朱も矢印も使わない。
 - **主の操作 (`button-primary`)：** 大きな紙の面。押せないうちは `surface-secondary` に沈め、押せるようになると `text` の面に変える (`button-primary-ready`)。
+- **副の操作 (`button-secondary`)：** 進んでほしい道を、静かに示す。`surface-secondary` に沈めた紙に `text` の文字を置き、地のままの文字より見つけやすく、主の操作よりは控えめにする。指すと、紙の色が 1 段濃くなる (`button-secondary-hover`)。移動にも操作にも使う。
 
 ### 入力の欄
 
