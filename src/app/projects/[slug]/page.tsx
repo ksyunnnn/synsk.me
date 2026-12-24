@@ -6,7 +6,6 @@ import { otherFeedItems } from '@/features/activity/domain/feed';
 import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { ConsoleJson } from '@/shared/components/console-json';
 import { routes } from '@/shared/routes';
-import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
 import { SiteFooter } from '@/app/_site-footer';
@@ -111,18 +110,14 @@ const Page = async ({ params }: Props) => {
               </div>
             }
             others={
-              <>
-                <TopRecent
-                  items={otherFeedItems(recent, self).slice(0, OTHER_ITEM_COUNT)}
-                  hasMore={false}
-                />
-                <div className="mt-stack-lg text-body-sm text-text-secondary">
-                  <BackToTopLink />
-                </div>
-              </>
+              <TopRecent
+                items={otherFeedItems(recent, self).slice(0, OTHER_ITEM_COUNT)}
+                hasMore={false}
+              />
             }
           />
         </main>
+        <SiteFooter section="project" contactPage={routes.project(project.slug)} />
       </div>
     );
   }
@@ -136,7 +131,6 @@ const Page = async ({ params }: Props) => {
       {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
       <main className="relative mx-auto max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
         <VisitorProjectView project={project} />
-        <BackToTopLink />
         {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
         <ConsoleJson
           label="実績のページに添える情報"

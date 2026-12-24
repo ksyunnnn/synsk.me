@@ -104,7 +104,13 @@
   position: absolute;
   z-index: -1;
   inset: 0 calc(-1 * var(--spacing-stack-sm));
-  border-radius: var(--radius-paper);
+  /* 四すみを、すみごとに違う大きさで少しだけ地に溶かす */
+  mask-image:
+    radial-gradient(14px 9px at 0 0, transparent 20%, #000),
+    radial-gradient(10px 12px at 100% 0, transparent 20%, #000),
+    radial-gradient(18px 11px at 100% 100%, transparent 20%, #000),
+    radial-gradient(11px 14px at 0 100%, transparent 20%, #000);
+  mask-composite: intersect;
   backdrop-filter: blur(0);
   content: '';
 }
