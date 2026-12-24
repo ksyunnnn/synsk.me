@@ -46,6 +46,22 @@ export const insertMedia = async (
   return { id: row.id, storageKey };
 };
 
+/** 実績の画像を、本文の傍らに並べる画像にする。渡した順に position を 0 から振る */
+export const insertProjectImages = async (
+  db: D1Database,
+  projectId: number,
+  images: { mediaId: number; alt?: string; caption?: string | null }[],
+) => {
+  for (const [position, { mediaId, alt = '作り物の図', caption = null }] of images.entries()) {
+    await db
+      .prepare(
+        'INSERT INTO project_image (project_id, media_id, position, alt, caption) VALUES (?, ?, ?, ?, ?)',
+      )
+      .bind(projectId, mediaId, position, alt, caption)
+      .run();
+  }
+};
+
 /** 置き場に作り物の画像を置く。行は insertMedia で入れる */
 export const putMediaObject = (
   bucket: R2Bucket,

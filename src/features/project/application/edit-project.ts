@@ -51,6 +51,10 @@ export const editProject = async (
   }
   const { content } = parsed;
 
+  // 並べられるのは、その実績の画像だけ（代表画像と同じ決まり。FR-028）
+  if (content.images.some((image) => !current.mediaStorageKeys.includes(image.storageKey)))
+    return { status: 'invalid', errors: { images: 'media-not-owned' }, values };
+
   const organizationError = await checkOrganizationForSave(organizations, content);
   if (organizationError) return { status: 'invalid', errors: organizationError, values };
 

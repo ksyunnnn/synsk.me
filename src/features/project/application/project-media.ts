@@ -75,7 +75,7 @@ export type DeleteProjectMediaOutcome =
   | { status: 'invalid'; error: 'media-not-owned' };
 
 /**
- * 実績の画像を 1 枚消す。代表画像なら代表画像を外す。オーナーでなければ何も消さない（FR-040）。
+ * 実績の画像を 1 枚消す。代表画像か並べる画像なら、そこからも外す。オーナーでなければ何も消さない（FR-040）。
  * 消せるのはその実績の画像だけ。
  *
  * 行を消してから、置き場から消す（`deleteProject` と同じ順）。置き場から消し損ねた画像は、

@@ -262,6 +262,7 @@ export const deleteCareerAndProjectRows = async (db: D1Database) => {
       'DELETE FROM project_skill',
       'DELETE FROM project_kind',
       'DELETE FROM project_responsibility',
+      'DELETE FROM project_image',
       'UPDATE project SET card_media_id = NULL',
       'DELETE FROM media WHERE project_id IS NOT NULL OR career_id IS NOT NULL',
       'DELETE FROM project',

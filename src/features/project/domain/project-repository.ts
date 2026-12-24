@@ -56,7 +56,8 @@ export type ProjectRepository = {
   >;
   /**
    * 開いたときの更新日時 `openedUpdatedAt` と今の更新日時が一致するときだけ書く
-   * （research.md の R7）。`now` は新しい更新日時。開いた後に消されていたら `not-found`
+   * （research.md の R7）。`now` は新しい更新日時。開いた後に消されていたら `not-found`。
+   * 並べる画像は、渡した並びの全体で置き換える。その実績の画像でないキーは入れない
    */
   edit: (
     id: ProjectId,
@@ -86,7 +87,7 @@ export type ProjectRepository = {
     storageKey: MediaStorageKey | null,
   ) => Promise<{ ok: true } | { ok: false; reason: 'not-found' | 'media-not-owned' }>;
   /**
-   * その実績の画像の行を消す。代表画像なら、同じトランザクションで代表画像を外す。置き場の実体は
+   * その実績の画像の行を消す。代表画像か並べる画像なら、同じトランザクションで外す。置き場の実体は
    * ユースケースが消す。ほかのキーなら `media-not-owned`。無い id なら `not-found`
    */
   deleteMedia: (

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   parseProjectContent,
   parseProjectId,
+  serializeProjectImages,
   toProjectCardPreview,
   toProjectFormValues,
   type ProjectFormValues,
@@ -83,6 +84,7 @@ describe('parseProjectContent', () => {
         url: 'https://example.com/x',
         repositoryUrl: null,
         skillIds: [],
+        images: [],
       },
     });
   });
@@ -155,6 +157,44 @@ describe('スキルのつなぎ（FR-032）', () => {
       ok: false,
       errors: { skillIds: 'invalid' },
     });
+  });
+});
+
+describe('並べる画像（issue #519）', () => {
+  const KEY = '11111111-1111-4111-8111-111111111111';
+  const OTHER = '22222222-2222-4222-8222-222222222222';
+  const parse = (images: string) => parseProjectContent(values({ images }));
+  const image = (overrides: Record<string, unknown> = {}) => ({
+    storageKey: KEY,
+    alt: '作り物の図',
+    caption: '',
+    ...overrides,
+  });
+
+  it('フォームの値にして読み直すと、順と文が変わらない', () => {
+    const images = [
+      { storageKey: OTHER, alt: '図の "2", 一覧', caption: 'キャプション' },
+      { storageKey: KEY, alt: '図の 1', caption: null },
+    ];
+    expect(parse(serializeProjectImages(images))).toMatchObject({ ok: true, content: { images } });
+  });
+
+  it('前後の空白を除き、空白だけのキャプションは null にする', () => {
+    expect(parse(JSON.stringify([image({ alt: ' 図 ', caption: ' ' })]))).toMatchObject({
+      ok: true,
+      content: { images: [{ storageKey: KEY, alt: '図', caption: null }] },
+    });
+  });
+
+  it.each([
+    ['JSON でない', '{', 'invalid'],
+    ['配列でない', '{}', 'invalid'],
+    ['キーの形が違う', JSON.stringify([image({ storageKey: 'x' })]), 'invalid'],
+    ['代替テキストが文字列でない', JSON.stringify([image({ alt: 1 })]), 'invalid'],
+    ['同じ画像が 2 度ある', JSON.stringify([image(), image()]), 'invalid'],
+    ['代替テキストが空白だけ', JSON.stringify([image({ alt: ' ' })]), 'alt-missing'],
+  ])('%s値を拒む', (_, images, error) => {
+    expect(parse(images)).toEqual({ ok: false, errors: { images: error } });
   });
 });
 

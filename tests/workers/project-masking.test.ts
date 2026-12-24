@@ -136,6 +136,7 @@ describe('秘匿化しない実績', () => {
       repositoryUrl: REAL.repositoryUrl,
       media: [],
       cardImageKey: null,
+      images: [],
     });
   });
 });
