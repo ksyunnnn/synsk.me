@@ -153,35 +153,45 @@
   }
 }
 
-/* 狭い画面で、リンクを開く動き。後ろのピントが外れ、手前のリンクにピントが合う（_site-footer-links.tsx） */
+/*
+ * 狭い画面で、リンクを開く動き（_site-footer-links.tsx）。後ろのピントが外れ、手前のリンクにピントが合う。ボタンの
+ * アイコンも、同じ動きで入れ替わる。長さと緩急は、開くときが DESIGN.md の motion.focus-shift、閉じるときが
+ * motion.focus-return
+ */
 .footer-links-panel {
   /* 中の層が消え終わるまで残す */
-  transition: visibility 0.2s;
+  transition: visibility 0.5s;
 
   &[data-ending-style] {
     visibility: hidden;
   }
 }
-.footer-links-layer {
-  transition: 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+.footer-links-layer,
+.footer-links-icon {
+  transition: 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-property: opacity, filter;
-
-  [data-starting-style] > &,
-  [data-ending-style] > & {
-    opacity: 0;
-  }
-  [data-ending-style] > & {
-    transition-duration: 0.2s;
-    transition-timing-function: ease-in;
-  }
+}
+[data-starting-style] > .footer-links-layer,
+[data-ending-style] > .footer-links-layer {
+  opacity: 0;
 }
 [data-starting-style] > .footer-links-text,
 [data-ending-style] > .footer-links-text {
+  filter: blur(10px);
+}
+[data-ending-style] > .footer-links-layer,
+:not([data-popup-open]) > .footer-links-icon {
+  transition-duration: 0.5s;
+}
+:not([data-popup-open]) > .footer-links-icon:last-child,
+[data-popup-open] > .footer-links-icon:first-child {
+  opacity: 0;
   filter: blur(5px);
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-links-panel,
-  .footer-links-layer {
+  .footer-links-layer,
+  .footer-links-icon {
     transition: none;
   }
 }

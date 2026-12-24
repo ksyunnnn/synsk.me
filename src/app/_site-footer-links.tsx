@@ -2,6 +2,7 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 import { SquaresFourIcon } from '@phosphor-icons/react/dist/csr/SquaresFour';
+import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { unevenMask } from '@/app/_site-footer-glass';
 
@@ -50,10 +51,15 @@ export const SiteFooterLinks = ({ children }: { children: ReactNode }) => {
       </div>
       <Dialog.Root open={isOpen} onOpenChange={setIsOpen} modal={false}>
         <Dialog.Trigger
-          aria-label={isOpen ? undefined : 'もっと'}
-          className={`relative z-[2] -ml-[8px] flex h-[44px] min-w-[44px] cursor-pointer items-center px-[12px] hover:text-text focus-visible:-outline-offset-2 md:hidden ${isInteractive ? '' : 'hidden'}`}
+          aria-label={isOpen ? '閉じる' : 'もっと'}
+          className={`relative z-[2] -ml-[8px] grid size-[44px] cursor-pointer place-items-center hover:text-text focus-visible:-outline-offset-2 md:hidden ${isInteractive ? '' : 'hidden'}`}
         >
-          {isOpen ? '閉じる' : <SquaresFourIcon aria-hidden size={20} />}
+          <SquaresFourIcon
+            aria-hidden
+            size={20}
+            className="footer-links-icon col-start-1 row-start-1"
+          />
+          <XIcon aria-hidden size={20} className="footer-links-icon col-start-1 row-start-1" />
         </Dialog.Trigger>
         <Dialog.Portal container={container}>
           <Dialog.Popup
