@@ -14,16 +14,8 @@ import { routes } from '@/shared/routes';
 
 /**
  * 公開の実績の詳細（#519 のデザイン提案の仮実装）。広い画面では、題と本文が画像の傍らに留まる。
- * 本文に書いた画像は書いた場所に出し、右には代表画像と、オーナーが選んだ画像を並べる
+ * 本文に書いた画像は書いた場所に出し、右には代表画像を出す
  */
-
-/**
- * 本文に残す画像の番号（書いた順で 0 から）。残りを、右に並べる画像とみなす。選んだ画像を登録する
- * 入れ物が無いので、見た目を確かめるために仮に決める。無い実績は、最初の 1 枚を本文に残す
- */
-const IN_TEXT_IMAGES: Record<string, number[]> = {
-  'check-open-full': [1, 2],
-};
 
 type Segment = { kind: 'text'; body: string } | { kind: 'images'; images: ProjectImage[] };
 
@@ -204,27 +196,23 @@ export const ProjectShowcase = ({
   const cover = project.cardImageKey && routes.projectMedia(project.slug, project.cardImageKey);
   const segments = toSegments(project.body ?? '', mediaSrc);
 
-  const all = segments.flatMap((s) => (s.kind === 'images' ? s.images : []));
-  const inText = new Set((IN_TEXT_IMAGES[project.slug] ?? [0]).map((i) => all[i]));
-  const images = all.filter((image) => !inText.has(image));
   return (
     <article>
-      <div className="pj-beside" data-has-images={cover || images.length > 0 ? true : undefined}>
+      <div className="pj-beside" data-has-images={cover ? true : undefined}>
         <div className="pj-beside-words">
           <Title project={project} />
           <div className="pj-words mt-stack-md">
-            {segments.map((segment, i) => {
-              if (segment.kind === 'text') return <Text key={i} body={segment.body} />;
-              const kept = segment.images.filter((image) => inText.has(image));
-              return kept.length > 0 && <ProjectImageSheet key={i} images={kept} />;
-            })}
+            {segments.map((segment, i) =>
+              segment.kind === 'text' ? (
+                <Text key={i} body={segment.body} />
+              ) : (
+                <ProjectImageSheet key={i} images={segment.images} />
+              ),
+            )}
           </div>
           <Destinations project={project} />
         </div>
-        <div className="pj-beside-images">
-          {cover && <Cover src={cover} />}
-          {images.length > 0 && <ProjectImageSheet images={images} />}
-        </div>
+        <div className="pj-beside-images">{cover && <Cover src={cover} />}</div>
       </div>
       <Afterword project={project} {...rest} />
     </article>
