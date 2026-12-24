@@ -107,7 +107,7 @@ const Introduction = ({ isNameLink }: { isNameLink: boolean }) => (
       <SiteFooterName isLink={isNameLink} />
     </div>
     <p className="relative text-body-sm leading-body-sm">
-      {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
+      {SITE_INTRODUCTION}
       <Arrow />
     </p>
   </div>

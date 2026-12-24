@@ -29,8 +29,6 @@ export const AUTHOR_INTRODUCTION = {
   ],
 } as const;
 
-/** サイトの紹介。note の詳細ページで、記事を読んだ人にこのサイトが何かを示す。`call` は声をかける所 */
-export const SITE_INTRODUCTION = {
-  text: '小橋俊介のポートフォリオです。作ったものや書いたものを、支離滅裂に置いてます。',
-  call: { label: 'Hit me up✌️', href: X_URL },
-} as const;
+/** サイトの紹介。フッターで、このサイトが何かを示す */
+export const SITE_INTRODUCTION =
+  '小橋俊介のポートフォリオです。作ったものや書いたものを、支離滅裂に置いてます。 Hit me up✌️';
