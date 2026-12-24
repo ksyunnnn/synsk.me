@@ -12,7 +12,7 @@
 
 ### 過去の版
 
-- `<年>.synsk.me` に出す
+- `<年>.synsk.me` に出す。同じ年に2つの版があるときは、つなぎで出した版を `<年>-interim.synsk.me` にする
 - 決まりごとと版ごとのビルド手順は [archives.md](./archives.md) にある
 
 ## 割り当て
@@ -21,3 +21,4 @@
 |---|---|---|---|
 | `synsk.me` | apex | [ksyunnnn/synsk.me](https://github.com/ksyunnnn/synsk.me) | Workers `synsk-me` |
 | `2024.synsk.me` | 過去の版 | [ksyunnnn/2024.synsk.me](https://github.com/ksyunnnn/2024.synsk.me) | Workers `synsk-me-2024` |
+| `2026-interim.synsk.me` | 過去の版 | [ksyunnnn/2026-interim.synsk.me](https://github.com/ksyunnnn/2026-interim.synsk.me) | Workers `synsk-me-2026-interim` |
