@@ -246,13 +246,27 @@ Google タグ マネージャーのコンテナ ID。値は `.env`（git が追�
 
 ## 問い合わせのメール
 
-`/contact` から送られた内容を、Cloudflare Email Service で `contact@synsk.me` からオーナーへ送る。設定は Cloudflare が持ち、リポジトリから読めない。リポジトリは公開されているため、宛先のアドレスをコード・文書・issue・PR に書かない。
+`/contact` から送られた内容を、Cloudflare Email Service で `contact@synsk.me` からオーナーへ送る。訪問者への自動返信はしない。設定は Cloudflare とコードに分かれる。
+
+**Cloudflare が持つもの**
+
+リポジトリから読めない。リポジトリは公開されているため、宛先のアドレスをコード・文書・issue・PR に書かない。ダッシュボードでは Compute → Email Service の Email Sending に送信元、Email Routing → Destination Addresses に宛先が出る。secret の値は、置いた後に読めない。
 
 | 設定 | 確かめるコマンド |
 |---|---|
 | 送信元のドメイン `synsk.me` | `npx wrangler email sending list` |
 | 確認済みの宛先 | `npx wrangler email routing addresses list` |
 | 本番の secret `CONTACT_TO_EMAIL` | `npx wrangler secret list --name synsk-me`（名前だけが出る） |
+
+**コードが持つもの**
+
+| 変えるもの | 場所 |
+|---|---|
+| 差出人 | `src/features/contact/server/send-mail.ts` の `FROM` |
+| メールの件名と本文の形 | `src/features/contact/domain/contact.ts` の `buildContactMail` |
+| 問い合わせ画面の文 | `src/features/contact/components/contact-copy.ts` |
+| メールを送る binding と、送り手ごとの上限 | `wrangler.jsonc` の `send_email` と `CONTACT_LIMITER`。本番と `previews` の両方に書く |
+| 1 日の上限 | `src/features/contact/server/d1-delivery-repository.ts` の `MAX_DELIVERIES_PER_DAY` |
 
 Preview には `CONTACT_TO_EMAIL` を置かない。Preview からの送信は失敗として記録され、オーナーに届かない。
 
