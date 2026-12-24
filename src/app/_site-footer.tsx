@@ -43,7 +43,7 @@ const Arrow = () => (
     data-landing="arrow"
     className="absolute top-[calc(100%+8px)] left-[154px] h-px w-[162px] bg-separator max-lg:hidden"
   >
-    <span className="absolute right-0 bottom-0 h-px w-[44px] origin-bottom-right rotate-45 bg-separator" />
+    <span className="absolute right-0 bottom-0 h-px w-[22px] origin-bottom-right rotate-45 bg-separator" />
   </span>
 );
 
@@ -72,8 +72,10 @@ export const SiteFooter = () => (
       <LandingNav />
     </div>
     <div className="flex flex-wrap items-baseline gap-x-[24px] gap-y-[8px] text-[12px] lg:justify-between">
-      <div className="flex items-baseline gap-x-[24px]">
+      <div className="flex flex-wrap items-baseline gap-x-[24px] gap-y-[8px]">
         <span>© {new Date().getFullYear()} synsk</span>
+        <QuietLink href={routes.activities}>ACTIVITIES</QuietLink>
+        <QuietLink href={routes.lab}>LAB</QuietLink>
         <QuietLink href={routes.privacy}>プライバシーポリシー</QuietLink>
         <QuietLink href={routes.noteFeed}>RSS</QuietLink>
       </div>
