@@ -3,24 +3,44 @@
 import { useRef, useState, type CSSProperties } from 'react';
 
 /**
- * 実績の画像の組（#519 のデザイン提案の仮実装）。1 枚の紙面に置く。押すと、画面全体のピントを外し、
+ * 実績の画像の組（issue #519）。1 枚の紙面に置く。押すと、画面全体のピントを外し、
  * その画像だけにピントを合わせる
  *
- * 縦横比は D1 に無いので、読み込んだ後に測る。合意の後は、位置がずれないよう、画像を足すときに測って持つ
+ * 縦横比が分かる画像は、読み込む前に置き場所を空ける。分からない画像（外の URL の画像と、大きさを
+ * 記録する前に足した画像）は、読み込んだ後に測る
  */
-export type ProjectImage = { src: string; alt: string; caption: string | null };
+type SheetImage = {
+  src: string;
+  alt: string;
+  caption: string | null;
+  /** ホバーで出す文 */
+  title?: string | null;
+  ratio?: number;
+  /** 外の URL の画像 */
+  isExternal?: boolean;
+};
+
+/** 外の URL の画像は、遅れて読み、参照元のページの URL を送らない（ADR-0054） */
+const EXTERNAL_IMAGE = {
+  loading: 'lazy',
+  decoding: 'async',
+  referrerPolicy: 'no-referrer',
+} as const;
 
 const DEFAULT_RATIO = 16 / 9;
 const PORTRAIT_MAX = 0.9;
 
-const useRatios = (images: ProjectImage[]) => {
+const useRatios = (images: SheetImage[]) => {
   const [ratios, setRatios] = useState<Record<string, number>>({});
   const measure = (img: HTMLImageElement | null, src: string) => {
     if (!img?.naturalWidth) return;
     const ratio = img.naturalWidth / img.naturalHeight;
     setRatios((prev) => (prev[src] === ratio ? prev : { ...prev, [src]: ratio }));
   };
-  return { ratioOf: (i: number) => ratios[images[i].src] ?? DEFAULT_RATIO, measure };
+  return {
+    ratioOf: (i: number) => images[i].ratio ?? ratios[images[i].src] ?? DEFAULT_RATIO,
+    measure,
+  };
 };
 
 const styleOf = (ratio: number) => ({ '--r': ratio }) as CSSProperties;
@@ -28,7 +48,7 @@ const styleOf = (ratio: number) => ({ '--r': ratio }) as CSSProperties;
 const QUIET_BUTTON =
   'min-h-[44px] px-[12px] text-label-sm text-text-secondary hover:text-text disabled:invisible focus-visible:outline-2 focus-visible:outline-focus';
 
-export const ProjectImageSheet = ({ images }: { images: ProjectImage[] }) => {
+export const ProjectImageSheet = ({ images }: { images: SheetImage[] }) => {
   const { ratioOf, measure } = useRatios(images);
   const dialog = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState(0);
@@ -61,6 +81,8 @@ export const ProjectImageSheet = ({ images }: { images: ProjectImage[] }) => {
                   onLoad={(e) => measure(e.currentTarget, image.src)}
                   src={image.src}
                   alt={image.alt}
+                  title={image.title ?? undefined}
+                  {...(image.isExternal && EXTERNAL_IMAGE)}
                 />
               </button>
               {image.caption && <figcaption>{image.caption}</figcaption>}
@@ -81,7 +103,12 @@ export const ProjectImageSheet = ({ images }: { images: ProjectImage[] }) => {
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={shown.src} src={shown.src} alt={shown.alt} />
+        <img
+          key={shown.src}
+          src={shown.src}
+          alt={shown.alt}
+          referrerPolicy={shown.isExternal ? 'no-referrer' : undefined}
+        />
         <p aria-live="polite">
           {shown.caption}
           {images.length > 1 && (

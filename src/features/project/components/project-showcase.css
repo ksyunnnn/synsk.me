@@ -1,6 +1,6 @@
 @reference '../../../app/globals.css';
 
-/* 公開の実績の詳細（#519 のデザイン提案の仮実装）。値は DESIGN.md を参照する */
+/* 公開の実績の詳細（issue #519）。値は DESIGN.md を参照する */
 .vt-page {
   --pj-room: calc(100vw - 2 * var(--spacing-margin));
 }
@@ -17,6 +17,7 @@
 .pj-cover {
   width: min(var(--spacing-md-sheet), var(--pj-room));
   max-height: 80svh;
+  height: auto;
   margin-inline: auto;
   border-radius: var(--radius-paper);
   object-fit: cover;
@@ -114,8 +115,12 @@
   }
 }
 
-/* 広い画面では、言葉が画像の傍らに留まる。狭い画面では、題・画像・言葉を 1 列に戻す */
+/* 1 列に積む形。題・代表画像・言葉・並べる画像の順に置く。広い画面で言葉が画像の傍らに留まる形は、下の
+   beside が持つ */
 .pj-beside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-lg);
   width: min(var(--spacing-md-sheet), var(--pj-room));
   margin-inline: auto;
   padding-top: 8.5rem;
@@ -134,20 +139,31 @@
 .pj-beside:not([data-has-images]) {
   width: min(var(--spacing-measure), var(--pj-room));
 }
-.pj-beside:not([data-has-images]) .pj-beside-images {
-  display: none;
-}
+.pj-beside-words,
 .pj-beside-images {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  margin-top: 4rem;
+  display: contents;
+}
+.pj-title,
+.pj-words {
+  width: min(var(--spacing-measure), 100%);
+  margin-inline: auto;
+}
+.pj-beside-images > .pj-cover {
+  order: 1;
+  /* 題のすぐ下に置く */
+  margin-top: calc(var(--spacing-stack-md) - var(--spacing-stack-lg));
+}
+.pj-words {
+  order: 2;
+}
+.pj-beside-images > .pj-images {
+  order: 3;
 }
 .pj-beside :is(.pj-cover, .pj-images) {
   width: 100%;
 }
 @media (width >= 1200px) {
-  .pj-beside[data-has-images] {
+  .pj-beside[data-layout='beside'] {
     display: grid;
     grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
     gap: 56px;
@@ -155,14 +171,20 @@
     width: min(1080px, var(--pj-room));
     padding-top: 6rem;
   }
-  .pj-beside-images {
+  .pj-beside[data-layout='beside'] :is(.pj-beside-words, .pj-beside-images) {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  .pj-beside[data-layout='beside'] .pj-cover {
     margin-top: 0;
   }
-  .pj-beside[data-has-images] .pj-beside-words {
+  .pj-beside[data-layout='beside'] .pj-beside-words {
     position: sticky;
     top: 6rem;
+    gap: var(--spacing-stack-md);
   }
-  .pj-beside[data-has-images] .note-body {
+  .pj-beside[data-layout='beside'] .note-body {
     font-size: var(--text-sm-body-md);
     line-height: var(--leading-sm-body-md);
   }

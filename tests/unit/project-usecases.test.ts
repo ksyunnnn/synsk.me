@@ -362,6 +362,7 @@ describe('visitorProjectMediaAccess（FR-030）', () => {
     media: [MEDIA_KEY],
     cardImageKey: CARD,
     images: [{ storageKey: LISTED, alt: '作り物の図', caption: null }],
+    dimensions: {},
   };
 
   it('本文が指す画像・代表画像・並べる画像は public、ほかは hidden', () => {

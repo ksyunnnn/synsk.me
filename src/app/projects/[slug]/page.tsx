@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitorProjectView } from '@/features/project/components/visitor-project';
 import { getAdjacentVisitorProjects, getVisitorProject } from '@/features/project/server/queries';
@@ -35,12 +35,34 @@ const OTHER_ITEM_COUNT = 8;
 
 // メタデータは訪問者向けの DTO の値だけから作る。秘匿化した実績では秘匿化した題になる。
 // 開発中のページは検索エンジンに載せない（https://developers.google.com/search/docs/crawling-indexing/block-indexing）
-export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
+// 代表画像がある実績は、共有したときの画像も代表画像にする。無い実績と、秘匿化した実績は、サイト共通の
+// 画像（`src/app/opengraph-image.tsx`）を引き継ぐ。twitter は書くと root layout の値を丸ごと
+// 置き換えるため、説明と作者を引き継ぐ
+export const generateMetadata = async (
+  { params }: Props,
+  parent: ResolvingMetadata,
+): Promise<Metadata> => {
   const project = await getVisitorProject((await params).slug);
   if (!project) notFound();
+  const cover = project.isMasked ? null : project.cardImageKey;
+  const image = cover &&
+    !project.isMasked && {
+      url: routes.projectMedia(project.slug, cover),
+      ...project.dimensions[cover],
+    };
+  const { twitter } = await parent;
   return {
     title: `${project.title} | synsk.me`,
-    openGraph: { title: project.title },
+    openGraph: { title: project.title, ...(image && { images: [image] }) },
+    ...(image && {
+      twitter: {
+        card: 'summary_large_image',
+        title: project.title,
+        description: twitter?.description ?? undefined,
+        creator: twitter?.creator ?? undefined,
+        images: [image],
+      },
+    }),
     robots: { index: false },
   };
 };

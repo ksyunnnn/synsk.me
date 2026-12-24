@@ -1,3 +1,4 @@
+import type { MediaDimensions } from '@/shared/domain/media-dimensions';
 import type { ActionResult } from '@/shared/domain/action-result';
 import type { Author } from '@/shared/domain/author';
 import {
@@ -444,6 +445,8 @@ export type UnmaskedVisitorProject = {
   cardImageKey: MediaStorageKey | null;
   /** 本文の傍らに並べる画像。オーナーが決めた順。無ければ空（issue #519） */
   images: ProjectImage[];
+  /** 上の 3 つの画像の、表示の縦横の大きさ。分からない画像は持たない */
+  dimensions: Record<MediaStorageKey, MediaDimensions>;
 };
 
 /** 秘匿化した実績。本文・関連 URL・リポジトリの URL・画像を持たない（FR-021・FR-022・FR-026・FR-030） */

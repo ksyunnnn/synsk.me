@@ -2,51 +2,27 @@ import '@/features/project/components/project-showcase.css';
 import type { ReactNode } from 'react';
 import { CodeIcon } from '@phosphor-icons/react/dist/ssr/Code';
 import { LinkIcon } from '@phosphor-icons/react/dist/ssr/Link';
-import { ProjectImageSheet, type ProjectImage } from '@/features/project/components/project-images';
+import { ProjectImageSheet } from '@/features/project/components/project-images';
 import type { AdjacentProjects, UnmaskedVisitorProject } from '@/features/project/domain/project';
 import { MarkdownBody } from '@/shared/components/markdown-body';
+import type { MediaStorageKey } from '@/shared/domain/media';
+import type { MediaDimensions } from '@/shared/domain/media-dimensions';
 import { PeriodText } from '@/shared/components/period-text';
-import { imageSourceOf } from '@/shared/domain/markdown';
+import { splitMarkdownImages } from '@/shared/domain/markdown';
+import { showcaseLayoutOf } from '@/features/project/domain/showcase-layout';
 import { PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
 import { PROJECT_RESPONSIBILITY_LABELS } from '@/shared/domain/project-responsibility';
 import { linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
 
 /**
- * 公開の実績の詳細（#519 のデザイン提案の仮実装）。広い画面では、題と本文が画像の傍らに留まる。
- * 本文に書いた画像は書いた場所に出し、右には代表画像と、オーナーが選んだ画像を決めた順に並べる
+ * 公開の実績の詳細（issue #519）。広い画面では、題と本文が画像の傍らに留まる。本文に書いた画像は
+ * 書いた場所に出し、右には代表画像と、オーナーが選んだ画像を決めた順に並べる。言葉が画像より
+ * ずっと長い実績と、狭い画面では、題・代表画像・言葉・並べる画像の順に 1 列に積む
  */
 
-type Segment = { kind: 'text'; body: string } | { kind: 'images'; images: ProjectImage[] };
-
-/** 画像だけの段落。仮実装なので正規表現で読む。合意の後は shared/domain/markdown.ts の構文木で読む */
-const IMAGE_BLOCK = /^!\[([^\]]*)\]\((\S+?)(?:\s+"[^"]*")?\)(?:\n\*(.+)\*)?$/;
-
-const toSegments = (body: string, mediaSrc: (key: string) => string | null): Segment[] => {
-  const segments: Segment[] = [];
-  for (const block of body.split(/\n{2,}/)) {
-    const match = IMAGE_BLOCK.exec(block.trim());
-    const source = match && imageSourceOf(match[2]);
-    const last = segments.at(-1);
-    if (match && source) {
-      const src = source.kind === 'media' ? mediaSrc(source.key) : source.url;
-      if (src === null) continue;
-      const image = { src, alt: match[1], caption: match[3] ?? null };
-      if (last?.kind === 'images') last.images.push(image);
-      else segments.push({ kind: 'images', images: [image] });
-    } else if (
-      last?.kind === 'images' &&
-      last.images.at(-1)?.caption === null &&
-      block.length <= 30 &&
-      !/[。\n]|^[#\->]|^https?:/.test(block)
-    ) {
-      // 手元の D1 の実績には、説明をふつうの段落で書いた画像がある。比べるために、短い段落をキャプションとして読む
-      last.images[last.images.length - 1].caption = block.trim();
-    } else if (last?.kind === 'text') last.body += `\n\n${block}`;
-    else segments.push({ kind: 'text', body: block });
-  }
-  return segments;
-};
+/** 大きさの分からない画像の縦横比 */
+const DEFAULT_RATIO = 16 / 9;
 
 const LINK =
   'underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -82,9 +58,16 @@ const Title = ({ project }: { project: UnmaskedVisitorProject }) => (
   </>
 );
 
-const Cover = ({ src }: { src: string }) => (
+const Cover = ({ src, size }: { src: string; size?: MediaDimensions }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={src} alt="" style={{ viewTransitionName: 'vt-image' }} className="pj-cover" />
+  <img
+    src={src}
+    alt=""
+    width={size?.width}
+    height={size?.height}
+    style={{ viewTransitionName: 'vt-image' }}
+    className="pj-cover"
+  />
 );
 
 /** 実物とコードへの行き先。読んだ直後に置く */
@@ -191,35 +174,78 @@ export const ProjectShowcase = ({
   /** サイトのほかの中身の一覧。app の層が渡す */
   others: ReactNode;
 }) => {
-  const mediaSrc = (key: string) =>
-    project.media.includes(key) ? routes.projectMedia(project.slug, key) : null;
-  const cover = project.cardImageKey && routes.projectMedia(project.slug, project.cardImageKey);
-  const segments = toSegments(project.body ?? '', mediaSrc);
-  const images = project.images.map(({ storageKey, alt, caption }) => ({
-    src: routes.projectMedia(project.slug, storageKey),
-    alt,
-    caption,
-  }));
+  const srcOf = (key: MediaStorageKey) => routes.projectMedia(project.slug, key);
+  const ratioOf = (key: MediaStorageKey) => {
+    const size = project.dimensions[key];
+    return size && size.width / size.height;
+  };
+  const cover = project.cardImageKey;
+  // この実績の画像でない印は出さない
+  const segments = splitMarkdownImages(project.body ?? '')
+    .map((segment) =>
+      segment.kind === 'text'
+        ? segment
+        : {
+            ...segment,
+            images: segment.images.filter(
+              ({ source }) => source.kind === 'external' || project.media.includes(source.key),
+            ),
+          },
+    )
+    .filter((segment) => segment.kind === 'text' || segment.images.length > 0);
+  const layout = showcaseLayoutOf({
+    title: project.title,
+    segments,
+    ratioOf: ({ source }) =>
+      (source.kind === 'media' ? ratioOf(source.key) : undefined) ?? DEFAULT_RATIO,
+    asideRatios: [
+      ...(cover ? [cover] : []),
+      ...project.images.map((image) => image.storageKey),
+    ].map((key) => ratioOf(key) ?? DEFAULT_RATIO),
+  });
 
   return (
     <article>
-      <div className="pj-beside" data-has-images={cover || images.length > 0 ? true : undefined}>
+      <div
+        className="pj-beside"
+        data-layout={layout}
+        data-has-images={cover || project.images.length > 0 ? true : undefined}
+      >
         <div className="pj-beside-words">
-          <Title project={project} />
-          <div className="pj-words mt-stack-md">
+          <div className="pj-title">
+            <Title project={project} />
+          </div>
+          <div className="pj-words">
             {segments.map((segment, i) =>
               segment.kind === 'text' ? (
                 <Text key={i} body={segment.body} />
               ) : (
-                <ProjectImageSheet key={i} images={segment.images} />
+                <ProjectImageSheet
+                  key={i}
+                  images={segment.images.map(({ source, ...image }) => ({
+                    ...image,
+                    src: source.kind === 'media' ? srcOf(source.key) : source.url,
+                    ratio: source.kind === 'media' ? ratioOf(source.key) : undefined,
+                    isExternal: source.kind === 'external',
+                  }))}
+                />
               ),
             )}
+            <Destinations project={project} />
           </div>
-          <Destinations project={project} />
         </div>
         <div className="pj-beside-images">
-          {cover && <Cover src={cover} />}
-          {images.length > 0 && <ProjectImageSheet images={images} />}
+          {cover && <Cover src={srcOf(cover)} size={project.dimensions[cover]} />}
+          {project.images.length > 0 && (
+            <ProjectImageSheet
+              images={project.images.map(({ storageKey, alt, caption }) => ({
+                src: srcOf(storageKey),
+                alt,
+                caption,
+                ratio: ratioOf(storageKey),
+              }))}
+            />
+          )}
         </div>
       </div>
       <Afterword project={project} {...rest} />

@@ -106,13 +106,15 @@ test(
     expect(await visit(visitor, path)).toBe(200);
     await expect(visitor).toHaveTitle('E2E 実績の題 実名 | synsk.me');
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('E2E 実績の題 実名');
-    await expect(visitor.getByText('E2E 実績の組織 実名')).toBeVisible();
-    await expect(visitor.getByText(PROJECT_KIND_LABELS.develop, { exact: true })).toBeVisible();
+    await expect(
+      visitor.getByText(`E2E 実績の組織 実名 · ${PROJECT_KIND_LABELS.develop}`, { exact: true }),
+    ).toBeVisible();
     await expect(visitor.getByText('2022-04-01 〜 2023-03-31')).toBeVisible();
     await expect(visitor.getByText('E2E-Skill-実名')).toBeVisible();
-    await expect(
-      visitor.getByRole('link', { name: 'https://example.com/e2e-real' }),
-    ).toHaveAttribute('href', 'https://example.com/e2e-real');
+    await expect(visitor.getByRole('link', { name: '関連するページ example.com' })).toHaveAttribute(
+      'href',
+      'https://example.com/e2e-real',
+    );
     await expect(visitor.getByText('非公開')).toHaveCount(0);
     await visitor.close();
   },
@@ -589,7 +591,10 @@ test(
       .getByRole('dialog', { name: '並べる画像を選ぶ' })
       .getByRole('button', { name: '画像 1', exact: true })
       .click();
-    await textbox(page, '画像 1の 代替テキスト').fill('E2E の図');
+    // 選ぶと、代替テキストの入力にフォーカスが移る。移り終えてから打つ
+    const alt = textbox(page, '画像 1の 代替テキスト');
+    await expect(alt).toBeFocused();
+    await alt.fill('E2E の図');
     const title = page.getByRole('textbox', { name: '題', exact: true });
     await title.fill('E2E 書きかけの題');
 

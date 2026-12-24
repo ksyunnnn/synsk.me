@@ -1,3 +1,4 @@
+import type { MediaDimensions } from '@/shared/domain/media-dimensions';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import type { Uid } from '@/shared/domain/uid';
 import type {
@@ -75,7 +76,7 @@ export type ProjectRepository = {
    */
   addMedia: (
     id: ProjectId,
-    media: { storageKey: MediaStorageKey; size: number },
+    media: { storageKey: MediaStorageKey; size: number; dimensions?: MediaDimensions | null },
     options: { asCardImage: boolean },
   ) => Promise<{ ok: boolean }>;
   /**

@@ -215,6 +215,66 @@ export const readMarkdown = (body: string): MarkdownSummary => {
   return { mediaKeys: [...mediaKeys], urlLines: [...urlLines], firstParagraph };
 };
 
+/** 画像の題の欄（ホバーで出す文）。参照の記法は定義を引く。無ければ null */
+const titleOf = (image: PhrasingContent, tree: Root): string | null => {
+  if (image.type === 'image') return image.title ?? null;
+  if (image.type !== 'imageReference') return null;
+  let title: string | null | undefined;
+  walk(tree, (node) => {
+    if (node.type === 'definition' && node.identifier === image.identifier && title === undefined)
+      title = node.title ?? null;
+  });
+  return title ?? null;
+};
+
+/** 本文を、画像だけの段落の続きと、それ以外に分けた 1 つ */
+export type MarkdownSegment =
+  | { kind: 'text'; body: string }
+  | {
+      kind: 'images';
+      images: { source: ImageSource; alt: string; title: string | null; caption: string | null }[];
+    };
+
+/**
+ * 本文を、続けて置いた画像だけの段落の組と、間の文章に、書いた順で分ける。画像の組を文章と別の部品で
+ * 描く画面が使う。リストと引用の中の画像は文章に残す。参照の記法の定義は、どの文章からも引けるように
+ * それぞれの文章の終わりに足す
+ */
+export const splitMarkdownImages = (body: string): MarkdownSegment[] => {
+  const tree: Root = fromMarkdown(body);
+  const definitions = definitionsOf(tree);
+  const sourceOf = (node: Nodes) =>
+    body.slice(node.position?.start.offset, node.position?.end.offset);
+  const definitionLines: string[] = [];
+  walk(tree, (node) => {
+    if (node.type === 'definition') definitionLines.push(sourceOf(node));
+  });
+
+  const segments: MarkdownSegment[] = [];
+  for (const node of tree.children) {
+    if (node.type === 'definition') continue;
+    const last = segments.at(-1);
+    const kind = node.type === 'paragraph' ? paragraphKindOf(node, definitions) : null;
+    const source = kind?.kind === 'image' ? imageSourceOf(kind.url) : null;
+    if (kind?.kind === 'image' && source !== null) {
+      const image = {
+        source,
+        alt: toString(kind.image),
+        title: titleOf(kind.image, tree),
+        caption: kind.caption && toString(kind.caption),
+      };
+      if (last?.kind === 'images') last.images.push(image);
+      else segments.push({ kind: 'images', images: [image] });
+    } else if (last?.kind === 'text') last.body += `\n\n${sourceOf(node)}`;
+    else segments.push({ kind: 'text', body: sourceOf(node) });
+  }
+  return segments.map((segment) =>
+    segment.kind === 'text' && definitionLines.length > 0
+      ? { ...segment, body: [segment.body, ...definitionLines].join('\n\n') }
+      : segment,
+  );
+};
+
 /** 本文の見出し。`id` は本文の中の見出しの順で決める */
 export type MarkdownHeading = { id: string; depth: number; text: string };
 
