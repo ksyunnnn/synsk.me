@@ -20,7 +20,7 @@ const projectMediaPath = (slug: string, storageKey: string) =>
   routes.projectMedia(slug, storageKey);
 
 export const VisitorProjectView = ({ project }: { project: VisitorProject }) => (
-  <article className="flex flex-col gap-6">
+  <article className="flex grow flex-col gap-6">
     <header className="flex flex-col gap-2">
       {!project.isMasked && project.cardImageKey && (
         // 画像は R2 の原本を変換せずに返す（U5 の決定）。next/image の変換を通さない。代表画像は飾りと
@@ -59,7 +59,7 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
       </dl>
     </header>
     {project.isMasked && (
-      <section aria-labelledby="project-body-heading" className="flex flex-col gap-2">
+      <section aria-labelledby="project-body-heading" className="flex grow flex-col gap-2">
         <h2 id="project-body-heading" className="text-caption text-text-secondary">
           本文
         </h2>
@@ -67,7 +67,7 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
       </section>
     )}
     {!project.isMasked && project.body && (
-      <section aria-labelledby="project-body-heading" className="flex flex-col gap-2">
+      <section aria-labelledby="project-body-heading" className="flex grow flex-col gap-2">
         <h2 id="project-body-heading" className="text-caption text-text-secondary">
           本文
         </h2>

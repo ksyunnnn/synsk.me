@@ -321,8 +321,17 @@ test.describe('戻る道', () => {
           await expect(visitor.getByRole('navigation', { name: 'パンくず' })).toHaveText(
             breadcrumb,
           );
-        // 職務経歴書には、上の帯と結びの 2 か所に「トップへ戻る」があるので、文書の順で最初のリンクを押す
-        await visitor.getByRole('link', { name: 'トップへ戻る', exact: true }).first().click();
+        if (path.startsWith('/notes/')) {
+          // note は、フッターのサイト名から戻る。フッターの字は、ページの終わりで現れる
+          await visitor.keyboard.press('End');
+          await visitor
+            .getByRole('contentinfo')
+            .getByRole('link', { name: 'synsk.me', exact: true })
+            .click();
+        } else {
+          // 職務経歴書には、上の帯と結びの 2 か所に「トップへ戻る」があるので、文書の順で最初のリンクを押す
+          await visitor.getByRole('link', { name: 'トップへ戻る', exact: true }).first().click();
+        }
         await expect(visitor).toHaveURL(routes.top);
       }
       await visitor.close();
