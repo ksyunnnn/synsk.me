@@ -2,6 +2,7 @@
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
 import { TopName } from '@/app/_top/name';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { layoutTop } from '@/features/activity/components/top-layout';
 import { TopPage } from '@/features/activity/components/top-page';
@@ -33,13 +34,13 @@ const Page = async () => {
     // 境目の動きで、カードやナビが一瞬だけ画面の外から来る。ページが横に広がると、iOS の Safari が全体を縮めて収めようと
     // するので、はみ出した分は切り取る
     <div
-      className={`${notoSansJp.className} relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
+      className={`${notoSansJp.className} site-footer-flow relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
     >
       <DetailTransition />
+      {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
+      <TopGrain />
       {/* 視界の層。その上に unfocus のぼけの膜（TopUnfocus）を重ね、左右の文字（SiteNav）は膜の上に置く */}
       <div className="top-view relative min-h-screen">
-        {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}
-        <TopGrain />
         <div className="relative">
           {/* 2 列と 3 列は組み方が違うので両方を出し、画面の幅で片方だけを見せる（layout.css） */}
           <main className="top-field mx-auto w-[min(var(--spacing-sm-sheet),100%-2*var(--top-gutter))] pt-[var(--top-pad)] md:w-[min(var(--spacing-md-sheet),100%-2*var(--top-gutter))]">
@@ -63,12 +64,14 @@ const Page = async () => {
               </div>
             </div>
 
-            {/* フッターの中身は決めていない。下の余白だけを取る */}
+            {/* フッターとの間の余白 */}
             <div aria-hidden className="pt-[120px] pb-[120px]" />
           </main>
         </div>
       </div>
       <TopUnfocus />
+      {/* 画面の端に置く字は、サイト名とナビと同じく、ぼけの膜の手前に出す */}
+      <SiteFooter />
       <SiteNav />
       <TopReflow />
     </div>

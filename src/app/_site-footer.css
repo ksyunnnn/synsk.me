@@ -1,0 +1,126 @@
+@reference './globals.css';
+
+/*
+ * 広い画面で、両脇に留まるサイト名とナビが、ページの終わりでぼけて消え、フッターの同じ字がぼけて現れる。
+ *
+ * - 両脇の字（data-top-side）は SiteNav に、フッターの字（data-landing）は SiteFooter にある。どちらも場所は動かない
+ * - ピントは左から右へ渡る。サイト名、ナビに添える言葉、その先のリンクの順に現れる
+ * - スクロールの量に結び付けるので、上へ戻すと逆にたどる
+ * - 見えていないほうは、選択も読み上げもされない
+ */
+.site-footer-flow {
+  /* 左右の端からフッターの字まで。中身の幅は、カードの紙面（723px）を左右へ 1 列（225px）と列の間（24px）ずつ広げた
+     1221px まで */
+  --flow-inset: max(48px + (100vw - 976px) * 61.5 / 464, (100vw - 1221px) / 2);
+  /* フッターのナビの字の大きさ。中身の幅と一緒に広がり、中身が 1221px になる所で止まる */
+  --flow-nav-size: clamp(76px, 76px + (100vw - 976px) * 60 / 464, 136px);
+
+  /* 入れ替わる所。ページの終わりまでの残りのスクロール */
+  --flow-name: 300px;
+  --flow-note: 230px;
+  --flow-about: 180px;
+  --flow-contact: 140px;
+
+  /* 狭い画面では、サイト名とナビはフッターの上にも留まる */
+  [data-top-side] {
+    z-index: 1;
+  }
+}
+
+/* 入れ替える動きを持たないブラウザでは、両脇の字を残し、フッターの字は出さない */
+@supports not (animation-timeline: scroll()) {
+  .site-footer-flow [data-landing] {
+    display: none;
+  }
+}
+
+@media (width >= --theme(--breakpoint-lg)) {
+  @supports (animation-timeline: scroll()) {
+    .site-footer-flow {
+      [data-top-side='name'],
+      [data-landing='name'] {
+        --flow-from: var(--flow-name);
+        --flow-span: 120px;
+      }
+      [data-top-side='nav'] > a:first-child,
+      [data-landing='about'] {
+        --flow-from: var(--flow-about);
+        --flow-span: 130px;
+      }
+      [data-top-side='nav'] > a:last-child,
+      [data-landing='contact'] {
+        --flow-from: var(--flow-contact);
+        --flow-span: 130px;
+      }
+      /* 大きな字は、字の大きさに見合うだけぼかす */
+      [data-landing='about'],
+      [data-landing='contact'] {
+        --flow-blur: 0.09em;
+      }
+      /* 左の字から順に現れる。--flow-order は、文の中での順番（0〜1） */
+      [data-landing='letter'] {
+        --flow-from: calc(var(--flow-note) - 70px * var(--flow-order));
+        --flow-span: 60px;
+      }
+
+      [data-top-side='name'],
+      [data-top-side='nav'] > a {
+        animation: flow-vanish ease-in both;
+        animation-timeline: scroll(root);
+        animation-range: calc(100% - var(--flow-from) - 60px) calc(100% - var(--flow-from));
+      }
+      [data-landing] {
+        animation: flow-appear ease-out both;
+        animation-timeline: scroll(root);
+        animation-range: calc(100% - var(--flow-from))
+          calc(100% - var(--flow-from) + var(--flow-span));
+      }
+
+      /* 動きを減らす設定では、ぼかさずに入れ替える */
+      @media (prefers-reduced-motion: reduce) {
+        [data-top-side='name'],
+        [data-top-side='nav'] > a,
+        [data-landing] {
+          --flow-blur: 0px;
+          --flow-span: 1px;
+
+          animation-timing-function: step-end;
+        }
+        [data-landing='letter'] {
+          --flow-from: var(--flow-about);
+        }
+      }
+    }
+  }
+}
+
+/* ぼけてから消える */
+@keyframes flow-vanish {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(var(--flow-blur, 3px));
+  }
+}
+/* 浮かんでから、ピントが合う */
+@keyframes flow-appear {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(var(--flow-blur, 5px));
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
