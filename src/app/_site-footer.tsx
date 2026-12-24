@@ -2,9 +2,12 @@ import type { CSSProperties, ReactNode } from 'react';
 import { unevenMask } from '@/app/_site-footer-glass';
 import { SiteFooterLinks } from '@/app/_site-footer-links';
 import { SiteFooterName } from '@/app/_site-footer-name';
+import type { SiteSection } from '@/app/_site-nav';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
+import { notoSansJp } from '@/lib/fonts';
 import { SITE_INTRODUCTION, X_URL, linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
+import '@/app/_top/layout.css';
 import '@/app/_site-footer.css';
 
 const PAST_SITES = [
@@ -31,15 +34,25 @@ const LANDING_LINK = 'block pt-[0.04em] pr-[0.06em] pl-[0.12em] font-nav hover:t
  * 両脇のナビと入れ替わって現れる、フッターのナビ。主役として、カードと同じ紙に大きく置く。読む文字ではなく像として
  * 見せるので、大きさは画面に対して決める。紙は初めから置いてあり、字だけが現れる
  */
-const LandingNav = () => (
+const LandingNav = ({ section, contactPage }: { section?: SiteSection; contactPage: string }) => (
   <ul className="-mr-[0.12em] ml-auto flex flex-col items-end gap-[4px] text-[136px] leading-[1.02] tracking-[0.06em] max-lg:hidden">
     <li className={LANDING_PAPER}>
-      <a href={routes.about} data-landing="about" className={LANDING_LINK}>
+      <a
+        href={routes.about}
+        aria-current={section === 'about' ? 'page' : undefined}
+        data-landing="about"
+        className={LANDING_LINK}
+      >
         ABOUT
       </a>
     </li>
     <li className={LANDING_PAPER}>
-      <ContactEntry page={routes.home} data-landing="contact" className={LANDING_LINK}>
+      <ContactEntry
+        page={contactPage}
+        aria-current={section === 'contact' ? 'page' : undefined}
+        data-landing="contact"
+        className={LANDING_LINK}
+      >
         CONTACT
       </ContactEntry>
     </li>
@@ -87,11 +100,11 @@ const UnevenGlass = () =>
   ));
 
 /** サイト名と説明文 */
-const Introduction = () => (
+const Introduction = ({ isNameLink }: { isNameLink: boolean }) => (
   <div className="w-[262px] shrink-0 lg:pt-[21px]">
     <div className="relative mb-[12px] w-fit">
       <UnevenGlass />
-      <SiteFooterName />
+      <SiteFooterName isLink={isNameLink} />
     </div>
     <p className="relative text-body-sm leading-body-sm">
       {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
@@ -142,16 +155,23 @@ const BottomRow = () => (
 
 /**
  * 公開ページのフッター。広い画面では、両脇のサイト名とナビを引き継ぐ。入れ替わる動きは _site-footer.css が持つ。
- * 狭い画面では、サイト名だけを引き継ぐ。ナビは SiteNav のものがフッターの上にも留まるので、ここには出さない
+ * 狭い画面では、サイト名だけを引き継ぐ。ナビは SiteNav のものがフッターの上にも出るので、ここには出さない。
+ * SiteNav と一緒に置き、同じ `section` と `contactPage` を渡す。地とざらつきは、置いた箱が持つ
  */
-export const SiteFooter = () => (
+export const SiteFooter = ({
+  section,
+  contactPage = routes.home,
+}: {
+  section?: SiteSection;
+  contactPage?: string;
+}) => (
   <footer
     lang="ja"
-    className="relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary max-md:gap-[108px] max-md:pb-[var(--top-nav-bottom)] lg:gap-[72px] lg:px-[var(--footer-inset)] lg:pb-[48px]"
+    className={`${notoSansJp.className} relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary max-md:gap-[108px] max-md:pb-[var(--top-nav-bottom)] lg:gap-[72px] lg:px-[var(--footer-inset)] lg:pb-[48px] font-light`}
   >
     <div className="flex">
-      <Introduction />
-      <LandingNav />
+      <Introduction isNameLink={section !== undefined} />
+      <LandingNav section={section} contactPage={contactPage} />
     </div>
     <BottomRow />
   </footer>

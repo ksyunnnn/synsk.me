@@ -12,6 +12,7 @@ import { routes } from '@/shared/routes';
 import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
@@ -114,6 +115,7 @@ const Page = async ({ params }: Props) => {
           others={<TopRecent items={others.slice(0, OTHER_ITEM_COUNT)} hasMore={false} />}
         />
       </main>
+      <SiteFooter section="note" contactPage={routes.note(note.slug)} />
     </div>
   );
 };

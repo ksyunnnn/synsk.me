@@ -10,7 +10,7 @@
  * - スクロールの量に結び付けるので、上へ戻すと逆にたどる
  * - 見えていないほうは、選択も読み上げもされない
  */
-.site-footer-handover {
+:root:has([data-landing]) {
   /* 左右の端からフッターの字まで。両脇のナビの、右の端からの距離と同じ */
   --footer-inset: clamp(24px, 24px + (100vw - 976px) * 40 / 464, 64px);
 
@@ -33,13 +33,13 @@
 
 /* 入れ替える動きを持たないブラウザでは、両脇の字を残し、フッターの字は出さない */
 @supports not (animation-timeline: scroll()) {
-  .site-footer-handover [data-landing] {
+  [data-landing] {
     display: none;
   }
 }
 
 @supports (animation-timeline: scroll()) {
-  .site-footer-handover {
+  :root:has([data-landing]) {
     [data-top-side='name'],
     [data-landing^='name'] {
       --handover-from: var(--handover-name);
@@ -82,7 +82,9 @@
     }
 
     @media (width < --theme(--breakpoint-lg)) {
-      [data-top-side='nav'] > a {
+      /* 画面に留まらないサイト名は、着く前に画面の外へ出ているので、消さない。短いページでは、開いたときに消えてしまう */
+      [data-top-side='nav'] > a,
+      [data-top-side='name']:not([data-pinned]) {
         animation: none;
       }
       /* サイト名は、上で下向きに流れて消え、フッターへ同じ向きに流れ込んで止まる。離れた見出しへ移る動き

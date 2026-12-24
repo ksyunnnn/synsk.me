@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import '@/app/_top/layout.css';
 import '@/app/activities/activities.css';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { SourceFilter, filterSourceOf } from '@/app/activities/source-filter';
 import { TopGrain } from '@/app/_top/grain';
@@ -69,6 +70,7 @@ const Page = async () => {
       </main>
       <TopUnfocus within="var(--activities-unfocus)" />
       <SiteNav section="activity" contactPage={routes.activities} isNarrowNamePinned />
+      <SiteFooter section="activity" contactPage={routes.activities} />
     </div>
   );
 };

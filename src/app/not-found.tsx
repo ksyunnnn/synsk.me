@@ -1,4 +1,5 @@
 import { TopGrain } from '@/app/_top/grain';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopUnfocus } from '@/app/_top/unfocus';
 import { NotFoundFace } from '@/app/not-found-face';
@@ -69,8 +70,8 @@ const NotFound = async () => {
     <div
       className={`${notoSansJp.className} relative min-h-dvh overflow-x-clip bg-surface font-light text-text`}
     >
+      <TopGrain />
       <div className="top-view relative flex min-h-dvh items-center">
-        <TopGrain />
         {/* 狭い画面は、左上のサイト名に重ならないよう上を、ぼけに埋もれないよう下を、問い合わせ画面と同じく大きく空ける。広い画面は真ん中に置き、下だけぼけの外まで空ける */}
         <main className="relative mx-auto w-[min(var(--spacing-sm-sheet),100%-2*var(--top-gutter))] pt-[124px] pb-[170px] lg:pt-stack-md lg:pb-stack-lg">
           {/* 地に押した形。名前（_top/name.tsx）の空押しと同じ影。顔は、0 と 4 の足元の空きに転がす。押すと蹴れる（not-found-face.tsx）。字の枠は下の見出しに
@@ -116,6 +117,7 @@ const NotFound = async () => {
       </div>
       <TopUnfocus />
       <SiteNav section="404" />
+      <SiteFooter section="404" />
     </div>
   );
 };

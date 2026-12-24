@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { routes } from '@/shared/routes';
 
 const FILTER_ID = 'site-footer-name-breath';
 /** ピントが合ってから、息づき始めるまで（ms） */
@@ -21,9 +22,9 @@ const strengthAt = (t: number) =>
 
 /**
  * フッターのサイト名。現れてピントが合ったあと、一度だけ揺らぐようにぼけ、元に戻る。現れる動きは _site-footer.css が
- * 持つ。スクロールに付いた動きでも、終わりと始まりは animationend・animationstart で知らされる
+ * 持つ。トップのほかでは、引き継ぐサイト名と同じくトップへのリンクにする。スクロールに付いた動きでも、終わりと始まりは animationend・animationstart で知らされる
  */
-export const SiteFooterName = () => {
+export const SiteFooterName = ({ isLink }: { isLink: boolean }) => {
   const text = useRef<HTMLSpanElement>(null);
   const shift = useRef<SVGFEDisplacementMapElement>(null);
   const blur = useRef<SVGFEGaussianBlurElement>(null);
@@ -76,7 +77,13 @@ export const SiteFooterName = () => {
         className="relative font-site-name text-site-name leading-[18px]"
       >
         <span ref={text} className="block">
-          synsk.me
+          {isLink ? (
+            <a href={routes.top} data-back-to-top className="block hover:text-text">
+              synsk.me
+            </a>
+          ) : (
+            'synsk.me'
+          )}
         </span>
       </p>
       <svg aria-hidden width="0" height="0" className="absolute">
