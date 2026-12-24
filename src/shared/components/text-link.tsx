@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * 管理画面の移動のリンク。下線とフォーカスの見た目をかぶせる（design/guidelines.md の Inputs）。
+ * 管理画面の移動のリンク。下線とフォーカスの見た目をかぶせる（WCAG 2.2 SC 2.4.7）。
  * 使い手は 001 の管理画面の各ページ。
  *
  * 既定で先読み（prefetch）しない。vinext 1.2 は、動的なセグメントを持たない経路
@@ -21,7 +21,7 @@ export const TextLink = ({
     {...props}
     prefetch={prefetch}
     className={cn(
-      'underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      'underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus',
       className,
     )}
   />

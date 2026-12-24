@@ -14,6 +14,7 @@ export const aProjectContent = (
   organizationName: '作り物株式会社',
   organizationNameMasked: 'ある会社',
   kinds: ['develop'],
+  responsibilities: [],
   title: '作り物の受託開発',
   titleMasked: '業務システムの開発',
   isMasked: true,
@@ -23,6 +24,7 @@ export const aProjectContent = (
   url: 'https://example.com/fake',
   repositoryUrl: null,
   skillIds: [],
+  images: [],
   slug: crypto.randomUUID(),
   ...overrides,
 });
@@ -34,6 +36,7 @@ export const aProject = (overrides: Partial<Project> = {}): Project => ({
   slug: '0b6f3c1e-1111-4222-8333-444455556666',
   organization: { id: 1, name: '作り物株式会社', nameMasked: 'ある会社' },
   kinds: ['develop'],
+  responsibilities: [],
   title: '作り物の受託開発',
   titleMasked: '業務システムの開発',
   isMasked: true,
@@ -45,6 +48,7 @@ export const aProject = (overrides: Partial<Project> = {}): Project => ({
   skillIds: [],
   mediaStorageKeys: [],
   cardMediaKey: null,
+  images: [],
   updatedAt: '2026-11-01T00:00:00.000Z',
   ...overrides,
 });

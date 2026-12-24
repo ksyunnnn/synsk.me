@@ -12,12 +12,12 @@ const PARAGRAPHS = [
 
 export const Article = () => (
   <div
-    className={`${sourceSans.className} bg-background text-foreground`}
+    className={`${sourceSans.className} bg-delay-visuals-surface text-delay-visuals-text`}
     style={{
       fontFamily,
     }}
   >
-    {/* 文字と余白は design/foundations.pen の Typography と space トークンに合わせる。
+    {/* 文字と余白は src/app/globals.css の Typography と space トークンに合わせる。
         新しく書いた Tailwind のクラスの CSS が出ないことがあったので、値は要素に直接書く */}
     <article
       style={{
@@ -31,7 +31,10 @@ export const Article = () => (
     >
       <header style={{ display: 'grid', gap: 16 /* space-sm */ }}>
         {/* caption: 12px・1.5 */}
-        <p className="text-muted-foreground tabular-nums" style={{ fontSize: 12, lineHeight: 1.5 }}>
+        <p
+          className="text-delay-visuals-text-secondary tabular-nums"
+          style={{ fontSize: 12, lineHeight: 1.5 }}
+        >
           2026-10-20
         </p>
         {/* heading-1: 32–36px・1.3・Light 300・見出しの字間 -0.01em */}

@@ -46,9 +46,9 @@ export const drawGuides = (
     }
     ctx.stroke();
   };
-  // 色は無彩色のトークンだけを使う（design/foundations.pen の Color「無彩色のグレーだけで構造を作る」）。
+  // 色は無彩色のトークンだけを使う（無彩色のグレーだけで構造を作る）。
   // 静かに見せるため、縁取りの線は引かない。background の線を少し透かして引き、foreground の淡い影を添えて、
-  // 明るい写真の上でも線の位置が分かるようにする（guidelines の Feedback「かすかに、しかしはっきり分かる」）
+  // 明るい写真の上でも線の位置が分かるようにする（かすかに、しかしはっきり分かるように）
   // 2 種類の線は色でなく、線の形で見分ける。表示の境目は実線、ずれが始まる位置は点線
   const stroke = (positions: number[], dash: number[]) => {
     ctx.setLineDash(dash.map((value) => value * ratio));

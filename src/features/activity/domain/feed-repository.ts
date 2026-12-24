@@ -1,4 +1,4 @@
-import type { FeedPage } from '@/features/activity/domain/feed';
+import type { FeedItem, FeedPage } from '@/features/activity/domain/feed';
 
 /**
  * 一覧の取り出し方（docs/SOFTWARE_DESIGN.md の Repository）。D1 の実装は
@@ -12,4 +12,13 @@ export type FeedRepository = {
    * 最後のページの先と、1 以上の整数でない `page` は項目を持たない（research.md の R8）
    */
   list: (page: number) => Promise<FeedPage>;
+  /** 一覧のすべて。並びは `list` と同じ */
+  listAll: () => Promise<FeedItem[]>;
+  /**
+   * オーナーが選んだ行（`is_featured` が 1）のすべて。並びは `list` と同じで、件数で区切らない
+   * （ADR-0057）
+   */
+  listFeatured: () => Promise<FeedItem[]>;
+  /** 公開中の note から、ランダムに 1 つ。note が無ければ null（404 の画面、src/app/not-found.tsx） */
+  pickNote: () => Promise<FeedItem | null>;
 };

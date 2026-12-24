@@ -1,3 +1,4 @@
+import type { MediaDimensions } from '@/shared/domain/media-dimensions';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import type { Uid } from '@/shared/domain/uid';
 import type {
@@ -8,6 +9,7 @@ import type {
   ProjectOrganizationOption,
   ProjectSummary,
   VisitorProject,
+  AdjacentProjects,
 } from '@/features/project/domain/project';
 
 /**
@@ -31,6 +33,11 @@ export type ProjectRepository = {
    * 無い識別子と、サイトに載せない実績の識別子なら null（spec の FR-014・FR-045）
    */
   findVisitorBySlug: (slug: string) => Promise<VisitorProject | null>;
+  /**
+   * 前後の実績（FR-049）。訪問者に見せる実績を、始まりの日、同じ日なら id の順に並べて決める。
+   * `slug` がサイトに載せる実績でなければ、前も後も null
+   */
+  findAdjacentVisitors: (slug: string) => Promise<AdjacentProjects>;
   /** オーナーが編集する実績。無い id なら null */
   findForEdit: (id: ProjectId) => Promise<Project | null>;
   /** 管理画面の URL とフォームの uid が指す実績の id。無ければ null */
@@ -50,7 +57,8 @@ export type ProjectRepository = {
   >;
   /**
    * 開いたときの更新日時 `openedUpdatedAt` と今の更新日時が一致するときだけ書く
-   * （research.md の R7）。`now` は新しい更新日時。開いた後に消されていたら `not-found`
+   * （research.md の R7）。`now` は新しい更新日時。開いた後に消されていたら `not-found`。
+   * 並べる画像は、渡した並びの全体で置き換える。その実績の画像でないキーは入れない
    */
   edit: (
     id: ProjectId,
@@ -68,7 +76,7 @@ export type ProjectRepository = {
    */
   addMedia: (
     id: ProjectId,
-    media: { storageKey: MediaStorageKey; size: number },
+    media: { storageKey: MediaStorageKey; size: number; dimensions?: MediaDimensions | null },
     options: { asCardImage: boolean },
   ) => Promise<{ ok: boolean }>;
   /**
@@ -80,7 +88,7 @@ export type ProjectRepository = {
     storageKey: MediaStorageKey | null,
   ) => Promise<{ ok: true } | { ok: false; reason: 'not-found' | 'media-not-owned' }>;
   /**
-   * その実績の画像の行を消す。代表画像なら、同じトランザクションで代表画像を外す。置き場の実体は
+   * その実績の画像の行を消す。代表画像か並べる画像なら、同じトランザクションで外す。置き場の実体は
    * ユースケースが消す。ほかのキーなら `media-not-owned`。無い id なら `not-found`
    */
   deleteMedia: (

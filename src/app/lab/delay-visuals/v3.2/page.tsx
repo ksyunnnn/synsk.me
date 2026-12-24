@@ -10,12 +10,12 @@ const Page = () => (
     <div className="mx-auto grid max-w-[480px] gap-2 px-6 pt-16 pb-8">
       <Link
         href={routes.labPage('delay-visuals')}
-        className="w-fit text-sm text-muted-foreground underline underline-offset-4"
+        className="w-fit text-sm text-delay-visuals-text-secondary underline underline-offset-4"
       >
         delay-visuals
       </Link>
       <h1 className="text-lg font-semibold">v3.2 ページ全体</h1>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-delay-visuals-text-secondary">
         v3.1 で写したトップの下書きのページ全体に、v2
         の表現をかけた。再生とコマの操作は画面の下にある。
       </p>

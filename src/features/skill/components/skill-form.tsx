@@ -129,7 +129,7 @@ export const SkillForm = ({
       >
         <legend className="sr-only">分類</legend>
         {hasChildren && (
-          <p id={lockNoteId} className="text-sm text-muted-foreground">
+          <p id={lockNoteId} className="text-sm text-dash-text-secondary">
             {BASE_LOCK_NOTE}
           </p>
         )}
@@ -169,7 +169,7 @@ export const SkillForm = ({
       </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend className="font-bold">経験年数の上書き</legend>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-dash-text-secondary">
           空にすると、このスキルをつないだ実績の期間から求めます
         </p>
         <div className="grid grid-cols-2 gap-4">
@@ -201,7 +201,7 @@ export const SkillForm = ({
       )}
       {!detailForm && (
         <FormActions>
-          <SubmitButton className="rounded-full bg-tint px-5 py-2 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-dash-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
             {skillUid === undefined ? '登録する' : '保存する'}
           </SubmitButton>
         </FormActions>

@@ -29,4 +29,11 @@ test.describe('JavaScript なし', () => {
       'https://2024.synsk.me',
     );
   });
+
+  test('狭い画面でも、フッターのリンクが閉じずに並ぶ', { tag: '@level2' }, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'プライバシーポリシー' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'もっと' })).toBeHidden();
+  });
 });

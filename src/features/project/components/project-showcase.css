@@ -1,0 +1,256 @@
+@reference '../../../app/globals.css';
+
+/* 公開の実績の詳細（issue #519）。値は DESIGN.md を参照する */
+.vt-page {
+  --pj-room: calc(100vw - 2 * var(--spacing-margin));
+}
+@media (width >= --theme(--breakpoint-lg)) {
+  .vt-page {
+    /* 両脇のサイト名とナビの分を空ける */
+    --pj-room: calc(100vw - 340px);
+  }
+}
+.pj-measure {
+  width: min(var(--spacing-measure), var(--pj-room));
+  margin-inline: auto;
+}
+.pj-cover {
+  width: min(var(--spacing-md-sheet), var(--pj-room));
+  max-height: 80svh;
+  height: auto;
+  margin-inline: auto;
+  border-radius: var(--radius-paper);
+  object-fit: cover;
+}
+.pj-images figcaption {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-label-sm);
+  line-height: var(--leading-body-sm);
+  text-wrap: balance;
+}
+
+/* 本文のキャプションは、強調の記法で書く。強調としては見せない */
+:is(.pj-images figcaption, .pj-focus) em {
+  font-style: normal;
+}
+:is(.pj-images figcaption, .pj-focus) a {
+  text-decoration: underline 1px var(--color-separator);
+  text-underline-offset: 4px;
+}
+:is(.pj-images figcaption, .pj-focus) a:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* 画像の組。横長は 1 枚目を大きく、続きを 2 枚ずつ。縦長は横に並べ、互い違いに下げる */
+.pj-images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2rem var(--spacing-gutter);
+  width: min(var(--spacing-md-sheet), var(--pj-room));
+  margin-inline: auto;
+}
+.pj-images > li {
+  flex: var(--r) 1 100%;
+}
+.pj-images > li[data-portrait] {
+  flex: 0 1 calc(50% - var(--spacing-gutter) / 2);
+}
+.pj-images > li[data-portrait]:nth-child(even) {
+  margin-top: 3rem;
+}
+@media (width >= --theme(--breakpoint-md)) {
+  .pj-images[data-portrait-set] {
+    width: min(60rem, var(--pj-room));
+  }
+  .pj-images > li:not(:first-child, [data-portrait]) {
+    flex-basis: 40%;
+  }
+  .pj-images > li:not([data-portrait]):nth-child(odd):not(:first-child) {
+    margin-top: 2.5rem;
+  }
+  .pj-images > li[data-portrait] {
+    flex: 1 1 150px;
+    max-width: 280px;
+  }
+}
+.pj-image-button {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.pj-image-button img {
+  width: 100%;
+  aspect-ratio: var(--r);
+  border-radius: var(--radius-paper);
+  background-color: var(--color-surface-secondary);
+}
+
+/* 指したとき、画像がわずかに膨らんで戻る。トップのカードの画像（src/app/_top/motion.css）と同じ動き。
+   長さと緩急は DESIGN.md の motion.breathe */
+@keyframes pj-breathe {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.022);
+  }
+  100% {
+    transform: scale(1.009);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pj-image-button:hover img {
+    animation: pj-breathe 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+/* 押した画像にピントを合わせる。ぼけの強さは、トップから詳細ページへ移るとき（detail-transition.css）と同じ */
+.pj-focus {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: transparent;
+  color: var(--color-text);
+  text-align: center;
+  font-size: var(--text-body-sm);
+}
+.pj-focus[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.pj-focus::backdrop {
+  background-color: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  backdrop-filter: blur(4px) contrast(0.88);
+}
+.pj-focus img {
+  max-width: min(1200px, 100vw - 32px);
+  max-height: calc(100dvh - 150px);
+  border-radius: var(--radius-paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pj-focus img {
+    animation: pj-focus-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes pj-focus-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+/* 1 列に積む形。題・代表画像・言葉・並べる画像の順に置く。広い画面で言葉が画像の傍らに留まる形は、下の
+   beside が持つ */
+.pj-beside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-lg);
+  width: min(var(--spacing-md-sheet), var(--pj-room));
+  margin-inline: auto;
+  padding-top: 8.5rem;
+}
+/* 文章の中の画像は、書いた場所に、文章の列の幅で出す */
+.pj-words > * + * {
+  margin-top: 2rem;
+}
+.pj-words > * + .note-body:has(> :first-child:is(h1, h2, h3)) {
+  margin-top: 3.5rem;
+}
+.pj-words .pj-images {
+  justify-content: flex-start;
+}
+/* 画像が無いときは、下の情報と同じ、読む幅の 1 列にする */
+.pj-beside:not([data-has-images]) {
+  width: min(var(--spacing-measure), var(--pj-room));
+}
+.pj-beside-words,
+.pj-beside-images {
+  display: contents;
+}
+.pj-title,
+.pj-words {
+  width: min(var(--spacing-measure), 100%);
+  margin-inline: auto;
+}
+.pj-beside-images > .pj-cover {
+  order: 1;
+  /* 題のすぐ下に置く */
+  margin-top: calc(var(--spacing-stack-md) - var(--spacing-stack-lg));
+}
+.pj-words {
+  order: 2;
+}
+.pj-beside-images > .pj-images {
+  order: 3;
+}
+.pj-beside :is(.pj-cover, .pj-images) {
+  width: 100%;
+}
+@media (width >= 1200px) {
+  .pj-beside[data-layout='beside'] {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+    width: min(1080px, var(--pj-room));
+    padding-top: 6rem;
+  }
+  .pj-beside[data-layout='beside'] :is(.pj-beside-words, .pj-beside-images) {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  .pj-beside[data-layout='beside'] .pj-cover {
+    margin-top: 0;
+  }
+  .pj-beside[data-layout='beside'] .pj-beside-words {
+    position: sticky;
+    /* 画面に収まらない言葉は、終わりが見えてから留める。高さは project-words.tsx が測り、測るまでは留めない */
+    top: min(6rem, 100svh - var(--pj-words-height, 100000px) - 3rem);
+    gap: var(--spacing-stack-md);
+  }
+  .pj-beside[data-layout='beside'] .note-body {
+    font-size: var(--text-sm-body-md);
+    line-height: var(--leading-sm-body-md);
+  }
+}
+
+/* 声をかける所の吹き出し。重みは本文より軽いので、文字は一言や注と同じ大きさにし、リンクも朱にしない。
+   紙の面ではなく話す声なので、角を丸め、しっぽも曲線にする。しっぽは中央より少し下げ、メガネはさらに下げて、右上へ話しかける向きにする */
+.pj-call {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack-md);
+}
+.pj-call > svg {
+  flex-shrink: 0;
+  width: 32px;
+  translate: 0 9px;
+}
+.pj-bubble {
+  position: relative;
+  padding: 0.625rem 1.125rem;
+  border-radius: 1.25rem;
+  background-color: var(--color-surface);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+  text-wrap: pretty;
+  word-break: auto-phrase;
+}
+.pj-bubble::before {
+  position: absolute;
+  top: calc(50% - 2px);
+  right: calc(100% - 4px);
+  width: 14px;
+  height: 16px;
+  background-color: inherit;
+  clip-path: path('M14 0 C12 5 7 9 1 10 C0 10.2 0 11.4 1 11.6 C6 13 11 14 14 16 Z');
+  content: '';
+}

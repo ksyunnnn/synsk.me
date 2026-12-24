@@ -20,7 +20,7 @@ const projectMediaPath = (slug: string, storageKey: string) =>
   routes.projectMedia(slug, storageKey);
 
 export const VisitorProjectView = ({ project }: { project: VisitorProject }) => (
-  <article className="flex flex-col gap-6">
+  <article className="flex grow flex-col gap-6">
     <header className="flex flex-col gap-2">
       {!project.isMasked && project.cardImageKey && (
         // 画像は R2 の原本を変換せずに返す（U5 の決定）。next/image の変換を通さない。代表画像は飾りと
@@ -32,38 +32,43 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
           className="w-full rounded-md"
         />
       )}
-      <p className="text-sm text-muted-foreground">{PROJECT_KIND_LABELS[project.kind]}</p>
+      {/* 複数の種類の見せ方を決めるまで、入力した順で最初の種類だけを描く（#475） */}
+      {project.kinds.slice(0, 1).map((kind) => (
+        <p key={kind} className="text-sm text-text-secondary">
+          {PROJECT_KIND_LABELS[kind]}
+        </p>
+      ))}
       <h1 className="text-heading-1">{project.title}</h1>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         {project.organizationName && (
           <>
-            <dt className="text-muted-foreground">組織</dt>
+            <dt className="text-text-secondary">組織</dt>
             <dd>{project.organizationName}</dd>
           </>
         )}
-        <dt className="text-muted-foreground">期間</dt>
+        <dt className="text-text-secondary">期間</dt>
         <dd>
           <PeriodText period={project.period} />
         </dd>
         {project.skills.length > 0 && (
           <>
-            <dt className="text-muted-foreground">スキル</dt>
+            <dt className="text-text-secondary">スキル</dt>
             <dd>{project.skills.join('、')}</dd>
           </>
         )}
       </dl>
     </header>
     {project.isMasked && (
-      <section aria-labelledby="project-body-heading" className="flex flex-col gap-2">
-        <h2 id="project-body-heading" className="text-caption text-muted-foreground">
+      <section aria-labelledby="project-body-heading" className="flex grow flex-col gap-2">
+        <h2 id="project-body-heading" className="text-caption text-text-secondary">
           本文
         </h2>
         <p>非公開</p>
       </section>
     )}
     {!project.isMasked && project.body && (
-      <section aria-labelledby="project-body-heading" className="flex flex-col gap-2">
-        <h2 id="project-body-heading" className="text-caption text-muted-foreground">
+      <section aria-labelledby="project-body-heading" className="flex grow flex-col gap-2">
+        <h2 id="project-body-heading" className="text-caption text-text-secondary">
           本文
         </h2>
         <MarkdownBody
@@ -84,7 +89,7 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 break-all underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-1 break-all underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <LinkIcon aria-hidden="true" className="shrink-0" />
               <span className="sr-only">関連するページ </span>
@@ -98,7 +103,7 @@ export const VisitorProjectView = ({ project }: { project: VisitorProject }) => 
               href={project.repositoryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 break-all underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-1 break-all underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               {/* ホストを問わず同じアイコンにする。ブランドの形と色で目を引かない（docs/PRINCIPLES.md の息づき over 装飾） */}
               <CodeIcon aria-hidden="true" className="shrink-0" />

@@ -116,6 +116,11 @@ export const useDraft = <V extends Record<string, string>>(
   result: { status: string } | null,
   /** 項目の名前。違う項目を知らせるのに使う */
   labels: Partial<Record<keyof V, string>>,
+  /**
+   * 直しかけを始めたときの値を、いま保存されている値と比べる前に直す関数。画像の削除のように、フォームの
+   * 保存でない操作が変えた分を違いに数えないために使う
+   */
+  adjustOpened: Partial<Record<keyof V, (value: string) => string>> = {},
 ) => {
   const store = useContext(DraftContext);
   const router = useRouter();
@@ -161,7 +166,10 @@ export const useDraft = <V extends Record<string, string>>(
   // 直しかけを始めたときの値と、いま保存されている値が違う項目
   const changedLabels = entry
     ? (Object.keys(initialValues) as (keyof V & string)[])
-        .filter((name) => (entry.opened[name] ?? '') !== initialValues[name])
+        .filter((name) => {
+          const openedValue = entry.opened[name] ?? '';
+          return (adjustOpened[name]?.(openedValue) ?? openedValue) !== initialValues[name];
+        })
         .map((name) => labels[name] ?? name)
     : [];
 
@@ -250,7 +258,12 @@ export const DraftConflict = ({
   if (!conflict) return null;
   if (conflict.labels.length === 0)
     return (
-      <p ref={ref} tabIndex={-1} role="alert" className="rounded-2xl bg-tint/10 p-4 text-small">
+      <p
+        ref={ref}
+        tabIndex={-1}
+        role="alert"
+        className="rounded-2xl bg-dash-accent/10 p-4 text-dash-small"
+      >
         保存する前に、別の画面でこの{noun}
         を含む内容が保存されていたため、保存していません。この画面の項目に違いはありません。もう一度保存してください
       </p>
@@ -265,27 +278,27 @@ export const DraftConflict = ({
       ref={ref}
       tabIndex={-1}
       role="alert"
-      className="flex flex-col gap-3 rounded-2xl bg-tint/10 p-4 text-small"
+      className="flex flex-col gap-3 rounded-2xl bg-dash-accent/10 p-4 text-dash-small"
     >
       <p>
         直しかけを始めた後に、別の画面でこの{noun}が保存されました。違う項目:{' '}
         {conflict.labels.join('・')}
       </p>
-      <p className="text-muted-foreground">
+      <p className="text-dash-text-secondary">
         続けて保存すると、これらの項目は直しかけの値になります。捨てると、別の画面で保存された内容で開き直します。
       </p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={run(conflict.keep)}
-          className="rounded-full bg-tint px-4 py-1.5 font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-full bg-dash-accent px-4 py-1.5 font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
         >
           直しかけを続ける
         </button>
         <button
           type="button"
           onClick={run(conflict.discard)}
-          className="rounded-full px-4 py-1.5 font-medium ring-1 ring-border hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-full px-4 py-1.5 font-medium ring-1 ring-dash-separator hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
         >
           直しかけを捨てる
         </button>
@@ -302,8 +315,8 @@ export const DraftMark = ({ draftKey }: { draftKey: string }) => {
   const store = useContext(DraftContext);
   if (!store?.drafts.has(draftKey)) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-caption font-medium text-tint">
-      <span aria-hidden className="size-1.5 rounded-full bg-tint" />
+    <span className="inline-flex items-center gap-1 text-dash-caption font-medium text-dash-accent">
+      <span aria-hidden className="size-1.5 rounded-full bg-dash-accent" />
       直しかけ
     </span>
   );

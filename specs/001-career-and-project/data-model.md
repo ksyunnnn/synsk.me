@@ -1,6 +1,6 @@
 # Data Model: 職歴と実績
 
-表・列・型・CHECK・外部キーの正本は `migrations/` にある。この文書は、`migrations/0001`〜`0007` と `migrations/0008_rebuild_career_project_and_resume.sql` と `migrations/0009_add_status_to_career_and_project.sql` と `migrations/0011_add_uid_for_dash_url.sql` と `migrations/0029_add_parent_id_and_role_to_skill.sql` を当てたスキーマを、spec の要件と、アプリケーションが守る決まりに対応させる。列の一覧は書き写さない。
+表・列・型・CHECK・外部キーの正本は `migrations/` にある。この文書は、`migrations/0001`〜`0007` と `migrations/0008_rebuild_career_project_and_resume.sql` と `migrations/0009_add_status_to_career_and_project.sql` と `migrations/0011_add_uid_for_dash_url.sql` と `migrations/0029_add_parent_id_and_role_to_skill.sql` と `migrations/0034_create_project_responsibility.sql` を当てたスキーマを、spec の要件と、アプリケーションが守る決まりに対応させる。列の一覧は書き写さない。
 
 ## Contents
 
@@ -19,13 +19,14 @@
 | `organization` | 組織 | 書く | FR-001〜FR-006、FR-041 |
 | `career` | 職歴 | 書く | FR-007〜FR-010、FR-042、FR-044〜FR-046 |
 | `project` | 実績 | 書く | FR-011〜FR-018、FR-042〜FR-046 |
+| `project_responsibility` | 実績の担当 | 書く | FR-047 |
 | `project_skill` | 実績とスキルのつながり | 書く | FR-032 |
 | `skill` | スキル | 書く | FR-031、FR-033、FR-034 |
 | `education` | 学歴 | 書く | FR-036、FR-037 |
 | `media` | 画像（持ち主が職歴か実績の行） | 書く（tasks.md の T075） | FR-027〜FR-030 |
 | `resume_career`・`resume_project`・`resume_education` | 職務経歴書の写し | 削除のときに `*_id` を NULL にするだけ | spec の Edge Cases |
 
-スキーマが守る決まり（001 のコードで重ねて書かない）: 組織名の重複（`organization.name` の UNIQUE、FR-003）、スキル名の大文字と小文字だけの重複（`skill.name` の `COLLATE NOCASE` の UNIQUE、FR-031）、識別子の形と重複（`project.slug` の CHECK と UNIQUE、FR-013）、種類（`project_kind.kind` の CHECK、同じ実績の種類と順の重複を拒む `project_kind` の主キーと UNIQUE、FR-012）、日付の形と前後（`*_on` の CHECK、FR-038・FR-039）、既定で秘匿化（`is_masked` の DEFAULT 1、FR-010・FR-015）、既定でサイトに載せないことと値の 2 つ（`career.status`・`project.status` の DEFAULT `draft` と CHECK、FR-044）、代表画像がその実績の画像であること（複合の外部キー、FR-028）、画像の持ち主が 1 つ（`media` の CHECK）、指されている組織の削除（NO ACTION の外部キー、FR-006）、子を持つスキルの削除（NO ACTION の外部キー、FR-031）、上書きの月数が 0 以上（`skill.months_override` の CHECK、FR-034）、スキルの親子が 1 段で、自分を親にしないこと（`skill.parent_id` の CHECK とトリガ、FR-031）、スキルの役割の 13 個の値（`skill.role` の CHECK、FR-031）、子を持つスキルが役割を持たないこと（トリガ、FR-031）、管理画面の URL の識別子の形・重複・書き換えの拒否（`*.uid` の CHECK・UNIQUE・トリガ、research.md の R17）。
+スキーマが守る決まり（001 のコードで重ねて書かない）: 組織名の重複（`organization.name` の UNIQUE、FR-003）、スキル名の大文字と小文字だけの重複（`skill.name` の `COLLATE NOCASE` の UNIQUE、FR-031）、識別子の形と重複（`project.slug` の CHECK と UNIQUE、FR-013）、種類（`project_kind.kind` の CHECK、同じ実績の種類と順の重複を拒む `project_kind` の主キーと UNIQUE、FR-012）、担当（`project_responsibility.responsibility` の CHECK、同じ実績の担当の重複を拒む主キー、FR-047）、日付の形と前後（`*_on` の CHECK、FR-038・FR-039）、既定で秘匿化（`is_masked` の DEFAULT 1、FR-010・FR-015）、既定でサイトに載せないことと値の 2 つ（`career.status`・`project.status` の DEFAULT `draft` と CHECK、FR-044）、代表画像がその実績の画像であること（複合の外部キー、FR-028）、画像の持ち主が 1 つ（`media` の CHECK）、指されている組織の削除（NO ACTION の外部キー、FR-006）、子を持つスキルの削除（NO ACTION の外部キー、FR-031）、上書きの月数が 0 以上（`skill.months_override` の CHECK、FR-034）、スキルの親子が 1 段で、自分を親にしないこと（`skill.parent_id` の CHECK とトリガ、FR-031）、スキルの役割の 13 個の値（`skill.role` の CHECK、FR-031）、子を持つスキルが役割を持たないこと（トリガ、FR-031）、管理画面の URL の識別子の形・重複・書き換えの拒否（`*.uid` の CHECK・UNIQUE・トリガ、research.md の R17）。
 
 アプリケーションは、スキーマが拒む入力を保存の前にも確かめ、画面で項目ごとに知らせる。スキーマの制約は最後の守りとして残す。
 
@@ -46,6 +47,7 @@
 | 個人の組織は削除できない | FR-041 | `src/shared/domain/organization.ts` の定数 |
 | 削除の前に子の行を消すか空にする | FR-006、Edge Cases | Repository の実装（research.md の R8） |
 | 子のスキルを持つ親のスキルは消さずに知らせる | FR-031 | `SkillRepository.delete` の SQL（research.md の R8） |
+| 種類に開発を持たない実績は担当を持たない | FR-047 | `src/features/project/domain/project.ts` の `parseProjectContent` |
 | 実績の関連 URL は 1 つ | FR-018 | 列が 1 つ（`project.url`） |
 | 実績のリポジトリの URL は 1 つ | FR-018 | 列が 1 つ（`project.repository_url`） |
 | 職歴の実績は、同じ組織で期間が重なる実績。職歴のスキルはそれらのスキルを合わせたもの | FR-017・FR-035 | `src/shared/domain/period.ts` の重なりの判定。端の扱いは未決（plan.md の U6 の残り） |

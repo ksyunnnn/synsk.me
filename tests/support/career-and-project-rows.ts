@@ -1,5 +1,6 @@
 import { PERSONAL_ORGANIZATION_ID } from '../../src/shared/domain/organization.ts';
 import type { ProjectKind } from '../../src/shared/domain/project-kind.ts';
+import type { ProjectResponsibility } from '../../src/shared/domain/project-responsibility.ts';
 
 /**
  * workerd と結合の検査が、作り物の組織・職歴・実績・学歴・スキルの行を D1 に入れる道具。
@@ -50,7 +51,8 @@ export const readProjectFormValues = async (
   const row = await db
     .prepare(
       `SELECT p.*, o.name AS organization_name, o.name_masked AS organization_name_masked,
-         (SELECT group_concat(kind) FROM (SELECT kind FROM project_kind WHERE project_id = p.id ORDER BY position)) AS kinds
+         (SELECT group_concat(kind) FROM (SELECT kind FROM project_kind WHERE project_id = p.id ORDER BY position)) AS kinds,
+         (SELECT group_concat(responsibility) FROM project_responsibility WHERE project_id = p.id) AS responsibilities
        FROM project p JOIN organization o ON o.id = p.organization_id WHERE p.id = ?`,
     )
     .bind(id)
@@ -61,6 +63,7 @@ export const readProjectFormValues = async (
     organizationName: row.organization_name ?? '',
     organizationNameMasked: row.organization_name_masked ?? '',
     kinds: row.kinds ?? '',
+    responsibilities: row.responsibilities ?? '',
     title: row.title ?? '',
     titleMasked: row.title_masked ?? '',
     startedOn: row.started_on ?? '',
@@ -131,6 +134,8 @@ export type ProjectRowInput = {
   organizationId: number;
   /** 行為。入れた順に position を 0 から振る。省くと開発だけ（issue #429） */
   kinds?: ProjectKind[];
+  /** 担当。省くと付けない（issue #473） */
+  responsibilities?: ProjectResponsibility[];
   slug?: string;
   title?: string;
   titleMasked?: string;
@@ -150,6 +155,7 @@ export const insertProject = async (
   {
     organizationId,
     kinds = ['develop'],
+    responsibilities = [],
     slug = crypto.randomUUID(),
     title = '作り物の受託開発',
     titleMasked = '業務システムの開発',
@@ -179,6 +185,12 @@ export const insertProject = async (
     await db
       .prepare('INSERT INTO project_kind (project_id, kind, position) VALUES (?, ?, ?)')
       .bind(id, kind, position)
+      .run();
+  }
+  for (const responsibility of responsibilities) {
+    await db
+      .prepare('INSERT INTO project_responsibility (project_id, responsibility) VALUES (?, ?)')
+      .bind(id, responsibility)
       .run();
   }
   return id;
@@ -249,6 +261,8 @@ export const deleteCareerAndProjectRows = async (db: D1Database) => {
       'UPDATE resume_education SET education_id = NULL',
       'DELETE FROM project_skill',
       'DELETE FROM project_kind',
+      'DELETE FROM project_responsibility',
+      'DELETE FROM project_image',
       'UPDATE project SET card_media_id = NULL',
       'DELETE FROM media WHERE project_id IS NOT NULL OR career_id IS NOT NULL',
       'DELETE FROM project',

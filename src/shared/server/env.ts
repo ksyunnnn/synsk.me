@@ -39,6 +39,14 @@ export type SourceCredentialEnv = {
   CONNPASS_API_KEY?: string;
 };
 
-export type Env = Cloudflare.Env & AccessEnv & ResumeEnv & SourceCredentialEnv;
+/**
+ * 問い合わせのメールの宛先（specs/006-contact/research.md の R1）。Worker の secret に置く。欠ければ
+ * 送らずに、画面で DM を案内する。値の雛形は `.dev.vars.example` にある
+ */
+type ContactEnv = {
+  CONTACT_TO_EMAIL?: string;
+};
+
+export type Env = Cloudflare.Env & AccessEnv & ResumeEnv & SourceCredentialEnv & ContactEnv;
 
 export const readEnv = async (): Promise<Env> => (await import('cloudflare:workers')).env as Env;

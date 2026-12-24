@@ -59,7 +59,7 @@ export const MediaUploadForm = ({
   return (
     <section aria-labelledby={labelledBy ?? 'media-upload-heading'} className="flex flex-col gap-3">
       {labelledBy === undefined && (
-        <h2 id="media-upload-heading" className="text-heading-2">
+        <h2 id="media-upload-heading" className="text-dash-heading-2">
           画像
         </h2>
       )}
@@ -67,7 +67,7 @@ export const MediaUploadForm = ({
         <p>足した画像はありません</p>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-dash-text-secondary">
             本文に次の印を書くと、画像を置けます。代替テキスト・ホバーで出す文・キャプションを書き換えてください。ホバーで出す文（
             {'"…"'}）とキャプションの行（{'*…*'}）は、要らなければ消せます
           </p>
@@ -84,20 +84,20 @@ export const MediaUploadForm = ({
         <input type="hidden" name={owner.field} value={owner.uid} />
         <label className="flex flex-col gap-1">
           <span className="font-bold">画像のファイル</span>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-dash-text-secondary">
             JPEG・PNG・WebP・GIF、1 枚 {MAX_MB} MB まで
           </span>
           <input
             type="file"
             name={MEDIA_FILE_FIELD}
             accept={MEDIA_TYPES.join(',')}
-            className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus"
           />
         </label>
         {children}
         {message && <FormAlert>{message}</FormAlert>}
         <div>
-          <SubmitButton className="rounded-md border border-input px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <SubmitButton className="rounded-md border border-dash-separator px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
             画像を足す
           </SubmitButton>
         </div>

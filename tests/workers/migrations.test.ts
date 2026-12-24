@@ -1468,3 +1468,133 @@ describe('migration 0027 の activity_feed の代表画像', () => {
     });
   });
 });
+
+/**
+ * migration 0036 のタグ（issue #484）。同じ名前は 1 行にまとまり、`、` でつないで読み直せる名前だけを
+ * 持つ。行は作り物で、各検査の終わりに消す
+ */
+describe('migration 0036 の tag と note_tag', () => {
+  const insertTag = (name: string) => insertId('INSERT INTO tag (name) VALUES (?)', name);
+
+  const cleanUp = (noteId?: number) =>
+    env.DB.batch([
+      env.DB.prepare('DELETE FROM note_tag WHERE note_id = ?').bind(noteId ?? null),
+      env.DB.prepare("DELETE FROM tag WHERE name LIKE 'migration-0036-%'"),
+      env.DB.prepare('DELETE FROM note_revision WHERE note_id = ?').bind(noteId ?? null),
+      env.DB.prepare('DELETE FROM note WHERE id = ?').bind(noteId ?? null),
+    ]);
+
+  it('同じ名前のタグを 2 行にしない', async () => {
+    await insertTag('migration-0036-tag');
+    await expect(insertTag('migration-0036-tag')).rejects.toThrow(
+      /UNIQUE constraint failed: tag.name/,
+    );
+    await cleanUp();
+  });
+
+  it.each([
+    '',
+    ' migration-0036-space',
+    'migration-0036-a、b',
+    'migration-0036-a,b',
+    'migration-0036-a，b',
+  ])('空・前後の空白・区切りを含む名前「%s」を拒む', async (name) => {
+    await expect(insertTag(name)).rejects.toThrow(/CHECK constraint failed/);
+  });
+
+  it('1 つの note に、同じタグを 2 度と、同じ順を 2 つ付けられない', async () => {
+    const noteId = await insertId("INSERT INTO note (slug) VALUES ('migration-0036-note')");
+    const first = await insertTag('migration-0036-first');
+    const second = await insertTag('migration-0036-second');
+    const attach = (tagId: number, position: number) =>
+      env.DB.prepare('INSERT INTO note_tag (note_id, tag_id, position) VALUES (?, ?, ?)')
+        .bind(noteId, tagId, position)
+        .run();
+    await attach(first, 0);
+    await expect(attach(first, 1)).rejects.toThrow(/UNIQUE constraint failed/);
+    await expect(attach(second, 0)).rejects.toThrow(/UNIQUE constraint failed/);
+    await cleanUp(noteId);
+  });
+
+  it('無い note と無いタグには付けられない', async () => {
+    await expect(
+      env.DB.prepare(
+        'INSERT INTO note_tag (note_id, tag_id, position) VALUES (999999, 999999, 0)',
+      ).run(),
+    ).rejects.toThrow(/FOREIGN KEY constraint failed/);
+  });
+});
+
+/**
+ * migration 0038 の project_image（issue #519）。実績ごとに、その実績の画像だけを、順を付けて持つ。
+ * 行は作り物で、検査の終わりに消す
+ */
+describe('migration 0038 の project_image', () => {
+  let organizationId: number;
+  let projectId: number;
+  let otherId: number;
+  let own: number;
+  let second: number;
+  let others: number;
+
+  const insert = (
+    mediaId: number,
+    position: number,
+    { alt = '図', caption = null }: { alt?: string; caption?: string | null } = {},
+  ) =>
+    env.DB.prepare(
+      'INSERT INTO project_image (project_id, media_id, position, alt, caption) VALUES (?, ?, ?, ?, ?)',
+    )
+      .bind(projectId, mediaId, position, alt, caption)
+      .run();
+
+  beforeAll(async () => {
+    organizationId = await insertId(
+      "INSERT INTO organization (name, name_masked) VALUES ('0038 の作り物の組織', 'ある会社')",
+    );
+    const insertProject = (slug: string) =>
+      insertId(
+        "INSERT INTO project (organization_id, slug, title, title_masked, started_on) VALUES (?, ?, '題', '秘匿化した題', '2021-04-01')",
+        organizationId,
+        slug,
+      );
+    const insertMedia = (owner: number, key: string) =>
+      insertId('INSERT INTO media (project_id, storage_key) VALUES (?, ?)', owner, key);
+    projectId = await insertProject('migration-0038-own');
+    otherId = await insertProject('migration-0038-other');
+    own = await insertMedia(projectId, 'migration-0038-own');
+    second = await insertMedia(projectId, 'migration-0038-second');
+    others = await insertMedia(otherId, 'migration-0038-others');
+  });
+
+  afterAll(async () => {
+    const ids = [projectId, otherId];
+    await env.DB.batch([
+      ...['project_image', 'media'].flatMap((table) =>
+        ids.map((id) => env.DB.prepare(`DELETE FROM ${table} WHERE project_id = ?`).bind(id)),
+      ),
+      ...ids.map((id) => env.DB.prepare('DELETE FROM project WHERE id = ?').bind(id)),
+      env.DB.prepare('DELETE FROM organization WHERE id = ?').bind(organizationId),
+    ]);
+  });
+
+  it('ほかの実績の画像と、無い画像を指せない', async () => {
+    await expect(insert(others, 0)).rejects.toThrow(/FOREIGN KEY constraint failed/);
+    await expect(insert(999999, 0)).rejects.toThrow(/FOREIGN KEY constraint failed/);
+  });
+
+  it('空の代替テキスト・空のキャプション・負の順を拒む', async () => {
+    await expect(insert(own, 0, { alt: ' ' })).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert(own, 0, { caption: '' })).rejects.toThrow(/CHECK constraint failed/);
+    await expect(insert(own, -1)).rejects.toThrow(/CHECK constraint failed/);
+  });
+
+  it('同じ画像と同じ順を 2 度持てず、並べたままの画像の行は消せない', async () => {
+    await insert(own, 0);
+    await expect(insert(own, 1)).rejects.toThrow(/UNIQUE constraint failed/);
+    await expect(insert(second, 0)).rejects.toThrow(/UNIQUE constraint failed/);
+    await expect(env.DB.prepare('DELETE FROM media WHERE id = ?').bind(own).run()).rejects.toThrow(
+      /FOREIGN KEY constraint failed/,
+    );
+  });
+});

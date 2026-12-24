@@ -1,7 +1,12 @@
+import '@/features/note/components/note-body.css';
 import type { ReactNode } from 'react';
+import { CodeBlock } from '@/features/note/components/code-block';
+import { NoteContents } from '@/features/note/components/note-contents';
 import type { NotePreview, VisitorNote } from '@/features/note/domain/note';
 import { LinkCard } from '@/features/note/components/link-card';
 import { MarkdownBody } from '@/shared/components/markdown-body';
+import { readHeadings } from '@/shared/domain/markdown';
+import { linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
 
 /**
@@ -13,14 +18,46 @@ import { routes } from '@/shared/routes';
  * 持てば URL カードで、持たなければ URL の文字列のリンクで出す（plan.md の U9、`link-card.tsx`）
  */
 
-/** 初めて公開した日を、日本の暦の日付で出す */
-const formatPublishedOn = (publishedAt: string) =>
-  new Intl.DateTimeFormat('ja-JP', {
+/** 日時を、日本の時刻の `2026-12-19 13:58` の形で出す。トップのカードの日付と同じ並び */
+const formatDateTime = (dateTime: string) =>
+  new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date(publishedAt));
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(dateTime));
+const formatDate = (dateTime: string) => formatDateTime(dateTime).slice(0, 10);
+
+/** リード（13px）が、幅 320px の画面で 1 行に収まる文字数 */
+const LEAD_LINE_LENGTH = 20;
+
+/**
+ * リードを、折り返してよい 2 つに分ける。Safari は `word-break: auto-phrase` に対応せず、言葉の途中で折り返すため。
+ * 句点の後を、無ければ読点の後を選ぶ。どちらかが 1 行に収まらないなら、2 行を超えないように分けない
+ */
+const leadLinesOf = (text: string) => {
+  const half = text.length / 2;
+  for (const mark of [/[。！？]/g, /、/g]) {
+    const [cut] = [...text.matchAll(mark)]
+      .map(({ index }) => index + 1)
+      .filter((at) => at <= LEAD_LINE_LENGTH && text.length - at <= LEAD_LINE_LENGTH)
+      .filter((at) => at < text.length)
+      .sort((a, b) => Math.abs(a - half) - Math.abs(b - half));
+    if (cut !== undefined) return [text.slice(0, cut), text.slice(cut)];
+  }
+  return [text];
+};
+
+/** 転載先の名前。知らないサービスはホスト名で出す */
+const SYNDICATION_NAMES: ReadonlyMap<string, string> = new Map([
+  ['medium.com', 'Medium'],
+  ['note.com', 'note'],
+  ['zenn.dev', 'Zenn'],
+  ['qiita.com', 'Qiita'],
+]);
+const syndicationNameOf = (url: string) => {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return SYNDICATION_NAMES.get(host) ?? host;
+};
 
 /**
  * 見た目の確認（`/dash/notes/{uid}/preview`）も同じ部品で描く（research.md の R15）。一度も公開して
@@ -44,38 +81,112 @@ export const VisitorNoteView = ({
 }) => {
   const visibleMedia = new Set(note.media);
   const previews = new Map(note.linkPreviews.map((preview) => [preview.url, preview]));
+  const headings = readHeadings(note.body);
   return (
-    <article className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-heading-1">{note.title}</h1>
-        {note.description && <p className="text-muted-foreground">{note.description}</p>}
-        <p className="text-sm text-muted-foreground">
-          {note.publishedAt === null ? (
-            '公開していません'
-          ) : (
-            <time dateTime={note.publishedAt}>{formatPublishedOn(note.publishedAt)}</time>
-          )}
-        </p>
-      </header>
-      <div className="flex flex-col gap-4">
-        <MarkdownBody
-          body={note.body}
-          mediaSrc={(storageKey) =>
-            visibleMedia.has(storageKey) ? `${mediaBase}/${storageKey}` : null
-          }
-          renderUrlLine={(url) =>
-            renderUrlLineAction ? (
-              <div className="flex flex-col gap-2">
-                <LinkCard url={url} preview={previews.get(url)} />
-                {renderUrlLineAction(url)}
-              </div>
+    <article lang="ja" className="flex grow flex-col">
+      <header>
+        <div
+          className="note-entrance"
+          data-has-cover={note.cardImage.kind === 'media' || undefined}
+        >
+          <h1 className="text-sm-headline-lg leading-sm-headline-lg tracking-sm-headline-lg [text-wrap:balance] [word-break:auto-phrase] md:text-headline-lg md:leading-headline-lg md:tracking-headline-lg">
+            {note.title}
+          </h1>
+          <p className="text-label-sm text-text-secondary">
+            {note.publishedAt === null ? (
+              '公開していません'
             ) : (
-              <LinkCard url={url} preview={previews.get(url)} />
-            )
-          }
-          renderEmbed={renderEmbed}
-        />
+              <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
+            )}
+          </p>
+          {note.description && (
+            <p className="mt-[12px] text-body-sm text-text-secondary [text-wrap:balance] [word-break:auto-phrase]">
+              {leadLinesOf(note.description).map((line, index) => (
+                <span key={index} className="inline-block">
+                  {line}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+        {note.cardImage.kind === 'media' && (
+          // 画像は R2 の原本を変換せずに返す。next/image の変換を通さない
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`${mediaBase}/${note.cardImage.storageKey}`} alt="" className="note-cover" />
+        )}
+      </header>
+      <div className="relative mt-[80px] grow">
+        {headings.length > 1 && <NoteContents headings={headings} />}
+        <div className="note-body">
+          <MarkdownBody
+            body={note.body}
+            hasHeadingIds
+            linkTarget={linkTargetOf}
+            renderCodeBlock={(code) => <CodeBlock>{code}</CodeBlock>}
+            mediaSrc={(storageKey) =>
+              visibleMedia.has(storageKey) ? `${mediaBase}/${storageKey}` : null
+            }
+            renderUrlLine={(url) =>
+              renderUrlLineAction ? (
+                <div className="flex flex-col gap-2">
+                  <LinkCard url={url} preview={previews.get(url)} />
+                  {renderUrlLineAction(url)}
+                </div>
+              ) : (
+                <LinkCard url={url} preview={previews.get(url)} />
+              )
+            }
+            renderEmbed={renderEmbed}
+          />
+        </div>
       </div>
+      {/* 奥付：誰が、いつ、どこに書いたかのうち、日付とまわりの事を、本文の後にまとめる */}
+      <footer className="mt-stack-lg text-label-sm text-text-secondary">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-stack-md gap-y-[6px]">
+          {note.publishedAt !== null && (
+            <>
+              <dt>公開</dt>
+              <dd>
+                <time dateTime={note.publishedAt}>{formatDateTime(note.publishedAt)}</time>
+              </dd>
+            </>
+          )}
+          {note.editedAt !== null && (
+            <>
+              <dt>更新</dt>
+              <dd>
+                <time dateTime={note.editedAt}>{formatDate(note.editedAt)}</time>
+              </dd>
+            </>
+          )}
+          {note.syndicationUrls.length > 0 && (
+            <>
+              <dt>転載</dt>
+              <dd>
+                {note.syndicationUrls.map((url, index) => (
+                  <span key={url}>
+                    {index > 0 && '、'}
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      {syndicationNameOf(url)}
+                    </a>
+                  </span>
+                ))}
+              </dd>
+            </>
+          )}
+          {note.tags.length > 0 && (
+            <>
+              <dt>タグ</dt>
+              <dd>{note.tags.join('、')}</dd>
+            </>
+          )}
+        </dl>
+      </footer>
     </article>
   );
 };

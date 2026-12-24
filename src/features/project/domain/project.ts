@@ -1,6 +1,11 @@
+import type { MediaDimensions } from '@/shared/domain/media-dimensions';
 import type { ActionResult } from '@/shared/domain/action-result';
 import type { Author } from '@/shared/domain/author';
-import type { MediaAccess, MediaStorageKey } from '@/shared/domain/media';
+import {
+  parseMediaStorageKey,
+  type MediaAccess,
+  type MediaStorageKey,
+} from '@/shared/domain/media';
 import { emptyToNull } from '@/shared/domain/empty-to-null';
 import { parseOrganizationName, type Organization } from '@/shared/domain/organization';
 import { toPeriod, type Period, toPeriodFieldError } from '@/shared/domain/period';
@@ -9,6 +14,11 @@ import { isSlug, newSlug } from '@/shared/domain/slug';
 import { parseUid, type Uid } from '@/shared/domain/uid';
 import { isWebUrl } from '@/shared/domain/web-url';
 import { PROJECT_KINDS, isProjectKind, type ProjectKind } from '@/shared/domain/project-kind';
+import {
+  isProjectResponsibility,
+  sortProjectResponsibilities,
+  type ProjectResponsibility,
+} from '@/shared/domain/project-responsibility';
 import { normalizeNewlines } from '@/shared/domain/newlines';
 import { readMarkdown } from '@/shared/domain/markdown';
 
@@ -23,6 +33,16 @@ export type ProjectId = number;
 export const parseProjectId = (value: string): ProjectId | null =>
   /^[1-9]\d{0,15}$/.test(value) ? Number(value) : null;
 
+/**
+ * 本文の傍らに並べる画像 1 枚（issue #519）。その実績の画像からオーナーが選ぶ。並びの順が、出す順になる
+ */
+export type ProjectImage = {
+  storageKey: MediaStorageKey;
+  /** 代替テキスト。空にできない */
+  alt: string;
+  caption: string | null;
+};
+
 /** オーナーが編集する実績 */
 export type Project = {
   id: ProjectId;
@@ -32,6 +52,8 @@ export type Project = {
   organization: Pick<Organization, 'id' | 'name' | 'nameMasked'>;
   /** オーナーがその実績でした行為。1 つ以上で、入力した順（issue #429） */
   kinds: ProjectKind[];
+  /** 担当。決めた順。種類に開発を持たない実績は空（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   titleMasked: string;
   isMasked: boolean;
@@ -48,6 +70,8 @@ export type Project = {
   mediaStorageKeys: MediaStorageKey[];
   /** 代表画像の置き場のキー。無ければ null（FR-028） */
   cardMediaKey: MediaStorageKey | null;
+  /** 本文の傍らに並べる画像。オーナーが決めた順 */
+  images: ProjectImage[];
   /** 更新日時。編集の画面を開いたときの値を、楽観ロックに使う（research.md の R7） */
   updatedAt: string;
 };
@@ -122,6 +146,8 @@ export type ProjectContent = {
   organizationNameMasked: string | null;
   /** 1 つ以上で、重ならない。入力した順（issue #429） */
   kinds: ProjectKind[];
+  /** 担当。決めた順で、重ならない。種類に開発を持たない実績は空（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   titleMasked: string;
   isMasked: boolean;
@@ -132,6 +158,8 @@ export type ProjectContent = {
   repositoryUrl: string | null;
   /** つなぐスキルの id。0 個以上（FR-032） */
   skillIds: number[];
+  /** 本文の傍らに並べる画像。同じ画像を 2 度並べない。登録では画像をまだ持たないので空 */
+  images: ProjectImage[];
 };
 
 /** 入力の項目の名前。フォームの値の名前と同じ */
@@ -140,6 +168,8 @@ export const PROJECT_FIELDS = [
   'organizationNameMasked',
   /** 行為をカンマで区切った値。入力した順 */
   'kinds',
+  /** 担当をカンマで区切った値 */
+  'responsibilities',
   'title',
   'titleMasked',
   'isMasked',
@@ -152,6 +182,8 @@ export const PROJECT_FIELDS = [
   'slug',
   /** つなぐスキルの id をカンマで区切った値。フォームはチェックボックスの並びで送る */
   'skillIds',
+  /** 並べる画像の JSON（`serializeProjectImages`）。登録のフォームは送らない */
+  'images',
 ] as const;
 export type ProjectField = (typeof PROJECT_FIELDS)[number];
 
@@ -189,7 +221,11 @@ export type ProjectFieldError =
   | 'ended-before-started'
   | 'slug-taken'
   | 'masked-slug-locked'
-  | 'masked-name-required';
+  | 'masked-name-required'
+  /** 並べる画像のどれかに代替テキストが無い */
+  | 'alt-missing'
+  /** 並べる画像のどれかが、その実績の画像でない */
+  | 'media-not-owned';
 
 export type ProjectFormValues = Record<ProjectField, string>;
 
@@ -197,6 +233,49 @@ export type ProjectFormResult = ActionResult<ProjectField, ProjectFieldError>;
 
 /** `isMasked` の値。送られた値が秘匿化しないことを示すときだけ、秘匿化しない（FR-015） */
 const IS_MASKED_VALUES = { masked: '1', unmasked: '0' } as const;
+
+/** 並べる画像を、フォームの 1 つの値にする。キャプションが無ければ空の文字列 */
+export const serializeProjectImages = (images: ProjectImage[]): string =>
+  JSON.stringify(
+    images.map(({ storageKey, alt, caption }) => ({ storageKey, alt, caption: caption ?? '' })),
+  );
+
+const toProjectImage = (value: unknown): ProjectImage | null => {
+  if (typeof value !== 'object' || value === null) return null;
+  const { storageKey, alt, caption } = value as Record<string, unknown>;
+  if (typeof storageKey !== 'string' || typeof alt !== 'string' || typeof caption !== 'string')
+    return null;
+  if (parseMediaStorageKey(storageKey) === null) return null;
+  return { storageKey, alt: alt.trim(), caption: emptyToNull(caption)?.trim() ?? null };
+};
+
+/**
+ * `serializeProjectImages` の値を読む。空の文字列は 0 枚。形が違うか、同じ画像を 2 度持てば null。
+ * 代替テキストが空かどうかは確かめない
+ */
+export const readProjectImages = (value: string): ProjectImage[] | null => {
+  if (value === '') return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed)) return null;
+  const images = parsed.map(toProjectImage).filter((image) => image !== null);
+  if (images.length !== parsed.length) return null;
+  return new Set(images.map((image) => image.storageKey)).size === images.length ? images : null;
+};
+
+/**
+ * `serializeProjectImages` の値から、その実績にもう無い画像を除く。除く画像が無いか、読めない値なら
+ * そのまま返す（登録のフォームの空の文字列を変えない）
+ */
+export const dropDeletedImages = (value: string, mediaStorageKeys: string[]): string => {
+  const images = readProjectImages(value);
+  const kept = images?.filter(({ storageKey }) => mediaStorageKeys.includes(storageKey));
+  return !kept || kept.length === images?.length ? value : serializeProjectImages(kept);
+};
 
 /**
  * フォームの値を保存する内容に読み替える。秘匿化するかは、秘匿化しないと選んだときだけ
@@ -217,6 +296,8 @@ export const parseProjectContent = (
   else if (!kinds.every(isProjectKind) || new Set(kinds).size !== kinds.length) {
     errors.kinds = 'invalid';
   }
+  const responsibilities = values.responsibilities.split(',').filter((value) => value !== '');
+  if (!responsibilities.every(isProjectResponsibility)) errors.responsibilities = 'invalid';
   if (values.title.trim() === '') errors.title = 'missing';
   if (values.titleMasked.trim() === '') errors.titleMasked = 'missing';
 
@@ -235,7 +316,16 @@ export const parseProjectContent = (
   const skillIds = skillIdTexts.map(parseProjectId);
   if (skillIds.some((id) => id === null)) errors.skillIds = 'invalid';
 
-  if (Object.keys(errors).length > 0 || organizationName === null || !period.ok) {
+  const images = readProjectImages(values.images);
+  if (images === null) errors.images = 'invalid';
+  else if (images.some((image) => image.alt === '')) errors.images = 'alt-missing';
+
+  if (
+    Object.keys(errors).length > 0 ||
+    organizationName === null ||
+    !period.ok ||
+    images === null
+  ) {
     return { ok: false, errors };
   }
   return {
@@ -244,6 +334,10 @@ export const parseProjectContent = (
       organizationName,
       organizationNameMasked: emptyToNull(values.organizationNameMasked)?.trim() ?? null,
       kinds: kinds as ProjectKind[],
+      // 担当は開発の仕事の内訳なので、種類に開発が無ければ空にする（FR-047）
+      responsibilities: kinds.includes('develop')
+        ? sortProjectResponsibilities(responsibilities as ProjectResponsibility[])
+        : [],
       title: values.title.trim(),
       titleMasked: values.titleMasked.trim(),
       isMasked: values.isMasked !== IS_MASKED_VALUES.unmasked,
@@ -253,6 +347,7 @@ export const parseProjectContent = (
       url: url?.trim() ?? null,
       repositoryUrl: repositoryUrl?.trim() ?? null,
       skillIds: [...new Set(skillIds as number[])],
+      images,
     },
   };
 };
@@ -287,6 +382,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         organizationName: project.organization.name,
         organizationNameMasked: project.organization.nameMasked ?? '',
         kinds: project.kinds.join(','),
+        responsibilities: project.responsibilities.join(','),
         title: project.title,
         titleMasked: project.titleMasked,
         isMasked: project.isMasked ? IS_MASKED_VALUES.masked : IS_MASKED_VALUES.unmasked,
@@ -298,11 +394,13 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         repositoryUrl: project.repositoryUrl ?? '',
         slug: project.slug,
         skillIds: project.skillIds.join(','),
+        images: serializeProjectImages(project.images),
       }
     : {
         organizationName: '',
         organizationNameMasked: '',
         kinds: PROJECT_KINDS[0],
+        responsibilities: '',
         title: '',
         titleMasked: '',
         isMasked: IS_MASKED_VALUES.masked,
@@ -314,6 +412,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         repositoryUrl: '',
         slug: '',
         skillIds: '',
+        images: '',
       };
 
 /*
@@ -325,7 +424,10 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
 export type UnmaskedVisitorProject = {
   isMasked: false;
   slug: string;
-  kind: ProjectKind;
+  /** 種類。オーナーが入力した順（FR-048） */
+  kinds: ProjectKind[];
+  /** 担当。決めた順（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   organizationName: string;
   period: Period;
@@ -341,13 +443,20 @@ export type UnmaskedVisitorProject = {
   media: MediaStorageKey[];
   /** 代表画像の置き場のキー。無ければ null（FR-028・FR-030） */
   cardImageKey: MediaStorageKey | null;
+  /** 本文の傍らに並べる画像。オーナーが決めた順。無ければ空（issue #519） */
+  images: ProjectImage[];
+  /** 上の 3 つの画像の、表示の縦横の大きさ。分からない画像は持たない */
+  dimensions: Record<MediaStorageKey, MediaDimensions>;
 };
 
 /** 秘匿化した実績。本文・関連 URL・リポジトリの URL・画像を持たない（FR-021・FR-022・FR-026・FR-030） */
 export type MaskedVisitorProject = {
   isMasked: true;
   slug: string;
-  kind: ProjectKind;
+  /** 種類。オーナーが入力した順（FR-048） */
+  kinds: ProjectKind[];
+  /** 担当。決めた順（FR-047） */
+  responsibilities: ProjectResponsibility[];
   title: string;
   /** 秘匿化した組織名。持たない組織を指す秘匿化した実績は、訪問者に出さない（plan.md の U2） */
   organizationName: string;
@@ -357,9 +466,18 @@ export type MaskedVisitorProject = {
 
 export type VisitorProject = UnmaskedVisitorProject | MaskedVisitorProject;
 
+/** 前後の実績の 1 件。秘匿化した実績の題は秘匿化した題 */
+type AdjacentProject = { slug: string; title: string };
+
+/** 前後の実績（FR-049）。前はより前に始まった実績、後はより後に始まった実績。無ければ null */
+export type AdjacentProjects = {
+  previous: AdjacentProject | null;
+  next: AdjacentProject | null;
+};
+
 /**
  * 実績の画像を訪問者に見せてよいか（FR-030）。サイトに載せる、秘匿化しない実績の、本文が指す
- * その実績の画像と代表画像だけを `public` にする。秘匿化した実績・サイトに載せない実績の画像は
+ * その実績の画像・代表画像・並べる画像だけを `public` にする。秘匿化した実績・サイトに載せない実績の画像は
  * `hidden`
  */
 export const visitorProjectMediaAccess = (
@@ -367,7 +485,9 @@ export const visitorProjectMediaAccess = (
   storageKey: MediaStorageKey,
 ): MediaAccess => {
   if (!project || project.isMasked) return 'hidden';
-  return project.media.includes(storageKey) || project.cardImageKey === storageKey
+  return project.media.includes(storageKey) ||
+    project.cardImageKey === storageKey ||
+    project.images.some((image) => image.storageKey === storageKey)
     ? 'public'
     : 'hidden';
 };

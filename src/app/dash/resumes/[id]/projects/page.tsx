@@ -143,7 +143,7 @@ const Page = async ({ params, searchParams }: Props) => {
           subtitle={(row) => (
             <>
               {row.organizationName}・{PROJECT_KIND_LABELS[row.kind]}
-              <span className="md:hidden">・{formatPeriodWithOngoing(row.period)}</span>
+              <span className="dash-md:hidden">・{formatPeriodWithOngoing(row.period)}</span>
             </>
           )}
           columns={[
@@ -194,7 +194,7 @@ const Page = async ({ params, searchParams }: Props) => {
       }
     />
   ) : (
-    <p className="py-12 text-center text-muted-foreground">この実績はありません</p>
+    <p className="py-12 text-center text-dash-text-secondary">この実績はありません</p>
   );
 
   return (

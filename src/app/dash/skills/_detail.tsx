@@ -41,7 +41,7 @@ export const SkillDetail = async ({
 }) => {
   const skill = await getSkillForEdit(uid);
   if (!skill || !summary)
-    return <p className="py-12 text-center text-muted-foreground">このスキルはありません</p>;
+    return <p className="py-12 text-center text-dash-text-secondary">このスキルはありません</p>;
   const saved = flags.saved || null;
   const children = skills
     .filter((s) => s.parentId === skill.id)

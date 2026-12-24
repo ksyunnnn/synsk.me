@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-const SEPARATED = 'flex flex-col gap-4 border-t border-border pt-8';
+const SEPARATED = 'flex flex-col gap-4 border-t border-dash-separator pt-8';
 
 /**
  * 管理画面の 1 つの画面に並ぶ、別々に送るフォームの区切り。上に線と余白を置き、どの操作が
@@ -20,7 +20,7 @@ export const FormSection = ({
     <div className={SEPARATED}>{children}</div>
   ) : (
     <section aria-labelledby={id} className={SEPARATED}>
-      <h2 id={id} className="text-heading-2">
+      <h2 id={id} className="text-dash-heading-2">
         {title}
       </h2>
       {children}

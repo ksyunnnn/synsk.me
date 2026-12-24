@@ -58,7 +58,7 @@ export const PaneToggle = ({ pane, className }: { pane: Pane; className?: string
       aria-label={LABELS[pane]}
       title={LABELS[pane]}
       className={cn(
-        'size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring',
+        'size-8 shrink-0 items-center justify-center rounded-lg text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus',
         className,
       )}
     >
@@ -107,7 +107,7 @@ export const ExpandDetailButton = () => {
       onClick={expand}
       aria-label="全体に広げる"
       title="全体に広げる"
-      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring"
+      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-dash-text-secondary hover:bg-dash-text/5 focus-visible:outline-2 focus-visible:outline-dash-focus"
     >
       <svg
         aria-hidden
@@ -135,7 +135,7 @@ const InSplitContext = createContext(false);
 export const CollectionPaneToggle = () => {
   const inSplit = useContext(InSplitContext);
   if (!inSplit) return null;
-  return <PaneToggle pane="collection" className="-ml-3 hidden lg:flex" />;
+  return <PaneToggle pane="collection" className="-ml-3 hidden dash-lg:flex" />;
 };
 
 /** 管理画面の枠。Sidebar を隠しているときは、一覧の列が全体の幅を使う */
@@ -177,16 +177,16 @@ export const DashPanes = ({ sidebar, children }: { sidebar: ReactNode; children:
         <div
           className={cn(
             'mx-auto grid max-w-[1440px] gap-4 p-4',
-            !hidden.sidebar && 'md:grid-cols-[220px_minmax(0,1fr)]',
+            !hidden.sidebar && 'dash-md:grid-cols-[220px_minmax(0,1fr)]',
           )}
         >
-          <div className={cn('contents', hidden.sidebar && 'md:hidden')} inert={covered}>
+          <div className={cn('contents', hidden.sidebar && 'dash-md:hidden')} inert={covered}>
             {sidebar}
           </div>
           <div className="min-w-0">
             {hidden.sidebar && (
-              <div className="mb-2 hidden md:flex">
-                <PaneToggle pane="sidebar" className="flex bg-background" />
+              <div className="mb-2 hidden dash-md:flex">
+                <PaneToggle pane="sidebar" className="flex bg-dash-surface" />
               </div>
             )}
             {children}
@@ -231,21 +231,21 @@ export const SplitPanes = ({
           'grid gap-4',
           !hidden.detail &&
             !hidden.collection &&
-            'lg:grid-cols-[minmax(0,1fr)_minmax(440px,600px)]',
+            'dash-lg:grid-cols-[minmax(0,1fr)_minmax(440px,600px)]',
         )}
       >
         {/* 隠した列を戻すボタンは、隠した列があった側に置く */}
         {hidden.detail && (
-          <div className="hidden justify-end lg:flex">
-            <PaneToggle pane="detail" className="flex bg-background" />
+          <div className="hidden justify-end dash-lg:flex">
+            <PaneToggle pane="detail" className="flex bg-dash-surface" />
           </div>
         )}
         {hidden.collection && (
-          <div className="hidden lg:flex">
-            <PaneToggle pane="collection" className="flex bg-background" />
+          <div className="hidden dash-lg:flex">
+            <PaneToggle pane="collection" className="flex bg-dash-surface" />
           </div>
         )}
-        <div className={cn('contents', hidden.collection && 'lg:hidden')} inert={covered}>
+        <div className={cn('contents', hidden.collection && 'dash-lg:hidden')} inert={covered}>
           {collection}
         </div>
         {/* 詳細を隠しているときの出し方は、詳細のペイン（`DetailSheet`）が決める */}

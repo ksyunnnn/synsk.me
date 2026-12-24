@@ -21,8 +21,8 @@ const Layout = async ({
   if (!resume) return children;
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3 rounded-3xl bg-background px-6 pt-5 pb-4">
-        <nav aria-label="パンくず" className="text-small text-muted-foreground">
+      <header className="flex flex-col gap-3 rounded-3xl bg-dash-surface px-6 pt-5 pb-4">
+        <nav aria-label="パンくず" className="text-dash-small text-dash-text-secondary">
           <ol className="flex flex-wrap gap-1">
             <li>
               <TextLink href={routes.dash.resumes.list}>職務経歴書</TextLink>
@@ -34,8 +34,8 @@ const Layout = async ({
           </ol>
         </nav>
         <div className="flex flex-wrap items-baseline gap-x-3">
-          <h1 className="text-heading-2 font-semibold">{resume.title}</h1>
-          <p className="text-small text-muted-foreground">
+          <h1 className="text-dash-heading-2 font-semibold">{resume.title}</h1>
+          <p className="text-dash-small text-dash-text-secondary">
             {resume.audience === 'limited' ? '限定公開用' : '公開用'}・
             {resume.status === 'draft' ? '非公開' : '公開中'}
           </p>

@@ -189,7 +189,7 @@ const Page = async ({ searchParams }: Props) => {
             <>
               {project.organizationName}・
               {project.kinds.map((kind) => PROJECT_KIND_LABELS[kind]).join('、')}
-              <span className="md:hidden">・{formatPeriodWithOngoing(project.period)}</span>
+              <span className="dash-md:hidden">・{formatPeriodWithOngoing(project.period)}</span>
             </>
           )}
           columns={[

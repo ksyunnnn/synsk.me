@@ -13,7 +13,7 @@ import { SubmitButton } from '@/shared/components/submit-button';
 /**
  * URL カードの「取り直す」（User Story 6 の 3、FR-029、specs/003-note/contracts/dash.md）。見た目の
  * 確認の画面が URL だけの段落ごとに置く。取れなかったときは、そのカードのすぐ下に何が取れなかった
- * かを出す（design/guidelines.md の Feedback）
+ * かを出す（ADR-0032 の失敗の表し方）
  */
 
 type Action = (
@@ -46,11 +46,11 @@ export const LinkPreviewRefetchForm = ({ action, noteUid, url }: Props) => {
     <form action={formAction} className="flex flex-col items-start gap-2">
       <input type="hidden" name={NOTE_UID_FIELD} value={noteUid} />
       <input type="hidden" name={LINK_PREVIEW_URL_FIELD} value={url} />
-      <SubmitButton className="rounded-md border border-input px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <SubmitButton className="rounded-md border border-dash-separator px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
         取り直す
       </SubmitButton>
       {message && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-dash-danger">
           {message}
         </p>
       )}

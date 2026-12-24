@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PROJECT_KIND_LABELS } from '../../src/shared/domain/project-kind';
 import { actAsAuthor } from './support/author';
 import {
@@ -11,6 +11,7 @@ import {
   saveEdit,
   siteSwitch,
   tabTo,
+  textbox,
   typeDate,
   visit,
 } from './support/dash';
@@ -25,6 +26,15 @@ import { PNG_1X1 } from './support/media';
  *
  * テストは同じ手元の D1 を並行して使う。名前は、ほかのテストと重ならない値にする。
  */
+
+/** 実績の詳細 `detail` で画像を 1 枚足し、`number` 番目の画像として出るまで待つ */
+const addImage = async (detail: Locator, number: number) => {
+  const file = detail.getByLabel(/画像を足す/);
+  await waitForHydration(file);
+  await file.setInputFiles({ name: 'e2e.png', mimeType: 'image/png', buffer: PNG_1X1 });
+  await detail.getByRole('button', { name: '足す', exact: true }).click();
+  await expect(detail.getByRole('img', { name: `画像 ${number}`, exact: true })).toBeVisible();
+};
 
 /** 一覧の絞り込みのメニュー `axis` を開き、`option` を選ぶ。選んだ条件の一覧に移るまで待つ */
 const chooseFilter = async (page: Page, axis: string, option: string) => {
@@ -96,13 +106,15 @@ test(
     expect(await visit(visitor, path)).toBe(200);
     await expect(visitor).toHaveTitle('E2E 実績の題 実名 | synsk.me');
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('E2E 実績の題 実名');
-    await expect(visitor.getByText('E2E 実績の組織 実名')).toBeVisible();
-    await expect(visitor.getByText(PROJECT_KIND_LABELS.develop, { exact: true })).toBeVisible();
+    await expect(
+      visitor.getByText(`E2E 実績の組織 実名 · ${PROJECT_KIND_LABELS.develop}`, { exact: true }),
+    ).toBeVisible();
     await expect(visitor.getByText('2022-04-01 〜 2023-03-31')).toBeVisible();
     await expect(visitor.getByText('E2E-Skill-実名')).toBeVisible();
-    await expect(
-      visitor.getByRole('link', { name: 'https://example.com/e2e-real' }),
-    ).toHaveAttribute('href', 'https://example.com/e2e-real');
+    await expect(visitor.getByRole('link', { name: '関連するページ example.com' })).toHaveAttribute(
+      'href',
+      'https://example.com/e2e-real',
+    );
     await expect(visitor.getByText('非公開')).toHaveCount(0);
     await visitor.close();
   },
@@ -489,9 +501,10 @@ test(
     const detail = page.getByRole('region', { name: '選んだ実績' });
     await expect(detail.getByText('代表画像はありません')).toBeVisible();
 
-    await detail
-      .getByLabel(/画像を足す/)
-      .setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
+    // hydration の前に選んだファイルは、画面に伝わらず、チェックボックスが出ない
+    const file = detail.getByLabel(/画像を足す/);
+    await waitForHydration(file);
+    await file.setInputFiles({ name: 'e2e-card.png', mimeType: 'image/png', buffer: PNG_1X1 });
     await detail.getByRole('checkbox', { name: '代表画像にする' }).check();
     await detail.getByRole('button', { name: '足す', exact: true }).click();
 
@@ -500,5 +513,105 @@ test(
     // 置き場から読めた画像だけが、幅を持って描かれる
     await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
     await expect(detail.getByRole('img', { name: '画像 1', exact: true })).toBeVisible();
+  },
+);
+
+test(
+  '並べる画像をキーボードで選び、順を変え、代替テキストが無ければ保存を止め、入れれば決めた順で残る（issue #519）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const { editUrl } = await registerProject(page, {
+      organizationName: 'E2E 並べる画像の組織',
+      organizationNameMasked: 'E2E 並べる画像の秘匿化した組織',
+      title: 'E2E 並べる画像の実績',
+    });
+    await page.goto(editUrl);
+    const detail = page.getByRole('region', { name: '選んだ実績' });
+    for (const number of [1, 2]) await addImage(detail, number);
+
+    const list = detail.getByRole('group', { name: '並べる画像' });
+    const alt = (number: number) => textbox(page, `画像 ${number}の 代替テキスト`);
+    const choose = async (number: number) => {
+      await list.getByRole('button', { name: '画像を選ぶ' }).press('Enter');
+      const option = page
+        .getByRole('dialog', { name: '並べる画像を選ぶ' })
+        .getByRole('button', { name: `画像 ${number}`, exact: true });
+      // 開くと、残りの最初の画像にフォーカスが移る
+      await expect(option).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(alt(number)).toBeFocused();
+    };
+    await choose(1);
+    await page.keyboard.type('E2E の図の 1');
+    await choose(2);
+
+    // 端まで動かしても、フォーカスは押したボタンに残る
+    const up = list.getByRole('button', { name: '画像 2を上へ' });
+    await up.focus();
+    await page.keyboard.press('Enter');
+    const numbers = () => list.getByRole('listitem').getByRole('img');
+    await expect(numbers().first()).toHaveAccessibleName('画像 2');
+    await expect(up).toBeFocused();
+
+    await page.getByRole('button', { name: '保存する' }).click();
+    await expect(list.getByText('並べる画像の代替テキストを入力してください')).toBeVisible();
+    await expect(alt(2)).toBeFocused();
+    await expect(alt(1)).toHaveValue('E2E の図の 1');
+
+    await page.keyboard.type('E2E の図の 2');
+    await textbox(page, '画像 2の キャプション（無くてもよい）').fill('E2E のキャプション');
+    await saveEdit(page);
+    await page.goto(editUrl);
+    await expect(numbers().first()).toHaveAccessibleName('画像 2');
+    await expect(alt(1)).toHaveValue('E2E の図の 1');
+    await expect(alt(2)).toHaveValue('E2E の図の 2');
+    await expect(textbox(page, '画像 2の キャプション（無くてもよい）')).toHaveValue(
+      'E2E のキャプション',
+    );
+  },
+);
+
+test(
+  '並べようとした画像が別のタブで消されていたら保存を止め、直しかけを残してその画像だけを外す（issue #519）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const { editUrl } = await registerProject(page, {
+      organizationName: 'E2E 消えた画像の組織',
+      organizationNameMasked: 'E2E 消えた画像の秘匿化した組織',
+      title: 'E2E 消えた画像の実績',
+    });
+    await page.goto(editUrl);
+    const detail = page.getByRole('region', { name: '選んだ実績' });
+    await addImage(detail, 1);
+    const list = detail.getByRole('group', { name: '並べる画像' });
+    await list.getByRole('button', { name: '画像を選ぶ' }).click();
+    await page
+      .getByRole('dialog', { name: '並べる画像を選ぶ' })
+      .getByRole('button', { name: '画像 1', exact: true })
+      .click();
+    // 選ぶと、代替テキストの入力にフォーカスが移る。移り終えてから打つ
+    const alt = textbox(page, '画像 1の 代替テキスト');
+    await expect(alt).toBeFocused();
+    await alt.fill('E2E の図');
+    const title = page.getByRole('textbox', { name: '題', exact: true });
+    await title.fill('E2E 書きかけの題');
+
+    const other = await context.newPage();
+    await other.goto(editUrl);
+    const menu = other.getByRole('button', { name: '画像 1の操作' });
+    await waitForHydration(menu);
+    await menu.click();
+    await other.getByRole('menuitem', { name: '削除…' }).click();
+    await other.getByRole('alertdialog').getByRole('button', { name: '削除する' }).click();
+    await expect(other.getByText('画像を削除しました')).toBeVisible();
+
+    await page.getByRole('button', { name: '保存する' }).click();
+    await expect(list.getByText('削除された画像があったため、保存していません')).toBeVisible();
+    await expect(list.getByRole('listitem')).toHaveCount(0);
+    await expect(title).toHaveValue('E2E 書きかけの題');
+    await saveEdit(page);
+    await expect(title).toHaveValue('E2E 書きかけの題');
   },
 );

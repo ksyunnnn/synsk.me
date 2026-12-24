@@ -7,7 +7,7 @@ import {
   readProjectFormValues,
   uidOf,
 } from '../support/career-and-project-rows';
-import { insertMedia, putMediaObject } from '../support/media-rows';
+import { insertMedia, insertProjectImages, putMediaObject } from '../support/media-rows';
 
 /**
  * 秘匿化した実績の実際の値を、訪問者への応答に含めない（specs/001-career-and-project/spec.md の
@@ -44,6 +44,12 @@ const UNMASKED = {
   organizationName: '公開する作り物の個人',
   title: '公開する作り物のアプリ',
 };
+
+/**
+ * 秘匿化に切り替える実績の組織。ほかの実績と組織を分ける。ページはサイトのほかの中身の一覧も持ち
+ * （FR-050）、同じ組織の秘匿化しない実績があると、その組織名が一覧から応答に入るため
+ */
+const TOGGLE_ORGANIZATION = '切り替える作り物の組織';
 
 const AS_HTML = { headers: {}, query: '' };
 const AS_RSC = { headers: { rsc: '1' }, query: '?_rsc' };
@@ -114,8 +120,12 @@ beforeAll(async () => {
         isMasked: false,
         status: 'published',
       });
+      const toggleOrg = await insertOrganization(db, {
+        name: TOGGLE_ORGANIZATION,
+        nameMasked: 'ある組織',
+      });
       toggleId = await insertProject(db, {
-        organizationId: openOrg,
+        organizationId: toggleOrg,
         slug: 'fake-toggle-app',
         title: '切り替える作り物のアプリ',
         titleMasked: '切り替える秘匿化した題',
@@ -198,6 +208,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
   const MASKED_MEDIA_SLUG = '7c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5';
   const DRAFT_SLUG = 'fake-media-draft';
   const RAW_HTML = '<script>alert("作り物")</script>';
+  const LISTED = { alt: '並べる作り物の図', caption: '並べる作り物のキャプション' };
   const MASKED_BODY = '隠す作り物の画像つきの本文';
   /** 外の URL の画像。作り物の URL で、表示では取りに行かない */
   const EXTERNAL_IMAGE_URL = 'https://example.com/fake-project-external.png';
@@ -208,6 +219,18 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
     const storageKey = crypto.randomUUID();
     await putMediaObject(MEDIA, storageKey, PNG);
     await insertMedia(ctx.db, { projectId }, { storageKey, size: PNG.byteLength, asCard });
+    return storageKey;
+  };
+
+  /** 実績に画像を 1 枚足し、本文の傍らに並べる画像にする */
+  const uploadListed = async (projectId: number) => {
+    const { MEDIA } = await ctx.server.getWorker<Pick<Cloudflare.Env, 'MEDIA'>>().getEnv();
+    const storageKey = crypto.randomUUID();
+    await putMediaObject(MEDIA, storageKey, PNG);
+    const { id } = await insertMedia(ctx.db, { projectId }, { storageKey, size: PNG.byteLength });
+    await insertProjectImages(ctx.db, projectId, [
+      { mediaId: id, alt: LISTED.alt, caption: LISTED.caption },
+    ]);
     return storageKey;
   };
 
@@ -297,6 +320,20 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
     await expectHidden(await fetchMedia(DRAFT_SLUG, bodyKey));
   });
 
+  it('共有したときの画像は、秘匿化しない実績の代表画像で、秘匿化した実績ではサイト共通の画像', async () => {
+    const key = await upload(openId, { asCard: true });
+    const open = (await fetchVisitor(OPEN_SLUG, AS_HTML)).text;
+    for (const name of ['property="og:image"', 'name="twitter:image"'])
+      expect(open).toMatch(
+        new RegExp(`<meta ${name} content="[^"]*/projects/${OPEN_SLUG}/media/${key}"`),
+      );
+
+    const maskedKey = await upload(maskedMediaId, { asCard: true });
+    const masked = (await fetchVisitor(MASKED_MEDIA_SLUG, AS_HTML)).text;
+    expect(masked).toMatch(/<meta property="og:image" content="[^"]*\/opengraph-image/);
+    expect(masked).not.toContain(maskedKey);
+  });
+
   it('実績のページと画像は、検索エンジンに載せない（noindex）', async () => {
     const key = await upload(openId);
     await setBody(openId, `![作り物の図](media:${key})`);
@@ -321,6 +358,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
         [
           `![作り物の外の図](${EXTERNAL_IMAGE_URL})\n*作り物の外のキャプション*`,
           `![作り物の置き場の図](media:${key})`,
+          `- ![作り物のリストの図](media:${key})`,
         ].join('\n\n'),
       );
       const { status, text } = await fetchVisitor(OPEN_SLUG, as);
@@ -330,10 +368,13 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
       expect(text).toContain(`/projects/${OPEN_SLUG}/media/${key}`);
       if (as === AS_HTML) {
         expect(text).toContain(
-          `<figure><img src="${EXTERNAL_IMAGE_URL}" alt="作り物の外の図" loading="lazy" decoding="async" referrerPolicy="no-referrer"/><figcaption>作り物の外のキャプション</figcaption></figure>`,
+          `<img src="${EXTERNAL_IMAGE_URL}" alt="作り物の外の図" loading="lazy" decoding="async" referrerPolicy="no-referrer"/></button><figcaption><p><em>作り物の外のキャプション</em></p></figcaption></figure>`,
         );
         expect(text).toContain(
-          `<figure><img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物の置き場の図"/></figure>`,
+          `<img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物の置き場の図"/></button></figure>`,
+        );
+        expect(text).toContain(
+          `<img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物のリストの図"/>`,
         );
       }
     },
@@ -360,6 +401,22 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
     const key = await upload(draftId, { asCard: true });
     await setBody(draftId, `![図](media:${key})`);
     await expectHidden(await fetchMedia(DRAFT_SLUG, key));
+  });
+
+  it('並べる画像は、秘匿化しない実績でだけ返し、秘匿化した実績と載せない実績では 404（issue #519）', async () => {
+    const res = await fetchMedia(OPEN_SLUG, await uploadListed(openId));
+    expect(res.status).toBe(200);
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
+
+    await expectHidden(await fetchMedia(DRAFT_SLUG, await uploadListed(draftId)));
+
+    const key = await uploadListed(maskedMediaId);
+    await expectHidden(await fetchMedia(MASKED_MEDIA_SLUG, key));
+    for (const as of [AS_HTML, AS_RSC]) {
+      const { status, text } = await fetchVisitor(MASKED_MEDIA_SLUG, as);
+      expect(status).toBe(200);
+      for (const value of [key, LISTED.alt, LISTED.caption]) expect(text).not.toContain(value);
+    }
   });
 
   it('形の違うキーは 404', async () => {
@@ -410,7 +467,7 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
     expect(status).toBe(200);
     expect(text).toContain('切り替える秘匿化した題');
     expect(text).not.toContain('切り替える作り物のアプリ');
-    expect(text).not.toContain(UNMASKED.organizationName);
+    expect(text).not.toContain(TOGGLE_ORGANIZATION);
   });
 
   // このファイルの最後に置く。秘匿化した実績を、秘匿化しない実績に変える

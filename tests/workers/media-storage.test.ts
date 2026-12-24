@@ -40,6 +40,8 @@ describe('save', () => {
     const object = await env.MEDIA.head(media.storageKey);
     expect(object?.httpMetadata?.contentType).toBe('image/png');
     expect(object?.size).toBe(64);
+    // 大きさを読めない画像も受ける
+    expect(media.dimensions).toBeNull();
   });
 
   it('SVG を拒み、何も置かない', async () => {

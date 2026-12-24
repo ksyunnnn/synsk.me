@@ -110,7 +110,7 @@ const ExternalLink = ({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="underline rounded-sm break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="underline rounded-sm break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resume-focus"
       >
         <span className="sr-only">{repository ? 'リポジトリ ' : '関連するページ '}</span>
         {href}
@@ -223,13 +223,12 @@ export const VisitorResumeView = ({
   ].filter((item) => item.count > 0);
 
   return (
-    // 書体は design/foundations.pen の font-en と font-ja
+    // 書体は英字が Source Sans 3、和文が Noto Sans JP（src/lib/fonts.ts）
     <div
       className={`bg-[#fafafa] bg-blend-multiply ${sourceSans.className} print:[print-color-adjust:exact]`}
       style={{ fontFamily, backgroundImage: PAPER_GRAIN }}
     >
-      {/* 上の帯。画面の上に留め、下を通る中身をすりガラスで透かす（foundations.pen の Materials:
-          すりガラスは操作の層にだけ使う。ぼかしは lab の delay-visuals の帯と同じ）。地は白の 70% に中身と同じ
+      {/* 上の帯。画面の上に留め、下を通る中身をすりガラスで透かす（すりガラスは操作の層にだけ使う。ぼかしは lab の delay-visuals の帯と同じ）。地は白の 70% に中身と同じ
           紙の粒子を重ね、粒子の乗った中身の地と明るさをそろえる。線を引かない（HIG の Toolbars）。中身の幅は職務経歴書より広い最大 1280px にし、帯と職務経歴書の境界が分かるようにする */}
       <div
         className="sticky top-0 z-10 bg-white/70 bg-blend-multiply backdrop-blur-xl print:hidden"
@@ -272,7 +271,7 @@ export const VisitorResumeView = ({
                         </span>
                         <a
                           href={`mailto:${profile.email}`}
-                          className="rounded-sm break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                          className="rounded-sm break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resume-focus"
                         >
                           {profile.email}
                         </a>
@@ -302,7 +301,7 @@ export const VisitorResumeView = ({
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="flex items-center gap-[14px] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        className="flex items-center gap-[14px] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resume-focus"
                       >
                         <span className="min-w-0 flex-1">{item.title}</span>
                         <span className={SECONDARY}>{item.count}</span>

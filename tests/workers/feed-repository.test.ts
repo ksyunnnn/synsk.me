@@ -433,6 +433,13 @@ describe('ページ送り（tasks.md の T031）', () => {
     expect([...titles(first.items), ...titles(second.items)]).toEqual(expected);
   });
 
+  it('すべてを取り出すと、件数で区切らず、ページをつないだ並びと同じになる（#503）', async () => {
+    await insertProjects(FEED_PAGE_SIZE + 3);
+
+    const paged = [...(await feed.list(1)).items, ...(await feed.list(2)).items];
+    expect(await feed.listAll()).toEqual(paged);
+  });
+
   it('件数がちょうど 1 ページのとき、次のページは無い', async () => {
     await insertProjects(FEED_PAGE_SIZE);
 
@@ -765,5 +772,77 @@ describe('重なりの除外（tasks.md の T050）', () => {
       '末尾にスラッシュの付いた記事',
       '大文字と小文字の違う記事',
     ]);
+  });
+});
+
+describe('オーナーが選んだ行（ADR-0057）', () => {
+  const feature = (table: 'project' | 'note' | 'activity', id: number) =>
+    env.DB.prepare(`UPDATE ${table} SET is_featured = 1 WHERE id = ?`).bind(id).run();
+
+  it('is_featured が 1 の行だけを一覧と同じ並びで返し、0 の行と life event を返さない', async () => {
+    const organizationId = await insertOrganization(env.DB, { name: '作り物株式会社' });
+    await feature(
+      'project',
+      await insertProject(env.DB, {
+        organizationId,
+        title: '選んだ実績',
+        startedOn: '2021-01-01',
+        isMasked: false,
+        status: 'published',
+      }),
+    );
+    await insertProject(env.DB, {
+      organizationId,
+      title: '選んでいない実績',
+      startedOn: '2022-01-01',
+      isMasked: false,
+      status: 'published',
+    });
+    await feature(
+      'activity',
+      await insertActivity(env.DB, {
+        source: 'zenn',
+        externalId: 'fake-featured',
+        url: 'https://example.com/fake-featured',
+        title: '選んだ外部の activity',
+        publishedAt: '2023-01-01T00:00:00.000Z',
+      }),
+    );
+    const note = await insertNote(env.DB, { title: '選んだ note' });
+    await env.DB.prepare("UPDATE note SET created_at = '2024-01-01T00:00:00.000Z' WHERE id = ?")
+      .bind(note.id)
+      .run();
+    await publishNoteRow(env.DB, note.id);
+    await feature('note', note.id);
+    // life event は CHECK が is_featured を 0 に固定する（migrations/0031）
+    await insertActivity(env.DB, {
+      source: 'life_event',
+      title: '作り物の出来事',
+      happenedOn: '2025-01-01',
+      slug: 'fake-featured-life-event',
+    });
+
+    const listed = await firstPage();
+    expect(listed.map((item) => item.type)).toEqual([
+      'life_event',
+      'note',
+      'external_activity',
+      'project',
+      'project',
+    ]);
+    // 一覧の 2・3・5 番目が選んだ行
+    expect(await feed.listFeatured()).toEqual([listed[1], listed[2], listed[4]]);
+  });
+});
+
+describe('404 の note', () => {
+  it('公開中の note だけから選び、note が無ければ null を返す', async () => {
+    expect(await feed.pickNote()).toBeNull();
+    await insertNote(env.DB, { title: '下書きの note' });
+    const published = await insertNote(env.DB, { slug: 'picked-note', title: '公開の note' });
+    await publishNoteRow(env.DB, published.id);
+
+    for (let i = 0; i < 5; i++)
+      expect(await feed.pickNote()).toMatchObject({ type: 'note', title: '公開の note' });
   });
 });

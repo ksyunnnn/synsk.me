@@ -89,6 +89,34 @@ describe('register', () => {
   });
 });
 
+describe('担当（FR-047）', () => {
+  it('登録した担当を持ち、編集で入れ直し、実績を消すと一緒に消える', async () => {
+    const id = await register({ responsibilities: ['design', 'lead'] });
+    expect((await projects.findForEdit(id))?.responsibilities).toEqual(['design', 'lead']);
+    await setUpdatedAt(id, OPENED_AT);
+    expect(
+      await projects.edit(id, content({ responsibilities: ['backend'] }), {
+        openedUpdatedAt: OPENED_AT,
+        now: NOW,
+      }),
+    ).toEqual({ ok: true });
+    expect((await projects.findForEdit(id))?.responsibilities).toEqual(['backend']);
+    expect((await projects.delete(id)).ok).toBe(true);
+  });
+
+  it('先に書き換えられていたら、担当を変えない（FR-042）', async () => {
+    const id = await register({ responsibilities: ['design'] });
+    await setUpdatedAt(id, NOW);
+    expect(
+      await projects.edit(id, content({ responsibilities: ['lead'] }), {
+        openedUpdatedAt: OPENED_AT,
+        now: '2026-11-05T00:00:00.000Z',
+      }),
+    ).toEqual({ ok: false, reason: 'conflict' });
+    expect((await projects.findForEdit(id))?.responsibilities).toEqual(['design']);
+  });
+});
+
 describe('サイトに載せるか（FR-044・FR-043）', () => {
   it('登録した値を持ち、編集で切り替えると訪問者への取り出しが変わる', async () => {
     const id = await register({ slug: 'switch-status', isMasked: false });
@@ -364,6 +392,9 @@ describe('画像（FR-027・FR-028）', () => {
     const other = await register();
     const others = crypto.randomUUID();
     await projects.addMedia(other, { storageKey: others, size: 64 }, { asCardImage: true });
+    const images = [{ storageKey: others, alt: '図', caption: null }];
+    await setUpdatedAt(other, OPENED_AT);
+    await projects.edit(other, content({ images }), { openedUpdatedAt: OPENED_AT, now: NOW });
 
     expect(await projects.deleteMedia(id, others)).toEqual({
       ok: false,
@@ -372,6 +403,7 @@ describe('画像（FR-027・FR-028）', () => {
     expect(await projects.findForEdit(other)).toMatchObject({
       mediaStorageKeys: [others],
       cardMediaKey: others,
+      images,
     });
     expect(await projects.deleteMedia(999, others)).toEqual({ ok: false, reason: 'not-found' });
   });
@@ -388,12 +420,139 @@ describe('画像（FR-027・FR-028）', () => {
       description: `![図](media:${own})\n\n![よその図](media:${notOwned})`,
     });
     const other = await register();
-    await projects.addMedia(id, { storageKey: own, size: 64 }, { asCardImage: false });
+    const dimensions = { width: 300, height: 200 };
+    await projects.addMedia(id, { storageKey: own, size: 64, dimensions }, { asCardImage: false });
+    await projects.addMedia(
+      id,
+      { storageKey: crypto.randomUUID(), size: 64, dimensions },
+      { asCardImage: false },
+    );
     await projects.addMedia(id, { storageKey: card, size: 64 }, { asCardImage: true });
     await projects.addMedia(other, { storageKey: notOwned, size: 64 }, { asCardImage: false });
 
     const visitor = await projects.findVisitorBySlug(slug);
-    expect(visitor).toMatchObject({ isMasked: false, media: [own], cardImageKey: card });
+    expect(visitor).toMatchObject({
+      isMasked: false,
+      media: [own],
+      cardImageKey: card,
+      // 大きさが分からない画像と、訪問者に出さない画像の大きさは持たない
+      dimensions: { [own]: { width: 300, height: 200 } },
+    });
+    expect(Object.keys((visitor as { dimensions: object }).dimensions)).toEqual([own]);
+  });
+});
+
+describe('並べる画像（issue #519）', () => {
+  const addMedia = async (id: number, asCardImage = false) => {
+    const storageKey = crypto.randomUUID();
+    await projects.addMedia(id, { storageKey, size: 64 }, { asCardImage });
+    return storageKey;
+  };
+  const image = (storageKey: string, caption: string | null = null) => ({
+    storageKey,
+    alt: `図 ${storageKey}`,
+    caption,
+  });
+  const imagesOf = async (id: number) => (await projects.findForEdit(id))?.images;
+  /** 並びを保存する。開いたときの更新日時は、いまの値を使う */
+  const save = async (
+    id: number,
+    images: ReturnType<typeof image>[],
+    overrides: Parameters<typeof content>[0] = {},
+  ) => {
+    await setUpdatedAt(id, OPENED_AT);
+    return projects.edit(id, content({ ...overrides, images }), {
+      openedUpdatedAt: OPENED_AT,
+      now: NOW,
+    });
+  };
+
+  it('渡した順に持ち、保存のたびに並びの全体を置き換え、空なら 0 枚にする', async () => {
+    const id = await register();
+    const [a, b, c] = [await addMedia(id), await addMedia(id), await addMedia(id)];
+    expect(await imagesOf(id)).toEqual([]);
+
+    expect(await save(id, [image(c, 'キャプション'), image(a)])).toEqual({ ok: true });
+    expect(await imagesOf(id)).toEqual([image(c, 'キャプション'), image(a)]);
+
+    await save(id, [image(a), image(b), image(c)]);
+    expect(await imagesOf(id)).toEqual([image(a), image(b), image(c)]);
+
+    await save(id, []);
+    expect(await imagesOf(id)).toEqual([]);
+  });
+
+  it('ほかの実績の画像は入れず、ほかの実績の並びは変えない', async () => {
+    const id = await register();
+    const other = await register();
+    const [own, others] = [await addMedia(id), await addMedia(other)];
+    await save(other, [image(others)]);
+
+    await save(id, [image(others), image(own)]);
+    expect(await imagesOf(id)).toEqual([image(own)]);
+    expect(await imagesOf(other)).toEqual([image(others)]);
+  });
+
+  it('先に書き換えられていたら、並びを変えない（FR-042）', async () => {
+    const id = await register();
+    const [a, b] = [await addMedia(id), await addMedia(id)];
+    await save(id, [image(a)]);
+    expect(
+      await projects.edit(id, content({ images: [image(b)] }), {
+        openedUpdatedAt: OPENED_AT,
+        now: '2026-11-05T00:00:00.000Z',
+      }),
+    ).toEqual({ ok: false, reason: 'conflict' });
+    expect(await imagesOf(id)).toEqual([image(a)]);
+  });
+
+  it('並べた画像を消すと並びからも外し、残りの順を保ち、更新日時を進める', async () => {
+    const id = await register();
+    const [a, b, c] = [await addMedia(id, true), await addMedia(id), await addMedia(id)];
+    await save(id, [image(c), image(a), image(b)]);
+
+    expect(await projects.deleteMedia(id, a)).toEqual({ ok: true });
+    const project = await projects.findForEdit(id);
+    expect(project).toMatchObject({
+      images: [image(c), image(b)],
+      mediaStorageKeys: [b, c],
+      cardMediaKey: null,
+    });
+    expect(project?.updatedAt).not.toBe(NOW);
+
+    // 並べていない画像を消しても、更新日時は変えない
+    const unlisted = await addMedia(id);
+    await setUpdatedAt(id, NOW);
+    await projects.deleteMedia(id, unlisted);
+    expect((await projects.findForEdit(id))?.updatedAt).toBe(NOW);
+  });
+
+  it('実績を消すと、並びも画像の行も消える', async () => {
+    const id = await register();
+    const key = await addMedia(id, true);
+    await save(id, [image(key)]);
+    expect(await projects.delete(id)).toEqual({ ok: true, storageKeys: [key] });
+    expect(await env.DB.prepare('SELECT 1 FROM project_image').first()).toBeNull();
+    expect(await env.DB.prepare('SELECT 1 FROM media').first()).toBeNull();
+  });
+
+  it('訪問者には、サイトに載せる秘匿化しない実績でだけ、決めた順で出す（FR-030・FR-045）', async () => {
+    const id = await register({ isMasked: false });
+    const [a, b] = [await addMedia(id), await addMedia(id)];
+    const images = [image(b, 'キャプション'), image(a)];
+    const visitorAfter = async (isMasked: boolean, status: 'draft' | 'published') => {
+      const slug = `images-${isMasked}-${status}`;
+      await save(id, images, { slug, isMasked, status });
+      return projects.findVisitorBySlug(slug);
+    };
+
+    expect(await visitorAfter(false, 'published')).toMatchObject({ media: [], images });
+    expect(await visitorAfter(false, 'draft')).toBeNull();
+    expect(await visitorAfter(true, 'draft')).toBeNull();
+    const masked = await visitorAfter(true, 'published');
+    expect(masked).toMatchObject({ isMasked: true });
+    expect(masked).not.toHaveProperty('images');
+    expect(JSON.stringify(masked)).not.toContain(a);
   });
 });
 

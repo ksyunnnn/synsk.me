@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { VisitorResumeView } from '@/features/resume/components/visitor-resume';
 import { ToolbarBackLink } from '@/features/resume/components/toolbar-link';
 import { getVisitorLimitedResume } from '@/features/resume/server/queries';
@@ -49,12 +50,16 @@ const Page = async ({ params }: Props) => {
           // Figma の Quiet / Button / Secondary（node 2:167）。紙では押せないので印刷に出さない
           <Link
             href={routes.top}
-            className="shrink-0 border border-[#686868] px-[28px] py-[12.3px] text-[17.5px] leading-[31.5px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring print:hidden"
+            className="shrink-0 border border-[#686868] px-[28px] py-[12.3px] text-[17.5px] leading-[31.5px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resume-focus print:hidden"
           >
             トップへ戻る
           </Link>
         }
       />
+      {/* 紙では押せないので印刷に出さない */}
+      <ContactEntry page={routes.resume(slug)} className="print:hidden">
+        contact
+      </ContactEntry>
     </main>
   );
 };

@@ -77,12 +77,12 @@ const projects = dashCollection('projects', ['kind', 'org', 'status', 'masked', 
 
 export const routes = {
   home: '/',
-  // 「トップへ戻る」などのリンクの行き先。新しいトップの下書きは `routes.topDraft` に置く（specs/005-feed の U1）
+  // 「トップへ戻る」などのリンクの行き先
   top: '/',
-  topDraft: '/top-draft',
   about: '/about',
   contact: '/contact',
-  resumes: '/resume',
+  privacy: '/privacy',
+  activities: '/activities',
   lab: '/lab',
   labPage: (...segments: string[]) => ['/lab', ...segments].join('/'),
 
@@ -96,6 +96,8 @@ export const routes = {
   resumeMissing: (slug: string) => `/resume/${slug}/missing`,
   resumeMedia: (slug: string, key: string) => `/resume/${slug}/media/${key}`,
   note: (slug: string) => `/notes/${slug}`,
+  /** note の RSS（specs/003-note の FR-043） */
+  noteFeed: '/feed.xml',
   noteMissing: (slug: string) => `/notes/${slug}/missing`,
   /** note の画像の経路の前半。置き場のキーを `/` でつないで使う */
   noteMedia: (slug: string) => `/notes/${slug}/media`,
@@ -180,5 +182,7 @@ export const routes = {
     },
     lifeEvents: dashCollection('life-events'),
     activities: dashCollection('activities'),
+    /** 問い合わせの送信の記録（specs/006-contact の FR-033） */
+    contacts: '/dash/contacts',
   },
 } as const;

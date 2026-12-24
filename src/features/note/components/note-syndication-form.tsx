@@ -40,7 +40,7 @@ const ERROR_MESSAGES: Record<SyndicationFieldError, string> = {
 };
 
 const BUTTON =
-  'rounded-md border border-input px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'rounded-md border border-dash-separator px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 const RemoveForm = ({
   noteUid,
@@ -72,7 +72,7 @@ export const NoteSyndicationForm = ({ noteUid, urls, addAction, removeAction }: 
 
   return (
     <section aria-labelledby="note-syndication-heading" className="flex flex-col gap-3">
-      <h2 id="note-syndication-heading" className="text-heading-2">
+      <h2 id="note-syndication-heading" className="text-dash-heading-2">
         転載先
       </h2>
       {urls.length === 0 ? (

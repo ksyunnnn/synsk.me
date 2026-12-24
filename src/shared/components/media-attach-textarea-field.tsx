@@ -90,7 +90,7 @@ const messageOf = (result: Exclude<Awaited<ReturnType<Attach>>, { status: 'added
 };
 
 const TAB = cn(
-  'rounded-full px-3 py-1 font-medium text-muted-foreground data-[active]:bg-foreground/6 data-[active]:text-foreground',
+  'rounded-full px-3 py-1 font-medium text-dash-text-secondary data-[active]:bg-dash-text/6 data-[active]:text-dash-text',
   FOCUS_VISIBLE,
 );
 
@@ -159,10 +159,10 @@ export const MediaAttachTextareaField = ({
       className="flex flex-col gap-1"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="text-small font-medium">
+        <label htmlFor={id} className="text-dash-small font-medium">
           {label}
         </label>
-        <Tabs.List aria-label={`${label}の表示`} className="flex gap-1 text-small">
+        <Tabs.List aria-label={`${label}の表示`} className="flex gap-1 text-dash-small">
           <Tabs.Tab value="write" className={TAB}>
             書く
           </Tabs.Tab>
@@ -180,7 +180,11 @@ export const MediaAttachTextareaField = ({
             defaultValue={defaultValue}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className={cn(CONTROL, FOCUS_VISIBLE, dragging && 'border-tint bg-tint/5')}
+            className={cn(
+              CONTROL,
+              FOCUS_VISIBLE,
+              dragging && 'border-dash-accent bg-dash-accent/5',
+            )}
             onDragOver={(event) => {
               if (!hasFiles(event)) return;
               event.preventDefault();
@@ -202,12 +206,12 @@ export const MediaAttachTextareaField = ({
             }}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-dash-caption text-dash-text-secondary">
           <button
             type="button"
             onClick={() => pickerRef.current?.click()}
             className={cn(
-              'rounded-full px-3 py-1 font-medium text-foreground ring-1 ring-border hover:bg-foreground/5',
+              'rounded-full px-3 py-1 font-medium text-dash-text ring-1 ring-dash-separator hover:bg-dash-text/5',
               FOCUS_VISIBLE,
             )}
           >
@@ -233,27 +237,27 @@ export const MediaAttachTextareaField = ({
         className={
           renderPreview
             ? 'flex flex-col gap-3'
-            : 'flex min-h-40 flex-col gap-2 rounded-xl border border-border px-3 py-2'
+            : 'flex min-h-40 flex-col gap-2 rounded-xl border border-dash-separator px-3 py-2'
         }
       >
         {previewBody.trim() === '' ? (
-          <p className="text-muted-foreground">本文はありません</p>
+          <p className="text-dash-text-secondary">本文はありません</p>
         ) : renderPreview ? (
           renderPreview(previewBody)
         ) : (
           <MarkdownBody body={previewBody} mediaSrc={mediaSrc} />
         )}
       </Tabs.Panel>
-      <p aria-live="polite" className="text-caption text-muted-foreground empty:hidden">
+      <p aria-live="polite" className="text-dash-caption text-dash-text-secondary empty:hidden">
         {uploading > 0 ? `画像を置いています（${uploading} 枚）` : ''}
       </p>
       {uploadError && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-dash-danger">
           {uploadError}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-destructive">
+        <p id={errorId} className="text-sm text-dash-danger">
           {error}
         </p>
       )}

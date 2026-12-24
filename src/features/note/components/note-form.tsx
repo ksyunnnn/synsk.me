@@ -3,6 +3,8 @@
 import { useActionState } from 'react';
 import {
   NOTE_BODY_MAX_LENGTH,
+  NOTE_DESCRIPTION_MAX_LENGTH,
+  NOTE_DESCRIPTION_MIN_LENGTH,
   NOTE_TITLE_MAX_LENGTH,
   NOTE_UID_FIELD,
   OPENED_REVISION_UID_FIELD,
@@ -65,6 +67,7 @@ const ERROR_MESSAGES: Record<NoteField, Partial<Record<NoteFieldError, string>>>
   body: {
     'too-long': `本文は ${NOTE_BODY_MAX_LENGTH.toLocaleString('ja-JP')} 文字までにしてください`,
   },
+  tags: {},
 };
 
 const RESULT_MESSAGES = {
@@ -106,12 +109,12 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
         // 読み取りだけの欄から直せないまま送られる。送る値は隠しフィールドで、書きかけに持たない
         <div className="flex flex-col gap-1">
           <p className="font-bold">識別子</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-dash-text-secondary">
             一度でも公開した note の識別子は変えられません
           </p>
           <p>{initialValues.slug}</p>
           <input type="hidden" name="slug" value={initialValues.slug} />
-          {errorOf('slug') && <p className="text-sm text-destructive">{errorOf('slug')}</p>}
+          {errorOf('slug') && <p className="text-sm text-dash-danger">{errorOf('slug')}</p>}
         </div>
       ) : (
         <InputField
@@ -134,7 +137,7 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
       <TextareaField
         name="description"
         label="説明文"
-        hint="空にすると、「説明文が空のとき」で選んだ説明を出します"
+        hint={`題に添える一言です。${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字。公開するときに確かめます。空にすると入口には出さず、検索や共有には「説明文が空のとき」で選んだ説明を使います`}
         rows={3}
         defaultValue={values.description}
         error={errorOf('description')}
@@ -163,9 +166,17 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
         defaultValue={values.body}
         error={errorOf('body')}
       />
+      <InputField
+        name="tags"
+        label="タグ"
+        hint="何についての note かを示す札です。「、」か「,」で区切ります。版には残らず、過去の版に戻しても変わりません"
+        defaultValue={values.tags}
+        autoComplete="off"
+        error={errorOf('tags')}
+      />
 
       <FormActions>
-        <SubmitButton className="rounded-md bg-primary px-4 py-2 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <SubmitButton className="rounded-md bg-dash-accent-secondary px-4 py-2 text-dash-on-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           {note ? '保存する' : '作る'}
         </SubmitButton>
       </FormActions>

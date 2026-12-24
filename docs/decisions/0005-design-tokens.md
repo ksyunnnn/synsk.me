@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0062
 date: 2026-01-27
 decision-makers: synsk
 ---

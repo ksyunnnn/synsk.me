@@ -1,16 +1,37 @@
 import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
+import { NoteAfterword } from '@/features/note/components/note-afterword';
 import { VisitorNoteView } from '@/features/note/components/visitor-note';
 import type { VisitorNote } from '@/features/note/domain/note';
-import { getVisitorNote } from '@/features/note/server/queries';
+import {
+  getAdjacentVisitorNotes,
+  getVisitorNote,
+  noteFeedUrl,
+} from '@/features/note/server/queries';
 import { routes } from '@/shared/routes';
-import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
+import '@/app/_top/layout.css';
+import '@/app/_top/detail-transition.css';
+import { SiteFooter } from '@/app/_site-footer';
+import { SiteNav } from '@/app/_site-nav';
+import { DetailTransition } from '@/app/_top/detail-transition';
+import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
+import { TopGrain } from '@/app/_top/grain';
+import { otherFeedItems } from '@/features/activity/domain/feed';
+import { TopRecent } from '@/features/activity/components/top-recent';
+import { listFeedItems } from '@/features/activity/server/queries';
+import { notoSansJp } from '@/lib/fonts';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
 // （specs/003-note/research.md の R9）
 export const instant = false;
+
+// 端を越えて引っ張った所の色（Safari 15〜18）
+export const viewport = PUBLIC_VIEWPORT;
+
+/** 読み終えた後に並べる、ほかの中身の数。トップの一覧より短くして、読み切れる量に留める */
+const OTHER_ITEM_COUNT = 8;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -67,12 +88,35 @@ const Page = async ({ params }: Props) => {
   // 下書きに戻した・削除した note はここで 404 にする
   const note = await getVisitorNote((await params).slug);
   if (!note) notFound();
+  // 直近の一覧から、この note を除く（FR-041）
+  const [{ items: recent }, adjacent] = await Promise.all([
+    listFeedItems(1),
+    getAdjacentVisitorNotes(note.slug),
+  ]);
+  const others = otherFeedItems(recent, { type: 'note', slug: note.slug });
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 flex flex-col gap-6">
-      <BackToTopLink />
-      <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
-    </main>
+    // 背景はトップと同じ地の色とざらつき
+    <div
+      lang="ja"
+      className={`${notoSansJp.className} vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
+    >
+      <DetailTransition />
+      <TopGrain />
+      <SiteNav section="note" contactPage={routes.note(note.slug)} narrowNav="end" />
+      <main className="relative mx-auto flex min-h-svh w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] flex-col pb-[200px] text-sm-body-md leading-sm-body-md md:text-body-md lg:pb-[160px]">
+        <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />
+        <NoteAfterword
+          slug={note.slug}
+          title={note.title}
+          url={new URL(routes.note(note.slug), noteFeedUrl()).href}
+          clapCount={note.clapCount}
+          adjacent={adjacent}
+          others={<TopRecent items={others.slice(0, OTHER_ITEM_COUNT)} hasMore={false} />}
+        />
+      </main>
+      <SiteFooter section="note" contactPage={routes.note(note.slug)} />
+    </div>
   );
 };
 

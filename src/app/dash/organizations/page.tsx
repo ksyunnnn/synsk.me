@@ -45,7 +45,7 @@ const Page = async ({ searchParams }: Props) => {
   const collection = (
     <>
       <CollectionToolbar title="組織" summary={`${organizations.length} 件`} />
-      <p className="px-5 pb-3 text-small text-muted-foreground">
+      <p className="px-5 pb-3 text-dash-small text-dash-text-secondary">
         組織は、職歴と実績の組織名を入れると作られます
       </p>
       {firstParam(raw.deleted) === '1' && (

@@ -8,6 +8,7 @@ import {
   isVisibleToVisitors,
   parseFirstParagraphAsDescription,
   parseNoteInput,
+  parseTags,
   summaryOf,
   toNoteFormValues,
   type NoteFormValues,
@@ -23,6 +24,7 @@ const values = (overrides: Partial<NoteFormValues> = {}): NoteFormValues => ({
   title: '作り物の題',
   description: '',
   body: '作り物の本文',
+  tags: '',
   ...overrides,
 });
 
@@ -51,12 +53,22 @@ describe('parseCardImageChoice（FR-024）', () => {
 });
 
 describe('parseNoteInput', () => {
+  it('説明文の文字数では保存を止めない（公開のときに確かめる）', () => {
+    expect(parseNoteInput(values({ description: 'あ'.repeat(41) })).ok).toBe(true);
+  });
+
   it('題の前後の空白を除き、説明文の空を null にし、本文の改行を揃える', () => {
     expect(
       parseNoteInput(values({ title: '  作り物の題 ', description: ' ', body: '1行目\r\n2行目' })),
     ).toEqual({
       ok: true,
-      input: { slug: 'sample-note', title: '作り物の題', description: null, body: '1行目\n2行目' },
+      input: {
+        slug: 'sample-note',
+        title: '作り物の題',
+        description: null,
+        body: '1行目\n2行目',
+        tags: [],
+      },
     });
   });
 
@@ -94,6 +106,28 @@ describe('parseNoteInput', () => {
   });
 });
 
+describe('parseTags', () => {
+  it('読点・半角のカンマ・全角のカンマで区切り、前後の空白を除き、空を捨てる', () => {
+    expect(parseTags(' 設計、Next.js ,, ，デザイン 、 ')).toEqual(['設計', 'Next.js', 'デザイン']);
+  });
+
+  it('同じ名前は最初の 1 つだけを残し、入力した順を保つ', () => {
+    expect(parseTags('b、a、b、c、a')).toEqual(['b', 'a', 'c']);
+  });
+
+  it('空の入力はタグを持たない', () => {
+    expect(parseTags('')).toEqual([]);
+    expect(parseTags('　、 ')).toEqual([]);
+  });
+
+  it('フォームの入力のタグを読む', () => {
+    expect(parseNoteInput(values({ tags: '設計,デザイン' }))).toMatchObject({
+      ok: true,
+      input: { tags: ['設計', 'デザイン'] },
+    });
+  });
+});
+
 describe('checkSlugChange（FR-003）', () => {
   it('一度も公開していない note の識別子は変えられる', () => {
     expect(checkSlugChange({ slug: 'before', publishedAt: null }, 'after')).toBeNull();
@@ -113,24 +147,42 @@ describe('checkSlugChange（FR-003）', () => {
 });
 
 describe('checkPublishable（FR-011）', () => {
+  it('説明文は 10〜40 文字か、空でなければ公開できない。前後の空白は数えない', () => {
+    const errorOf = (description: string | null) =>
+      checkPublishable({ title: '題', description }).description ?? null;
+    expect(errorOf(null)).toBeNull();
+    expect(errorOf('あ'.repeat(9))).toBe('too-short');
+    expect(errorOf(` ${'あ'.repeat(9)} `)).toBe('too-short');
+    expect(errorOf('あ'.repeat(10))).toBeNull();
+    expect(errorOf('✌'.repeat(40))).toBeNull();
+    expect(errorOf('あ'.repeat(41))).toBe('too-long');
+  });
+
   it.each(['', '   '])('題が「%s」の版を公開しない', (title) => {
-    expect(checkPublishable({ title })).toEqual({ title: 'missing' });
+    expect(checkPublishable({ title, description: null })).toEqual({ title: 'missing' });
   });
 
   it('題があれば公開できる', () => {
-    expect(checkPublishable({ title: '作り物の題' })).toEqual({});
+    expect(checkPublishable({ title: '作り物の題', description: null })).toEqual({});
   });
 });
 
 describe('toNoteFormValues', () => {
   it('作成の画面は空', () => {
-    expect(toNoteFormValues()).toEqual({ slug: '', title: '', description: '', body: '' });
+    expect(toNoteFormValues()).toEqual({
+      slug: '',
+      title: '',
+      description: '',
+      body: '',
+      tags: '',
+    });
   });
 
-  it('編集の画面は最も新しい版から始まる（FR-007）', () => {
+  it('編集の画面は最も新しい版と、note に付いたタグを「、」でつないだ値から始まる（FR-007）', () => {
     expect(
       toNoteFormValues({
         slug: 'sample-note',
+        tags: ['設計', 'デザイン'],
         latestRevision: {
           uid: '0'.repeat(32),
           title: '新しい題',
@@ -139,7 +191,13 @@ describe('toNoteFormValues', () => {
           createdAt: '2026-11-01T00:00:00.000Z',
         },
       }),
-    ).toEqual({ slug: 'sample-note', title: '新しい題', description: '', body: '新しい本文' });
+    ).toEqual({
+      slug: 'sample-note',
+      title: '新しい題',
+      description: '',
+      body: '新しい本文',
+      tags: '設計、デザイン',
+    });
   });
 });
 

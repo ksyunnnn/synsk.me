@@ -130,6 +130,8 @@ export const deleteNoteRows = async (db: D1Database) => {
       'DELETE FROM media WHERE note_id IS NOT NULL',
       'DELETE FROM syndication',
       'DELETE FROM note_clap',
+      'DELETE FROM note_tag',
+      'DELETE FROM tag',
       'DELETE FROM link_preview',
       'DELETE FROM note_revision',
       'DELETE FROM note',

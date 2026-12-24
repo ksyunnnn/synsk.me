@@ -116,7 +116,7 @@ export const ExternalActivityForm = ({ action, initialValues, editing }: Props) 
             hint={
               editing
                 ? undefined
-                : 'CodePen と登録していないサイトでは必須です。ほかの取得元では、取得元から題を取れないときに使います'
+                : 'CodePen と登録していないサイトでは必須です。X では、空にすると投稿の本文が題になります。ほかの取得元では、取得元から題を取れないときに使います'
             }
             defaultValue={values.title}
             autoComplete="off"
@@ -137,7 +137,7 @@ export const ExternalActivityForm = ({ action, initialValues, editing }: Props) 
         error={errorOf('publishedOn')}
       />
       <FormActions>
-        <SubmitButton className="rounded-md bg-primary px-4 py-2 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <SubmitButton className="rounded-md bg-dash-accent-secondary px-4 py-2 text-dash-on-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
           {editing ? '保存する' : '登録する'}
         </SubmitButton>
       </FormActions>

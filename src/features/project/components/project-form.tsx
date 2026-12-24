@@ -1,14 +1,17 @@
 'use client';
 
-import { useActionState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useState, type ReactNode } from 'react';
 import {
   OPENED_UPDATED_AT_FIELD,
   PROJECT_UID_FIELD,
+  dropDeletedImages,
   type ProjectField,
   type ProjectFieldError,
   type ProjectFormResult,
   type ProjectFormValues,
 } from '@/features/project/domain/project';
+import { ProjectImageListField } from '@/features/project/components/project-image-list-field';
 import { InputField, TextareaField } from '@/shared/components/field';
 import { MediaAttachTextareaField } from '@/shared/components/media-attach-textarea-field';
 import type { MediaFormResult, MediaStorageKey } from '@/shared/domain/media';
@@ -27,6 +30,10 @@ import { DraftConflict, useDraft } from '@/shared/components/drafts';
 import { useDetailForm } from '@/shared/components/detail-sheet';
 import { FormActions } from '@/shared/components/form-actions';
 import { PROJECT_KINDS, PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
+import {
+  PROJECT_RESPONSIBILITIES,
+  PROJECT_RESPONSIBILITY_LABELS,
+} from '@/shared/domain/project-responsibility';
 import { FormGroup, SettingsGroup } from '@/shared/components/form-group';
 import { SubmitButton } from '@/shared/components/submit-button';
 import { TokenField } from '@/shared/components/token-field';
@@ -63,7 +70,7 @@ type Props = {
     uid: string;
     updatedAt: string;
     isMasked: boolean;
-    /** この実績の画像の置き場のキー。本文のプレビューが出す画像 */
+    /** この実績の画像の置き場のキー。本文のプレビューが出し、並べる画像に選べる画像 */
     mediaStorageKeys?: string[];
   };
   /** 本文に落とした・貼った画像を足す Server Action。編集のフォームだけが持つ */
@@ -89,6 +96,7 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
       '秘匿化するには、組織の秘匿化した組織名が要ります。秘匿化した組織名を入力してください',
   },
   kinds: { missing: '種類を選んでください', invalid: '種類を選んでください' },
+  responsibilities: { invalid: '担当を選び直してください' },
   title: { missing: '題を入力してください' },
   titleMasked: { missing: '秘匿化した題を入力してください' },
   isMasked: {},
@@ -98,6 +106,12 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
   url: { invalid: '関連 URL は http か https で始まる URL にしてください' },
   repositoryUrl: { invalid: 'リポジトリの URL は http か https で始まる URL にしてください' },
   skillIds: { invalid: 'スキルを選び直してください' },
+  images: {
+    invalid: '並べる画像を選び直してください',
+    'alt-missing': '並べる画像の代替テキストを入力してください',
+    'media-not-owned':
+      '削除された画像があったため、保存していません。並べる画像から外したので、確かめてもう一度保存してください',
+  },
   slug: {
     missing: '識別子を入力してください',
     invalid: '識別子は英小文字・数字・ハイフンで、100 文字までにしてください',
@@ -118,6 +132,7 @@ const LABELS = {
   organizationName: '組織名',
   organizationNameMasked: '秘匿化した組織名',
   kinds: '種類',
+  responsibilities: '担当',
   title: '題',
   titleMasked: '秘匿化した題',
   isMasked: '秘匿化する',
@@ -129,9 +144,10 @@ const LABELS = {
   repositoryUrl: 'リポジトリの URL',
   slug: '識別子',
   skillIds: '使ったスキル',
+  images: '並べる画像',
 };
 
-/** 本文のプレビューの画像。その実績の画像だけを、オーナーにだけ返す経路で出す */
+/** 本文のプレビューと、並べる画像の欄の画像。その実績の画像だけを、オーナーにだけ返す経路で出す */
 const bodyMediaSrc = (project: { uid: string; mediaStorageKeys?: string[] }, key: string) =>
   project.mediaStorageKeys?.includes(key) ? routes.dash.projects.media(project.uid, key) : null;
 
@@ -149,12 +165,28 @@ export const ProjectForm = ({
   // 詳細のペインに置かれたら、保存のボタンをペインの上の行に任せる
   const detailForm = useDetailForm(isPending);
   // 保存せずに別の 1 件を選んでも、直しかけを残す（#366 の「直しかけの扱い」）
-  const draft = useDraft(`project:${project?.uid ?? 'new'}`, initialValues, result, LABELS);
+  const draft = useDraft(`project:${project?.uid ?? 'new'}`, initialValues, result, LABELS, {
+    // 画像を削除すると、並べる画像からも外れる。外れた分は、別の画面での保存として知らせない
+    images: (value) => dropDeletedImages(value, project?.mediaStorageKeys ?? []),
+  });
+  // 並べようとした画像が削除されていた。画像の一覧を読み直すと、欄がその画像を外す。直しかけは残る
+  const router = useRouter();
+  useEffect(() => {
+    if (result?.status === 'invalid' && result.errors.images === 'media-not-owned')
+      router.refresh();
+  }, [result, router]);
   const { values, errors } = formStateOf(result, draft.values);
   const errorOf = (field: ProjectField) => {
     const reason = errors[field];
     return reason ? (ERROR_MESSAGES[field][reason] ?? RESULT_MESSAGES.invalid) : undefined;
   };
+
+  // 担当は、種類に「開発」がある間だけ選べる（FR-047）。フォームを作り直したら（formKey）、欄の初めの値に戻す
+  const initialKinds = values.kinds.split(',').filter((kind) => kind !== '');
+  const [picked, setPicked] = useState<{ formKey: typeof draft.formKey; kinds: string[] } | null>(
+    null,
+  );
+  const kinds = picked?.formKey === draft.formKey ? picked.kinds : initialKinds;
 
   return (
     <form
@@ -183,10 +215,25 @@ export const ProjectForm = ({
           name="kinds"
           label="種類"
           options={PROJECT_KINDS.map((kind) => ({ value: kind, label: PROJECT_KIND_LABELS[kind] }))}
-          defaultValue={values.kinds.split(',').filter((kind) => kind !== '')}
+          defaultValue={initialKinds}
+          onValuesChange={(next) => setPicked({ formKey: draft.formKey, kinds: next })}
           serialize="each"
           empty="合う種類はありません"
           error={errorOf('kinds')}
+        />
+        <TokenField
+          name="responsibilities"
+          label="担当"
+          hint="種類に「開発」を入れると選べます"
+          disabled={!kinds.includes('develop')}
+          options={PROJECT_RESPONSIBILITIES.map((value) => ({
+            value,
+            label: PROJECT_RESPONSIBILITY_LABELS[value],
+          }))}
+          defaultValue={values.responsibilities.split(',').filter((value) => value !== '')}
+          serialize="each"
+          empty="合う担当はありません"
+          error={errorOf('responsibilities')}
         />
         <InputField
           name="title"
@@ -211,7 +258,7 @@ export const ProjectForm = ({
       </FormGroup>
 
       <FormGroup title="いつ">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 dash-sm:grid-cols-2">
           <InputField
             type="date"
             name="startedOn"
@@ -227,7 +274,7 @@ export const ProjectForm = ({
             error={errorOf('endedOn')}
           />
         </div>
-        <p className="-mt-2 text-caption text-muted-foreground">
+        <p className="-mt-2 text-dash-caption text-dash-text-secondary">
           終わりの日は、続いているなら空にします
         </p>
       </FormGroup>
@@ -256,12 +303,22 @@ export const ProjectForm = ({
             error={errorOf('description')}
           />
         )}
-        {mediaSection && (
+        {project && mediaSection && (
           <section aria-labelledby="project-media-heading" className="flex flex-col gap-3">
-            <h4 id="project-media-heading" className="text-small font-medium">
+            <h4 id="project-media-heading" className="text-dash-small font-medium">
               画像
             </h4>
             {mediaSection}
+            <div className="pt-5">
+              <ProjectImageListField
+                name="images"
+                defaultValue={values.images}
+                mediaStorageKeys={project.mediaStorageKeys ?? []}
+                mediaSrc={(key) => bodyMediaSrc(project, key)}
+                error={errorOf('images')}
+                showMissingAlt={errors.images === 'alt-missing'}
+              />
+            </div>
           </section>
         )}
         <InputField
@@ -282,13 +339,13 @@ export const ProjectForm = ({
         />
         {skillOptions.length === 0 ? (
           <div className="flex flex-col gap-1">
-            <p className="text-small font-medium">使ったスキル</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-dash-small font-medium">使ったスキル</p>
+            <p className="text-sm text-dash-text-secondary">
               スキルは、スキルの画面で登録するとここで選べます
             </p>
             {/* 選べるスキルが無いときも、送ったスキルを受け付けなかった（選んだ後に消えたスキル）ことを知らせる */}
             {errorOf('skillIds') && (
-              <p className="text-sm text-destructive">{errorOf('skillIds')}</p>
+              <p className="text-sm text-dash-danger">{errorOf('skillIds')}</p>
             )}
           </div>
         ) : (
@@ -337,7 +394,7 @@ export const ProjectForm = ({
 
       {!detailForm && (
         <FormActions>
-          <SubmitButton className="rounded-full bg-tint px-5 py-2 text-small font-medium text-tint-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <SubmitButton className="rounded-full bg-dash-accent px-5 py-2 text-dash-small font-medium text-dash-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">
             {project ? '保存する' : '登録する'}
           </SubmitButton>
         </FormActions>

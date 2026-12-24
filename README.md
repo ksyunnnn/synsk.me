@@ -39,15 +39,10 @@ npm run deploy     # ビルド済みの dist をデプロイし、配信を検�
 npm run preview:branch # ビルド済みの dist から、ブランチの Preview を作る
 npm run verify:deploy # 配信されているものを検査する（URL を渡すとその対象を見る）
 npm run cf-typegen # binding の型を cloudflare-env.d.ts に生成
+npm run design:tokens # DESIGN.md を検査し、トークンを src/app/design-tokens.css に書き出す
 ```
 
-デザインは `design/*.pen` が持つ。[pen.dev](https://pen.dev) のアプリで開く。アプリ名は `Pen` である。
-
-```bash
-open -a Pen design/<file>.pen                    # 開く
-npm install -g @pen.dev/cli                      # 保存に使う。初回は pen login で認証する
-pen interactive -a desktop -i design/<file>.pen  # 対話シェル。save() がファイルへ書き込む
-```
+公開ページのデザインの決まりと値は `DESIGN.md` が持つ。
 
 ### 手元の D1
 
@@ -247,6 +242,50 @@ Google タグ マネージャーのコンテナ ID。値は `.env`（git が追�
 | `ACCESS_AUD` | Access のアプリケーションの AUD タグ。カンマで区切って複数並べられる。本番には `synsk.me dash`、Preview には `synsk.me preview` の AUD を置く |
 | `ACCESS_OWNER_EMAIL` | オーナーとして認めるメールアドレス |
 | `RESUME_EMAIL` | 職務経歴書のプロフィールに出すメールアドレス。空か無ければ出さない |
+| `CONTACT_TO_EMAIL` | 問い合わせのメールの宛先。Cloudflare で確認済みのアドレスにする。空か無ければ送らず、画面で DM を案内する |
+
+## 問い合わせのメール
+
+`/contact` の内容を、Cloudflare Email Service で `contact@synsk.me` からオーナーへ送る。宛先のアドレスは、コード・文書・issue・PR に書かない。
+
+**Cloudflare にある設定**
+
+| 設定 | 確かめるコマンド |
+|---|---|
+| 送信元のドメイン `synsk.me` | `npx wrangler email sending list` |
+| 確認済みの宛先 | `npx wrangler email routing addresses list` |
+| secret `CONTACT_TO_EMAIL` | `npx wrangler secret list --name synsk-me`（名前だけが出る） |
+
+Preview には `CONTACT_TO_EMAIL` を置かないため、Preview からは届かない。
+
+`_dmarc.synsk.me` は `p=reject` である。`@synsk.me` を差出人にするサービスを足すときは、SPF か DKIM を先に設定しないと、メールが拒まれる。
+
+**コードにある設定**
+
+| 設定 | 場所 |
+|---|---|
+| 差出人 | `src/features/contact/server/send-mail.ts` の `FROM` |
+| 件名と本文 | `src/features/contact/domain/contact.ts` の `buildContactMail` |
+| 画面の文 | `src/features/contact/components/contact-copy.ts` |
+| 送り手ごとの上限 | `wrangler.jsonc` の `CONTACT_LIMITER`（本番と `previews` の両方） |
+| 1 日の上限 | `src/features/contact/server/d1-delivery-repository.ts` の `MAX_DELIVERIES_PER_DAY` |
+
+**宛先を変えるとき**
+
+```bash
+npx wrangler email routing addresses create <新しいアドレス>   # 届いた確認メールのリンクを押す
+npx wrangler secret put CONTACT_TO_EMAIL --name synsk-me       # すぐに本番へ反映される
+npx wrangler email routing addresses delete <前のアドレスの id>
+```
+
+変えた後は、本番の `/contact` から 1 通送って届くことを確かめる。
+
+**届かないとき**
+
+1. `/dash/contacts` で、送信の状態と理由を見る
+2. 「送れた」なら、迷惑メールのフォルダと、Cloudflare のダッシュボードの Compute → Email Service → Email Sending を見る
+
+送信を止めるときは `npx wrangler secret delete CONTACT_TO_EMAIL --name synsk-me` を実行する。
 
 ## Workers Builds のビルド構成
 

@@ -194,7 +194,7 @@ export const DelayReveal = ({
         ref={canvasRef}
         width={WIDTH}
         height={HEIGHT}
-        className="w-full rounded-md bg-muted"
+        className="w-full rounded-md bg-delay-visuals-surface-secondary"
         role="img"
         aria-label="横長の写真を右から左へ出す。2 本の境目で描く"
       />
@@ -206,7 +206,7 @@ export const DelayReveal = ({
               if (step >= STEPS) setStep(0);
               setPlaying((value) => !value);
             }}
-            className="h-9 rounded-full border border-foreground px-4"
+            className="h-9 rounded-full border border-delay-visuals-text px-4"
           >
             {playing ? '止める' : '再生'}
           </button>

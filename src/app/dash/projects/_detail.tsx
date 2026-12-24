@@ -46,7 +46,7 @@ export const ProjectDetail = async ({
 }) => {
   const project = await getProjectForEdit(uid);
   if (!project)
-    return <p className="py-12 text-center text-muted-foreground">この実績はありません</p>;
+    return <p className="py-12 text-center text-dash-text-secondary">この実績はありません</p>;
   const [skills, organizationNames, careers, copiedTo, resumesUsingMedia] = await Promise.all([
     listSkills(),
     listOrganizationNames(),
@@ -98,6 +98,7 @@ export const ProjectDetail = async ({
               mediaStorageKeys={project.mediaStorageKeys}
               cardMediaKey={project.cardMediaKey}
               bodyMediaKeys={readMarkdown(project.description ?? '').mediaKeys}
+              listedMediaKeys={project.images.map((image) => image.storageKey)}
               mediaUrls={Object.fromEntries(
                 project.mediaStorageKeys.map((key) => [
                   key,
@@ -132,7 +133,7 @@ export const ProjectDetail = async ({
               },
             ]}
           />
-          <p className="text-small">
+          <p className="text-dash-small">
             <TextLink href={routes.project(project.slug)}>訪問者に見せるページを開く</TextLink>
           </p>
         </>

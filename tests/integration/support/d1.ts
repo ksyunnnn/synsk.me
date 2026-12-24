@@ -55,6 +55,7 @@ export const startTestServer = async ({
           ACCESS_ISSUER: certs.issuer,
           ACCESS_AUD: TEST_ACCESS_AUD,
           ACCESS_OWNER_EMAIL: TEST_OWNER_EMAIL,
+          CONTACT_TO_EMAIL: TEST_OWNER_EMAIL,
         },
       },
     ],
@@ -67,6 +68,15 @@ export const startTestServer = async ({
     await worker.applyD1Migrations('DB');
     const { DB: db } = await worker.getEnv();
     if (seed) await seed(db);
+
+    // 本文を読まない応答が残ると、`server.close()` が 10 秒ほど待たされ、`afterAll` の
+    // 制限時間（既定 10 秒）を超える。テストが本文を読むかに関わらず、ここで読み切る
+    const fetchFromServer = server.fetch.bind(server);
+    server.fetch = async (...args) => {
+      const res = await fetchFromServer(...args);
+      await res.clone().arrayBuffer();
+      return res;
+    };
 
     return {
       server,

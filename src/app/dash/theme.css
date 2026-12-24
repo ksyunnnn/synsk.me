@@ -1,0 +1,34 @@
+/*
+ * 管理画面の画面の幅・余白・文字（名前空間 dash）。DESIGN.md とサイト全体の値から切り離し、
+ * それらが変わっても管理画面の見た目を変えない（#410）。色は dash/colors.css が持つ。
+ * 部品は dash の名前（`dash-lg:`・`p-dash-md`・`text-dash-body` など）を使う
+ */
+@theme {
+  --breakpoint-dash-sm: 480px;
+  --breakpoint-dash-md: 768px;
+  --breakpoint-dash-lg: 976px;
+  --breakpoint-dash-xl: 1440px;
+
+  --spacing-dash-xs: 8px;
+  --spacing-dash-sm: 16px;
+  --spacing-dash-md: 24px;
+  --spacing-dash-lg: 48px;
+  --spacing-dash-xl: 96px;
+
+  /*
+   * heading-1・heading-2 は画面の幅 480px（dash-sm）で小さい端、976px（dash-lg）で大きい端にし、
+   * その間を直線で変える。傾きは 4px / 496px = 0.8065vw、切片は小さい端 - 0.8065vw × 480px
+   */
+  --text-dash-heading-1: clamp(32px, calc(28.129px + 0.8065vw), 36px);
+  --text-dash-heading-1--line-height: 1.3;
+  --text-dash-heading-1--letter-spacing: -0.01em;
+  --text-dash-heading-2: clamp(24px, calc(20.129px + 0.8065vw), 28px);
+  --text-dash-heading-2--line-height: 1.4;
+  --text-dash-heading-2--letter-spacing: -0.01em;
+  --text-dash-body: 18px;
+  --text-dash-body--line-height: 1.8;
+  --text-dash-small: 14px;
+  --text-dash-small--line-height: 1.6;
+  --text-dash-caption: 12px;
+  --text-dash-caption--line-height: 1.5;
+}

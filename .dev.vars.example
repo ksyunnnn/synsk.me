@@ -22,3 +22,7 @@ RESUME_EMAIL=<resume@example.com>
 GITHUB_TOKEN=<github-personal-access-token>
 QIITA_ACCESS_TOKEN=<qiita-access-token>
 CONNPASS_API_KEY=<connpass-api-key>
+
+# 問い合わせのメールの宛先（specs/006-contact/research.md の R1）。Cloudflare Email Service で確認済みの
+# アドレスにする。空か無ければ送らず、問い合わせ画面で DM を案内する
+CONTACT_TO_EMAIL=<owner@example.com>
