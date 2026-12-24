@@ -246,48 +246,46 @@ Google タグ マネージャーのコンテナ ID。値は `.env`（git が追�
 
 ## 問い合わせのメール
 
-`/contact` から送られた内容を、Cloudflare Email Service で `contact@synsk.me` からオーナーへ送る。訪問者への自動返信はしない。設定は Cloudflare とコードに分かれる。
+`/contact` の内容を、Cloudflare Email Service で `contact@synsk.me` からオーナーへ送る。宛先のアドレスは、コード・文書・issue・PR に書かない。
 
-**Cloudflare が持つもの**
-
-リポジトリから読めない。リポジトリは公開されているため、宛先のアドレスをコード・文書・issue・PR に書かない。ダッシュボードでは Compute → Email Service の Email Sending に送信元、Email Routing → Destination Addresses に宛先が出る。secret の値は、置いた後に読めない。
+**Cloudflare にある設定**
 
 | 設定 | 確かめるコマンド |
 |---|---|
 | 送信元のドメイン `synsk.me` | `npx wrangler email sending list` |
 | 確認済みの宛先 | `npx wrangler email routing addresses list` |
-| 本番の secret `CONTACT_TO_EMAIL` | `npx wrangler secret list --name synsk-me`（名前だけが出る） |
+| secret `CONTACT_TO_EMAIL` | `npx wrangler secret list --name synsk-me`（名前だけが出る） |
 
-**コードが持つもの**
+Preview には `CONTACT_TO_EMAIL` を置かないため、Preview からは届かない。
 
-| 変えるもの | 場所 |
+`_dmarc.synsk.me` は `p=reject` である。`@synsk.me` を差出人にするサービスを足すときは、SPF か DKIM を先に設定しないと、メールが拒まれる。
+
+**コードにある設定**
+
+| 設定 | 場所 |
 |---|---|
 | 差出人 | `src/features/contact/server/send-mail.ts` の `FROM` |
-| メールの件名と本文の形 | `src/features/contact/domain/contact.ts` の `buildContactMail` |
-| 問い合わせ画面の文 | `src/features/contact/components/contact-copy.ts` |
-| メールを送る binding と、送り手ごとの上限 | `wrangler.jsonc` の `send_email` と `CONTACT_LIMITER`。本番と `previews` の両方に書く |
+| 件名と本文 | `src/features/contact/domain/contact.ts` の `buildContactMail` |
+| 画面の文 | `src/features/contact/components/contact-copy.ts` |
+| 送り手ごとの上限 | `wrangler.jsonc` の `CONTACT_LIMITER`（本番と `previews` の両方） |
 | 1 日の上限 | `src/features/contact/server/d1-delivery-repository.ts` の `MAX_DELIVERIES_PER_DAY` |
-
-Preview には `CONTACT_TO_EMAIL` を置かない。Preview からの送信は失敗として記録され、オーナーに届かない。
-
-`_dmarc.synsk.me` は `p=reject` である。`@synsk.me` を差出人にするサービスを足すときは、SPF か DKIM を先に設定する。設定しないと、受け取る側がメールを拒む。
 
 **宛先を変えるとき**
 
 ```bash
 npx wrangler email routing addresses create <新しいアドレス>   # 届いた確認メールのリンクを押す
-npx wrangler email routing addresses list                      # verified に日時が入ったことを見る
-npx wrangler secret put CONTACT_TO_EMAIL --name synsk-me       # 値を尋ねられたら入れる。すぐに本番へ反映される
+npx wrangler secret put CONTACT_TO_EMAIL --name synsk-me       # すぐに本番へ反映される
 npx wrangler email routing addresses delete <前のアドレスの id>
 ```
 
-変えた後は、本番の `/contact` から 1 通送り、受信箱に届くことを確かめる。
+変えた後は、本番の `/contact` から 1 通送って届くことを確かめる。
 
 **届かないとき**
 
-1. `/dash/contacts` で、送信の状態と理由を見る。「メールの宛先が設定されていない」なら、上の表の secret を確かめる
-2. 「送れた」なのに届かなければ、迷惑メールのフォルダを見る。Cloudflare のダッシュボードの Compute → Email Service → Email Sending で、配信の結果を見る
-3. 送信を止めるときは `npx wrangler secret delete CONTACT_TO_EMAIL --name synsk-me` を実行する。画面は DM を案内する
+1. `/dash/contacts` で、送信の状態と理由を見る
+2. 「送れた」なら、迷惑メールのフォルダと、Cloudflare のダッシュボードの Compute → Email Service → Email Sending を見る
+
+送信を止めるときは `npx wrangler secret delete CONTACT_TO_EMAIL --name synsk-me` を実行する。
 
 ## Workers Builds のビルド構成
 
