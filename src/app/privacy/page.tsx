@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { TopGrain } from '@/app/_top/grain';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { notoSansJp } from '@/lib/fonts';
@@ -62,6 +63,7 @@ const Page = async () => {
         </article>
       </main>
       <SiteNav section="privacy" />
+      <SiteFooter section="privacy" />
     </div>
   );
 };

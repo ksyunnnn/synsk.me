@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { TopGrain } from '@/app/_top/grain';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { resolveContactPage } from '@/app/contact/_resolve-page';
@@ -47,6 +48,7 @@ const Page = async ({ searchParams }: Props) => {
         />
       </main>
       <SiteNav section="contact" />
+      <SiteFooter section="contact" />
     </div>
   );
 };

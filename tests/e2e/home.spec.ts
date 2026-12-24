@@ -24,8 +24,7 @@ test.describe('トップ', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
-  // 2024.synsk.me へのリンクは、トップのフッターを作るときに載せる（#410）。載せたら test に戻す
-  test.fixme('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
+  test('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
     await page.goto('/');
     const link = page.getByRole('link', { name: /2024/ });
     await expect(link).toBeVisible();

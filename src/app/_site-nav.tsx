@@ -2,7 +2,7 @@ import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { routes } from '@/shared/routes';
 
 /** サイトの中の区分。パンくずに、この言葉のまま出す */
-type SiteSection =
+export type SiteSection =
   | 'about'
   | 'contact'
   | 'privacy'
@@ -10,6 +10,7 @@ type SiteSection =
   | 'note'
   | 'project'
   | 'life event'
+  | 'lab'
   | '403'
   | '404'
   | '500';
@@ -20,6 +21,7 @@ const SINGLE_PAGE_SECTIONS: ReadonlySet<SiteSection> = new Set([
   'contact',
   'privacy',
   'activity',
+  'lab',
   '403',
   '404',
   '500',
@@ -43,6 +45,7 @@ const SiteName = ({ section, isPinned }: { section?: SiteSection; isPinned: bool
       <div className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] pt-[var(--top-name-y)] lg:pt-[380px]">
         <h1
           data-top-side="name"
+          data-pinned
           className={`sticky top-[var(--top-name-stuck)] lg:top-[380px] ${SITE_NAME}`}
         >
           synsk.me
@@ -53,6 +56,7 @@ const SiteName = ({ section, isPinned }: { section?: SiteSection; isPinned: bool
     <header className="pointer-events-none absolute inset-y-0 left-[var(--top-edge)] z-10 pt-[var(--top-name-y)] lg:pt-0">
       <div
         data-top-side="name"
+        data-pinned={isPinned || undefined}
         className={`lg:sticky lg:top-[calc(292px-var(--contents-top,292px))] lg:h-[calc(var(--contents-top,100%)-34px)] ${isPinned ? 'max-lg:sticky max-lg:top-[var(--top-name-stuck)]' : ''}`}
       >
         <nav aria-label="パンくず" className="lg:sticky lg:top-[380px]">

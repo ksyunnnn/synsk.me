@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopGrain } from '@/app/_top/grain';
 import { TopUnfocus } from '@/app/_top/unfocus';
@@ -33,8 +34,8 @@ export const ErrorPage = ({
   <div
     className={`${notoSansJp.className} relative min-h-dvh overflow-x-clip bg-surface font-light text-text`}
   >
+    <TopGrain />
     <div className="top-view relative flex min-h-dvh items-center">
-      <TopGrain />
       <main className="relative mx-auto w-[min(var(--spacing-sm-sheet),100%-2*var(--top-gutter))] pt-[124px] pb-[170px] lg:pt-stack-md lg:pb-stack-lg">
         <p
           aria-hidden
@@ -51,5 +52,6 @@ export const ErrorPage = ({
     </div>
     <TopUnfocus />
     <SiteNav section={code} />
+    <SiteFooter section={code} />
   </div>
 );

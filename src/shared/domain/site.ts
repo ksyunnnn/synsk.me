@@ -14,6 +14,9 @@ export const linkTargetOf = (href: string): { target?: '_blank'; rel?: string } 
   return isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 };
 
+/** 書き手の X のアカウント */
+export const X_URL = 'https://x.com/ksyunnnn';
+
 /** 書き手の紹介。note の詳細ページで、本文の後に出す */
 export const AUTHOR_INTRODUCTION = {
   name: 'こばしゅん / 小橋俊介',
@@ -21,13 +24,11 @@ export const AUTHOR_INTRODUCTION = {
   /** `public/` の下の画像の経路 */
   imageSrc: '/profile-photo.jpg',
   links: [
-    { label: 'X', href: 'https://x.com/ksyunnnn' },
+    { label: 'X', href: X_URL },
     { label: 'note', href: '/notes' },
   ],
 } as const;
 
-/** サイトの紹介。note の詳細ページで、記事を読んだ人にこのサイトが何かを示す。`call` は声をかける所 */
-export const SITE_INTRODUCTION = {
-  text: '小橋俊介のポートフォリオです。作ったものや書いたものを、支離滅裂に置いてます。',
-  call: { label: 'Hit me up✌️', href: 'https://x.com/ksyunnnn' },
-} as const;
+/** サイトの紹介。フッターで、このサイトが何かを示す */
+export const SITE_INTRODUCTION =
+  '小橋俊介のポートフォリオです。作ったものや書いたものを、支離滅裂に置いてます。 Hit me up✌️';

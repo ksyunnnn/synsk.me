@@ -9,6 +9,7 @@ import { routes } from '@/shared/routes';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import '@/app/_top/layout.css';
 import '@/app/_top/detail-transition.css';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
@@ -148,6 +149,7 @@ const Page = async ({ params }: Props) => {
           }}
         />
       </main>
+      <SiteFooter section="project" contactPage={routes.project(project.slug)} />
     </div>
   );
 };
