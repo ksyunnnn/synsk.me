@@ -14,7 +14,7 @@ import { routes } from '@/shared/routes';
 
 /**
  * 公開の実績の詳細（#519 のデザイン提案の仮実装）。広い画面では、題と本文が画像の傍らに留まる。
- * 本文に書いた画像は書いた場所に出し、右には代表画像を出す
+ * 本文に書いた画像は書いた場所に出し、右には代表画像と、オーナーが選んだ画像を決めた順に並べる
  */
 
 type Segment = { kind: 'text'; body: string } | { kind: 'images'; images: ProjectImage[] };
@@ -195,10 +195,18 @@ export const ProjectShowcase = ({
     project.media.includes(key) ? routes.projectMedia(project.slug, key) : null;
   const cover = project.cardImageKey && routes.projectMedia(project.slug, project.cardImageKey);
   const segments = toSegments(project.body ?? '', mediaSrc);
+  // 代表画像は先頭に出すので、並べる画像にも入っていれば省く
+  const images = project.images
+    .filter(({ storageKey }) => storageKey !== project.cardImageKey)
+    .map(({ storageKey, alt, caption }) => ({
+      src: routes.projectMedia(project.slug, storageKey),
+      alt,
+      caption,
+    }));
 
   return (
     <article>
-      <div className="pj-beside" data-has-images={cover ? true : undefined}>
+      <div className="pj-beside" data-has-images={cover || images.length > 0 ? true : undefined}>
         <div className="pj-beside-words">
           <Title project={project} />
           <div className="pj-words mt-stack-md">
@@ -212,7 +220,10 @@ export const ProjectShowcase = ({
           </div>
           <Destinations project={project} />
         </div>
-        <div className="pj-beside-images">{cover && <Cover src={cover} />}</div>
+        <div className="pj-beside-images">
+          {cover && <Cover src={cover} />}
+          {images.length > 0 && <ProjectImageSheet images={images} />}
+        </div>
       </div>
       <Afterword project={project} {...rest} />
     </article>
