@@ -13,6 +13,12 @@ import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
+import { PrintedGlasses } from '@/app/_top/name';
+import '@/features/note/components/note-body.css';
+import { TopRecent } from '@/features/activity/components/top-recent';
+import { ContactEntry } from '@/features/contact/components/contact-entry';
+import { ProjectShowcase } from '@/features/project/components/project-showcase';
+import { notoSansJp } from '@/lib/fonts';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
@@ -23,6 +29,9 @@ export const instant = false;
 export const viewport = PUBLIC_VIEWPORT;
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** 読み終えた後に並べる、ほかの中身の数。note の詳細ページと同じ */
+const OTHER_ITEM_COUNT = 8;
 
 // メタデータは訪問者向けの DTO の値だけから作る。秘匿化した実績では秘匿化した題になる。
 // 開発中のページは検索エンジンに載せない（https://developers.google.com/search/docs/crawling-indexing/block-indexing）
@@ -48,6 +57,52 @@ const Page = async ({ params }: Props) => {
     listFeedItems(1),
     getAdjacentVisitorProjects(project.slug),
   ]);
+
+  if (!project.isMasked) {
+    return (
+      <div
+        lang="ja"
+        className={`${notoSansJp.className} vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
+      >
+        <DetailTransition />
+        <TopGrain />
+        <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
+        <main className="relative pb-[200px] text-sm-body-md leading-sm-body-md md:text-body-md lg:pb-[160px]">
+          <ProjectShowcase
+            project={project}
+            adjacent={adjacent}
+            call={
+              // トップのメガネが話しかける。吹き出しは、トップのカードと同じ紙の面にする
+              <div className="pj-call">
+                <PrintedGlasses className="" />
+                <p className="pj-bubble">
+                  気になることや相談があれば
+                  <ContactEntry
+                    page={routes.project(project.slug)}
+                    className="whitespace-nowrap underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current"
+                  >
+                    気軽にどうぞ
+                  </ContactEntry>
+                  。 <span className="whitespace-nowrap">シゴトヲクレ…</span>
+                </p>
+              </div>
+            }
+            others={
+              <>
+                <TopRecent
+                  items={otherFeedItems(recent, self).slice(0, OTHER_ITEM_COUNT)}
+                  hasMore={false}
+                />
+                <div className="mt-stack-lg text-body-sm text-text-secondary">
+                  <BackToTopLink />
+                </div>
+              </>
+            }
+          />
+        </main>
+      </div>
+    );
+  }
 
   return (
     // 背景はトップと同じ地の色とざらつき
