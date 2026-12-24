@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { SITE_INTRODUCTION, linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
@@ -17,51 +17,34 @@ const QuietLink = ({ href, children }: { href: string; children: ReactNode }) =>
   </a>
 );
 
-/** リンクに添える言葉。左の字から順に現れるよう、1 字ずつに分ける。読み上げには、リンクの中の続いた文を使う */
-const Note = ({ text }: { text: string }) => {
-  const letters = Array.from(`${text} ─`);
-  return (
-    <span aria-hidden className="text-body-sm leading-body-sm tracking-normal whitespace-pre">
-      {letters.map((letter, index) => (
-        <span
-          key={index}
-          data-landing="letter"
-          className="inline-block"
-          style={{ '--flow-order': index / (letters.length - 1) } as CSSProperties}
-        >
-          {letter}
-        </span>
-      ))}
-    </span>
-  );
-};
+const NAV_LINK =
+  'block w-fit rounded-paper bg-surface/92 pt-[0.04em] pr-[0.06em] pl-[0.12em] font-nav hover:text-text';
 
-const ABOUT_NOTE = '自己紹介とかできる仕事のこととか';
-const CONTACT_NOTE = '連絡先とか';
-const NAV_ROW = 'col-span-2 grid grid-cols-subgrid items-center justify-items-end';
-const NAV_LINK = 'relative font-nav hover:text-text';
-
-/**
- * 両脇のナビと入れ替わって現れる、フッターのナビ。フッターの主役として大きく置く。
- * 上と右の負の余白は、字のまわりの隙間の分。字の上端をサイト名に、右端を中身の端に揃える
- */
+/** 両脇のナビと入れ替わって現れる、フッターのナビ。主役として、カードと同じ紙に大きく置く */
 const LandingNav = () => (
-  <ul className="-mt-[0.12em] -mr-[0.02em] ml-auto grid grid-cols-[auto_auto] gap-x-[28px] text-[length:var(--flow-nav-size)] leading-[1.02] tracking-[-0.01em] max-lg:hidden">
-    <li className={NAV_ROW}>
-      <Note text={ABOUT_NOTE} />
-      <a href={routes.about} data-landing="about" className={NAV_LINK}>
-        ABOUT<span className="sr-only"> {ABOUT_NOTE}</span>
+  <ul className="-mr-[0.12em] ml-auto flex flex-col items-end gap-[4px] text-[136px] leading-[1.02] tracking-[0.06em] max-lg:hidden">
+    <li data-landing="about">
+      <a href={routes.about} className={NAV_LINK}>
+        ABOUT
       </a>
     </li>
-    <li className={NAV_ROW}>
-      <Note text={CONTACT_NOTE} />
-      <span data-landing="contact">
-        <ContactEntry page={routes.home} className={`block ${NAV_LINK}`}>
-          CONTACT<span className="sr-only"> {CONTACT_NOTE}</span>
-        </ContactEntry>
-      </span>
+    <li data-landing="contact">
+      <ContactEntry page={routes.home} className={NAV_LINK}>
+        CONTACT
+      </ContactEntry>
     </li>
   </ul>
+);
+
+/** 説明文の下から右のナビへ目線を渡す矢印。2 枚の紙の境目の高さに引く */
+const Arrow = () => (
+  <span
+    aria-hidden
+    data-landing="arrow"
+    className="absolute top-1/2 left-0 h-px w-[var(--flow-arrow-length)] bg-current max-lg:hidden"
+  >
+    <span className="absolute right-0 bottom-0 h-px w-[44px] origin-bottom-right rotate-45 bg-current" />
+  </span>
 );
 
 /**
@@ -73,8 +56,8 @@ export const SiteFooter = () => (
     lang="ja"
     className="relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary lg:gap-[72px] lg:px-[var(--flow-inset)] lg:pb-[48px]"
   >
-    <div className="flex">
-      <div className="w-[262px] shrink-0">
+    <div className="relative flex">
+      <div className="w-[262px] shrink-0 lg:pt-[21px]">
         <p
           data-landing="name"
           className="mb-[12px] font-site-name text-site-name leading-[18px] max-lg:hidden"
@@ -85,6 +68,7 @@ export const SiteFooter = () => (
           {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
         </p>
       </div>
+      <Arrow />
       <LandingNav />
     </div>
     <div className="flex flex-wrap items-baseline gap-x-[24px] gap-y-[8px] text-[12px] lg:justify-between">

@@ -4,20 +4,19 @@
  * 広い画面で、両脇に留まるサイト名とナビが、ページの終わりでぼけて消え、フッターの同じ字がぼけて現れる。
  *
  * - 両脇の字（data-top-side）は SiteNav に、フッターの字（data-landing）は SiteFooter にある。どちらも場所は動かない
- * - ピントは左から右へ渡る。サイト名、ナビに添える言葉、その先のリンクの順に現れる
+ * - ピントは左から右へ渡る。サイト名、矢印、その先のリンクの順に現れる
  * - スクロールの量に結び付けるので、上へ戻すと逆にたどる
  * - 見えていないほうは、選択も読み上げもされない
  */
 .site-footer-flow {
-  /* 左右の端からフッターの字まで。中身の幅は、カードの紙面（723px）を左右へ 1 列（225px）と列の間（24px）ずつ広げた
-     1221px まで */
-  --flow-inset: max(48px + (100vw - 976px) * 61.5 / 464, (100vw - 1221px) / 2);
-  /* フッターのナビの字の大きさ。中身の幅と一緒に広がり、中身が 1221px になる所で止まる */
-  --flow-nav-size: clamp(76px, 76px + (100vw - 976px) * 60 / 464, 136px);
+  /* 左右の端からフッターの字まで。両脇のナビの、右の端からの距離と同じ */
+  --flow-inset: clamp(24px, 24px + (100vw - 976px) * 40 / 464, 64px);
+  /* 矢印の長さ。説明文（262px）の先へ、右のナビ（600px）までの空きの 3 分の 1 だけ出す */
+  --flow-arrow-length: calc(262px + (100vw - 2 * var(--flow-inset) - 862px) / 3);
 
   /* 入れ替わる所。ページの終わりまでの残りのスクロール */
   --flow-name: 300px;
-  --flow-note: 230px;
+  --flow-arrow: 230px;
   --flow-about: 180px;
   --flow-contact: 140px;
 
@@ -57,10 +56,9 @@
       [data-landing='contact'] {
         --flow-blur: 0.09em;
       }
-      /* 左の字から順に現れる。--flow-order は、文の中での順番（0〜1） */
-      [data-landing='letter'] {
-        --flow-from: calc(var(--flow-note) - 70px * var(--flow-order));
-        --flow-span: 60px;
+      [data-landing='arrow'] {
+        --flow-from: var(--flow-arrow);
+        --flow-span: 90px;
       }
 
       [data-top-side='name'],
@@ -85,9 +83,6 @@
           --flow-span: 1px;
 
           animation-timing-function: step-end;
-        }
-        [data-landing='letter'] {
-          --flow-from: var(--flow-about);
         }
       }
     }
