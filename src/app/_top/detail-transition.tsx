@@ -78,33 +78,45 @@ function install() {
 
   /** 移った先のページで出している動き。終わったら null に戻す */
   let running: ViewTransition | null = null;
+  const linkAt = ({ clientX, clientY }: MouseEvent) =>
+    document.elementFromPoint(clientX, clientY)?.closest('a, button') ?? null;
+  /** 動きの間に押し始めたときの、その動きと位置。離すまでに動きが終わることがあるので、押し始めで決める */
+  let caught: { transition: ViewTransition; down: PointerEvent } | null = null;
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      caught = running && { transition: running, down: event };
+    },
+    true,
+  );
   // 動きの間に押されたとき：動きを終わらせ、同じ位置にあるリンクを、同じ修飾キーで押し直す
   document.addEventListener(
     'click',
     (event) => {
-      const transition = running;
-      if (!transition || event.target !== document.documentElement) return;
+      if (!caught || event.target !== document.documentElement) return;
+      const { transition, down } = caught;
+      caught = null;
       event.stopImmediatePropagation();
       transition.skipTransition();
       transition.finished.then(() => {
+        const link = linkAt(event);
+        // 押した所と離した所が違うリンクなら、ふつうのクリックと同じく何もしない
+        if (link !== linkAt(down)) return;
         const { clientX, clientY, ctrlKey, metaKey, shiftKey, altKey } = event;
-        document
-          .elementFromPoint(clientX, clientY)
-          ?.closest('a, button')
-          ?.dispatchEvent(
-            new MouseEvent('click', {
-              bubbles: true,
-              cancelable: true,
-              composed: true,
-              view: window,
-              clientX,
-              clientY,
-              ctrlKey,
-              metaKey,
-              shiftKey,
-              altKey,
-            }),
-          );
+        link?.dispatchEvent(
+          new MouseEvent('click', {
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+            view: window,
+            clientX,
+            clientY,
+            ctrlKey,
+            metaKey,
+            shiftKey,
+            altKey,
+          }),
+        );
       });
     },
     true,

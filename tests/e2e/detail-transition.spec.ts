@@ -9,7 +9,7 @@ import { waitForHydration } from './support/note';
  */
 
 test(
-  'トップへ戻る動きの間に押したカードが開く（#538）',
+  'トップへ戻る動きの間に押したカードが開く。押している間に動きが終わっても開く（#538）',
   { tag: '@level1' },
   async ({ page, context }) => {
     await actAsAuthor(context);
@@ -32,6 +32,9 @@ test(
     await page.addInitScript(() => {
       addEventListener('pagereveal', (event) => {
         const transition = event.viewTransition;
+        transition?.finished.then(() => {
+          document.documentElement.dataset.transition = 'finished';
+        });
         transition?.ready.then(
           () => {
             document.getAnimations().forEach((animation) => animation.pause());
@@ -47,15 +50,25 @@ test(
     const box = await card.boundingBox();
     if (!box) throw new Error('カードが画面に無い');
     const press = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const html = page.locator('html');
+    const goBack = async () => {
+      await expect(page).toHaveURL(path);
+      await expect(html).toHaveAttribute('data-transition', 'running');
+      await page.evaluate(() => history.back());
+      await expect(page).toHaveURL('/');
+      await expect(html).toHaveAttribute('data-transition', 'running');
+    };
 
     await press();
-    await expect(page).toHaveURL(path);
-    await expect(page.locator('html')).toHaveAttribute('data-transition', 'running');
-    await page.evaluate(() => history.back());
-    await expect(page).toHaveURL('/');
-    await expect(page.locator('html')).toHaveAttribute('data-transition', 'running');
-
+    await goBack();
     await press();
+    await goBack();
+
+    // 押している間に動きが終わる
+    await page.mouse.down();
+    await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()));
+    await expect(html).toHaveAttribute('data-transition', 'finished');
+    await page.mouse.up();
     await expect(page).toHaveURL(path);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   },
