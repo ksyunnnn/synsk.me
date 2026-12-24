@@ -15,7 +15,7 @@
     "verify:deploy": "node scripts/verify-deploy.mjs",
     "preview:branch": "wrangler preview --config dist/server/wrangler.json",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "design:tokens": "design.md lint DESIGN.md && design.md export --format css-tailwind DESIGN.md > src/app/design-tokens.css",
+    "design:tokens": "design.md lint DESIGN.md && design.md export --format css-tailwind DESIGN.md > node_modules/.design-tokens.css && mv node_modules/.design-tokens.css src/app/design-tokens.css",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --config vitest.config.ts",
