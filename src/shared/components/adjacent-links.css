@@ -1,0 +1,32 @@
+/* 前後へのリンク。指したとき、押せる範囲の後ろの地だけ、ピントが外れる。文字はぼかさない。長さは DESIGN.md の
+   motion.focus-out と motion.focus-return。範囲は文字より左右に広く、広げた所も押せる */
+.adjacent-link {
+  isolation: isolate;
+}
+.adjacent-link::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--spacing-stack-sm));
+  /* 四すみを、すみごとに違う大きさで少しだけ地に溶かす */
+  mask-image:
+    radial-gradient(14px 9px at 0 0, transparent 20%, #000),
+    radial-gradient(10px 12px at 100% 0, transparent 20%, #000),
+    radial-gradient(18px 11px at 100% 100%, transparent 20%, #000),
+    radial-gradient(11px 14px at 0 100%, transparent 20%, #000);
+  mask-composite: intersect;
+  backdrop-filter: blur(0);
+  content: '';
+}
+@media (hover: hover) {
+  .adjacent-link:hover::after {
+    backdrop-filter: blur(4px);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .adjacent-link::after {
+    transition: backdrop-filter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .adjacent-link:hover::after {
+    transition: backdrop-filter 0.6s ease-out;
+  }
+}

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { AdjacentNotes } from '@/features/note/domain/note';
 import { NoteClap } from '@/features/note/components/note-clap';
 import { NoteShare } from '@/features/note/components/note-share';
+import { AdjacentLinks } from '@/shared/components/adjacent-links';
 import { AUTHOR_INTRODUCTION } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
 
@@ -29,10 +30,8 @@ export const NoteAfterword = ({
   /** サイトのほかの中身の一覧。ほかの機能の部品なので、app の層が渡す */
   others: ReactNode;
 }) => {
-  const neighbors = [
-    { label: '前の note', note: adjacent.previous },
-    { label: '次の note', note: adjacent.next },
-  ];
+  const linkOf = (item: { slug: string; title: string } | null) =>
+    item && { href: routes.note(item.slug), title: item.title };
   return (
     <>
       <div className="mt-[48px] flex items-start justify-between gap-x-stack-md">
@@ -67,23 +66,11 @@ export const NoteAfterword = ({
         </div>
       </section>
 
-      <nav aria-label="前後の note" className="mt-stack-lg grid gap-stack-md md:grid-cols-2">
-        {neighbors.map(
-          ({ label, note }) =>
-            note && (
-              <a
-                key={label}
-                href={routes.note(note.slug)}
-                className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-              >
-                <span className="block text-label-sm text-text-secondary">{label}</span>
-                <span className="mt-[4px] block text-headline-sm [text-wrap:balance] [word-break:auto-phrase] decoration-separator decoration-1 underline-offset-4 group-hover:underline">
-                  {note.title}
-                </span>
-              </a>
-            ),
-        )}
-      </nav>
+      <AdjacentLinks
+        noun=" note"
+        previous={linkOf(adjacent.previous)}
+        next={linkOf(adjacent.next)}
+      />
 
       <div className="mt-[64px]">{others}</div>
     </>
