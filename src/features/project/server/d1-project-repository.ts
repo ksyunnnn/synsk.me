@@ -4,6 +4,7 @@ import type {
   MaskedVisitorProject,
   Project,
   ProjectContent,
+  ProjectImage,
   ProjectSummary,
   UnmaskedVisitorProject,
 } from '@/features/project/domain/project';
@@ -92,6 +93,16 @@ type MaskedVisitorRow = {
   ended_on: string | null;
 };
 
+/** 並べる画像の列。読む文は `position` の順に並べる */
+type ProjectImageRow = { storage_key: string; alt: string; caption: string | null };
+
+const toImages = (rows: unknown[]): ProjectImage[] =>
+  (rows as ProjectImageRow[]).map((row) => ({
+    storageKey: row.storage_key,
+    alt: row.alt,
+    caption: row.caption,
+  }));
+
 const toPeriod = (row: { started_on: string; ended_on: string | null }) => ({
   startedOn: row.started_on as CalendarDate,
   endedOn: row.ended_on as CalendarDate | null,
@@ -103,6 +114,7 @@ const toProject = (
   responsibilities: ProjectResponsibility[],
   skillIds: number[],
   mediaStorageKeys: string[],
+  images: ProjectImage[],
 ): Project => ({
   id: row.id,
   uid: row.uid,
@@ -125,6 +137,7 @@ const toProject = (
   skillIds,
   mediaStorageKeys,
   cardMediaKey: row.card_storage_key,
+  images,
   updatedAt: row.updated_at,
 });
 
@@ -185,13 +198,14 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       // サイトに載せない実績は、どちらも返さない（spec の FR-045）
       // 画像の行は秘匿化しない実績のものだけを読む。秘匿化した実績では、画像を指す値も読まない
       // （FR-030）
-      const [unmasked, masked, skills, media, responsibilities, kinds] = await db.batch<
+      const [unmasked, masked, skills, media, responsibilities, kinds, images] = await db.batch<
         | UnmaskedVisitorRow
         | MaskedVisitorRow
         | { name: string }
         | { storage_key: string }
         | { responsibility: ProjectResponsibility }
         | { kind: ProjectKind }
+        | ProjectImageRow
       >([
         db
           .prepare(
@@ -236,6 +250,15 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
              JOIN project p ON p.id = pk.project_id WHERE p.slug = ? ORDER BY pk.position`,
           )
           .bind(slug),
+        db
+          .prepare(
+            `SELECT m.storage_key, pi.alt, pi.caption FROM project_image pi
+             JOIN media m ON m.id = pi.media_id
+             JOIN project p ON p.id = pi.project_id
+             WHERE p.slug = ? AND p.status = 'published' AND p.is_masked = 0
+             ORDER BY pi.position`,
+          )
+          .bind(slug),
       ]);
       const skillNames = (skills.results as { name: string }[]).map((row) => row.name);
 
@@ -263,6 +286,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           repositoryUrl: unmaskedRow.repository_url,
           media: bodyKeys.filter((key) => owned.has(key)),
           cardImageKey: unmaskedRow.card_storage_key,
+          images: toImages(images.results),
         };
         return dto;
       }
@@ -308,12 +332,13 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     },
 
     findForEdit: async (id) => {
-      const [project, kinds, skills, media, responsibilities] = await db.batch<
+      const [project, kinds, skills, media, responsibilities, images] = await db.batch<
         | ProjectRow
         | { kind: ProjectKind }
         | { skill_id: number }
         | { storage_key: string }
         | { responsibility: ProjectResponsibility }
+        | ProjectImageRow
       >([
         db
           .prepare(
@@ -329,13 +354,26 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         db
           .prepare('SELECT responsibility FROM project_responsibility WHERE project_id = ?')
           .bind(id),
+        db
+          .prepare(
+            `SELECT m.storage_key, pi.alt, pi.caption FROM project_image pi
+             JOIN media m ON m.id = pi.media_id WHERE pi.project_id = ? ORDER BY pi.position`,
+          )
+          .bind(id),
       ]);
       const row = project.results[0] as ProjectRow | undefined;
       const skillIds = (skills.results as { skill_id: number }[]).map((r) => r.skill_id);
       const keys = (media.results as { storage_key: string }[]).map((r) => r.storage_key);
       const kindList = (kinds.results as { kind: ProjectKind }[]).map((r) => r.kind);
       return row
-        ? toProject(row, kindList, toResponsibilities(responsibilities.results), skillIds, keys)
+        ? toProject(
+            row,
+            kindList,
+            toResponsibilities(responsibilities.results),
+            skillIds,
+            keys,
+            toImages(images.results),
+          )
         : null;
     },
 
@@ -504,7 +542,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           content.isMasked ? 1 : 0,
           content.organizationName,
         );
-      // 行為・担当・スキルのつながりの入れ直しは、上の UPDATE が当たったときだけ働く（research.md の R7）。
+      // 行為・担当・スキルのつながり・並べる画像の入れ直しは、上の UPDATE が当たったときだけ働く（research.md の R7）。
       // UPDATE が当たると、更新日時が `now` になる
       const updated = 'EXISTS (SELECT 1 FROM project WHERE id = ? AND updated_at = ?)';
       const relinkSkills = [
@@ -541,6 +579,19 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
                WHERE p.id = ? AND p.updated_at = ? AND s.id = ?`,
             )
             .bind(id, now, skillId),
+        ),
+        db
+          .prepare(`DELETE FROM project_image WHERE project_id = ? AND ${updated}`)
+          .bind(id, id, now),
+        // その実績の画像だけを入れる。ほかのキーと、開いた後に消された画像は入れない
+        ...content.images.map((image, position) =>
+          db
+            .prepare(
+              `INSERT INTO project_image (project_id, media_id, position, alt, caption)
+               SELECT p.id, m.id, ?, ?, ? FROM project p JOIN media m ON m.project_id = p.id
+               WHERE p.id = ? AND p.updated_at = ? AND m.storage_key = ?`,
+            )
+            .bind(position, image.alt, image.caption, id, now, image.storageKey),
         ),
       ];
       const statements = [
@@ -579,6 +630,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         db.prepare('DELETE FROM project_skill WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM project_kind WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM project_responsibility WHERE project_id = ?').bind(id),
+        db.prepare('DELETE FROM project_image WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM media WHERE project_id = ?').bind(id),
         db.prepare('DELETE FROM project WHERE id = ?').bind(id),
       ]);
@@ -619,8 +671,11 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
     },
 
     deleteMedia: async (id, storageKey) => {
-      // 代表画像の外部キーが指す行は消せないため、同じ batch() の中で先に代表画像を外す
-      const [, deleted] = await db.batch([
+      // 代表画像と並べる画像の外部キーが指す行は消せないため、同じ batch() の中で先に外す。並べる画像を
+      // 外すときは、代表画像を外すときと同じく更新日時を進め、開いたままの別の画面の保存を止める（FR-042）
+      const listed = `SELECT pi.media_id FROM project_image pi JOIN media m ON m.id = pi.media_id
+        WHERE pi.project_id = ?1 AND m.storage_key = ?2`;
+      const results = await db.batch([
         db
           .prepare(
             `UPDATE project SET card_media_id = NULL
@@ -628,9 +683,19 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           )
           .bind(id, storageKey),
         db
+          .prepare(
+            `UPDATE project SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+             WHERE id = ?1 AND EXISTS (${listed})`,
+          )
+          .bind(id, storageKey),
+        db
+          .prepare(`DELETE FROM project_image WHERE project_id = ?1 AND media_id IN (${listed})`)
+          .bind(id, storageKey),
+        db
           .prepare('DELETE FROM media WHERE project_id = ? AND storage_key = ?')
           .bind(id, storageKey),
       ]);
+      const deleted = results.at(-1);
       if ((deleted?.meta.changes ?? 0) > 0) return { ok: true };
       const exists = await db.prepare('SELECT 1 FROM project WHERE id = ?').bind(id).first();
       return { ok: false, reason: exists === null ? 'not-found' : 'media-not-owned' };

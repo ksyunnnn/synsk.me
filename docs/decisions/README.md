@@ -22,7 +22,7 @@ MADR は対象を絞らない（[Overview](https://adr.github.io/madr/)）。範
 
 要件は決定ではない。1つの決定から複数の要件が派生する。**単位は決定であって、要件ではない。**
 
-デザインの探索と、採用した案は `design/*.pen` が持つ。この記録が持つのは、なぜその案にしたかである。
+公開ページのデザインの決まりと値は `DESIGN.md` が持つ。この記録が持つのは、なぜそう決めたかである。
 
 書式と例は [.claude/rules/docs-patterns.md](../../.claude/rules/docs-patterns.md) にある。
 

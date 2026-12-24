@@ -2,8 +2,8 @@
 
 /* note の本文の組み。字の段・色・余白は DESIGN.md の値を参照する */
 .note-body {
-  font-size: 1rem;
-  line-height: 1.9;
+  font-size: var(--text-sm-body-md);
+  line-height: var(--leading-sm-body-md);
   overflow-wrap: anywhere;
 }
 @media (width >= --theme(--breakpoint-md)) {
@@ -158,7 +158,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--spacing-stack-sm);
   padding-block: 120px;
   text-align: center;
 }

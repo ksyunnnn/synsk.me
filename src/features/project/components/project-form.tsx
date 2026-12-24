@@ -1,14 +1,17 @@
 'use client';
 
-import { useActionState, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useState, type ReactNode } from 'react';
 import {
   OPENED_UPDATED_AT_FIELD,
   PROJECT_UID_FIELD,
+  dropDeletedImages,
   type ProjectField,
   type ProjectFieldError,
   type ProjectFormResult,
   type ProjectFormValues,
 } from '@/features/project/domain/project';
+import { ProjectImageListField } from '@/features/project/components/project-image-list-field';
 import { InputField, TextareaField } from '@/shared/components/field';
 import { MediaAttachTextareaField } from '@/shared/components/media-attach-textarea-field';
 import type { MediaFormResult, MediaStorageKey } from '@/shared/domain/media';
@@ -67,7 +70,7 @@ type Props = {
     uid: string;
     updatedAt: string;
     isMasked: boolean;
-    /** この実績の画像の置き場のキー。本文のプレビューが出す画像 */
+    /** この実績の画像の置き場のキー。本文のプレビューが出し、並べる画像に選べる画像 */
     mediaStorageKeys?: string[];
   };
   /** 本文に落とした・貼った画像を足す Server Action。編集のフォームだけが持つ */
@@ -103,6 +106,12 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
   url: { invalid: '関連 URL は http か https で始まる URL にしてください' },
   repositoryUrl: { invalid: 'リポジトリの URL は http か https で始まる URL にしてください' },
   skillIds: { invalid: 'スキルを選び直してください' },
+  images: {
+    invalid: '並べる画像を選び直してください',
+    'alt-missing': '並べる画像の代替テキストを入力してください',
+    'media-not-owned':
+      '削除された画像があったため、保存していません。並べる画像から外したので、確かめてもう一度保存してください',
+  },
   slug: {
     missing: '識別子を入力してください',
     invalid: '識別子は英小文字・数字・ハイフンで、100 文字までにしてください',
@@ -135,9 +144,10 @@ const LABELS = {
   repositoryUrl: 'リポジトリの URL',
   slug: '識別子',
   skillIds: '使ったスキル',
+  images: '並べる画像',
 };
 
-/** 本文のプレビューの画像。その実績の画像だけを、オーナーにだけ返す経路で出す */
+/** 本文のプレビューと、並べる画像の欄の画像。その実績の画像だけを、オーナーにだけ返す経路で出す */
 const bodyMediaSrc = (project: { uid: string; mediaStorageKeys?: string[] }, key: string) =>
   project.mediaStorageKeys?.includes(key) ? routes.dash.projects.media(project.uid, key) : null;
 
@@ -155,7 +165,16 @@ export const ProjectForm = ({
   // 詳細のペインに置かれたら、保存のボタンをペインの上の行に任せる
   const detailForm = useDetailForm(isPending);
   // 保存せずに別の 1 件を選んでも、直しかけを残す（#366 の「直しかけの扱い」）
-  const draft = useDraft(`project:${project?.uid ?? 'new'}`, initialValues, result, LABELS);
+  const draft = useDraft(`project:${project?.uid ?? 'new'}`, initialValues, result, LABELS, {
+    // 画像を削除すると、並べる画像からも外れる。外れた分は、別の画面での保存として知らせない
+    images: (value) => dropDeletedImages(value, project?.mediaStorageKeys ?? []),
+  });
+  // 並べようとした画像が削除されていた。画像の一覧を読み直すと、欄がその画像を外す。直しかけは残る
+  const router = useRouter();
+  useEffect(() => {
+    if (result?.status === 'invalid' && result.errors.images === 'media-not-owned')
+      router.refresh();
+  }, [result, router]);
   const { values, errors } = formStateOf(result, draft.values);
   const errorOf = (field: ProjectField) => {
     const reason = errors[field];
@@ -284,12 +303,22 @@ export const ProjectForm = ({
             error={errorOf('description')}
           />
         )}
-        {mediaSection && (
+        {project && mediaSection && (
           <section aria-labelledby="project-media-heading" className="flex flex-col gap-3">
             <h4 id="project-media-heading" className="text-dash-small font-medium">
               画像
             </h4>
             {mediaSection}
+            <div className="pt-5">
+              <ProjectImageListField
+                name="images"
+                defaultValue={values.images}
+                mediaStorageKeys={project.mediaStorageKeys ?? []}
+                mediaSrc={(key) => bodyMediaSrc(project, key)}
+                error={errorOf('images')}
+                showMissingAlt={errors.images === 'alt-missing'}
+              />
+            </div>
           </section>
         )}
         <InputField

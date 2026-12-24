@@ -24,84 +24,94 @@ colors:
 typography:
   headline-lg:
     fontFamily: Noto Sans JP
-    fontSize: 32px
+    fontSize: 1.5rem
     fontWeight: 300
-    lineHeight: 1.3
-    letterSpacing: -0.01em
+    lineHeight: 1.6
+    letterSpacing: 0.04em
   headline-md:
     fontFamily: Noto Sans JP
-    fontSize: 24px
+    fontSize: 1.5rem
     fontWeight: 300
     lineHeight: 1.4
     letterSpacing: -0.01em
   headline-sm:
     fontFamily: Noto Sans JP
-    fontSize: 20px
+    fontSize: 1.25rem
     fontWeight: 300
     lineHeight: 1.4
   body-md:
     fontFamily: Noto Sans JP
-    fontSize: 18px
+    fontSize: 1.125rem
     fontWeight: 300
     lineHeight: 1.8
   body-md-quote:
     fontFamily: Noto Sans JP
-    fontSize: 18px
+    fontSize: 1.125rem
     fontWeight: 300
     lineHeight: 1.8
   body-sm:
     fontFamily: Noto Sans JP
-    fontSize: 13px
+    fontSize: 0.8125rem
     fontWeight: 300
     lineHeight: 1.8
   label-lg:
     fontFamily: Source Sans 3, Noto Sans JP
-    fontSize: 20px
+    fontSize: 1.25rem
     fontWeight: 300
     lineHeight: 1.4
     letterSpacing: 0.06em
   label-md:
     fontFamily: Source Sans 3, Noto Sans JP
-    fontSize: 12px
+    fontSize: 0.75rem
     fontWeight: 300
     lineHeight: 1.5
     letterSpacing: 0.08em
   label-sm:
     fontFamily: Source Sans 3, Noto Sans JP
-    fontSize: 12px
+    fontSize: 0.75rem
     fontWeight: 300
     lineHeight: 1.5
     letterSpacing: 0.06em
   label-md-site:
     fontFamily: Shippori Mincho
-    fontSize: 12px
+    fontSize: 0.75rem
     fontWeight: 400
   body-sm-mincho:
     fontFamily: Noto Serif JP
-    fontSize: 13px
+    fontSize: 0.8125rem
     fontWeight: 600
     lineHeight: 1.9
   body-xs-mincho:
     fontFamily: Noto Serif JP
-    fontSize: 11px
+    fontSize: 0.6875rem
     fontWeight: 400
     lineHeight: 1.9
+  sm:
+    headline-lg:
+      fontFamily: Noto Sans JP
+      fontSize: 1.25rem
+      fontWeight: 300
+      lineHeight: 1.6
+      letterSpacing: 0.04em
+    body-md:
+      fontFamily: Noto Sans JP
+      fontSize: 1rem
+      fontWeight: 300
+      lineHeight: 1.9
 rounded:
   paper: 0.0625rem
 spacing:
   margin: 28px
   gutter: 24px
-  inset: 16px
+  inset: 1rem
   measure: 36em
-  stack-sm: 8px
-  stack-md: 24px
-  stack-lg: 96px
+  stack-sm: 0.5rem
+  stack-md: 1.5rem
+  stack-lg: 6rem
   sm:
-    columns: 2
     sheet: 474px
   md:
     breakpoint: 744px
-    columns: 3
     sheet: 723px
   lg:
     breakpoint: 976px
@@ -154,6 +164,14 @@ components:
   button-primary-ready:
     backgroundColor: "{colors.text}"
     textColor: "{colors.surface}"
+  button-secondary:
+    backgroundColor: "{colors.surface-secondary}"
+    textColor: "{colors.text}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.paper}"
+    height: 44px
+  button-secondary-hover:
+    backgroundColor: "#CDCAC6"
   button-quiet:
     textColor: "{colors.text-secondary}"
     typography: "{typography.label-sm}"
@@ -221,44 +239,49 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 
 文字には、読む文字と、像として見る文字がある。読む文字は、ピントを合わせて読めるように組む。像として見る文字（年号、名前の空押し）は、地に押した形として置き、印象のまま受け取れるようにする。
 
-主役を大きさで主張させない（仮。デザインで確定する）。
+主役を大きさで主張させない。詳細ページの題は、本文の見出しより大きくせず、まわりの広い空白で際立たせる。
 
 - **全体 (Noto Sans JP, Light 300):** 沈む側。題・本文・補足の和文に使う。
 - **英字 (Source Sans 3):** 沈む側。日付などの補足、移動のリンク（ABOUT・CONTACT）、名前の空押し、年号の英字に使う。補足の行の和文は Noto Sans JP で出す。
 - **アクティビティの一覧 (Noto Serif JP):** 息づく側。直近のアクティビティの一覧だけに使い、アクティビティの一覧だけ別の声にする。
 - **サイト名 (Shippori Mincho, 400):** 息づく側。「synsk.me」の字だけに使う。
 
-段の使い所は次のとおり。段の値と使い所はすべて仮で、note の詳細ページのデザインと一緒に決める。画面の幅による大きさの変化も、デザインで決める。
+文字の大きさは rem で書く。訪れた人がブラウザの文字を大きくしたら、一緒に大きくするため。
 
-- `headline-lg`：題（h1）
+段の使い所は次のとおり。大きさは 744px (`md`) を境に 1 回だけ変え、それより狭い画面の値を `sm` に置く。`sm` に無い段は、どの幅でも同じ大きさにする。
+
+- `headline-lg`：詳細ページの題（h1）。詰めずに字間を空ける。狭い画面 (`sm.headline-lg`) では、本文の見出しより小さくする
 - `headline-md`：見出し（h2）。本文に書いた h1 も同じ見た目にする
-- `headline-sm`：見出し（h3）。h4〜h6 は h3 より小さくし、大きさだけで表す
-- `body-md`：本文、要約
-- `body-md-quote`：引用
-- `body-sm`：注、キャプション、書き手とサイトの紹介
+- `headline-sm`：見出し（h3）。h4 は本文と同じ大きさ、h5・h6 はそれより小さくし、太さと `text-secondary` の色で本文と分ける
+- `body-md`：本文。note のように長く読む文章は、狭い画面では `sm.body-md` にする。1 行に入る字を増やし、行間を広げて読みやすくするため
+- `body-md-quote`：引用。大きさと行間は、まわりの本文にそろえる
+- `body-sm`：題に添える一言、注、書き手の紹介
 - `label-lg`：狭い画面の移動のリンク。指で押しやすい大きさにする
 - `label-md`：移動のリンク
-- `label-sm`：日付などの補足、パンくず
+- `label-sm`：日付などの補足、画像のキャプション、パンくず
 - `label-md-site`：サイト名
 - `body-sm-mincho`・`body-xs-mincho`：アクティビティの一覧の題と、その前後の言葉
 
-コードの書体は未定。等幅の書体を使う。
+詳細ページの中の `body-sm` と `label-sm` は、どの幅でも行間を `sm.body-md` と同じにする。画像のキャプションの行間は `body-sm` と同じにする。
+
+コードは、端末が持つ等幅の書体 (`ui-monospace`) で、まわりの文字の 0.85 倍にする。読み込む書体を増やさない。
 
 ## Layout
 
-値はすべて仮で、詳細ページのデザインと一緒に決める。
-
 値は基準であり、制約ではない。ふだんは揃え、表現として意図があるときは外す。揃っているから、外した所が意図だと分かる。
 
-トップのカードの組は、決まった大きさの 1 枚の紙面として、画面の真ん中に置く。広い画面でも引き伸ばさず、残りは余白にする。
+### どの画面にも通じること
 
 - **画面の幅：** 744px から (`md`) と 976px から (`lg`) で組み方を変える (各グループの `breakpoint`)。それより狭い画面が `sm`。
-- **列：** 744px からは 3 列、それより狭い画面は 2 列 (`sm`・`md` の `columns` と `sheet`)。カードは高さを揃えず、決まった場所に無造作に置いたように積む。
-- **縮め方：** 紙面が収まらない画面では、並べ替えず、組み方を保って全体を縮める。文字は、読める大きさより小さくしない。
-- **サイト名とナビ：** 紙面の外に置く。976px から (`lg`) は両脇、それより狭い画面では左上と右下の対角に置く。紙面の端とは揃えない。
-- **始まり：** 狭い画面では、カードの前に余白を大きく取る。
+- **サイト名とナビ：** 中身の外に置く。976px から (`lg`) は両脇、それより狭い画面では左上と右下の対角に置く。中身の端とは揃えない。
 
-詳細ページは、読む幅を 1 列に絞って真ん中に置く。本文の後は大きく間を空けて、次の行き先を並べる。
+### 詳細ページ
+
+読む幅を 1 列に絞って真ん中に置く。本文の後は大きく間を空けて、次の行き先を並べる。
+
+### 余白
+
+文字に付く余白 (`inset`・`stack-*`) は rem で書き、文字と一緒に広げる。画面に対する寸法 (`margin`・`gutter`・`sheet`・`breakpoint`) は px で書き、文字の大きさでは変えない。
 
 余白の使い所は次のとおり。
 
@@ -269,6 +292,16 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - `stack-sm`：題と要約のような、ひと組の中の間
 - `stack-md`：組と組の間、フォームの欄と欄の間
 - `stack-lg`：話題が変わる所の間。トップの一覧の前後、詳細ページの本文の後
+
+### トップ
+
+トップは読むページではなく、表現の場である。カードを 1 枚の紙面に組むこの並べ方は、トップの表現なので、ほかの画面の型にしない。トップの中では、意図があれば外してよい。
+
+トップのカードの組は、決まった大きさの 1 枚の紙面として、画面の真ん中に置く。広い画面でも引き伸ばさず、残りは余白にする。
+
+- **列：** 744px からは 3 列、それより狭い画面は 2 列。紙面の幅 (`sheet`) は、225px のカードと `gutter` を並べた幅。カードは高さを揃えず、決まった場所に無造作に置いたように積む。
+- **縮め方：** 紙面が収まらない画面では、並べ替えず、組み方を保って全体を縮める。文字は、読める大きさより小さくしない。
+- **始まり：** 狭い画面では、カードの前に余白を大きく取る。
 
 ## Elevation & Depth
 
@@ -288,12 +321,12 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 動きは、目のピントが合うとき、外れるときの動きにする。窓が開くようにではなく、遠くを見ていた目が手元の紙に合うように移る。
 
 - **開く (`focus-out`)：** はっきりした視界から、端のピントが外れていく。中央ははっきりしたままにする。
-- **詳細ページへ移る (`focus-shift`)、戻る (`focus-return`)：** ピントが、トップと詳細ページの間を移る。押したカードの画像はぼかさず、目で追う先にする。この 2 つは仮で、詳細ページのデザインと一緒に決める。
+- **詳細ページへ移る (`focus-shift`)、戻る (`focus-return`)：** ピントが、トップと詳細ページの間を移る。押したカードの画像はぼかさず、目で追う先にする。
 - **スクロールする：** 景色が流れる間だけ、端のぼけがわずかに強まる。
 - **画面の幅が変わる (`reflow`)：** カードは消えて現れるのではなく、前の場所から新しい場所へ移る。ぼけの形も一緒に移る。
 - **指す (`breathe`)：** 画像がわずかに膨らみ、ゆっくり戻る。操作への返事ではなく、紙面の息づきなので、どの動きより長くする。
 
-動き出しは速く、静かに止まる。跳ねさせない。読んでいる文字は動かさず、繰り返し続ける動きも置かない。
+動き出しは速く、静かに止まる。跳ねさせない。読んでいる最中の文字は動かさず、繰り返し続ける動きも置かない。
 
 動きを減らす設定 (`prefers-reduced-motion`) を尊重する。動きはなくし、ぼけは残す。
 
@@ -306,7 +339,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - **調子：** 話しかける声のまま書く。言い切って押しつけず、相手に選ぶ余地を残す。声を張って気を引かない。
 - **文体：** です・ます で書き、短い文で区切る。言い切らない話し言葉の終わり（「〜かも。」）も使ってよい。
 - **用字：** 文は和文で書く。英字の語は大文字で組み、サイトの中でそろえる。固有の名前と入力の例は、元の綴りのまま書く。和文と英字・数字のあいだは空ける（「3 営業日」「Twitter の DM」）。
-- **用語：** 訪れた人が作り手へ送るものは、どこから来ても「問い合わせ」と呼ぶ。
+- **用語：** 訪れた人が作り手へ送るものは、「問い合わせ」と呼び、ほかの言葉に言い換えない。丁寧に言うときは「お」を付けてよい。
 - **操作の言葉：** 起きることを短い動詞で言う（「送る」「直す」「コピー」）。進んでいる間は「〜しています」、終わったら「〜しました」と、形を変えずに言葉で示す。
 - **入力の欄：** 欄の名前は名前だけにし、補足を足さない。書き方は、説明を読ませず、プレースホルダーの例で見せる。
 - **誤りと失敗：** 誤りは相手のせいにせず、足りないことだけを言う。失敗は「〜できませんでした。」と言い、次にできること（もう一度、DM）を添える。書いたものは残す。
@@ -321,7 +354,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 ### カードと面
 
 - **カード (`card`)：** トップの紙。地はページと同じ `surface` にする。暗いカード (`card-dark`) は `text` の面にする。
-- **リンクカード (`link-card`)：** 本文の中で外のページを指す、`surface-secondary` に沈めた面。題名だけを示し、題名が無ければ URL を示す。
+- **リンクカード (`link-card`)：** 本文の中で外のページを指す、`surface-secondary` に沈めた面。題名を主にし、行き先のドメイン名と画像を添える。題名が無ければ URL を示す。
 - **メニュー (`menu`)：** `surface-secondary` の面に、項目を `body-sm` で並べる。
 
 ### リンクとボタン
@@ -330,6 +363,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 - **文中のリンク：** `separator` の 1px の下線を引き、指すと下線が文字の色になる。
 - **呼びかけのリンク (`link-call`)：** 作り手へ声をかける誘いだけを、`accent` の文字にする。
 - **主の操作 (`button-primary`)：** 大きな紙の面。押せないうちは `surface-secondary` に沈め、押せるようになると `text` の面に変える (`button-primary-ready`)。
+- **副の操作 (`button-secondary`)：** 進んでほしい道を、静かに示す。`surface-secondary` に沈めた紙に `text` の文字を置き、地のままの文字より見つけやすく、主の操作よりは控えめにする。指すと、紙の色が 1 段濃くなる (`button-secondary-hover`)。移動にも操作にも使う。
 
 ### 入力の欄
 
@@ -357,7 +391,8 @@ Phosphor の SVG を、文字と同じ色で使う。太さは regular にする
 - **Don't** カードや画像を個別にぼかさない。ぼけるのは視界である。
 - **Don't** 朱を面に広げない。文字の題や飾りにも使わない。
 - **Don't** 広い画面で紙面を引き伸ばさない。残りは余白にする。
-- **Don't** 跳ねさせない。読んでいる文字は動かさない。
+- **Don't** 跳ねさせない。読んでいる最中の文字は動かさない。
 - **Don't** 作り手を完璧な専門家に見せる言葉や飾りを置かない。
 - **Do** 声をかける所は、読んでいたことの延長に置く。分かれ道にしない。
 - **Do** 404 は遊んでよい場所にする。動き（跳ねる）と言葉（方言・絵文字）は、ほかの決まりから外れてよい。
+- **Do** トップのカードの文字は、紙面の一部として固定の大きさで組んでよい。

@@ -29,7 +29,7 @@ export const TopRecent = ({ items, hasMore }: { items: FeedItem[]; hasMore: bool
     {hasMore && (
       <a
         href={routes.activities}
-        className="ml-[4px] text-[12px] whitespace-nowrap text-text-secondary hover:text-text"
+        className="ml-[4px] text-label-sm whitespace-nowrap text-text-secondary hover:text-text"
       >
         … もっと見る
       </a>

@@ -15,7 +15,7 @@ export const ERROR_ACTION_QUIET =
 
 /**
  * 403（forbidden.tsx）と 500（global-error.tsx）の画面。地・ぼけ・空押しの数字は 404（not-found.tsx）と
- * そろえる。遊び（跳ねる動き・方言・絵文字）は 404 だけの例外なので置かない（design/DESIGN.md の
+ * そろえる。遊び（跳ねる動き・方言・絵文字）は 404 だけの例外なので置かない（DESIGN.md の
  * Do's and Don'ts）
  */
 export const ErrorPage = ({

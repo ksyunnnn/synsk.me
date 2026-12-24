@@ -11,6 +11,7 @@ import { listProjects } from '@/features/project/application/list-projects';
 import { registerProject } from '@/features/project/application/register-project';
 import {
   ownerProjectMediaAccess,
+  serializeProjectImages,
   toProjectFormValues,
   visitorProjectMediaAccess,
   type Project,
@@ -160,6 +161,31 @@ describe('editProject', () => {
       expect.objectContaining({ title: '作り物の受託開発' }),
       times,
     );
+  });
+
+  it('並べる画像は、その実績の画像だけを書く（issue #519）', async () => {
+    deps.projects = projects = fakeProjects(project({ mediaStorageKeys: [MEDIA_KEY] }));
+    const listing = (storageKey: string) =>
+      values({ images: serializeProjectImages([{ storageKey, alt: '図', caption: null }]) });
+
+    expect(await editProject(deps, OWNER, 1, listing(MEDIA_KEY), times)).toEqual({
+      status: 'saved',
+    });
+    expect(projects.edit).toHaveBeenCalledOnce();
+
+    const others = listing('33333333-3333-4333-8333-333333333333');
+    expect(await editProject(deps, OWNER, 1, others, times)).toEqual({
+      status: 'invalid',
+      errors: { images: 'media-not-owned' },
+      values: others,
+    });
+    // 並べた画像が別の画面で消されると、更新日時も進む
+    const stale = { openedUpdatedAt: '2026-10-31T00:00:00.000Z', now: NOW };
+    expect(await editProject(deps, OWNER, 1, others, stale)).toEqual({
+      status: 'conflict',
+      values: others,
+    });
+    expect(projects.edit).toHaveBeenCalledOnce();
   });
 
   it('無い id なら書かない', async () => {
@@ -320,6 +346,7 @@ describe('deleteProjectMedia', () => {
 
 describe('visitorProjectMediaAccess（FR-030）', () => {
   const CARD = '22222222-2222-4222-8222-222222222222';
+  const LISTED = '44444444-4444-4444-8444-444444444444';
   const unmasked = {
     isMasked: false as const,
     slug: 'a',
@@ -334,11 +361,13 @@ describe('visitorProjectMediaAccess（FR-030）', () => {
     repositoryUrl: null,
     media: [MEDIA_KEY],
     cardImageKey: CARD,
+    images: [{ storageKey: LISTED, alt: '作り物の図', caption: null }],
   };
 
-  it('本文が指す画像と代表画像は public、ほかは hidden', () => {
+  it('本文が指す画像・代表画像・並べる画像は public、ほかは hidden', () => {
     expect(visitorProjectMediaAccess(unmasked, MEDIA_KEY)).toBe('public');
     expect(visitorProjectMediaAccess(unmasked, CARD)).toBe('public');
+    expect(visitorProjectMediaAccess(unmasked, LISTED)).toBe('public');
     expect(visitorProjectMediaAccess(unmasked, '33333333-3333-4333-8333-333333333333')).toBe(
       'hidden',
     );
