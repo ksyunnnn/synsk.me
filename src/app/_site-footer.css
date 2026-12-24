@@ -30,21 +30,6 @@
   }
 }
 
-/* フッターのサイト名の後ろの地を、窓に付いた霜の形にぼかす。線は描かず、ざらつきが枝の形に消えて見える。強さは
-   視界の端（unfocus-model.ts の UNCORRECTED_BLUR）と同じ。filter の付いた字の中に置くと後ろの地に届かないので、
-   字とは別の箱にする */
-[data-landing='name-backdrop'] {
-  position: absolute;
-  inset: -40px -56px;
-  backdrop-filter: blur(5.4px);
-  mask: url('./_site-footer-frost.svg') center / 100% 100% no-repeat;
-
-  /* 広い画面では後ろの地がもともと滑らかで、明るくすると枝の形だけが絵のように浮く */
-  @media (width < --theme(--breakpoint-lg)) {
-    backdrop-filter: blur(5.4px) brightness(1.05);
-  }
-}
-
 /* 入れ替える動きを持たないブラウザでは、両脇の字を残し、フッターの字は出さない */
 @supports not (animation-timeline: scroll()) {
   .site-footer-flow [data-landing] {
@@ -156,7 +141,7 @@
     filter: blur(0);
   }
 }
-/* 字と一緒に浮かぶ。後ろの地をぼかす箱は、自分に filter を付けない */
+/* 字と一緒に浮かぶ。後ろの地をぼかす箱には filter を付けない */
 @keyframes flow-settle {
   from {
     visibility: hidden;

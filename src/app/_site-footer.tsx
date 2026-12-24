@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { SITE_INTRODUCTION, linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
@@ -47,6 +47,40 @@ const Arrow = () => (
   </span>
 );
 
+/** むらのある形のマスク。`gain` が大きいほど境目がはっきりし、`offset` が小さいほど残る所が減る */
+const unevenMask = (seed: number, gain: number, offset: number) => {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='150' height='86'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='${seed}'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${gain} 0 0 0 ${offset}'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+/** 外へ向かって薄くし、輪郭を出さない */
+const FADE = 'radial-gradient(closest-side, #000 35%, transparent)';
+const GLASS: CSSProperties[] = [
+  { backdropFilter: 'blur(0.6px) brightness(1.01)', maskImage: FADE },
+  {
+    backdropFilter: 'blur(2px) brightness(1.01)',
+    maskImage: `${FADE}, ${unevenMask(3, 5, -2.2)}`,
+  },
+  {
+    backdropFilter: 'blur(6px) brightness(1.01)',
+    maskImage: `${FADE}, ${unevenMask(8, 6, -3)}`,
+  },
+];
+
+/**
+ * サイト名の後ろの、むらのあるガラス。強さの違うぼけを重ね、場所によって地の溶け方を変える。
+ * 動きの付いた箱の中に置くと後ろの地に届かないので、囲む箱を作らずに並べる
+ */
+const UnevenGlass = () =>
+  GLASS.map((style, index) => (
+    <span
+      key={index}
+      aria-hidden
+      data-landing="name-backdrop"
+      className="absolute -inset-x-[48px] -inset-y-[34px] mask-intersect"
+      style={style}
+    />
+  ));
+
 const LINK_GROUP = 'flex items-baseline gap-x-[12px]';
 
 /**
@@ -61,7 +95,7 @@ export const SiteFooter = () => (
     <div className="flex">
       <div className="w-[262px] shrink-0 lg:pt-[21px]">
         <div className="relative mb-[12px] w-fit">
-          <span aria-hidden data-landing="name-backdrop" />
+          <UnevenGlass />
           <p data-landing="name" className="relative font-site-name text-site-name leading-[18px]">
             synsk.me
           </p>
