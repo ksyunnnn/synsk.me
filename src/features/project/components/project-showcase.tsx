@@ -5,6 +5,7 @@ import { LinkIcon } from '@phosphor-icons/react/dist/ssr/Link';
 import { ProjectImageSheet } from '@/features/project/components/project-images';
 import { ProjectWords } from '@/features/project/components/project-words';
 import type { AdjacentProjects, UnmaskedVisitorProject } from '@/features/project/domain/project';
+import { AdjacentLinks } from '@/shared/components/adjacent-links';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import type { MediaDimensions } from '@/shared/domain/media-dimensions';
@@ -131,10 +132,8 @@ const Afterword = ({
       : []),
     ['期間', <PeriodText key="period" period={project.period} />],
   ];
-  const neighbors = [
-    { label: '前の実績', item: adjacent.previous, line: 'before:left-0' },
-    { label: '次の実績', item: adjacent.next, line: 'before:right-0' },
-  ];
+  const linkOf = (item: { slug: string; title: string } | null) =>
+    item && { href: routes.project(item.slug), title: item.title };
   return (
     <div className="pj-measure">
       <dl className="mt-stack-lg grid grid-cols-[auto_1fr] gap-x-stack-md gap-y-[6px] text-label-sm leading-body-sm text-text-secondary">
@@ -146,24 +145,11 @@ const Afterword = ({
         ))}
       </dl>
       <div className="mt-stack-lg">{call}</div>
-      <nav
-        aria-label="前後の実績"
-        className="mt-stack-lg grid gap-stack-md text-body-sm md:grid-cols-2"
-      >
-        {neighbors.map(
-          ({ label, item, line }) =>
-            item && (
-              <a
-                key={label}
-                href={routes.project(item.slug)}
-                className={`pj-neighbor relative block py-inset before:absolute before:top-0 before:h-px before:w-[24px] before:bg-separator hover:before:bg-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${line}`}
-              >
-                <span className="block text-label-sm text-text-secondary">{label}</span>
-                <span className="block">{item.title}</span>
-              </a>
-            ),
-        )}
-      </nav>
+      <AdjacentLinks
+        noun="実績"
+        previous={linkOf(adjacent.previous)}
+        next={linkOf(adjacent.next)}
+      />
       <div className="mt-[64px]">{others}</div>
     </div>
   );
