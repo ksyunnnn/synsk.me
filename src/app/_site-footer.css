@@ -30,13 +30,19 @@
   }
 }
 
-/* フッターのサイト名の後ろの地をぼかす。強さは視界の端（unfocus-model.ts の UNCORRECTED_BLUR）と同じで、輪郭は出さない。
-   filter の付いた字の中に置くと後ろの地に届かないので、字とは別の箱にする */
+/* フッターのサイト名の後ろの地を、窓に付いた霜の形にぼかす。線は描かず、ざらつきが枝の形に消えて見える。強さは
+   視界の端（unfocus-model.ts の UNCORRECTED_BLUR）と同じ。filter の付いた字の中に置くと後ろの地に届かないので、
+   字とは別の箱にする */
 [data-landing='name-backdrop'] {
   position: absolute;
-  inset: -20px -32px;
+  inset: -40px -56px;
   backdrop-filter: blur(5.4px);
-  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask: url('./_site-footer-frost.svg') center / 100% 100% no-repeat;
+
+  /* 広い画面では後ろの地がもともと滑らかで、明るくすると枝の形だけが絵のように浮く */
+  @media (width < --theme(--breakpoint-lg)) {
+    backdrop-filter: blur(5.4px) brightness(1.05);
+  }
 }
 
 /* 入れ替える動きを持たないブラウザでは、両脇の字を残し、フッターの字は出さない */
