@@ -267,6 +267,16 @@ export const readProjectImages = (value: string): ProjectImage[] | null => {
 };
 
 /**
+ * `serializeProjectImages` の値から、その実績にもう無い画像を除く。除く画像が無いか、読めない値なら
+ * そのまま返す（登録のフォームの空の文字列を変えない）
+ */
+export const dropDeletedImages = (value: string, mediaStorageKeys: string[]): string => {
+  const images = readProjectImages(value);
+  const kept = images?.filter(({ storageKey }) => mediaStorageKeys.includes(storageKey));
+  return !kept || kept.length === images?.length ? value : serializeProjectImages(kept);
+};
+
+/**
  * フォームの値を保存する内容に読み替える。秘匿化するかは、秘匿化しないと選んだときだけ
  * false にし、値が無いか読めなければ秘匿化する（FR-015）。サイトに載せるかは、載せると選んだ
  * ときだけ載せる（FR-044）。識別子はここで読まない

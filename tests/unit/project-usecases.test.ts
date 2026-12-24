@@ -179,6 +179,12 @@ describe('editProject', () => {
       errors: { images: 'media-not-owned' },
       values: others,
     });
+    // 並べた画像が別の画面で消されると、更新日時も進む
+    const stale = { openedUpdatedAt: '2026-10-31T00:00:00.000Z', now: NOW };
+    expect(await editProject(deps, OWNER, 1, others, stale)).toEqual({
+      status: 'conflict',
+      values: others,
+    });
     expect(projects.edit).toHaveBeenCalledOnce();
   });
 

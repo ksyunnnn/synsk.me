@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PROJECT_KIND_LABELS } from '../../src/shared/domain/project-kind';
 import { actAsAuthor } from './support/author';
 import {
@@ -26,6 +26,15 @@ import { PNG_1X1 } from './support/media';
  *
  * テストは同じ手元の D1 を並行して使う。名前は、ほかのテストと重ならない値にする。
  */
+
+/** 実績の詳細 `detail` で画像を 1 枚足し、`number` 番目の画像として出るまで待つ */
+const addImage = async (detail: Locator, number: number) => {
+  const file = detail.getByLabel(/画像を足す/);
+  await waitForHydration(file);
+  await file.setInputFiles({ name: 'e2e.png', mimeType: 'image/png', buffer: PNG_1X1 });
+  await detail.getByRole('button', { name: '足す', exact: true }).click();
+  await expect(detail.getByRole('img', { name: `画像 ${number}`, exact: true })).toBeVisible();
+};
 
 /** 一覧の絞り込みのメニュー `axis` を開き、`option` を選ぶ。選んだ条件の一覧に移るまで待つ */
 const chooseFilter = async (page: Page, axis: string, option: string) => {
@@ -517,13 +526,7 @@ test(
     });
     await page.goto(editUrl);
     const detail = page.getByRole('region', { name: '選んだ実績' });
-    for (const number of [1, 2]) {
-      const file = detail.getByLabel(/画像を足す/);
-      await waitForHydration(file);
-      await file.setInputFiles({ name: 'e2e.png', mimeType: 'image/png', buffer: PNG_1X1 });
-      await detail.getByRole('button', { name: '足す', exact: true }).click();
-      await expect(detail.getByRole('img', { name: `画像 ${number}`, exact: true })).toBeVisible();
-    }
+    for (const number of [1, 2]) await addImage(detail, number);
 
     const list = detail.getByRole('group', { name: '並べる画像' });
     const alt = (number: number) => textbox(page, `画像 ${number}の 代替テキスト`);
@@ -564,23 +567,46 @@ test(
     await expect(textbox(page, '画像 2の キャプション（無くてもよい）')).toHaveValue(
       'E2E のキャプション',
     );
+  },
+);
 
-    // 並べた画像を消すと、並びからも外れる
-    await waitForHydration(alt(2));
-    await detail.getByRole('button', { name: '画像 2の操作' }).click();
-    await page.getByRole('menuitem', { name: '削除…' }).click();
-    const dialog = page.getByRole('alertdialog');
-    await expect(dialog).toContainText('並べる画像からも外れます');
-    await dialog.getByRole('button', { name: '削除する' }).click();
-    await expect(detail.getByRole('status')).toHaveText('画像を削除しました');
-    await expect(list.getByRole('listitem')).toHaveCount(1);
-
-    // 外して、保存せずに再読み込みすると、保存した並びに戻る
-    await list.getByRole('button', { name: '画像 1を並びから外す' }).click();
-    await expect(list.getByRole('listitem')).toHaveCount(0);
-    await expect(list.getByRole('button', { name: '画像を選ぶ' })).toBeFocused();
-    page.once('dialog', (dialogBefore) => dialogBefore.accept());
+test(
+  '並べようとした画像が別のタブで消されていたら保存を止め、直しかけを残してその画像だけを外す（issue #519）',
+  { tag: '@level2' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    const { editUrl } = await registerProject(page, {
+      organizationName: 'E2E 消えた画像の組織',
+      organizationNameMasked: 'E2E 消えた画像の秘匿化した組織',
+      title: 'E2E 消えた画像の実績',
+    });
     await page.goto(editUrl);
-    await expect(alt(1)).toHaveValue('E2E の図の 1');
+    const detail = page.getByRole('region', { name: '選んだ実績' });
+    await addImage(detail, 1);
+    const list = detail.getByRole('group', { name: '並べる画像' });
+    await list.getByRole('button', { name: '画像を選ぶ' }).click();
+    await page
+      .getByRole('dialog', { name: '並べる画像を選ぶ' })
+      .getByRole('button', { name: '画像 1', exact: true })
+      .click();
+    await textbox(page, '画像 1の 代替テキスト').fill('E2E の図');
+    const title = page.getByRole('textbox', { name: '題', exact: true });
+    await title.fill('E2E 書きかけの題');
+
+    const other = await context.newPage();
+    await other.goto(editUrl);
+    const menu = other.getByRole('button', { name: '画像 1の操作' });
+    await waitForHydration(menu);
+    await menu.click();
+    await other.getByRole('menuitem', { name: '削除…' }).click();
+    await other.getByRole('alertdialog').getByRole('button', { name: '削除する' }).click();
+    await expect(other.getByText('画像を削除しました')).toBeVisible();
+
+    await page.getByRole('button', { name: '保存する' }).click();
+    await expect(list.getByText('削除された画像があったため、保存していません')).toBeVisible();
+    await expect(list.getByRole('listitem')).toHaveCount(0);
+    await expect(title).toHaveValue('E2E 書きかけの題');
+    await saveEdit(page);
+    await expect(title).toHaveValue('E2E 書きかけの題');
   },
 );

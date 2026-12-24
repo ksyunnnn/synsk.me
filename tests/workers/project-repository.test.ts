@@ -392,6 +392,9 @@ describe('画像（FR-027・FR-028）', () => {
     const other = await register();
     const others = crypto.randomUUID();
     await projects.addMedia(other, { storageKey: others, size: 64 }, { asCardImage: true });
+    const images = [{ storageKey: others, alt: '図', caption: null }];
+    await setUpdatedAt(other, OPENED_AT);
+    await projects.edit(other, content({ images }), { openedUpdatedAt: OPENED_AT, now: NOW });
 
     expect(await projects.deleteMedia(id, others)).toEqual({
       ok: false,
@@ -400,6 +403,7 @@ describe('画像（FR-027・FR-028）', () => {
     expect(await projects.findForEdit(other)).toMatchObject({
       mediaStorageKeys: [others],
       cardMediaKey: others,
+      images,
     });
     expect(await projects.deleteMedia(999, others)).toEqual({ ok: false, reason: 'not-found' });
   });
@@ -508,18 +512,6 @@ describe('並べる画像（issue #519）', () => {
     await setUpdatedAt(id, NOW);
     await projects.deleteMedia(id, unlisted);
     expect((await projects.findForEdit(id))?.updatedAt).toBe(NOW);
-  });
-
-  it('ほかの実績を指して消そうとしても、並びも画像も残す', async () => {
-    const id = await register();
-    const other = await register();
-    const others = await addMedia(other);
-    await save(other, [image(others)]);
-    expect(await projects.deleteMedia(id, others)).toEqual({
-      ok: false,
-      reason: 'media-not-owned',
-    });
-    expect(await imagesOf(other)).toEqual([image(others)]);
   });
 
   it('実績を消すと、並びも画像の行も消える', async () => {
