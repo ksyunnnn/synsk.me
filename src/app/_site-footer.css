@@ -30,6 +30,15 @@
   }
 }
 
+/* フッターのサイト名の後ろの地をぼかす。強さは視界の端（unfocus-model.ts の UNCORRECTED_BLUR）と同じで、輪郭は出さない。
+   filter の付いた字の中に置くと後ろの地に届かないので、字とは別の箱にする */
+[data-landing='name-backdrop'] {
+  position: absolute;
+  inset: -20px -32px;
+  backdrop-filter: blur(5.4px);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+
 /* 入れ替える動きを持たないブラウザでは、両脇の字を残し、フッターの字は出さない */
 @supports not (animation-timeline: scroll()) {
   .site-footer-flow [data-landing] {
@@ -40,7 +49,7 @@
 @supports (animation-timeline: scroll()) {
   .site-footer-flow {
     [data-top-side='name'],
-    [data-landing='name'] {
+    [data-landing^='name'] {
       --flow-from: var(--flow-name);
       --flow-span: 120px;
     }
@@ -76,6 +85,9 @@
       animation-range: calc(100% - var(--flow-from))
         calc(100% - var(--flow-from) + var(--flow-span));
     }
+    [data-landing='name-backdrop'] {
+      animation-name: flow-settle;
+    }
 
     @media (width < --theme(--breakpoint-lg)) {
       [data-top-side='nav'] > a {
@@ -86,7 +98,7 @@
       [data-top-side='name'] {
         --flow-shift: 36px;
       }
-      [data-landing='name'] {
+      [data-landing^='name'] {
         --flow-shift: -160px;
       }
     }
@@ -136,5 +148,13 @@
   to {
     opacity: 1;
     filter: blur(0);
+  }
+}
+/* 字と一緒に浮かぶ。後ろの地をぼかす箱は、自分に filter を付けない */
+@keyframes flow-settle {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--flow-shift, 0px);
   }
 }

@@ -60,9 +60,12 @@ export const SiteFooter = () => (
   >
     <div className="flex">
       <div className="w-[262px] shrink-0 lg:pt-[21px]">
-        <p data-landing="name" className="mb-[12px] font-site-name text-site-name leading-[18px]">
-          synsk.me
-        </p>
+        <div className="relative mb-[12px] w-fit">
+          <span aria-hidden data-landing="name-backdrop" />
+          <p data-landing="name" className="relative font-site-name text-site-name leading-[18px]">
+            synsk.me
+          </p>
+        </div>
         <p className="relative text-body-sm leading-body-sm">
           {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
           <Arrow />
