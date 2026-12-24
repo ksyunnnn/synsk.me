@@ -11,8 +11,6 @@
 .site-footer-flow {
   /* 左右の端からフッターの字まで。両脇のナビの、右の端からの距離と同じ */
   --flow-inset: clamp(24px, 24px + (100vw - 976px) * 40 / 464, 64px);
-  /* 矢印の長さ。説明文（262px）の先へ、右のナビ（600px）までの空きの 3 分の 1 だけ出す */
-  --flow-arrow-length: calc(262px + (100vw - 2 * var(--flow-inset) - 862px) / 3);
 
   /* 入れ替わる所。ページの終わりまでの残りのスクロール */
   --flow-name: 300px;

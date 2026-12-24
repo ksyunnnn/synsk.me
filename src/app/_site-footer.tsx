@@ -36,14 +36,14 @@ const LandingNav = () => (
   </ul>
 );
 
-/** 説明文の下から右のナビへ目線を渡す矢印。2 枚の紙の境目の高さに引く */
+/** 説明文の途中から右へ抜けて、目線をナビへ送る矢印。空きは埋めず、短いまま置く */
 const Arrow = () => (
   <span
     aria-hidden
     data-landing="arrow"
-    className="absolute top-1/2 left-0 h-px w-[var(--flow-arrow-length)] bg-current max-lg:hidden"
+    className="absolute top-[calc(100%+8px)] left-[154px] h-px w-[162px] bg-separator max-lg:hidden"
   >
-    <span className="absolute right-0 bottom-0 h-px w-[44px] origin-bottom-right rotate-45 bg-current" />
+    <span className="absolute right-0 bottom-0 h-px w-[44px] origin-bottom-right rotate-45 bg-separator" />
   </span>
 );
 
@@ -56,7 +56,7 @@ export const SiteFooter = () => (
     lang="ja"
     className="relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary lg:gap-[72px] lg:px-[var(--flow-inset)] lg:pb-[48px]"
   >
-    <div className="relative flex">
+    <div className="flex">
       <div className="w-[262px] shrink-0 lg:pt-[21px]">
         <p
           data-landing="name"
@@ -64,11 +64,11 @@ export const SiteFooter = () => (
         >
           synsk.me
         </p>
-        <p className="text-body-sm leading-body-sm">
+        <p className="relative text-body-sm leading-body-sm">
           {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
+          <Arrow />
         </p>
       </div>
-      <Arrow />
       <LandingNav />
     </div>
     <div className="flex flex-wrap items-baseline gap-x-[24px] gap-y-[8px] text-[12px] lg:justify-between">
