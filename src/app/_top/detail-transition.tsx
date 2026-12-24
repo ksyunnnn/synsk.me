@@ -8,6 +8,9 @@
  * ページからは、ふつうに移る。カードから開いた詳細ページの「トップへ戻る」は、ひとつ前の履歴（そのカードのある
  * トップ）へ戻る。閉じる動きとスクロールの位置は、ブラウザの「戻る」と同じ仕組みで出る。
  *
+ * 動きの間は、押した所がどこでも <html> を押したことになる。ブラウザが、動かしている要素を押せなくするため
+ * （https://www.w3.org/TR/css-view-transitions-1/ ）。動きの間に押されたら動きを終わらせ、その位置のリンクを押し直す。
+ *
  * Navigation API と、切り替えの種類（ViewTransition の types）が無いブラウザでは、動きを出さない。
  * トップと詳細ページの両方に置き、1 つの文書で 1 回だけ登録する。
  */
@@ -73,6 +76,40 @@ function install() {
         ) ?? null)
       : null;
 
+  /** 移った先のページで出している動き。終わったら null に戻す */
+  let running: ViewTransition | null = null;
+  // 動きの間に押されたとき：動きを終わらせ、同じ位置にあるリンクを、同じ修飾キーで押し直す
+  document.addEventListener(
+    'click',
+    (event) => {
+      const transition = running;
+      if (!transition || event.target !== document.documentElement) return;
+      event.stopImmediatePropagation();
+      transition.skipTransition();
+      transition.finished.then(() => {
+        const { clientX, clientY, ctrlKey, metaKey, shiftKey, altKey } = event;
+        document
+          .elementFromPoint(clientX, clientY)
+          ?.closest('a, button')
+          ?.dispatchEvent(
+            new MouseEvent('click', {
+              bubbles: true,
+              cancelable: true,
+              composed: true,
+              view: window,
+              clientX,
+              clientY,
+              ctrlKey,
+              metaKey,
+              shiftKey,
+              altKey,
+            }),
+          );
+      });
+    },
+    true,
+  );
+
   let pressed: HTMLElement | null = null;
   document.addEventListener(
     'click',
@@ -129,20 +166,25 @@ function install() {
     sessionStorage.removeItem(OPENING);
     const fromCard = opening === here && isDetail(here);
     if (fromCard) sessionStorage.setItem(originKey(navigation.currentEntry?.key), here);
-    if (!event.viewTransition) return;
+    const transition = event.viewTransition;
+    if (!transition) return;
+    running = transition;
+    transition.finished.finally(() => {
+      if (running === transition) running = null;
+    });
     if (fromCard) {
-      event.viewTransition.types.add('open');
+      transition.types.add('open');
       return;
     }
     // トップへ戻ったとき：来た項目がカードから開いたものなら、そのカードへ閉じる
     const card = here === TOP ? cardFor(cardOrigin(navigation.activation?.from?.key)) : null;
     if (!card) {
-      event.viewTransition.skipTransition();
+      transition.skipTransition();
       return;
     }
     nameCard(card);
-    event.viewTransition.types.add('back');
-    event.viewTransition.finished.then(clear);
+    transition.types.add('back');
+    transition.finished.then(clear);
   });
 }
 
