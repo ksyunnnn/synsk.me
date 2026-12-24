@@ -5,6 +5,7 @@ import { getVisitorLifeEvent } from '@/features/activity/server/queries';
 import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import { routes } from '@/shared/routes';
 import '@/app/_top/layout.css';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopGrain } from '@/app/_top/grain';
 
@@ -47,6 +48,7 @@ const Page = async ({ params }: Props) => {
         <VisitorLifeEventView lifeEvent={lifeEvent} />
         <BackToTopLink />
       </main>
+      <SiteFooter section="life event" contactPage={routes.lifeEvent(lifeEvent.slug)} />
     </div>
   );
 };

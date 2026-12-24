@@ -1,6 +1,7 @@
 import { AI_NOTE, INTRODUCTION, WORKS, WORKS_HEADING } from '@/app/about/_content';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { TopGrain } from '@/app/_top/grain';
+import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopUnfocus } from '@/app/_top/unfocus';
 import { notoSansJp } from '@/lib/fonts';
@@ -17,8 +18,8 @@ export const About = () => (
     className={`${notoSansJp.className} about-view relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
   >
     <DetailTransition />
+    <TopGrain />
     <div className="top-view relative min-h-screen">
-      <TopGrain />
       <main lang="ja" className="about-sheet relative">
         <h1 className={BODY}>{INTRODUCTION.name}</h1>
         <p className={`mt-stack-md ${BODY}`}>{INTRODUCTION.text}</p>
@@ -67,5 +68,6 @@ export const About = () => (
     </div>
     <TopUnfocus within="var(--about-unfocus)" />
     <SiteNav section="about" contactPage={routes.about} />
+    <SiteFooter section="about" contactPage={routes.about} />
   </div>
 );

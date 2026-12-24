@@ -1,0 +1,199 @@
+@reference './globals.css';
+
+/*
+ * 画面の端に留まるサイト名とナビが、ページの終わりでぼけて消え、フッターの同じ字がぼけて現れる。
+ * 狭い画面で入れ替わるのはサイト名だけで、ナビは右下に留まる。
+ *
+ * - 両脇の字（data-top-side）は SiteNav に、フッターの字（data-landing）は SiteFooter にある。広い画面では、どちらもその場で
+ *   入れ替わる。狭い画面のサイト名は、下向きに流れて入れ替わる
+ * - ピントは左から右へ渡る。サイト名、矢印、ABOUT、CONTACT の順に現れる
+ * - スクロールの量に結び付けるので、上へ戻すと逆にたどる
+ * - 見えていないほうは、選択も読み上げもされない
+ */
+:root:has([data-landing]) {
+  /* 左右の端からフッターの字まで。両脇のナビの、右の端からの距離と同じ */
+  --footer-inset: clamp(24px, 24px + (100vw - 976px) * 40 / 464, 64px);
+
+  /* 入れ替わる所。ページの終わりまでの残りのスクロール */
+  --handover-name: 300px;
+  --handover-arrow: 230px;
+  --handover-about: 180px;
+  --handover-contact: 140px;
+
+  /* 狭い画面ではフッターが低いので、サイト名が画面に入る所まで送ってから入れ替える */
+  @media (width < --theme(--breakpoint-lg)) {
+    --handover-name: 240px;
+  }
+
+  /* 狭い画面では、ナビはフッターの上にも留まる。開いたリンクの面よりも手前に出す */
+  [data-top-side] {
+    z-index: 2;
+  }
+}
+
+/* 入れ替える動きを持たないブラウザでは、両脇の字を残し、フッターの字は出さない */
+@supports not (animation-timeline: scroll()) {
+  [data-landing] {
+    display: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  :root:has([data-landing]) {
+    [data-top-side='name'],
+    [data-landing^='name'] {
+      --handover-from: var(--handover-name);
+      --handover-span: 120px;
+    }
+    [data-top-side='nav'] > a:first-child,
+    [data-landing='about'] {
+      --handover-from: var(--handover-about);
+      --handover-span: 130px;
+    }
+    [data-top-side='nav'] > a:last-child,
+    [data-landing='contact'] {
+      --handover-from: var(--handover-contact);
+      --handover-span: 130px;
+    }
+    /* 大きな字は、字の大きさに見合うだけぼかす */
+    [data-landing='about'],
+    [data-landing='contact'] {
+      --handover-blur: 0.09em;
+    }
+    [data-landing='arrow'] {
+      --handover-from: var(--handover-arrow);
+      --handover-span: 90px;
+    }
+
+    [data-top-side='name'],
+    [data-top-side='nav'] > a {
+      animation: handover-vanish ease-in both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - var(--handover-from) - 60px) calc(100% - var(--handover-from));
+    }
+    [data-landing] {
+      animation: handover-appear ease-out both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - var(--handover-from))
+        calc(100% - var(--handover-from) + var(--handover-span));
+    }
+    [data-landing='name-backdrop'] {
+      animation-name: handover-settle;
+    }
+
+    @media (width < --theme(--breakpoint-lg)) {
+      /* 画面に留まらないサイト名は、着く前に画面の外へ出ているので、消さない。短いページでは、開いたときに消えてしまう */
+      [data-top-side='nav'] > a,
+      [data-top-side='name']:not([data-pinned]) {
+        animation: none;
+      }
+      /* サイト名は、上で下向きに流れて消え、フッターへ同じ向きに流れ込んで止まる。離れた見出しへ移る動き
+         （note-jump.ts）と同じ。着く側は、消える側より短く降りてすぐ止まる。スクロールで上がる分を引くと、
+         画面の上では 10px ほどになる */
+      [data-top-side='name'] {
+        --handover-shift: 28px;
+      }
+      [data-landing^='name'] {
+        --handover-span: 40px;
+        --handover-shift: -44px;
+      }
+    }
+
+    /* 動きを減らす設定では、ぼかさずに入れ替える */
+    @media (prefers-reduced-motion: reduce) {
+      [data-top-side='name'],
+      [data-top-side='nav'] > a,
+      [data-landing] {
+        --handover-blur: 0px;
+        --handover-span: 1px;
+        --handover-shift: 0px;
+
+        animation-timing-function: step-end;
+      }
+    }
+  }
+}
+
+/* ぼけてから消える */
+@keyframes handover-vanish {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(var(--handover-blur, 3px));
+    translate: 0 var(--handover-shift, 0px);
+  }
+}
+/* 浮かんでから、ピントが合う */
+@keyframes handover-appear {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(var(--handover-blur, 5px));
+    translate: 0 var(--handover-shift, 0px);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+/* 字と一緒に浮かぶ。後ろの地をぼかす箱には filter を付けない */
+@keyframes handover-settle {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--handover-shift, 0px);
+  }
+}
+
+/*
+ * 狭い画面で、リンクを開く動き（_site-footer-links.tsx）。後ろのピントが外れ、手前のリンクにピントが合う。ボタンの
+ * アイコンも、同じ動きで入れ替わる。長さと緩急は、開くときが DESIGN.md の motion.focus-shift、閉じるときが
+ * motion.focus-return
+ */
+.footer-links-panel {
+  /* 中の層が消え終わるまで残す */
+  transition: visibility 0.5s;
+
+  &[data-ending-style] {
+    visibility: hidden;
+  }
+}
+.footer-links-layer,
+.footer-links-icon {
+  transition: 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-property: opacity, filter;
+}
+[data-starting-style] > .footer-links-layer,
+[data-ending-style] > .footer-links-layer {
+  opacity: 0;
+}
+[data-starting-style] > .footer-links-text,
+[data-ending-style] > .footer-links-text {
+  filter: blur(10px);
+}
+[data-ending-style] > .footer-links-layer,
+:not([data-popup-open]) > .footer-links-icon {
+  transition-duration: 0.5s;
+}
+:not([data-popup-open]) > .footer-links-icon:last-child,
+[data-popup-open] > .footer-links-icon:first-child {
+  opacity: 0;
+  filter: blur(5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-links-panel,
+  .footer-links-layer,
+  .footer-links-icon {
+    transition: none;
+  }
+}

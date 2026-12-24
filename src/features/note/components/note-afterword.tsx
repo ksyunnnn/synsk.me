@@ -2,15 +2,14 @@ import type { ReactNode } from 'react';
 import type { AdjacentNotes } from '@/features/note/domain/note';
 import { NoteClap } from '@/features/note/components/note-clap';
 import { NoteShare } from '@/features/note/components/note-share';
-import { BackToTopLink } from '@/shared/components/back-to-top-link';
-import { AUTHOR_INTRODUCTION, SITE_INTRODUCTION } from '@/shared/domain/site';
+import { AUTHOR_INTRODUCTION } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
 
 const LINK =
   'underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /**
- * note を読み終えた後に置くもの。この記事のこと（本文の後の日付などと、反応）、書き手、次に読むもの、サイトの紹介に分かれる。
+ * note を読み終えた後に置くもの。この記事のこと（本文の後の日付などと、反応）、書き手、次に読むものに分かれる。
  * 話が変わる所は大きく空け、同じ話の中は寄せる
  */
 export const NoteAfterword = ({
@@ -87,22 +86,6 @@ export const NoteAfterword = ({
       </nav>
 
       <div className="mt-[64px]">{others}</div>
-
-      <section aria-label="サイトの紹介" className="mt-stack-lg">
-        <p className="font-site-name text-site-name text-text-secondary">synsk.me</p>
-        <p className="mt-stack-sm text-headline-sm [text-wrap:pretty] [word-break:auto-phrase]">
-          {SITE_INTRODUCTION.text}{' '}
-          <a
-            href={SITE_INTRODUCTION.call.href}
-            className="whitespace-nowrap text-accent underline decoration-1 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            {SITE_INTRODUCTION.call.label}
-          </a>
-        </p>
-        <div className="mt-stack-md text-body-sm text-text-secondary">
-          <BackToTopLink />
-        </div>
-      </section>
     </>
   );
 };
