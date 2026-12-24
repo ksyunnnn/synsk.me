@@ -151,3 +151,36 @@
     translate: 0 var(--flow-shift, 0px);
   }
 }
+
+/* 狭い画面の「もっと」。後ろのピントが外れ、手前のリンクにピントが合う（_site-footer-more.tsx） */
+@media (width < --theme(--breakpoint-md)) {
+  .more-panel {
+    visibility: hidden;
+    transition: visibility 0.2s;
+
+    &[data-open] {
+      visibility: visible;
+      transition-duration: 0s;
+    }
+  }
+  .more-focus {
+    opacity: 0;
+    transition: 0.2s ease-in;
+    transition-property: opacity, filter;
+
+    [data-open] > & {
+      opacity: 1;
+      transition: 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition-property: opacity, filter;
+    }
+  }
+  .more-panel:not([data-open]) > div {
+    filter: blur(5px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .more-panel,
+    .more-panel > .more-focus {
+      transition: none;
+    }
+  }
+}

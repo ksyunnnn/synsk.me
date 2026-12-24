@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { unevenMask } from '@/app/_site-footer-glass';
+import { SiteFooterMore } from '@/app/_site-footer-more';
 import { SiteFooterName } from '@/app/_site-footer-name';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { SITE_INTRODUCTION, linkTargetOf } from '@/shared/domain/site';
@@ -13,7 +15,11 @@ const PAST_SITES = [
 ];
 
 const QuietLink = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} {...linkTargetOf(href)} className="block w-fit py-[3px] hover:text-text">
+  <a
+    href={href}
+    {...linkTargetOf(href)}
+    className="block w-fit py-[3px] hover:text-text max-md:py-[10px] max-md:leading-[24px]"
+  >
     {children}
   </a>
 );
@@ -48,11 +54,6 @@ const Arrow = () => (
   </span>
 );
 
-/** むらのある形のマスク。`gain` が大きいほど境目がはっきりし、`offset` が小さいほど残る所が減る */
-const unevenMask = (seed: number, gain: number, offset: number) => {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='150' height='86'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='${seed}'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${gain} 0 0 0 ${offset}'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-};
 /** 外へ向かって薄くし、輪郭を出さない */
 const FADE = 'radial-gradient(closest-side, #000 35%, transparent)';
 const GLASS: CSSProperties[] = [
@@ -82,7 +83,7 @@ const UnevenGlass = () =>
     />
   ));
 
-const LINK_GROUP = 'flex items-baseline gap-x-[12px]';
+const LINK_GROUP = 'flex items-baseline gap-x-[12px] max-md:gap-x-[24px]';
 
 /**
  * 公開ページのフッター。広い画面では、両脇のサイト名とナビを引き継ぐ。入れ替わる動きは _site-footer.css が持つ。
@@ -107,23 +108,25 @@ export const SiteFooter = () => (
       <LandingNav />
     </div>
     {/* 仲間どうしは近く、違う仲間とは離す。サイトの情報、中身のページ、過去のサイトの順 */}
-    <div className="flex items-baseline gap-x-[32px] gap-y-[8px] text-[12px] max-md:flex-col">
-      <div className={LINK_GROUP}>
-        <span>© {new Date().getFullYear()} synsk</span>
-        <QuietLink href={routes.privacy}>プライバシーポリシー</QuietLink>
-        <QuietLink href={routes.noteFeed}>RSS</QuietLink>
-      </div>
-      <div className={LINK_GROUP}>
-        <QuietLink href={routes.activities}>ACTIVITIES</QuietLink>
-        <QuietLink href={routes.lab}>LAB</QuietLink>
-      </div>
-      <ul aria-label="過去のサイト" className={`${LINK_GROUP} lg:ml-auto`}>
-        {PAST_SITES.map(({ year, host }) => (
-          <li key={host}>
-            <QuietLink href={`https://${host}`}>{year}</QuietLink>
-          </li>
-        ))}
-      </ul>
+    <div className="flex items-baseline text-[12px]">
+      <span className="relative z-[2] mr-[12px]">© {new Date().getFullYear()} synsk</span>
+      <SiteFooterMore>
+        <div className={LINK_GROUP}>
+          <QuietLink href={routes.privacy}>プライバシーポリシー</QuietLink>
+          <QuietLink href={routes.noteFeed}>RSS</QuietLink>
+        </div>
+        <div className={`${LINK_GROUP} max-md:-order-1`}>
+          <QuietLink href={routes.activities}>ACTIVITIES</QuietLink>
+          <QuietLink href={routes.lab}>LAB</QuietLink>
+        </div>
+        <ul aria-label="過去のサイト" className={`${LINK_GROUP} lg:ml-auto`}>
+          {PAST_SITES.map(({ year, host }) => (
+            <li key={host}>
+              <QuietLink href={`https://${host}`}>{year}</QuietLink>
+            </li>
+          ))}
+        </ul>
+      </SiteFooterMore>
     </div>
   </footer>
 );
