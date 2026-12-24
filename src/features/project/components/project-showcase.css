@@ -76,6 +76,52 @@
   background-color: var(--color-surface-secondary);
 }
 
+/* 指したとき、画像がわずかに膨らんで戻る。トップのカードの画像（src/app/_top/motion.css）と同じ動き。
+   長さと緩急は DESIGN.md の motion.breathe */
+@keyframes pj-breathe {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.022);
+  }
+  100% {
+    transform: scale(1.009);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pj-image-button:hover img {
+    animation: pj-breathe 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+/* 前後の実績。指したとき、押せる範囲の後ろの地だけ、ピントが外れる。文字はぼかさない。長さは DESIGN.md の
+   motion.focus-out と motion.focus-return。範囲は文字より左右に広く、広げた所も押せる */
+.pj-neighbor {
+  isolation: isolate;
+}
+.pj-neighbor::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--spacing-stack-sm));
+  border-radius: var(--radius-paper);
+  backdrop-filter: blur(0);
+  content: '';
+}
+@media (hover: hover) {
+  .pj-neighbor:hover::after {
+    backdrop-filter: blur(4px);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pj-neighbor::after {
+    transition: backdrop-filter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .pj-neighbor:hover::after {
+    transition: backdrop-filter 0.6s ease-out;
+  }
+}
+
 /* 押した画像にピントを合わせる。ぼけの強さは、トップから詳細ページへ移るとき（detail-transition.css）と同じ */
 .pj-focus {
   width: 100vw;

@@ -78,7 +78,7 @@ const Destinations = ({ project }: { project: UnmaskedVisitorProject }) =>
         <a
           href={project.url}
           {...linkTargetOf(project.url)}
-          className="inline-flex min-h-[44px] items-center gap-[6px] rounded-paper bg-surface-secondary px-inset hover:bg-[#cdcac6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className={`inline-flex min-h-[44px] items-center gap-[6px] ${LINK}`}
         >
           <LinkIcon aria-hidden className="shrink-0" />
           <span className="sr-only">関連するページ </span>
@@ -124,8 +124,8 @@ const Afterword = ({
     ['期間', <PeriodText key="period" period={project.period} />],
   ];
   const neighbors = [
-    { label: '前の実績', item: adjacent.previous },
-    { label: '次の実績', item: adjacent.next },
+    { label: '前の実績', item: adjacent.previous, line: 'before:left-0' },
+    { label: '次の実績', item: adjacent.next, line: 'before:right-0' },
   ];
   return (
     <div className="pj-measure">
@@ -143,17 +143,15 @@ const Afterword = ({
         className="mt-stack-lg grid gap-stack-md text-body-sm md:grid-cols-2"
       >
         {neighbors.map(
-          ({ label, item }) =>
+          ({ label, item, line }) =>
             item && (
               <a
                 key={label}
                 href={routes.project(item.slug)}
-                className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+                className={`pj-neighbor relative block py-inset before:absolute before:top-0 before:h-px before:w-[24px] before:bg-separator hover:before:bg-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${line}`}
               >
                 <span className="block text-label-sm text-text-secondary">{label}</span>
-                <span className="decoration-separator decoration-1 underline-offset-4 group-hover:underline">
-                  {item.title}
-                </span>
+                <span className="block">{item.title}</span>
               </a>
             ),
         )}
