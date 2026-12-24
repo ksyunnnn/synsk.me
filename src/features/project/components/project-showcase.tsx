@@ -195,14 +195,11 @@ export const ProjectShowcase = ({
     project.media.includes(key) ? routes.projectMedia(project.slug, key) : null;
   const cover = project.cardImageKey && routes.projectMedia(project.slug, project.cardImageKey);
   const segments = toSegments(project.body ?? '', mediaSrc);
-  // 代表画像は先頭に出すので、並べる画像にも入っていれば省く
-  const images = project.images
-    .filter(({ storageKey }) => storageKey !== project.cardImageKey)
-    .map(({ storageKey, alt, caption }) => ({
-      src: routes.projectMedia(project.slug, storageKey),
-      alt,
-      caption,
-    }));
+  const images = project.images.map(({ storageKey, alt, caption }) => ({
+    src: routes.projectMedia(project.slug, storageKey),
+    alt,
+    caption,
+  }));
 
   return (
     <article>
