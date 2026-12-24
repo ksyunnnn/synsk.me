@@ -5,6 +5,7 @@
 ## 決まりごと
 
 - リポジトリは、凍結した時点のコードに、「アーカイブ済み」の帯の読み込みと README の書き換えだけを足したものとする
+- 管理画面やデータベースを含む版は、公開していたページに要るコードだけを抜き出し、データベースの中身は切り出した日の値で固定する。元のコードとの違いは、そのリポジトリの README に書く
 - 帯の読み込み以外で、このリポジトリに依存しない
 
 ## アーカイブ済みの帯
@@ -46,4 +47,27 @@ cp .next/server/app/_not-found.html out/404.html
 
 ```bash
 npx wrangler deploy --config deploy/2024.synsk.me/wrangler.jsonc --assets <2024.synsk.me を clone した場所>/out
+```
+
+## 2026-interim.synsk.me
+
+Next.js 16 の静的書き出し（`output: 'export'`）で作ったファイルを配信する。
+
+### ビルド
+
+Node 24 で確かめた。
+
+```bash
+git clone git@github.com:ksyunnnn/2026-interim.synsk.me.git
+cd 2026-interim.synsk.me
+npm ci
+npm run build
+```
+
+### デプロイ
+
+設定は [2026-interim.synsk.me/wrangler.jsonc](./2026-interim.synsk.me/wrangler.jsonc) にある。このリポジトリの直下で実行する。
+
+```bash
+npx wrangler deploy --config deploy/2026-interim.synsk.me/wrangler.jsonc --assets <2026-interim.synsk.me を clone した場所>/out
 ```
