@@ -25,7 +25,7 @@ export const ActivitySentence = ({ item }: { item: FeedItem }) => {
         <a
           href={link.href}
           {...(link.isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
-          className={`${titleClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
+          className={`${titleClass} hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
         >
           {title}
         </a>

@@ -1,4 +1,5 @@
 import type { ActionResult } from '@/shared/domain/action-result';
+import type { MediaDimensions } from '@/shared/domain/media-dimensions';
 
 /**
  * 画像の形式と大きさの決まりと、画像の置き場のインタフェース（U5 の決定、2026-11-09。
@@ -96,7 +97,13 @@ export type MediaStorageKey = string;
 export const parseMediaStorageKey = (value: string): MediaStorageKey | null =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value) ? value : null;
 
-type SavedMedia = { storageKey: MediaStorageKey; type: MediaType; size: number };
+type SavedMedia = {
+  storageKey: MediaStorageKey;
+  type: MediaType;
+  size: number;
+  /** 表示の縦横の大きさ。読めなければ null */
+  dimensions?: MediaDimensions | null;
+};
 
 /** 置き場から読んだ画像 */
 type StoredMedia = {
@@ -135,7 +142,7 @@ export type MediaStorage = {
 export const saveAndRecordMedia = async (
   media: MediaStorage,
   file: Blob,
-  record: (saved: { storageKey: MediaStorageKey; size: number }) => Promise<boolean>,
+  record: (saved: Pick<SavedMedia, 'storageKey' | 'size' | 'dimensions'>) => Promise<boolean>,
 ): Promise<
   | { status: 'added'; storageKey: MediaStorageKey }
   | { status: 'not-found' }
@@ -144,10 +151,10 @@ export const saveAndRecordMedia = async (
   const saved = await media.save(file);
   if (!saved.ok) return { status: 'invalid', error: saved.reason };
 
-  const { storageKey, size } = saved.media;
+  const { storageKey, size, dimensions } = saved.media;
   let recorded: boolean;
   try {
-    recorded = await record({ storageKey, size });
+    recorded = await record({ storageKey, size, dimensions });
   } catch (error) {
     await media.remove([storageKey]);
     throw error;

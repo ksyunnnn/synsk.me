@@ -93,6 +93,9 @@ type MaskedVisitorRow = {
   ended_on: string | null;
 };
 
+/** 画像の列。大きさは、分からなければ null */
+type MediaRow = { storage_key: string; width: number | null; height: number | null };
+
 /** 並べる画像の列。読む文は `position` の順に並べる */
 type ProjectImageRow = { storage_key: string; alt: string; caption: string | null };
 
@@ -202,7 +205,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
         | UnmaskedVisitorRow
         | MaskedVisitorRow
         | { name: string }
-        | { storage_key: string }
+        | MediaRow
         | { responsibility: ProjectResponsibility }
         | { kind: ProjectKind }
         | ProjectImageRow
@@ -234,7 +237,7 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           .bind(slug),
         db
           .prepare(
-            `SELECT m.storage_key FROM media m JOIN project p ON p.id = m.project_id
+            `SELECT m.storage_key, m.width, m.height FROM media m JOIN project p ON p.id = m.project_id
              WHERE p.slug = ? AND p.status = 'published' AND p.is_masked = 0`,
           )
           .bind(slug),
@@ -267,11 +270,17 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       const unmaskedRow = unmasked.results[0] as UnmaskedVisitorRow | undefined;
       if (unmaskedRow) {
         // 本文が指す画像のうち、この実績の画像だけを出す。ほかの持ち主の画像のキーは出さない
-        const owned = new Set(
-          (media.results as { storage_key: string }[]).map((r) => r.storage_key),
-        );
+        const mediaRows = media.results as MediaRow[];
+        const owned = new Set(mediaRows.map((row) => row.storage_key));
         const bodyKeys =
           unmaskedRow.description === null ? [] : readMarkdown(unmaskedRow.description).mediaKeys;
+        const bodyMedia = bodyKeys.filter((key) => owned.has(key));
+        const listed = toImages(images.results);
+        const shown = new Set([
+          ...bodyMedia,
+          ...listed.map((image) => image.storageKey),
+          unmaskedRow.card_storage_key,
+        ]);
         const dto: UnmaskedVisitorProject = {
           isMasked: false,
           slug: unmaskedRow.slug,
@@ -284,9 +293,16 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
           body: unmaskedRow.description,
           url: unmaskedRow.url,
           repositoryUrl: unmaskedRow.repository_url,
-          media: bodyKeys.filter((key) => owned.has(key)),
+          media: bodyMedia,
           cardImageKey: unmaskedRow.card_storage_key,
-          images: toImages(images.results),
+          images: listed,
+          dimensions: Object.fromEntries(
+            mediaRows.flatMap(({ storage_key, width, height }) =>
+              shown.has(storage_key) && width !== null && height !== null
+                ? [[storage_key, { width, height }]]
+                : [],
+            ),
+          ),
         };
         return dto;
       }
@@ -638,12 +654,13 @@ export const createD1ProjectRepository = (db: D1Database): ProjectRepository => 
       return { ok: true, storageKeys: (media?.results ?? []).map((row) => row.storage_key) };
     },
 
-    addMedia: async (id, { storageKey, size }, { asCardImage }) => {
+    addMedia: async (id, { storageKey, size, dimensions }, { asCardImage }) => {
       const insert = db
         .prepare(
-          'INSERT INTO media (project_id, storage_key, size) SELECT id, ?, ? FROM project WHERE id = ?',
+          `INSERT INTO media (project_id, storage_key, size, width, height)
+           SELECT id, ?, ?, ?, ? FROM project WHERE id = ?`,
         )
-        .bind(storageKey, size, id);
+        .bind(storageKey, size, dimensions?.width ?? null, dimensions?.height ?? null, id);
       const setCard = db
         .prepare(
           `UPDATE project SET card_media_id = (SELECT id FROM media WHERE project_id = ?1 AND storage_key = ?2)

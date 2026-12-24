@@ -420,12 +420,25 @@ describe('画像（FR-027・FR-028）', () => {
       description: `![図](media:${own})\n\n![よその図](media:${notOwned})`,
     });
     const other = await register();
-    await projects.addMedia(id, { storageKey: own, size: 64 }, { asCardImage: false });
+    const dimensions = { width: 300, height: 200 };
+    await projects.addMedia(id, { storageKey: own, size: 64, dimensions }, { asCardImage: false });
+    await projects.addMedia(
+      id,
+      { storageKey: crypto.randomUUID(), size: 64, dimensions },
+      { asCardImage: false },
+    );
     await projects.addMedia(id, { storageKey: card, size: 64 }, { asCardImage: true });
     await projects.addMedia(other, { storageKey: notOwned, size: 64 }, { asCardImage: false });
 
     const visitor = await projects.findVisitorBySlug(slug);
-    expect(visitor).toMatchObject({ isMasked: false, media: [own], cardImageKey: card });
+    expect(visitor).toMatchObject({
+      isMasked: false,
+      media: [own],
+      cardImageKey: card,
+      // 大きさが分からない画像と、訪問者に出さない画像の大きさは持たない
+      dimensions: { [own]: { width: 300, height: 200 } },
+    });
+    expect(Object.keys((visitor as { dimensions: object }).dimensions)).toEqual([own]);
   });
 });
 

@@ -215,6 +215,83 @@ export const readMarkdown = (body: string): MarkdownSummary => {
   return { mediaKeys: [...mediaKeys], urlLines: [...urlLines], firstParagraph };
 };
 
+/** 画像の題の欄（ホバーで出す文）。参照の記法は定義を引く。無ければ null */
+const titleOf = (image: PhrasingContent, tree: Root): string | null => {
+  if (image.type === 'image') return image.title ?? null;
+  if (image.type !== 'imageReference') return null;
+  let title: string | null | undefined;
+  walk(tree, (node) => {
+    if (node.type === 'definition' && node.identifier === image.identifier && title === undefined)
+      title = node.title ?? null;
+  });
+  return title ?? null;
+};
+
+/** 画像のキャプション。`text` は書式を除いた文字列、`body` は書式を残した Markdown */
+type MarkdownCaption = { text: string; body: string };
+
+/** 本文を、画像だけの段落の続きと、それ以外に分けた 1 つ */
+export type MarkdownSegment =
+  | { kind: 'text'; body: string }
+  | {
+      kind: 'images';
+      images: {
+        source: ImageSource;
+        alt: string;
+        title: string | null;
+        caption: MarkdownCaption | null;
+      }[];
+    };
+
+/**
+ * 本文を、続けて置いた画像だけの段落の組と、間の文章に、書いた順で分ける。画像の組を文章と別の部品で
+ * 描く画面が使う。リストと引用の中の画像は文章に残す。参照の記法の定義は、どの文章からも引けるように
+ * それぞれの文章とキャプションの終わりに足す
+ */
+export const splitMarkdownImages = (body: string): MarkdownSegment[] => {
+  const tree: Root = fromMarkdown(body);
+  const definitions = definitionsOf(tree);
+  const sourceOf = (node: Nodes) =>
+    body.slice(node.position?.start.offset, node.position?.end.offset);
+  // 最初の行の字下げから切り出す。字下げだけを落とすと、リストの 2 つ目からの項目が入れ子になる
+  const blockSourceOf = (node: Nodes) => {
+    if (!node.position) return '';
+    const { start, end } = node.position;
+    return body.slice((start.offset ?? 0) - (start.column - 1), end.offset);
+  };
+  const definitionLines: string[] = [];
+  walk(tree, (node) => {
+    if (node.type === 'definition') definitionLines.push(sourceOf(node));
+  });
+
+  const withDefinitions = (text: string) => [text, ...definitionLines].join('\n\n');
+
+  const segments: MarkdownSegment[] = [];
+  for (const node of tree.children) {
+    if (node.type === 'definition') continue;
+    const last = segments.at(-1);
+    const kind = node.type === 'paragraph' ? paragraphKindOf(node, definitions) : null;
+    const source = kind?.kind === 'image' ? imageSourceOf(kind.url) : null;
+    if (kind?.kind === 'image' && source !== null) {
+      const image = {
+        source,
+        alt: toString(kind.image),
+        title: titleOf(kind.image, tree),
+        caption: kind.caption && {
+          text: toString(kind.caption),
+          body: withDefinitions(sourceOf(kind.caption)),
+        },
+      };
+      if (last?.kind === 'images') last.images.push(image);
+      else segments.push({ kind: 'images', images: [image] });
+    } else if (last?.kind === 'text') last.body += `\n\n${blockSourceOf(node)}`;
+    else segments.push({ kind: 'text', body: blockSourceOf(node) });
+  }
+  return segments.map((segment) =>
+    segment.kind === 'text' ? { ...segment, body: withDefinitions(segment.body) } : segment,
+  );
+};
+
 /** 本文の見出し。`id` は本文の中の見出しの順で決める */
 export type MarkdownHeading = { id: string; depth: number; text: string };
 

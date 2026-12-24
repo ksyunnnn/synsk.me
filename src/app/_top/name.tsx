@@ -6,13 +6,13 @@ import { sourceSans } from '@/lib/fonts';
  * 版画のように刷ったメガネ。縁をわずかに揺らし、インクの乗らなかった所を抜いて、乗算で地に刷る。
  * 大きさは 2024.synsk.me と同じ。トップは 2 列と 3 列の両方を出すので、フィルタの id は部品ごとに分ける
  */
-const PrintedGlasses = () => {
+export const PrintedGlasses = ({ className }: { className: string }) => {
   const id = useId();
   return (
     <svg
       aria-hidden
       viewBox={GLASSES_VIEW_BOX}
-      className="absolute right-0 bottom-0 w-[48px] overflow-visible fill-text mix-blend-multiply"
+      className={`overflow-visible fill-text mix-blend-multiply ${className}`}
     >
       <filter id={id} colorInterpolationFilters="sRGB">
         <feTurbulence
@@ -53,6 +53,6 @@ export const TopName = () => (
         SHUNSUKE KOBASHI
       </span>
     </div>
-    <PrintedGlasses />
+    <PrintedGlasses className="absolute right-0 bottom-0 w-[48px]" />
   </div>
 );
