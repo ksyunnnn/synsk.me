@@ -47,7 +47,7 @@ const Arrow = () => (
   </span>
 );
 
-const LINK_GROUP = 'flex items-baseline gap-x-[16px]';
+const LINK_GROUP = 'flex items-baseline gap-x-[12px]';
 
 /**
  * 公開ページのフッター。広い画面では、両脇のサイト名とナビを引き継ぐ。入れ替わる動きは _site-footer.css が持つ。
@@ -74,7 +74,7 @@ export const SiteFooter = () => (
       <LandingNav />
     </div>
     {/* 仲間どうしは近く、違う仲間とは離す。サイトの情報、中身のページ、過去のサイトの順 */}
-    <div className="flex items-baseline gap-x-[56px] gap-y-[8px] text-[12px] max-md:flex-col">
+    <div className="flex items-baseline gap-x-[32px] gap-y-[8px] text-[12px] max-md:flex-col">
       <div className={LINK_GROUP}>
         <span>© {new Date().getFullYear()} synsk</span>
         <QuietLink href={routes.privacy}>プライバシーポリシー</QuietLink>
