@@ -83,7 +83,7 @@ export const VisitorNoteView = ({
   const previews = new Map(note.linkPreviews.map((preview) => [preview.url, preview]));
   const headings = readHeadings(note.body);
   return (
-    <article lang="ja">
+    <article lang="ja" className="flex grow flex-col">
       <header>
         <div
           className="note-entrance"
@@ -115,7 +115,7 @@ export const VisitorNoteView = ({
           <img src={`${mediaBase}/${note.cardImage.storageKey}`} alt="" className="note-cover" />
         )}
       </header>
-      <div className="relative mt-[80px]">
+      <div className="relative mt-[80px] grow">
         {headings.length > 1 && <NoteContents headings={headings} />}
         <div className="note-body">
           <MarkdownBody

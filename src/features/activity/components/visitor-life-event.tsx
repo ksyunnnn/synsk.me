@@ -6,7 +6,7 @@ import type { VisitorLifeEvent } from '@/features/activity/domain/life-event';
  * 決めないものの扱い」）。代表画像は R2 の原本を変換せずに出す（U5 の決定）
  */
 export const VisitorLifeEventView = ({ lifeEvent }: { lifeEvent: VisitorLifeEvent }) => (
-  <article className="flex flex-col gap-6">
+  <article className="flex grow flex-col gap-6">
     <header className="flex flex-col gap-2">
       <h1 className="text-heading-1">{lifeEvent.title}</h1>
       <p className="text-text-secondary">
@@ -19,6 +19,6 @@ export const VisitorLifeEventView = ({ lifeEvent }: { lifeEvent: VisitorLifeEven
       // eslint-disable-next-line @next/next/no-img-element
       <img src={lifeEvent.cardImageUrl} alt="" className="w-full rounded-md" />
     )}
-    {lifeEvent.description && <p className="whitespace-pre-line">{lifeEvent.description}</p>}
+    {lifeEvent.description && <p className="grow whitespace-pre-line">{lifeEvent.description}</p>}
   </article>
 );

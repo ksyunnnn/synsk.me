@@ -210,9 +210,9 @@ export const ProjectShowcase = ({
   });
 
   return (
-    <article>
+    <article className="flex grow flex-col">
       <div
-        className="pj-beside"
+        className="pj-beside grow"
         data-layout={layout}
         data-has-images={cover || project.images.length > 0 ? true : undefined}
       >

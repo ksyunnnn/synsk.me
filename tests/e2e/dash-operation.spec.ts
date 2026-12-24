@@ -316,12 +316,11 @@ test.describe('戻る道', () => {
         [new URL(resumeUrl).pathname, null],
       ] as const) {
         await visitor.goto(path);
-        // 職務経歴書のほかは、サイト名に続くパンくずが、今いる区分を示し、サイト名でトップへ戻る。中身の短い
-        // ページでは、開いた時点でフッターが見え、サイト名をフッターに引き継いでパンくずが隠れる
+        // 職務経歴書のほかは、サイト名に続くパンくずが、今いる区分を示し、サイト名でトップへ戻る
         if (breadcrumb) {
-          await expect(
-            visitor.getByRole('navigation', { name: 'パンくず', includeHidden: true }),
-          ).toHaveText(breadcrumb);
+          await expect(visitor.getByRole('navigation', { name: 'パンくず' })).toHaveText(
+            breadcrumb,
+          );
           await visitor.getByRole('link', { name: 'synsk.me', exact: true }).first().click();
         } else {
           // 上の帯と結びの 2 か所に「トップへ戻る」があるので、文書の順で最初のリンクを押す

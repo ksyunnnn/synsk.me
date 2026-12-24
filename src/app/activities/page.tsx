@@ -42,7 +42,7 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
     >
       <TopGrain />
-      <main className="activities relative text-justify font-recent text-recent">
+      <main className="activities relative min-h-svh text-justify font-recent text-recent">
         <h1 className="sr-only">アクティビティ</h1>
         <SourceFilter items={items} />
         {years.map(({ year, items }) => (

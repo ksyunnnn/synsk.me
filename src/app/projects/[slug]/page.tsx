@@ -89,7 +89,7 @@ const Page = async ({ params }: Props) => {
         <DetailTransition />
         <TopGrain />
         <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
-        <main className="relative pb-[200px] text-sm-body-md leading-sm-body-md md:text-body-md lg:pb-[160px]">
+        <main className="relative flex min-h-svh flex-col pb-[200px] text-sm-body-md leading-sm-body-md md:text-body-md lg:pb-[160px]">
           <ProjectShowcase
             project={project}
             adjacent={adjacent}
@@ -129,7 +129,7 @@ const Page = async ({ params }: Props) => {
       <TopGrain />
       <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
       {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
-      <main className="relative mx-auto max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
+      <main className="relative mx-auto min-h-svh max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
         <VisitorProjectView project={project} />
         {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
         <ConsoleJson
