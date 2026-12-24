@@ -70,9 +70,10 @@ const Page = async () => {
         </div>
       </div>
       <TopUnfocus />
-      {/* 画面の端に置く字は、サイト名とナビと同じく、ぼけの膜の手前に出す */}
-      <SiteFooter />
+      {/* 画面の端に置く字は、ぼけの膜の手前に出す。ナビはフッターより前に置く。フッターの ABOUT・CONTACT は、ページの
+          終わりに着くまで隠れているので、後に置くと Tab でどちらの ABOUT・CONTACT も通らない */}
       <SiteNav />
+      <SiteFooter />
       <TopReflow />
     </div>
   );
