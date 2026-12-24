@@ -24,20 +24,22 @@ const QuietLink = ({ href, children }: { href: string; children: ReactNode }) =>
   </a>
 );
 
-const LANDING_LINK =
-  'block w-fit rounded-paper bg-surface/92 pt-[0.04em] pr-[0.06em] pl-[0.12em] font-nav hover:text-text';
+const LANDING_PAPER = 'rounded-paper bg-surface/92';
+const LANDING_LINK = 'block pt-[0.04em] pr-[0.06em] pl-[0.12em] font-nav hover:text-text';
 
-/** 両脇のナビと入れ替わって現れる、フッターのナビ。主役として、カードと同じ紙に大きく置く。読む文字ではなく
-    像として見せるので、大きさは画面に対して決める */
+/**
+ * 両脇のナビと入れ替わって現れる、フッターのナビ。主役として、カードと同じ紙に大きく置く。読む文字ではなく像として
+ * 見せるので、大きさは画面に対して決める。紙は初めから置いてあり、字だけが現れる
+ */
 const LandingNav = () => (
   <ul className="-mr-[0.12em] ml-auto flex flex-col items-end gap-[4px] text-[136px] leading-[1.02] tracking-[0.06em] max-lg:hidden">
-    <li data-landing="about">
-      <a href={routes.about} className={LANDING_LINK}>
+    <li className={LANDING_PAPER}>
+      <a href={routes.about} data-landing="about" className={LANDING_LINK}>
         ABOUT
       </a>
     </li>
-    <li data-landing="contact">
-      <ContactEntry page={routes.home} className={LANDING_LINK}>
+    <li className={LANDING_PAPER}>
+      <ContactEntry page={routes.home} data-landing="contact" className={LANDING_LINK}>
         CONTACT
       </ContactEntry>
     </li>
