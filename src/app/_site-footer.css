@@ -81,6 +81,14 @@
       [data-top-side='nav'] > a {
         animation: none;
       }
+      /* サイト名は、上で下向きに流れて消え、フッターへ同じ向きに流れ込んで止まる。離れた見出しへ移る動き
+         （note-jump.ts）と同じ。着く側の量は、スクロールで上がる分を引いても降りて見える長さにする */
+      [data-top-side='name'] {
+        --flow-shift: 36px;
+      }
+      [data-landing='name'] {
+        --flow-shift: -160px;
+      }
     }
 
     /* 動きを減らす設定では、ぼかさずに入れ替える */
@@ -90,6 +98,7 @@
       [data-landing] {
         --flow-blur: 0px;
         --flow-span: 1px;
+        --flow-shift: 0px;
 
         animation-timing-function: step-end;
       }
@@ -110,6 +119,7 @@
     visibility: hidden;
     opacity: 0;
     filter: blur(var(--flow-blur, 3px));
+    translate: 0 var(--flow-shift, 0px);
   }
 }
 /* 浮かんでから、ピントが合う */
@@ -118,6 +128,7 @@
     visibility: hidden;
     opacity: 0;
     filter: blur(var(--flow-blur, 5px));
+    translate: 0 var(--flow-shift, 0px);
   }
   50% {
     opacity: 1;
