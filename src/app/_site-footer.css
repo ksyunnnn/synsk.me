@@ -152,7 +152,7 @@
   }
 }
 
-/* 狭い画面の「もっと」。後ろのピントが外れ、手前のリンクにピントが合う（_site-footer-more.tsx） */
+/* 狭い画面で、閉じておいたリンクを開く動き。後ろのピントが外れ、手前のリンクにピントが合う（_site-footer-more.tsx） */
 @media (width < --theme(--breakpoint-md)) {
   .more-panel {
     visibility: hidden;

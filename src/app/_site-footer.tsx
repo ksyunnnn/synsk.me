@@ -92,7 +92,7 @@ const LINK_GROUP = 'flex items-baseline gap-x-[12px] max-md:gap-x-[24px]';
 export const SiteFooter = () => (
   <footer
     lang="ja"
-    className="relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary lg:gap-[72px] lg:px-[var(--flow-inset)] lg:pb-[48px]"
+    className="relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary max-md:gap-[108px] max-md:pb-[var(--top-nav-bottom)] lg:gap-[72px] lg:px-[var(--flow-inset)] lg:pb-[48px]"
   >
     <div className="flex">
       <div className="w-[262px] shrink-0 lg:pt-[21px]">
@@ -107,8 +107,9 @@ export const SiteFooter = () => (
       </div>
       <LandingNav />
     </div>
-    {/* 仲間どうしは近く、違う仲間とは離す。サイトの情報、中身のページ、過去のサイトの順 */}
-    <div className="flex items-baseline text-[12px]">
+    {/* 仲間どうしは近く、違う仲間とは離す。サイトの情報、中身のページ、過去のサイトの順。744px 未満では、右下に留まる
+        CONTACT と同じ高さに置く */}
+    <div className="flex items-baseline text-[12px] max-md:items-center">
       <span className="relative z-[2] mr-[12px]">© {new Date().getFullYear()} synsk</span>
       <SiteFooterMore>
         <div className={LINK_GROUP}>
