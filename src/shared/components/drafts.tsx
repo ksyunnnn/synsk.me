@@ -116,6 +116,11 @@ export const useDraft = <V extends Record<string, string>>(
   result: { status: string } | null,
   /** 項目の名前。違う項目を知らせるのに使う */
   labels: Partial<Record<keyof V, string>>,
+  /**
+   * 直しかけを始めたときの値を、いま保存されている値と比べる前に直す関数。画像の削除のように、フォームの
+   * 保存でない操作が変えた分を違いに数えないために使う
+   */
+  adjustOpened: Partial<Record<keyof V, (value: string) => string>> = {},
 ) => {
   const store = useContext(DraftContext);
   const router = useRouter();
@@ -161,7 +166,10 @@ export const useDraft = <V extends Record<string, string>>(
   // 直しかけを始めたときの値と、いま保存されている値が違う項目
   const changedLabels = entry
     ? (Object.keys(initialValues) as (keyof V & string)[])
-        .filter((name) => (entry.opened[name] ?? '') !== initialValues[name])
+        .filter((name) => {
+          const openedValue = entry.opened[name] ?? '';
+          return (adjustOpened[name]?.(openedValue) ?? openedValue) !== initialValues[name];
+        })
         .map((name) => labels[name] ?? name)
     : [];
 

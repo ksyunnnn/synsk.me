@@ -2,7 +2,6 @@
 
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Menu } from '@base-ui/react/menu';
-import { Popover } from '@base-ui/react/popover';
 import {
   startTransition,
   useActionState,
@@ -22,7 +21,13 @@ import {
   type CardImageFormResult,
   type DeleteMediaFormResult,
 } from '@/features/project/domain/project';
+import {
+  MEDIA_BUTTON,
+  MediaPicker,
+  mediaLabelOf,
+} from '@/features/project/components/media-picker';
 import { cn } from '@/lib/utils';
+import { FOCUS_VISIBLE } from '@/shared/components/field';
 import { FORBIDDEN_MESSAGE, FormAlert } from '@/shared/components/form-alert';
 import { MEDIA_ERROR_MESSAGES } from '@/shared/components/media-upload-form';
 import { mediaMarkOf } from '@/shared/domain/markdown';
@@ -44,7 +49,8 @@ import {
  *
  * 区画は実績の編集フォームの中（本文の入力の下）に置く。フォームは入れ子にできないため、区画は
  * `<form>` を持たず、ボタンから Server Action を呼ぶ。区画の入力は name を持たず、編集フォームの
- * 送信に混ざらない
+ * 送信に混ざらない。並べる画像は編集フォームの項目なので、この区画でなく
+ * `ProjectImageListField` が持つ
  */
 
 type Props = {
@@ -54,6 +60,8 @@ type Props = {
   cardMediaKey: string | null;
   /** 保存した本文が指す画像の置き場のキー */
   bodyMediaKeys: string[];
+  /** 保存した並べる画像の置き場のキー */
+  listedMediaKeys: string[];
   /** 画像の URL。オーナーにだけ返す経路 */
   mediaUrls: Record<string, string>;
   /** 画像を本文で使う職務経歴書の題。キーは画像の置き場のキー */
@@ -69,12 +77,6 @@ type Props = {
   ) => Promise<DeleteMediaFormResult>;
 };
 
-const FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
-const BUTTON = cn(
-  'rounded-full px-4 py-1.5 text-dash-small font-medium ring-1 ring-dash-separator hover:bg-dash-text/5 disabled:opacity-50',
-  FOCUS,
-);
 const MAX_MB = MEDIA_MAX_BYTES / 1024 / 1024;
 
 /** 送っている間に、ボタンの名前の代わりに出す文言。`SubmitButton` と同じ */
@@ -129,20 +131,24 @@ const CardImageSlot = ({
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <CardImagePicker
-          choose={choose}
-          pending={pending}
-          label={cardMediaKey ? '差し替え' : '設定'}
-          mediaStorageKeys={mediaStorageKeys}
-          cardMediaKey={cardMediaKey}
-          mediaUrls={mediaUrls}
+        <MediaPicker
+          trigger={pending ? PENDING_LABEL : cardMediaKey ? '差し替え' : '設定'}
+          title="代表画像にする画像を選ぶ"
+          disabled={pending || mediaStorageKeys.length === 0}
+          options={mediaStorageKeys.map((storageKey) => ({
+            storageKey,
+            label: mediaLabelOf(mediaStorageKeys, storageKey),
+            url: mediaUrls[storageKey],
+          }))}
+          currentKey={cardMediaKey}
+          onChoose={choose}
         />
         {cardMediaKey && (
           <button
             type="button"
             disabled={pending}
             onClick={() => choose(NO_CARD_IMAGE)}
-            className={BUTTON}
+            className={MEDIA_BUTTON}
           >
             {pending ? PENDING_LABEL : '削除'}
           </button>
@@ -158,64 +164,12 @@ const CardImageSlot = ({
   );
 };
 
-/** この実績の画像から代表画像を選ぶ Popover。選ぶと送る */
-const CardImagePicker = ({
-  choose,
-  pending,
-  label,
-  mediaStorageKeys,
-  cardMediaKey,
-  mediaUrls,
-}: {
-  choose: (value: string) => void;
-  pending: boolean;
-  label: string;
-  mediaStorageKeys: string[];
-  cardMediaKey: string | null;
-  mediaUrls: Record<string, string>;
-}) => (
-  <Popover.Root>
-    <Popover.Trigger className={BUTTON} disabled={pending || mediaStorageKeys.length === 0}>
-      {pending ? PENDING_LABEL : label}
-    </Popover.Trigger>
-    <Popover.Portal className="palette-dash">
-      <Popover.Positioner sideOffset={6} align="start" className="z-50">
-        <Popover.Popup className="flex max-h-[60dvh] w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-2xl bg-dash-surface p-3 shadow-lg ring-1 ring-dash-separator outline-none">
-          <Popover.Title className="text-dash-small font-medium">
-            代表画像にする画像を選ぶ
-          </Popover.Title>
-          <ul className="grid grid-cols-3 gap-2">
-            {mediaStorageKeys.map((key, index) => (
-              <li key={key}>
-                <Popover.Close
-                  onClick={() => choose(key)}
-                  aria-current={key === cardMediaKey ? 'true' : undefined}
-                  className={cn(
-                    'block w-full overflow-hidden rounded-lg ring-offset-2 aria-[current]:ring-2 aria-[current]:ring-dash-accent',
-                    FOCUS,
-                  )}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- オーナーにだけ返す経路 */}
-                  <img
-                    src={mediaUrls[key]}
-                    alt={`画像 ${index + 1}`}
-                    className="aspect-square w-full bg-dash-surface-secondary object-cover"
-                  />
-                </Popover.Close>
-              </li>
-            ))}
-          </ul>
-        </Popover.Popup>
-      </Popover.Positioner>
-    </Popover.Portal>
-  </Popover.Root>
-);
-
 const MediaGrid = ({
   projectUid,
   mediaStorageKeys,
   cardMediaKey,
   bodyMediaKeys,
+  listedMediaKeys,
   mediaUrls,
   resumesUsingMedia,
   deleteMedia,
@@ -224,15 +178,16 @@ const MediaGrid = ({
   <div className="flex flex-col gap-3">
     <h5 className="text-dash-caption font-medium text-dash-text-secondary">この実績の画像</h5>
     <ul className="grid grid-cols-2 gap-3 dash-sm:grid-cols-3">
-      {mediaStorageKeys.map((key, index) => (
+      {mediaStorageKeys.map((key) => (
         <MediaItem
           key={key}
           projectUid={projectUid}
           storageKey={key}
-          label={`画像 ${index + 1}`}
+          label={mediaLabelOf(mediaStorageKeys, key)}
           url={mediaUrls[key]}
           isCard={key === cardMediaKey}
           inBody={bodyMediaKeys.includes(key)}
+          isListed={listedMediaKeys.includes(key)}
           resumeTitles={resumesUsingMedia[key] ?? []}
           deleteMedia={deleteMedia}
         />
@@ -262,6 +217,7 @@ const MediaItem = ({
   url,
   isCard,
   inBody,
+  isListed,
   resumeTitles,
   deleteMedia,
 }: {
@@ -271,6 +227,7 @@ const MediaItem = ({
   url: string | undefined;
   isCard: boolean;
   inBody: boolean;
+  isListed: boolean;
   resumeTitles: string[];
   deleteMedia: Props['deleteMedia'];
 }) => {
@@ -297,7 +254,7 @@ const MediaItem = ({
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn('block rounded-xl', FOCUS)}
+          className={cn('block rounded-xl', FOCUS_VISIBLE)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- オーナーにだけ返す経路 */}
           <img
@@ -312,7 +269,7 @@ const MediaItem = ({
             aria-label={`${label}の操作`}
             className={cn(
               'glass absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full text-dash-small',
-              FOCUS,
+              FOCUS_VISIBLE,
             )}
           >
             <span aria-hidden>…</span>
@@ -351,6 +308,7 @@ const MediaItem = ({
             代表画像
           </span>
         )}
+        {isListed && <span className="rounded-full bg-dash-text/6 px-2 py-0.5">並べる画像</span>}
         <span
           className={cn(
             'rounded-full px-2 py-0.5',
@@ -366,6 +324,7 @@ const MediaItem = ({
         projectUid={projectUid}
         storageKey={storageKey}
         label={label}
+        isListed={isListed}
         resumeTitles={resumeTitles}
         deleteMedia={deleteMedia}
       />
@@ -379,7 +338,7 @@ const MENU_ITEM =
 /**
  * 画像を 1 枚消す確認。画像のメニューの「削除…」で開く。確認は AlertDialog で出し、初めのフォーカスは
  * 「やめる」に置く（HIG の Alerts、https://developer.apple.com/design/human-interface-guidelines/alerts ）。
- * 職務経歴書の本文で使う画像なら、その題を確認に出す。本文と職務経歴書に残った印は書き換えない
+ * 並べる画像ならそこからも外れることを、職務経歴書の本文で使う画像ならその題を、確認に出す。本文と職務経歴書に残った印は書き換えない
  */
 const DeleteMediaDialog = ({
   open,
@@ -387,6 +346,7 @@ const DeleteMediaDialog = ({
   projectUid,
   storageKey,
   label,
+  isListed,
   resumeTitles,
   deleteMedia,
 }: {
@@ -395,6 +355,7 @@ const DeleteMediaDialog = ({
   projectUid: string;
   storageKey: string;
   label: string;
+  isListed: boolean;
   resumeTitles: string[];
   deleteMedia: Props['deleteMedia'];
 }) => {
@@ -423,11 +384,12 @@ const DeleteMediaDialog = ({
             </AlertDialog.Title>
             <AlertDialog.Description className="text-dash-small text-dash-text-secondary">
               削除すると戻せません。
+              {isListed && '並べる画像からも外れます。'}
               {resumeTitles.length > 0 &&
                 `次の職務経歴書の本文で使っています: ${resumeTitles.join('、')}`}
             </AlertDialog.Description>
             <div className="flex justify-end gap-2">
-              <AlertDialog.Close ref={cancelRef} className={BUTTON}>
+              <AlertDialog.Close ref={cancelRef} className={MEDIA_BUTTON}>
                 やめる
               </AlertDialog.Close>
               <button
@@ -439,7 +401,7 @@ const DeleteMediaDialog = ({
                     [DELETE_MEDIA_FIELD]: storageKey,
                   })
                 }
-                className={cn(BUTTON, 'text-dash-danger')}
+                className={cn(MEDIA_BUTTON, 'text-dash-danger')}
               >
                 {pending ? PENDING_LABEL : '削除する'}
               </button>
@@ -547,7 +509,7 @@ const AddMediaTile = ({
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') event.preventDefault();
                 }}
-                className={cn('size-4 accent-dash-accent', FOCUS)}
+                className={cn('size-4 accent-dash-accent', FOCUS_VISIBLE)}
               />
               代表画像にする
             </label>
@@ -563,13 +525,13 @@ const AddMediaTile = ({
                   })
                 }
                 className={cn(
-                  BUTTON,
+                  MEDIA_BUTTON,
                   'bg-dash-accent text-dash-on-accent ring-0 hover:bg-dash-accent/90',
                 )}
               >
                 {pending ? PENDING_LABEL : '足す'}
               </button>
-              <button type="button" disabled={pending} onClick={clear} className={BUTTON}>
+              <button type="button" disabled={pending} onClick={clear} className={MEDIA_BUTTON}>
                 やめる
               </button>
             </div>
