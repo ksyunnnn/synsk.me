@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { unevenMask } from '@/app/_site-footer-glass';
-import { SiteFooterMore } from '@/app/_site-footer-more';
+import { SiteFooterLinks } from '@/app/_site-footer-links';
 import { SiteFooterName } from '@/app/_site-footer-name';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
-import { SITE_INTRODUCTION, linkTargetOf } from '@/shared/domain/site';
+import { SITE_INTRODUCTION, X_URL, linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
 import '@/app/_site-footer.css';
 
@@ -24,19 +24,20 @@ const QuietLink = ({ href, children }: { href: string; children: ReactNode }) =>
   </a>
 );
 
-const NAV_LINK =
+const LANDING_LINK =
   'block w-fit rounded-paper bg-surface/92 pt-[0.04em] pr-[0.06em] pl-[0.12em] font-nav hover:text-text';
 
-/** 両脇のナビと入れ替わって現れる、フッターのナビ。主役として、カードと同じ紙に大きく置く */
+/** 両脇のナビと入れ替わって現れる、フッターのナビ。主役として、カードと同じ紙に大きく置く。読む文字ではなく
+    像として見せるので、大きさは画面に対して決める */
 const LandingNav = () => (
   <ul className="-mr-[0.12em] ml-auto flex flex-col items-end gap-[4px] text-[136px] leading-[1.02] tracking-[0.06em] max-lg:hidden">
     <li data-landing="about">
-      <a href={routes.about} className={NAV_LINK}>
+      <a href={routes.about} className={LANDING_LINK}>
         ABOUT
       </a>
     </li>
     <li data-landing="contact">
-      <ContactEntry page={routes.home} className={NAV_LINK}>
+      <ContactEntry page={routes.home} className={LANDING_LINK}>
         CONTACT
       </ContactEntry>
     </li>
@@ -56,7 +57,7 @@ const Arrow = () => (
 
 /** 外へ向かって薄くし、輪郭を出さない */
 const FADE = 'radial-gradient(closest-side, #000 35%, transparent)';
-const GLASS: CSSProperties[] = [
+const GLASS_LAYERS: CSSProperties[] = [
   { backdropFilter: 'blur(0.6px) brightness(1.01)', maskImage: FADE },
   {
     backdropFilter: 'blur(2px) brightness(1.01)',
@@ -73,7 +74,7 @@ const GLASS: CSSProperties[] = [
  * 動きの付いた箱の中に置くと後ろの地に届かないので、囲む箱を作らずに並べる
  */
 const UnevenGlass = () =>
-  GLASS.map((style, index) => (
+  GLASS_LAYERS.map((style, index) => (
     <span
       key={index}
       aria-hidden
@@ -83,7 +84,59 @@ const UnevenGlass = () =>
     />
   ));
 
+/** サイト名と説明文 */
+const Introduction = () => (
+  <div className="w-[262px] shrink-0 lg:pt-[21px]">
+    <div className="relative mb-[12px] w-fit">
+      <UnevenGlass />
+      <SiteFooterName />
+    </div>
+    <p className="relative text-body-sm leading-body-sm">
+      {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
+      <Arrow />
+    </p>
+  </div>
+);
+
+const Credit = () => (
+  <span className="relative z-[2] mr-[12px]">
+    © {new Date().getFullYear()}{' '}
+    <a
+      href={X_URL}
+      {...linkTargetOf(X_URL)}
+      aria-label="synsk の X"
+      className="-my-[13px] inline-block py-[13px] hover:text-text"
+    >
+      synsk
+    </a>
+  </span>
+);
+
 const LINK_GROUP = 'flex items-baseline gap-x-[12px] max-md:gap-x-[24px]';
+
+/** 仲間どうしは近く、違う仲間とは離す。744px 未満では、右下に留まる CONTACT と同じ高さに置く */
+const BottomRow = () => (
+  <div className="flex items-baseline text-label-sm max-md:flex-wrap max-md:items-center">
+    <Credit />
+    <SiteFooterLinks>
+      <div className={LINK_GROUP}>
+        <QuietLink href={routes.privacy}>プライバシーポリシー</QuietLink>
+        <QuietLink href={routes.noteFeed}>RSS</QuietLink>
+      </div>
+      <div className={`${LINK_GROUP} max-md:-order-1`}>
+        <QuietLink href={routes.activities}>ACTIVITIES</QuietLink>
+        <QuietLink href={routes.lab}>LAB</QuietLink>
+      </div>
+      <ul aria-label="過去のサイト" className={`${LINK_GROUP} lg:ml-auto`}>
+        {PAST_SITES.map(({ year, host }) => (
+          <li key={host}>
+            <QuietLink href={`https://${host}`}>{year}</QuietLink>
+          </li>
+        ))}
+      </ul>
+    </SiteFooterLinks>
+  </div>
+);
 
 /**
  * 公開ページのフッター。広い画面では、両脇のサイト名とナビを引き継ぐ。入れ替わる動きは _site-footer.css が持つ。
@@ -92,42 +145,12 @@ const LINK_GROUP = 'flex items-baseline gap-x-[12px] max-md:gap-x-[24px]';
 export const SiteFooter = () => (
   <footer
     lang="ja"
-    className="relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary max-md:gap-[108px] max-md:pb-[var(--top-nav-bottom)] lg:gap-[72px] lg:px-[var(--flow-inset)] lg:pb-[48px]"
+    className="relative flex flex-col gap-stack-md px-[var(--top-edge)] pb-[140px] text-text-secondary max-md:gap-[108px] max-md:pb-[var(--top-nav-bottom)] lg:gap-[72px] lg:px-[var(--footer-inset)] lg:pb-[48px]"
   >
     <div className="flex">
-      <div className="w-[262px] shrink-0 lg:pt-[21px]">
-        <div className="relative mb-[12px] w-fit">
-          <UnevenGlass />
-          <SiteFooterName />
-        </div>
-        <p className="relative text-body-sm leading-body-sm">
-          {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
-          <Arrow />
-        </p>
-      </div>
+      <Introduction />
       <LandingNav />
     </div>
-    {/* 仲間どうしは近く、違う仲間とは離す。サイトの情報、中身のページ、過去のサイトの順。744px 未満では、右下に留まる
-        CONTACT と同じ高さに置く */}
-    <div className="flex items-baseline text-[12px] max-md:items-center">
-      <span className="relative z-[2] mr-[12px]">© {new Date().getFullYear()} synsk</span>
-      <SiteFooterMore>
-        <div className={LINK_GROUP}>
-          <QuietLink href={routes.privacy}>プライバシーポリシー</QuietLink>
-          <QuietLink href={routes.noteFeed}>RSS</QuietLink>
-        </div>
-        <div className={`${LINK_GROUP} max-md:-order-1`}>
-          <QuietLink href={routes.activities}>ACTIVITIES</QuietLink>
-          <QuietLink href={routes.lab}>LAB</QuietLink>
-        </div>
-        <ul aria-label="過去のサイト" className={`${LINK_GROUP} lg:ml-auto`}>
-          {PAST_SITES.map(({ year, host }) => (
-            <li key={host}>
-              <QuietLink href={`https://${host}`}>{year}</QuietLink>
-            </li>
-          ))}
-        </ul>
-      </SiteFooterMore>
-    </div>
+    <BottomRow />
   </footer>
 );

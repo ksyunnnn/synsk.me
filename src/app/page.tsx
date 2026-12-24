@@ -34,7 +34,7 @@ const Page = async () => {
     // 境目の動きで、カードやナビが一瞬だけ画面の外から来る。ページが横に広がると、iOS の Safari が全体を縮めて収めようと
     // するので、はみ出した分は切り取る
     <div
-      className={`${notoSansJp.className} site-footer-flow relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
+      className={`${notoSansJp.className} site-footer-handover relative min-h-screen overflow-x-clip bg-surface font-light text-text`}
     >
       <DetailTransition />
       {/* 地のざらつきは中身の後ろに置き、地にだけかける。カードは自分の紙とざらつきを持つ */}

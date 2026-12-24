@@ -24,8 +24,7 @@ test.describe('トップ', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
-  // 2024.synsk.me へのリンクは、トップのフッターを作るときに載せる（#410）。載せたら test に戻す
-  test.fixme('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
+  test('アーカイブへのリンクがサブドメインを指す', { tag: '@level1' }, async ({ page }) => {
     await page.goto('/');
     const link = page.getByRole('link', { name: /2024/ });
     await expect(link).toBeVisible();
@@ -48,4 +47,35 @@ test.describe('トップ', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('フッターの synsk が X のアカウントを指す', { tag: '@level1' }, async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'synsk の X' })).toHaveAttribute(
+      'href',
+      'https://x.com/ksyunnnn',
+    );
+  });
+
+  test(
+    '狭い画面では、フッターのリンクをボタンで開き、キーボードでも閉じられる',
+    { tag: '@level2' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('/');
+      const privacy = page.getByRole('link', { name: 'プライバシーポリシー' });
+      const button = page.getByRole('button', { name: 'もっと' });
+      await expect(button).toBeVisible();
+      await expect(privacy).toBeHidden();
+
+      await button.click();
+      await expect(privacy).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(privacy).toBeHidden();
+      await expect(button).toBeFocused();
+
+      await button.click();
+      await page.getByRole('button', { name: '閉じる' }).click();
+      await expect(privacy).toBeHidden();
+    },
+  );
 });
