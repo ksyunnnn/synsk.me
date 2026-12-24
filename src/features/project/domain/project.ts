@@ -1,6 +1,10 @@
 import type { ActionResult } from '@/shared/domain/action-result';
 import type { Author } from '@/shared/domain/author';
-import type { MediaAccess, MediaStorageKey } from '@/shared/domain/media';
+import {
+  parseMediaStorageKey,
+  type MediaAccess,
+  type MediaStorageKey,
+} from '@/shared/domain/media';
 import { emptyToNull } from '@/shared/domain/empty-to-null';
 import { parseOrganizationName, type Organization } from '@/shared/domain/organization';
 import { toPeriod, type Period, toPeriodFieldError } from '@/shared/domain/period';
@@ -27,6 +31,16 @@ export type ProjectId = number;
 /** 文字列の id を読む。正の整数でなければ null。使い手はスキルの id の読み取り */
 export const parseProjectId = (value: string): ProjectId | null =>
   /^[1-9]\d{0,15}$/.test(value) ? Number(value) : null;
+
+/**
+ * 本文の傍らに並べる画像 1 枚（issue #519）。その実績の画像からオーナーが選ぶ。並びの順が、出す順になる
+ */
+export type ProjectImage = {
+  storageKey: MediaStorageKey;
+  /** 代替テキスト。空にできない */
+  alt: string;
+  caption: string | null;
+};
 
 /** オーナーが編集する実績 */
 export type Project = {
@@ -55,6 +69,8 @@ export type Project = {
   mediaStorageKeys: MediaStorageKey[];
   /** 代表画像の置き場のキー。無ければ null（FR-028） */
   cardMediaKey: MediaStorageKey | null;
+  /** 本文の傍らに並べる画像。オーナーが決めた順 */
+  images: ProjectImage[];
   /** 更新日時。編集の画面を開いたときの値を、楽観ロックに使う（research.md の R7） */
   updatedAt: string;
 };
@@ -141,6 +157,8 @@ export type ProjectContent = {
   repositoryUrl: string | null;
   /** つなぐスキルの id。0 個以上（FR-032） */
   skillIds: number[];
+  /** 本文の傍らに並べる画像。同じ画像を 2 度並べない。登録では画像をまだ持たないので空 */
+  images: ProjectImage[];
 };
 
 /** 入力の項目の名前。フォームの値の名前と同じ */
@@ -163,6 +181,8 @@ export const PROJECT_FIELDS = [
   'slug',
   /** つなぐスキルの id をカンマで区切った値。フォームはチェックボックスの並びで送る */
   'skillIds',
+  /** 並べる画像の JSON（`serializeProjectImages`）。登録のフォームは送らない */
+  'images',
 ] as const;
 export type ProjectField = (typeof PROJECT_FIELDS)[number];
 
@@ -200,7 +220,11 @@ export type ProjectFieldError =
   | 'ended-before-started'
   | 'slug-taken'
   | 'masked-slug-locked'
-  | 'masked-name-required';
+  | 'masked-name-required'
+  /** 並べる画像のどれかに代替テキストが無い */
+  | 'alt-missing'
+  /** 並べる画像のどれかが、その実績の画像でない */
+  | 'media-not-owned';
 
 export type ProjectFormValues = Record<ProjectField, string>;
 
@@ -208,6 +232,39 @@ export type ProjectFormResult = ActionResult<ProjectField, ProjectFieldError>;
 
 /** `isMasked` の値。送られた値が秘匿化しないことを示すときだけ、秘匿化しない（FR-015） */
 const IS_MASKED_VALUES = { masked: '1', unmasked: '0' } as const;
+
+/** 並べる画像を、フォームの 1 つの値にする。キャプションが無ければ空の文字列 */
+export const serializeProjectImages = (images: ProjectImage[]): string =>
+  JSON.stringify(
+    images.map(({ storageKey, alt, caption }) => ({ storageKey, alt, caption: caption ?? '' })),
+  );
+
+const toProjectImage = (value: unknown): ProjectImage | null => {
+  if (typeof value !== 'object' || value === null) return null;
+  const { storageKey, alt, caption } = value as Record<string, unknown>;
+  if (typeof storageKey !== 'string' || typeof alt !== 'string' || typeof caption !== 'string')
+    return null;
+  if (parseMediaStorageKey(storageKey) === null) return null;
+  return { storageKey, alt: alt.trim(), caption: emptyToNull(caption)?.trim() ?? null };
+};
+
+/**
+ * `serializeProjectImages` の値を読む。空の文字列は 0 枚。形が違うか、同じ画像を 2 度持てば null。
+ * 代替テキストが空かどうかは確かめない
+ */
+export const readProjectImages = (value: string): ProjectImage[] | null => {
+  if (value === '') return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed)) return null;
+  const images = parsed.map(toProjectImage).filter((image) => image !== null);
+  if (images.length !== parsed.length) return null;
+  return new Set(images.map((image) => image.storageKey)).size === images.length ? images : null;
+};
 
 /**
  * フォームの値を保存する内容に読み替える。秘匿化するかは、秘匿化しないと選んだときだけ
@@ -248,7 +305,16 @@ export const parseProjectContent = (
   const skillIds = skillIdTexts.map(parseProjectId);
   if (skillIds.some((id) => id === null)) errors.skillIds = 'invalid';
 
-  if (Object.keys(errors).length > 0 || organizationName === null || !period.ok) {
+  const images = readProjectImages(values.images);
+  if (images === null) errors.images = 'invalid';
+  else if (images.some((image) => image.alt === '')) errors.images = 'alt-missing';
+
+  if (
+    Object.keys(errors).length > 0 ||
+    organizationName === null ||
+    !period.ok ||
+    images === null
+  ) {
     return { ok: false, errors };
   }
   return {
@@ -270,6 +336,7 @@ export const parseProjectContent = (
       url: url?.trim() ?? null,
       repositoryUrl: repositoryUrl?.trim() ?? null,
       skillIds: [...new Set(skillIds as number[])],
+      images,
     },
   };
 };
@@ -316,6 +383,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         repositoryUrl: project.repositoryUrl ?? '',
         slug: project.slug,
         skillIds: project.skillIds.join(','),
+        images: serializeProjectImages(project.images),
       }
     : {
         organizationName: '',
@@ -333,6 +401,7 @@ export const toProjectFormValues = (project?: Project): ProjectFormValues =>
         repositoryUrl: '',
         slug: '',
         skillIds: '',
+        images: '',
       };
 
 /*
@@ -363,6 +432,8 @@ export type UnmaskedVisitorProject = {
   media: MediaStorageKey[];
   /** 代表画像の置き場のキー。無ければ null（FR-028・FR-030） */
   cardImageKey: MediaStorageKey | null;
+  /** 本文の傍らに並べる画像。オーナーが決めた順。無ければ空（issue #519） */
+  images: ProjectImage[];
 };
 
 /** 秘匿化した実績。本文・関連 URL・リポジトリの URL・画像を持たない（FR-021・FR-022・FR-026・FR-030） */
@@ -393,7 +464,7 @@ export type AdjacentProjects = {
 
 /**
  * 実績の画像を訪問者に見せてよいか（FR-030）。サイトに載せる、秘匿化しない実績の、本文が指す
- * その実績の画像と代表画像だけを `public` にする。秘匿化した実績・サイトに載せない実績の画像は
+ * その実績の画像・代表画像・並べる画像だけを `public` にする。秘匿化した実績・サイトに載せない実績の画像は
  * `hidden`
  */
 export const visitorProjectMediaAccess = (
@@ -401,7 +472,9 @@ export const visitorProjectMediaAccess = (
   storageKey: MediaStorageKey,
 ): MediaAccess => {
   if (!project || project.isMasked) return 'hidden';
-  return project.media.includes(storageKey) || project.cardImageKey === storageKey
+  return project.media.includes(storageKey) ||
+    project.cardImageKey === storageKey ||
+    project.images.some((image) => image.storageKey === storageKey)
     ? 'public'
     : 'hidden';
 };

@@ -24,6 +24,7 @@ export const aProjectContent = (
   url: 'https://example.com/fake',
   repositoryUrl: null,
   skillIds: [],
+  images: [],
   slug: crypto.randomUUID(),
   ...overrides,
 });
@@ -47,6 +48,7 @@ export const aProject = (overrides: Partial<Project> = {}): Project => ({
   skillIds: [],
   mediaStorageKeys: [],
   cardMediaKey: null,
+  images: [],
   updatedAt: '2026-11-01T00:00:00.000Z',
   ...overrides,
 });

@@ -98,6 +98,7 @@ export const ProjectDetail = async ({
               mediaStorageKeys={project.mediaStorageKeys}
               cardMediaKey={project.cardMediaKey}
               bodyMediaKeys={readMarkdown(project.description ?? '').mediaKeys}
+              listedMediaKeys={project.images.map((image) => image.storageKey)}
               mediaUrls={Object.fromEntries(
                 project.mediaStorageKeys.map((key) => [
                   key,

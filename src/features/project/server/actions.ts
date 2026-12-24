@@ -183,7 +183,7 @@ export const changeProjectCardImage = async (
   return { status: 'invalid', errors: { [CARD_IMAGE_FIELD]: outcome.error }, values: {} };
 };
 
-/** 画像を 1 枚消し、同じ画面へ移る。代表画像なら代表画像を外す */
+/** 画像を 1 枚消し、同じ画面へ移る。代表画像か並べる画像なら、そこからも外す */
 export const deleteProjectMedia = async (
   _state: DeleteMediaFormResult | null,
   formData: FormData,

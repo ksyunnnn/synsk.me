@@ -7,7 +7,7 @@ import {
   readProjectFormValues,
   uidOf,
 } from '../support/career-and-project-rows';
-import { insertMedia, putMediaObject } from '../support/media-rows';
+import { insertMedia, insertProjectImages, putMediaObject } from '../support/media-rows';
 
 /**
  * 秘匿化した実績の実際の値を、訪問者への応答に含めない（specs/001-career-and-project/spec.md の
@@ -208,6 +208,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
   const MASKED_MEDIA_SLUG = '7c1d2e3f-4a5b-4c6d-8e7f-8091a2b3c4d5';
   const DRAFT_SLUG = 'fake-media-draft';
   const RAW_HTML = '<script>alert("作り物")</script>';
+  const LISTED = { alt: '並べる作り物の図', caption: '並べる作り物のキャプション' };
   const MASKED_BODY = '隠す作り物の画像つきの本文';
   /** 外の URL の画像。作り物の URL で、表示では取りに行かない */
   const EXTERNAL_IMAGE_URL = 'https://example.com/fake-project-external.png';
@@ -218,6 +219,18 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
     const storageKey = crypto.randomUUID();
     await putMediaObject(MEDIA, storageKey, PNG);
     await insertMedia(ctx.db, { projectId }, { storageKey, size: PNG.byteLength, asCard });
+    return storageKey;
+  };
+
+  /** 実績に画像を 1 枚足し、本文の傍らに並べる画像にする */
+  const uploadListed = async (projectId: number) => {
+    const { MEDIA } = await ctx.server.getWorker<Pick<Cloudflare.Env, 'MEDIA'>>().getEnv();
+    const storageKey = crypto.randomUUID();
+    await putMediaObject(MEDIA, storageKey, PNG);
+    const { id } = await insertMedia(ctx.db, { projectId }, { storageKey, size: PNG.byteLength });
+    await insertProjectImages(ctx.db, projectId, [
+      { mediaId: id, alt: LISTED.alt, caption: LISTED.caption },
+    ]);
     return storageKey;
   };
 
@@ -370,6 +383,22 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
     const key = await upload(draftId, { asCard: true });
     await setBody(draftId, `![図](media:${key})`);
     await expectHidden(await fetchMedia(DRAFT_SLUG, key));
+  });
+
+  it('並べる画像は、秘匿化しない実績でだけ返し、秘匿化した実績と載せない実績では 404（issue #519）', async () => {
+    const res = await fetchMedia(OPEN_SLUG, await uploadListed(openId));
+    expect(res.status).toBe(200);
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
+
+    await expectHidden(await fetchMedia(DRAFT_SLUG, await uploadListed(draftId)));
+
+    const key = await uploadListed(maskedMediaId);
+    await expectHidden(await fetchMedia(MASKED_MEDIA_SLUG, key));
+    for (const as of [AS_HTML, AS_RSC]) {
+      const { status, text } = await fetchVisitor(MASKED_MEDIA_SLUG, as);
+      expect(status).toBe(200);
+      for (const value of [key, LISTED.alt, LISTED.caption]) expect(text).not.toContain(value);
+    }
   });
 
   it('形の違うキーは 404', async () => {
