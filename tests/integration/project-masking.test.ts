@@ -320,6 +320,20 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
     await expectHidden(await fetchMedia(DRAFT_SLUG, bodyKey));
   });
 
+  it('共有したときの画像は、秘匿化しない実績の代表画像で、秘匿化した実績ではサイト共通の画像', async () => {
+    const key = await upload(openId, { asCard: true });
+    const open = (await fetchVisitor(OPEN_SLUG, AS_HTML)).text;
+    for (const name of ['property="og:image"', 'name="twitter:image"'])
+      expect(open).toMatch(
+        new RegExp(`<meta ${name} content="[^"]*/projects/${OPEN_SLUG}/media/${key}"`),
+      );
+
+    const maskedKey = await upload(maskedMediaId, { asCard: true });
+    const masked = (await fetchVisitor(MASKED_MEDIA_SLUG, AS_HTML)).text;
+    expect(masked).toMatch(/<meta property="og:image" content="[^"]*\/opengraph-image/);
+    expect(masked).not.toContain(maskedKey);
+  });
+
   it('実績のページと画像は、検索エンジンに載せない（noindex）', async () => {
     const key = await upload(openId);
     await setBody(openId, `![作り物の図](media:${key})`);
@@ -344,6 +358,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
         [
           `![作り物の外の図](${EXTERNAL_IMAGE_URL})\n*作り物の外のキャプション*`,
           `![作り物の置き場の図](media:${key})`,
+          `- ![作り物のリストの図](media:${key})`,
         ].join('\n\n'),
       );
       const { status, text } = await fetchVisitor(OPEN_SLUG, as);
@@ -353,10 +368,13 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
       expect(text).toContain(`/projects/${OPEN_SLUG}/media/${key}`);
       if (as === AS_HTML) {
         expect(text).toContain(
-          `<figure><img src="${EXTERNAL_IMAGE_URL}" alt="作り物の外の図" loading="lazy" decoding="async" referrerPolicy="no-referrer"/><figcaption>作り物の外のキャプション</figcaption></figure>`,
+          `<img src="${EXTERNAL_IMAGE_URL}" alt="作り物の外の図" loading="lazy" decoding="async" referrerPolicy="no-referrer"/></button><figcaption><p><em>作り物の外のキャプション</em></p></figcaption></figure>`,
         );
         expect(text).toContain(
-          `<figure><img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物の置き場の図"/></figure>`,
+          `<img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物の置き場の図"/></button></figure>`,
+        );
+        expect(text).toContain(
+          `<img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物のリストの図"/>`,
         );
       }
     },

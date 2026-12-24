@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { mediaMarkOf } from '@/features/note/domain/note';
 import { MarkdownBody } from '@/shared/components/markdown-body';
-import { readMarkdown } from '@/shared/domain/markdown';
+import { readMarkdown, splitMarkdownImages } from '@/shared/domain/markdown';
 
 /**
  * 本文の Markdown の読み方（src/shared/domain/markdown.ts）と描き方
@@ -116,6 +116,72 @@ const render = (
       renderEmbed,
     }),
   ).replace(/<link rel="preload" as="image" href="[^"]*"\/>/g, '');
+
+describe('splitMarkdownImages', () => {
+  const KEY = '11111111-1111-4111-8111-111111111111';
+  const source = { kind: 'media', key: KEY };
+
+  it('続けて置いた画像を 1 組にし、間の文章と書いた順に分ける', () => {
+    const body = `始まり\n\n![図 1](media:${KEY} "ホバー")\n*説明*\n\n![図 2](https://example.com/a.png)\n\n## 見出し\n\n終わり`;
+    expect(splitMarkdownImages(body)).toEqual([
+      { kind: 'text', body: '始まり' },
+      {
+        kind: 'images',
+        images: [
+          { source, alt: '図 1', title: 'ホバー', caption: { text: '説明', body: '*説明*' } },
+          {
+            source: { kind: 'external', url: 'https://example.com/a.png' },
+            alt: '図 2',
+            title: null,
+            caption: null,
+          },
+        ],
+      },
+      { kind: 'text', body: '## 見出し\n\n終わり' },
+    ]);
+  });
+
+  it('キャプションの書式を残し、参照の記法の定義も引ける', () => {
+    const caption = '*出典: [記事][a] と `code`*';
+    expect(splitMarkdownImages(`![図](media:${KEY})\n${caption}\n\n[a]: /x`)).toEqual([
+      {
+        kind: 'images',
+        images: [
+          {
+            source,
+            alt: '図',
+            title: null,
+            caption: { text: '出典: 記事 と code', body: `${caption}\n\n[a]: /x` },
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('字下げして書いたリストの、最初の行の字下げを落とさない', () => {
+    expect(splitMarkdownImages('文\n\n  - a\n  - b')).toEqual([
+      { kind: 'text', body: '文\n\n  - a\n  - b' },
+    ]);
+  });
+
+  it('画像の後の短い段落は、文章のまま残す', () => {
+    expect(splitMarkdownImages(`![図](media:${KEY})\n\n短い文`)).toEqual([
+      { kind: 'images', images: [{ source, alt: '図', title: null, caption: null }] },
+      { kind: 'text', body: '短い文' },
+    ]);
+  });
+
+  it('コードの中の印は画像にせず、参照の記法の定義はどの文章からも引ける', () => {
+    const code = `\`\`\`\n![図](media:${KEY})\n\`\`\``;
+    expect(
+      splitMarkdownImages(`${code}\n\n![図][a]\n\n[文][b]\n\n[a]: media:${KEY}\n[b]: /x`),
+    ).toEqual([
+      { kind: 'text', body: `${code}\n\n[a]: media:${KEY}\n\n[b]: /x` },
+      { kind: 'images', images: [{ source, alt: '図', title: null, caption: null }] },
+      { kind: 'text', body: `[文][b]\n\n[a]: media:${KEY}\n\n[b]: /x` },
+    ]);
+  });
+});
 
 describe('MarkdownBody', () => {
   it('画像だけの段落を figure で出す。題の欄は title にし、キャプションにしない', () => {

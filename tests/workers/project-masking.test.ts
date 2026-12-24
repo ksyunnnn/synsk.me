@@ -137,6 +137,7 @@ describe('秘匿化しない実績', () => {
       media: [],
       cardImageKey: null,
       images: [],
+      dimensions: {},
     });
   });
 });

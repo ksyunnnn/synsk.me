@@ -12,6 +12,7 @@ import {
   type MediaSweepStorage,
   type MediaUsage,
 } from '@/shared/domain/media';
+import { MEDIA_DIMENSIONS_BYTES, readMediaDimensions } from '@/shared/domain/media-dimensions';
 import { readEnv } from '@/shared/server/env';
 import { createD1MediaUsage } from '@/shared/server/media-usage';
 import { NO_STORE } from '@/shared/server/preview-no-store';
@@ -67,9 +68,14 @@ export const createR2MediaStorage = (bucket: R2Bucket, usage: MediaUsage): Media
     const type = detectMediaType(head);
     if (type === null) return { ok: false, reason: 'unsupported-type' };
 
+    const dimensions = readMediaDimensions(
+      await file.slice(0, MEDIA_DIMENSIONS_BYTES).arrayBuffer(),
+      type,
+    );
+
     const storageKey = crypto.randomUUID();
     await bucket.put(storageKey, file, { httpMetadata: { contentType: type } });
-    return { ok: true, media: { storageKey, type, size: file.size } };
+    return { ok: true, media: { storageKey, type, size: file.size, dimensions } };
   },
 
   read: async (storageKey, options = {}) => {
