@@ -47,6 +47,8 @@ const Arrow = () => (
   </span>
 );
 
+const LINK_GROUP = 'flex items-baseline gap-x-[16px]';
+
 /**
  * 公開ページのフッター。広い画面では、両脇のサイト名とナビを引き継ぐ。入れ替わる動きは _site-footer.css が持つ。
  * 狭い画面では、SiteNav のサイト名とナビがフッターの上にも留まるので、ここには出さない
@@ -71,15 +73,18 @@ export const SiteFooter = () => (
       </div>
       <LandingNav />
     </div>
-    <div className="flex flex-wrap items-baseline gap-x-[24px] gap-y-[8px] text-[12px] lg:justify-between">
-      <div className="flex flex-wrap items-baseline gap-x-[24px] gap-y-[8px]">
+    {/* 仲間どうしは近く、違う仲間とは離す。サイトの情報、中身のページ、過去のサイトの順 */}
+    <div className="flex items-baseline gap-x-[56px] gap-y-[8px] text-[12px] max-md:flex-col">
+      <div className={LINK_GROUP}>
         <span>© {new Date().getFullYear()} synsk</span>
-        <QuietLink href={routes.activities}>ACTIVITIES</QuietLink>
-        <QuietLink href={routes.lab}>LAB</QuietLink>
         <QuietLink href={routes.privacy}>プライバシーポリシー</QuietLink>
         <QuietLink href={routes.noteFeed}>RSS</QuietLink>
       </div>
-      <ul aria-label="過去のサイト" className="flex gap-x-[20px]">
+      <div className={LINK_GROUP}>
+        <QuietLink href={routes.activities}>ACTIVITIES</QuietLink>
+        <QuietLink href={routes.lab}>LAB</QuietLink>
+      </div>
+      <ul aria-label="過去のサイト" className={`${LINK_GROUP} lg:ml-auto`}>
         {PAST_SITES.map(({ year, host }) => (
           <li key={host}>
             <QuietLink href={`https://${host}`}>{year}</QuietLink>
