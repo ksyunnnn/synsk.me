@@ -51,9 +51,12 @@ export const editProject = async (
   }
   const { content } = parsed;
 
-  // 並べられるのは、その実績の画像だけ（代表画像と同じ決まり。FR-028）
+  // 並べられるのは、その実績の画像だけ（代表画像と同じ決まり。FR-028）。並べて保存した画像が別の画面で
+  // 消されると更新日時も進むので、先に書き換えられていたこととして知らせる（FR-042）
   if (content.images.some((image) => !current.mediaStorageKeys.includes(image.storageKey)))
-    return { status: 'invalid', errors: { images: 'media-not-owned' }, values };
+    return current.updatedAt === times.openedUpdatedAt
+      ? { status: 'invalid', errors: { images: 'media-not-owned' }, values }
+      : { status: 'conflict', values };
 
   const organizationError = await checkOrganizationForSave(organizations, content);
   if (organizationError) return { status: 'invalid', errors: organizationError, values };

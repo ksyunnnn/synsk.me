@@ -1,9 +1,11 @@
 'use client';
 
-import { useActionState, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useState, type ReactNode } from 'react';
 import {
   OPENED_UPDATED_AT_FIELD,
   PROJECT_UID_FIELD,
+  dropDeletedImages,
   type ProjectField,
   type ProjectFieldError,
   type ProjectFormResult,
@@ -108,7 +110,7 @@ const ERROR_MESSAGES: Record<ProjectField, Partial<Record<ProjectFieldError, str
     invalid: '並べる画像を選び直してください',
     'alt-missing': '並べる画像の代替テキストを入力してください',
     'media-not-owned':
-      'この実績の画像だけを並べられます。画面を読み直して、並べる画像を選び直してください',
+      '削除された画像があったため、保存していません。並べる画像から外したので、確かめてもう一度保存してください',
   },
   slug: {
     missing: '識別子を入力してください',
@@ -163,7 +165,16 @@ export const ProjectForm = ({
   // 詳細のペインに置かれたら、保存のボタンをペインの上の行に任せる
   const detailForm = useDetailForm(isPending);
   // 保存せずに別の 1 件を選んでも、直しかけを残す（#366 の「直しかけの扱い」）
-  const draft = useDraft(`project:${project?.uid ?? 'new'}`, initialValues, result, LABELS);
+  const draft = useDraft(`project:${project?.uid ?? 'new'}`, initialValues, result, LABELS, {
+    // 画像を削除すると、並べる画像からも外れる。外れた分は、別の画面での保存として知らせない
+    images: (value) => dropDeletedImages(value, project?.mediaStorageKeys ?? []),
+  });
+  // 並べようとした画像が削除されていた。画像の一覧を読み直すと、欄がその画像を外す。直しかけは残る
+  const router = useRouter();
+  useEffect(() => {
+    if (result?.status === 'invalid' && result.errors.images === 'media-not-owned')
+      router.refresh();
+  }, [result, router]);
   const { values, errors } = formStateOf(result, draft.values);
   const errorOf = (field: ProjectField) => {
     const reason = errors[field];

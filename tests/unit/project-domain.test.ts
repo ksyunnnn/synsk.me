@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dropDeletedImages,
   parseProjectContent,
   parseProjectId,
   serializeProjectImages,
@@ -177,6 +178,18 @@ describe('並べる画像（issue #519）', () => {
       { storageKey: KEY, alt: '図の 1', caption: null },
     ];
     expect(parse(serializeProjectImages(images))).toMatchObject({ ok: true, content: { images } });
+  });
+
+  it('その実績にもう無い画像だけを除き、残りの順を保つ', () => {
+    const [a, b, c] = [KEY, OTHER, '33333333-3333-4333-8333-333333333333'].map((storageKey) => ({
+      storageKey,
+      alt: '図',
+      caption: null,
+    }));
+    expect(dropDeletedImages(serializeProjectImages([c, a, b]), [KEY, c.storageKey])).toBe(
+      serializeProjectImages([c, a]),
+    );
+    expect(dropDeletedImages('', [])).toBe('');
   });
 
   it('前後の空白を除き、空白だけのキャプションは null にする', () => {
