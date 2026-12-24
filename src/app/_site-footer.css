@@ -86,13 +86,13 @@
       }
       /* サイト名は、上で下向きに流れて消え、フッターへ同じ向きに流れ込んで止まる。離れた見出しへ移る動き
          （note-jump.ts）と同じ。着く側は、消える側より短く降りてすぐ止まる。スクロールで上がる分を引くと、
-         画面の上では 20px ほどになる */
+         画面の上では 10px ほどになる */
       [data-top-side='name'] {
         --flow-shift: 28px;
       }
       [data-landing^='name'] {
-        --flow-span: 56px;
-        --flow-shift: -72px;
+        --flow-span: 40px;
+        --flow-shift: -44px;
       }
     }
 
