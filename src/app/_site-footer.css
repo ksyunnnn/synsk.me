@@ -1,7 +1,8 @@
 @reference './globals.css';
 
 /*
- * 広い画面で、両脇に留まるサイト名とナビが、ページの終わりでぼけて消え、フッターの同じ字がぼけて現れる。
+ * 画面の端に留まるサイト名とナビが、ページの終わりでぼけて消え、フッターの同じ字がぼけて現れる。
+ * 狭い画面で入れ替わるのはサイト名だけで、ナビは右下に留まる。
  *
  * - 両脇の字（data-top-side）は SiteNav に、フッターの字（data-landing）は SiteFooter にある。どちらも場所は動かない
  * - ピントは左から右へ渡る。サイト名、矢印、その先のリンクの順に現れる
@@ -18,7 +19,12 @@
   --flow-about: 180px;
   --flow-contact: 140px;
 
-  /* 狭い画面では、サイト名とナビはフッターの上にも留まる */
+  /* 狭い画面ではフッターが低いので、サイト名が画面に入る所まで送ってから入れ替える */
+  @media (width < --theme(--breakpoint-lg)) {
+    --flow-name: 240px;
+  }
+
+  /* 狭い画面では、ナビはフッターの上にも留まる */
   [data-top-side] {
     z-index: 1;
   }
@@ -31,57 +37,61 @@
   }
 }
 
-@media (width >= --theme(--breakpoint-lg)) {
-  @supports (animation-timeline: scroll()) {
-    .site-footer-flow {
-      [data-top-side='name'],
-      [data-landing='name'] {
-        --flow-from: var(--flow-name);
-        --flow-span: 120px;
-      }
-      [data-top-side='nav'] > a:first-child,
-      [data-landing='about'] {
-        --flow-from: var(--flow-about);
-        --flow-span: 130px;
-      }
-      [data-top-side='nav'] > a:last-child,
-      [data-landing='contact'] {
-        --flow-from: var(--flow-contact);
-        --flow-span: 130px;
-      }
-      /* 大きな字は、字の大きさに見合うだけぼかす */
-      [data-landing='about'],
-      [data-landing='contact'] {
-        --flow-blur: 0.09em;
-      }
-      [data-landing='arrow'] {
-        --flow-from: var(--flow-arrow);
-        --flow-span: 90px;
-      }
+@supports (animation-timeline: scroll()) {
+  .site-footer-flow {
+    [data-top-side='name'],
+    [data-landing='name'] {
+      --flow-from: var(--flow-name);
+      --flow-span: 120px;
+    }
+    [data-top-side='nav'] > a:first-child,
+    [data-landing='about'] {
+      --flow-from: var(--flow-about);
+      --flow-span: 130px;
+    }
+    [data-top-side='nav'] > a:last-child,
+    [data-landing='contact'] {
+      --flow-from: var(--flow-contact);
+      --flow-span: 130px;
+    }
+    /* 大きな字は、字の大きさに見合うだけぼかす */
+    [data-landing='about'],
+    [data-landing='contact'] {
+      --flow-blur: 0.09em;
+    }
+    [data-landing='arrow'] {
+      --flow-from: var(--flow-arrow);
+      --flow-span: 90px;
+    }
 
-      [data-top-side='name'],
+    [data-top-side='name'],
+    [data-top-side='nav'] > a {
+      animation: flow-vanish ease-in both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - var(--flow-from) - 60px) calc(100% - var(--flow-from));
+    }
+    [data-landing] {
+      animation: flow-appear ease-out both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - var(--flow-from))
+        calc(100% - var(--flow-from) + var(--flow-span));
+    }
+
+    @media (width < --theme(--breakpoint-lg)) {
       [data-top-side='nav'] > a {
-        animation: flow-vanish ease-in both;
-        animation-timeline: scroll(root);
-        animation-range: calc(100% - var(--flow-from) - 60px) calc(100% - var(--flow-from));
+        animation: none;
       }
+    }
+
+    /* 動きを減らす設定では、ぼかさずに入れ替える */
+    @media (prefers-reduced-motion: reduce) {
+      [data-top-side='name'],
+      [data-top-side='nav'] > a,
       [data-landing] {
-        animation: flow-appear ease-out both;
-        animation-timeline: scroll(root);
-        animation-range: calc(100% - var(--flow-from))
-          calc(100% - var(--flow-from) + var(--flow-span));
-      }
+        --flow-blur: 0px;
+        --flow-span: 1px;
 
-      /* 動きを減らす設定では、ぼかさずに入れ替える */
-      @media (prefers-reduced-motion: reduce) {
-        [data-top-side='name'],
-        [data-top-side='nav'] > a,
-        [data-landing] {
-          --flow-blur: 0px;
-          --flow-span: 1px;
-
-          animation-timing-function: step-end;
-        }
+        animation-timing-function: step-end;
       }
     }
   }

@@ -51,7 +51,7 @@ const LINK_GROUP = 'flex items-baseline gap-x-[12px]';
 
 /**
  * 公開ページのフッター。広い画面では、両脇のサイト名とナビを引き継ぐ。入れ替わる動きは _site-footer.css が持つ。
- * 狭い画面では、SiteNav のサイト名とナビがフッターの上にも留まるので、ここには出さない
+ * 狭い画面では、サイト名だけを引き継ぐ。ナビは SiteNav のものがフッターの上にも留まるので、ここには出さない
  */
 export const SiteFooter = () => (
   <footer
@@ -60,10 +60,7 @@ export const SiteFooter = () => (
   >
     <div className="flex">
       <div className="w-[262px] shrink-0 lg:pt-[21px]">
-        <p
-          data-landing="name"
-          className="mb-[12px] font-site-name text-site-name leading-[18px] max-lg:hidden"
-        >
+        <p data-landing="name" className="mb-[12px] font-site-name text-site-name leading-[18px]">
           synsk.me
         </p>
         <p className="relative text-body-sm leading-body-sm">
