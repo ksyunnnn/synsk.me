@@ -242,6 +242,38 @@ Google タグ マネージャーのコンテナ ID。値は `.env`（git が追�
 | `ACCESS_AUD` | Access のアプリケーションの AUD タグ。カンマで区切って複数並べられる。本番には `synsk.me dash`、Preview には `synsk.me preview` の AUD を置く |
 | `ACCESS_OWNER_EMAIL` | オーナーとして認めるメールアドレス |
 | `RESUME_EMAIL` | 職務経歴書のプロフィールに出すメールアドレス。空か無ければ出さない |
+| `CONTACT_TO_EMAIL` | 問い合わせのメールの宛先。Cloudflare で確認済みのアドレスにする。空か無ければ送らず、画面で DM を案内する |
+
+## 問い合わせのメール
+
+`/contact` から送られた内容を、Cloudflare Email Service で `contact@synsk.me` からオーナーへ送る。設定は Cloudflare が持ち、リポジトリから読めない。リポジトリは公開されているため、宛先のアドレスをコード・文書・issue・PR に書かない。
+
+| 設定 | 確かめるコマンド |
+|---|---|
+| 送信元のドメイン `synsk.me` | `npx wrangler email sending list` |
+| 確認済みの宛先 | `npx wrangler email routing addresses list` |
+| 本番の secret `CONTACT_TO_EMAIL` | `npx wrangler secret list --name synsk-me`（名前だけが出る） |
+
+Preview には `CONTACT_TO_EMAIL` を置かない。Preview からの送信は失敗として記録され、オーナーに届かない。
+
+`_dmarc.synsk.me` は `p=reject` である。`@synsk.me` を差出人にするサービスを足すときは、SPF か DKIM を先に設定する。設定しないと、受け取る側がメールを拒む。
+
+**宛先を変えるとき**
+
+```bash
+npx wrangler email routing addresses create <新しいアドレス>   # 届いた確認メールのリンクを押す
+npx wrangler email routing addresses list                      # verified に日時が入ったことを見る
+npx wrangler secret put CONTACT_TO_EMAIL --name synsk-me       # 値を尋ねられたら入れる。すぐに本番へ反映される
+npx wrangler email routing addresses delete <前のアドレスの id>
+```
+
+変えた後は、本番の `/contact` から 1 通送り、受信箱に届くことを確かめる。
+
+**届かないとき**
+
+1. `/dash/contacts` で、送信の状態と理由を見る。「メールの宛先が設定されていない」なら、上の表の secret を確かめる
+2. 「送れた」なのに届かなければ、迷惑メールのフォルダを見る。Cloudflare のダッシュボードの Compute → Email Service → Email Sending で、配信の結果を見る
+3. 送信を止めるときは `npx wrangler secret delete CONTACT_TO_EMAIL --name synsk-me` を実行する。画面は DM を案内する
 
 ## Workers Builds のビルド構成
 
