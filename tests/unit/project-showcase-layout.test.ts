@@ -9,7 +9,13 @@ const image = {
   title: null,
   caption: null,
 } as const;
-const layoutOf = (length: number, asideRatios: number[], bodyImages = 0) =>
+const TALL = 1 / 2;
+const layoutOf = (
+  length: number,
+  coverRatio: number | null,
+  imageRatios: number[],
+  bodyImages: number,
+) =>
   showcaseLayoutOf({
     title: '作り物の実績の題',
     segments: [
@@ -17,17 +23,27 @@ const layoutOf = (length: number, asideRatios: number[], bodyImages = 0) =>
       { kind: 'images', images: Array(bodyImages).fill(image) },
     ],
     ratioOf: () => WIDE,
-    asideRatios,
+    coverRatio,
+    imageRatios,
   });
 
 describe('showcaseLayoutOf', () => {
   it.each([
-    ['文章が画像に収まれば 2 列', 140, [WIDE], 0, 'beside'],
-    ['文章が画像よりずっと長ければ 1 列', 800, [WIDE], 0, 'stacked'],
-    ['同じ長さの文章でも、画像を多く並べれば 2 列', 800, [WIDE, WIDE, WIDE], 0, 'beside'],
-    ['本文に画像を多く書けば 1 列', 140, [WIDE], 4, 'stacked'],
-    ['傍らに置く画像が無ければ 1 列', 140, [], 0, 'stacked'],
-  ] as const)('%s', (_, length, asideRatios, bodyImages, layout) => {
-    expect(layoutOf(length, [...asideRatios], bodyImages)).toBe(layout);
+    ['文章が画像に収まれば 2 列', 140, WIDE, [], 0, 'beside'],
+    ['文章が画像よりずっと長ければ 1 列', 800, WIDE, [], 0, 'stacked'],
+    ['同じ長さの文章でも、画像を多く並べれば 2 列', 800, WIDE, [WIDE, WIDE], 0, 'beside'],
+    [
+      '2 枚目から 2 枚ずつ並ぶ横長は、1 行の高さで数える',
+      800,
+      null,
+      [WIDE, WIDE, WIDE],
+      0,
+      'stacked',
+    ],
+    ['横に並ぶ縦長は、1 行の高さで数える', 800, null, [TALL, TALL, TALL], 0, 'stacked'],
+    ['本文に画像を多く書けば 1 列', 140, WIDE, [], 4, 'stacked'],
+    ['傍らに置く画像が無ければ 1 列', 140, null, [], 0, 'stacked'],
+  ] as const)('%s', (_, length, coverRatio, imageRatios, bodyImages, layout) => {
+    expect(layoutOf(length, coverRatio, [...imageRatios], bodyImages)).toBe(layout);
   });
 });

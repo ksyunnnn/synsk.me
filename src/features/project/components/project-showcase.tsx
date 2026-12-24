@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CodeIcon } from '@phosphor-icons/react/dist/ssr/Code';
 import { LinkIcon } from '@phosphor-icons/react/dist/ssr/Link';
 import { ProjectImageSheet } from '@/features/project/components/project-images';
+import { ProjectWords } from '@/features/project/components/project-words';
 import type { AdjacentProjects, UnmaskedVisitorProject } from '@/features/project/domain/project';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import type { MediaStorageKey } from '@/shared/domain/media';
@@ -27,11 +28,18 @@ const DEFAULT_RATIO = 16 / 9;
 const LINK =
   'underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
-const Text = ({ body }: { body: string }) => (
+const Text = ({
+  body,
+  mediaSrc,
+}: {
+  body: string;
+  /** リスト・引用・文の途中に書いた画像の `src` */
+  mediaSrc: (key: MediaStorageKey) => string | null;
+}) => (
   <div className="note-body">
     <MarkdownBody
       body={body}
-      mediaSrc={() => null}
+      mediaSrc={mediaSrc}
       linkTarget={linkTargetOf}
       renderUrlLine={(url) => (
         <p>
@@ -173,12 +181,13 @@ export const ProjectShowcase = ({
   others: ReactNode;
 }) => {
   const srcOf = (key: MediaStorageKey) => routes.projectMedia(project.slug, key);
+  // この実績の画像でない印は出さない
+  const bodySrcOf = (key: MediaStorageKey) => (project.media.includes(key) ? srcOf(key) : null);
   const ratioOf = (key: MediaStorageKey) => {
     const size = project.dimensions[key];
     return size && size.width / size.height;
   };
   const cover = project.cardImageKey;
-  // この実績の画像でない印は出さない
   const segments = splitMarkdownImages(project.body ?? '')
     .map((segment) =>
       segment.kind === 'text'
@@ -186,7 +195,7 @@ export const ProjectShowcase = ({
         : {
             ...segment,
             images: segment.images.filter(
-              ({ source }) => source.kind === 'external' || project.media.includes(source.key),
+              ({ source }) => source.kind === 'external' || bodySrcOf(source.key) !== null,
             ),
           },
     )
@@ -196,10 +205,8 @@ export const ProjectShowcase = ({
     segments,
     ratioOf: ({ source }) =>
       (source.kind === 'media' ? ratioOf(source.key) : undefined) ?? DEFAULT_RATIO,
-    asideRatios: [
-      ...(cover ? [cover] : []),
-      ...project.images.map((image) => image.storageKey),
-    ].map((key) => ratioOf(key) ?? DEFAULT_RATIO),
+    coverRatio: cover ? (ratioOf(cover) ?? DEFAULT_RATIO) : null,
+    imageRatios: project.images.map(({ storageKey }) => ratioOf(storageKey) ?? DEFAULT_RATIO),
   });
 
   return (
@@ -209,19 +216,27 @@ export const ProjectShowcase = ({
         data-layout={layout}
         data-has-images={cover || project.images.length > 0 ? true : undefined}
       >
-        <div className="pj-beside-words">
+        <ProjectWords>
           <div className="pj-title">
             <Title project={project} />
           </div>
           <div className="pj-words">
             {segments.map((segment, i) =>
               segment.kind === 'text' ? (
-                <Text key={i} body={segment.body} />
+                <Text key={i} body={segment.body} mediaSrc={bodySrcOf} />
               ) : (
                 <ProjectImageSheet
                   key={i}
-                  images={segment.images.map(({ source, ...image }) => ({
+                  images={segment.images.map(({ source, caption, ...image }) => ({
                     ...image,
+                    caption: caption && (
+                      <MarkdownBody
+                        body={caption.body}
+                        mediaSrc={bodySrcOf}
+                        linkTarget={linkTargetOf}
+                      />
+                    ),
+                    captionText: caption && caption.text,
                     src: source.kind === 'media' ? srcOf(source.key) : source.url,
                     ratio: source.kind === 'media' ? ratioOf(source.key) : undefined,
                     isExternal: source.kind === 'external',
@@ -231,7 +246,7 @@ export const ProjectShowcase = ({
             )}
             <Destinations project={project} />
           </div>
-        </div>
+        </ProjectWords>
         <div className="pj-beside-images">
           {cover && <Cover src={srcOf(cover)} size={project.dimensions[cover]} />}
           {project.images.length > 0 && (
@@ -240,6 +255,7 @@ export const ProjectShowcase = ({
                 src: srcOf(storageKey),
                 alt,
                 caption,
+                captionText: caption,
                 ratio: ratioOf(storageKey),
               }))}
             />

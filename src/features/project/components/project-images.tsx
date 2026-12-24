@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { isPortrait } from '@/features/project/domain/showcase-layout';
 
 /**
  * 実績の画像の組（issue #519）。1 枚の紙面に置く。押すと、画面全体のピントを外し、
@@ -12,7 +13,9 @@ import { useRef, useState, type CSSProperties } from 'react';
 type SheetImage = {
   src: string;
   alt: string;
-  caption: string | null;
+  caption: ReactNode;
+  /** 書式を除いたキャプション。ボタンの名前に使う */
+  captionText: string | null;
   /** ホバーで出す文 */
   title?: string | null;
   ratio?: number;
@@ -28,7 +31,6 @@ const EXTERNAL_IMAGE = {
 } as const;
 
 const DEFAULT_RATIO = 16 / 9;
-const PORTRAIT_MAX = 0.9;
 
 const useRatios = (images: SheetImage[]) => {
   const [ratios, setRatios] = useState<Record<string, number>>({});
@@ -51,11 +53,17 @@ const QUIET_BUTTON =
 export const ProjectImageSheet = ({ images }: { images: SheetImage[] }) => {
   const { ratioOf, measure } = useRatios(images);
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const [current, setCurrent] = useState(0);
-  const isPortraitSet = images.every((_, i) => ratioOf(i) < PORTRAIT_MAX);
+  const [isOpen, setIsOpen] = useState(false);
+  const isPortraitSet = images.every((_, i) => isPortrait(ratioOf(i)));
   const shown = images[current];
-  const move = (step: number) =>
-    setCurrent((i) => Math.min(images.length - 1, Math.max(0, i + step)));
+  const move = (step: number) => {
+    const next = Math.min(images.length - 1, Math.max(0, current + step));
+    setCurrent(next);
+    // 端では「前へ」か「次へ」が押せなくなる。押せないボタンはフォーカスを失い、キーが届かなくなる
+    if (next === 0 || next === images.length - 1) closeButton.current?.focus();
+  };
   return (
     <>
       <ul className="pj-images" data-portrait-set={isPortraitSet || undefined}>
@@ -63,16 +71,18 @@ export const ProjectImageSheet = ({ images }: { images: SheetImage[] }) => {
           <li
             key={image.src}
             style={styleOf(ratioOf(i))}
-            data-portrait={ratioOf(i) < PORTRAIT_MAX || undefined}
+            data-portrait={isPortrait(ratioOf(i)) || undefined}
           >
             <figure>
               <button
                 type="button"
                 className="pj-image-button"
-                aria-label={`${image.caption ?? (image.alt || `画像 ${i + 1}`)}を大きく見る`}
+                aria-label={`${image.captionText ?? (image.alt || `画像 ${i + 1}`)}を大きく見る`}
                 onClick={() => {
                   setCurrent(i);
+                  setIsOpen(true);
                   dialog.current?.showModal();
+                  closeButton.current?.focus();
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,27 +106,31 @@ export const ProjectImageSheet = ({ images }: { images: SheetImage[] }) => {
         ref={dialog}
         className="pj-focus"
         aria-label="画像を大きく見る"
+        onClose={() => setIsOpen(false)}
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') move(1);
           if (e.key === 'ArrowLeft') move(-1);
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={shown.src}
-          src={shown.src}
-          alt={shown.alt}
-          referrerPolicy={shown.isExternal ? 'no-referrer' : undefined}
-        />
-        <p aria-live="polite">
+        {/* 閉じている間も img を置くと、隠れていても画像を読みに行く */}
+        {isOpen && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={shown.src}
+            src={shown.src}
+            alt={shown.alt}
+            {...(shown.isExternal && EXTERNAL_IMAGE)}
+          />
+        )}
+        <div aria-live="polite">
           {shown.caption}
           {images.length > 1 && (
             <span className="ml-[1em] text-text-secondary">
               {current + 1} / {images.length}
             </span>
           )}
-        </p>
+        </div>
         <div className="flex justify-center">
           <button
             type="button"
@@ -126,7 +140,12 @@ export const ProjectImageSheet = ({ images }: { images: SheetImage[] }) => {
           >
             前へ
           </button>
-          <button type="button" className={QUIET_BUTTON} onClick={() => dialog.current?.close()}>
+          <button
+            ref={closeButton}
+            type="button"
+            className={QUIET_BUTTON}
+            onClick={() => dialog.current?.close()}
+          >
             閉じる
           </button>
           <button

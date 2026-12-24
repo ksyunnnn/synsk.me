@@ -45,12 +45,29 @@ const isExifRotated = (view: DataView, tiff: number): boolean => {
   return false;
 };
 
+/** ブラウザは PNG も Exif の向きで回して表示する。画像の中身（IDAT）までの区画を順に見る */
+const readPng = (view: DataView): MediaDimensions => {
+  const [width, height] = [view.getUint32(16), view.getUint32(20)];
+  let offset = 8;
+  // 「IDAT」
+  while (view.getUint32(offset + 4) !== 0x49444154) {
+    // 「eXIf」
+    if (view.getUint32(offset + 4) === 0x65584966 && isExifRotated(view, offset + 8))
+      return { width: height, height: width };
+    // 長さ・名前・検査の値の 12 バイトと、中身
+    offset += 12 + view.getUint32(offset);
+  }
+  return { width, height };
+};
+
 const readWebp = (view: DataView): MediaDimensions | null => {
   const uint24 = (offset: number) =>
     view.getUint16(offset, true) | (view.getUint8(offset + 2) << 16);
   switch (view.getUint32(12)) {
     // 「VP8X」
     case 0x56503858:
+      // Exif を持つ画像は、向きを反映するかがブラウザで違うので、読み込んだ後に測る
+      if (view.getUint8(20) & 0x08) return null;
       return { width: uint24(24) + 1, height: uint24(27) + 1 };
     // 「VP8L」
     case 0x5650384c: {
@@ -71,7 +88,7 @@ const readWebp = (view: DataView): MediaDimensions | null => {
 const read = (view: DataView, type: MediaType): MediaDimensions | null => {
   switch (type) {
     case 'image/png':
-      return { width: view.getUint32(16), height: view.getUint32(20) };
+      return readPng(view);
     case 'image/gif':
       return { width: view.getUint16(6, true), height: view.getUint16(8, true) };
     case 'image/webp':

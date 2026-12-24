@@ -30,6 +30,18 @@
   text-wrap: balance;
 }
 
+/* 本文のキャプションは、強調の記法で書く。強調としては見せない */
+:is(.pj-images figcaption, .pj-focus) em {
+  font-style: normal;
+}
+:is(.pj-images figcaption, .pj-focus) a {
+  text-decoration: underline 1px var(--color-separator);
+  text-underline-offset: 4px;
+}
+:is(.pj-images figcaption, .pj-focus) a:hover {
+  text-decoration-color: currentcolor;
+}
+
 /* 画像の組。横長は 1 枚目を大きく、続きを 2 枚ずつ。縦長は横に並べ、互い違いに下げる */
 .pj-images {
   display: flex;
@@ -233,7 +245,8 @@
   }
   .pj-beside[data-layout='beside'] .pj-beside-words {
     position: sticky;
-    top: 6rem;
+    /* 画面に収まらない言葉は、終わりが見えてから留める。高さは project-words.tsx が測り、測るまでは留めない */
+    top: min(6rem, 100svh - var(--pj-words-height, 100000px) - 3rem);
     gap: var(--spacing-stack-md);
   }
   .pj-beside[data-layout='beside'] .note-body {

@@ -358,6 +358,7 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
         [
           `![作り物の外の図](${EXTERNAL_IMAGE_URL})\n*作り物の外のキャプション*`,
           `![作り物の置き場の図](media:${key})`,
+          `- ![作り物のリストの図](media:${key})`,
         ].join('\n\n'),
       );
       const { status, text } = await fetchVisitor(OPEN_SLUG, as);
@@ -367,10 +368,13 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
       expect(text).toContain(`/projects/${OPEN_SLUG}/media/${key}`);
       if (as === AS_HTML) {
         expect(text).toContain(
-          `<img src="${EXTERNAL_IMAGE_URL}" alt="作り物の外の図" loading="lazy" decoding="async" referrerPolicy="no-referrer"/></button><figcaption>作り物の外のキャプション</figcaption></figure>`,
+          `<img src="${EXTERNAL_IMAGE_URL}" alt="作り物の外の図" loading="lazy" decoding="async" referrerPolicy="no-referrer"/></button><figcaption><p><em>作り物の外のキャプション</em></p></figcaption></figure>`,
         );
         expect(text).toContain(
           `<img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物の置き場の図"/></button></figure>`,
+        );
+        expect(text).toContain(
+          `<img src="/projects/${OPEN_SLUG}/media/${key}" alt="作り物のリストの図"/>`,
         );
       }
     },

@@ -16,9 +16,28 @@ const exif = (orientation: number) => [
   ...[0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation, 0, 0, 0, 0, 0, 0],
 ];
 
+/** 大きさ 300×200 の PNG の先頭と、続く区画。区画の終わりの 4 バイトは検査の値 */
+const png = (...chunks: (string | number[])[]) =>
+  bytes(
+    Array(8).fill(0),
+    [0, 0, 0, 13],
+    'IHDR',
+    [0, 0, 1, 44, 0, 0, 0, 200],
+    Array(9).fill(0),
+    ...chunks,
+  );
+const IDAT = [[0, 0, 0, 0], 'IDAT'];
+const pngExif = (orientation: number) => [
+  [0, 0, 0, 26],
+  'eXIf',
+  exif(orientation).slice(10),
+  [0, 0, 0, 0],
+];
+
 describe('readMediaDimensions', () => {
   it.each([
-    ['PNG', 'image/png', bytes(Array(16).fill(0), [0, 0, 1, 44, 0, 0, 0, 200])],
+    ['PNG', 'image/png', png(...IDAT)],
+    ['向きが 1 の PNG', 'image/png', png(...pngExif(1), ...IDAT)],
     ['GIF', 'image/gif', bytes('GIF89a', [44, 1, 200, 0])],
     [
       'WebP（VP8X）',
@@ -42,6 +61,18 @@ describe('readMediaDimensions', () => {
       width: 200,
       height: 300,
     });
+  });
+
+  it('横に倒して撮った PNG は、縦横を入れ替える', () => {
+    expect(readMediaDimensions(png(...pngExif(6), ...IDAT), 'image/png')).toEqual({
+      width: 200,
+      height: 300,
+    });
+  });
+
+  it('Exif を持つ WebP は、向きの扱いがブラウザで違うため null', () => {
+    const head = bytes('RIFF    WEBPVP8X', [0, 0, 0, 0, 0x08, 0, 0, 0, 43, 1, 0, 199, 0, 0]);
+    expect(readMediaDimensions(head, 'image/webp')).toBeNull();
   });
 
   it('途中で切れているか、大きさが 0 なら null', () => {

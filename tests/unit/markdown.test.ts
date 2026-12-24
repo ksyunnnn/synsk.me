@@ -128,7 +128,7 @@ describe('splitMarkdownImages', () => {
       {
         kind: 'images',
         images: [
-          { source, alt: '図 1', title: 'ホバー', caption: '説明' },
+          { source, alt: '図 1', title: 'ホバー', caption: { text: '説明', body: '*説明*' } },
           {
             source: { kind: 'external', url: 'https://example.com/a.png' },
             alt: '図 2',
@@ -138,6 +138,29 @@ describe('splitMarkdownImages', () => {
         ],
       },
       { kind: 'text', body: '## 見出し\n\n終わり' },
+    ]);
+  });
+
+  it('キャプションの書式を残し、参照の記法の定義も引ける', () => {
+    const caption = '*出典: [記事][a] と `code`*';
+    expect(splitMarkdownImages(`![図](media:${KEY})\n${caption}\n\n[a]: /x`)).toEqual([
+      {
+        kind: 'images',
+        images: [
+          {
+            source,
+            alt: '図',
+            title: null,
+            caption: { text: '出典: 記事 と code', body: `${caption}\n\n[a]: /x` },
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('字下げして書いたリストの、最初の行の字下げを落とさない', () => {
+    expect(splitMarkdownImages('文\n\n  - a\n  - b')).toEqual([
+      { kind: 'text', body: '文\n\n  - a\n  - b' },
     ]);
   });
 
