@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { SiteFooterName } from '@/app/_site-footer-name';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { SITE_INTRODUCTION, linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
@@ -96,9 +97,7 @@ export const SiteFooter = () => (
       <div className="w-[262px] shrink-0 lg:pt-[21px]">
         <div className="relative mb-[12px] w-fit">
           <UnevenGlass />
-          <p data-landing="name" className="relative font-site-name text-site-name leading-[18px]">
-            synsk.me
-          </p>
+          <SiteFooterName />
         </div>
         <p className="relative text-body-sm leading-body-sm">
           {SITE_INTRODUCTION.text} {SITE_INTRODUCTION.call.label}
