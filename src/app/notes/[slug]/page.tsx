@@ -39,8 +39,8 @@ type Props = { params: Promise<{ slug: string }> };
 // 説明は、説明文が空なら、本文の最初の段落を使う note だけが段落を使う（FR-034）。説明が無ければ
 // 説明のタグを出さない。twitter は書かないと root layout のサイトの題と説明を引き継ぐため、
 // note の題と説明で書き直す。書くと root layout の twitter を丸ごと置き換えるため、作者は root
-// layout の値を引き継ぐ。共有したときは、小さい画像の隣に文字が並ぶカードにするため、カードの
-// 種類は `summary` にする（plan.md の U8）。サイト全体の `summary_large_image` は変えない
+// layout の値を引き継ぐ。カードの種類は、代表画像を選んだ note では大きい画像の
+// `summary_large_image`、選ばない note では `summary` にする
 export const generateMetadata = async (
   { params }: Props,
   parent: ResolvingMetadata,
@@ -60,7 +60,7 @@ export const generateMetadata = async (
       images,
     },
     twitter: {
-      card: 'summary',
+      card: note.cardImage.kind === 'media' ? 'summary_large_image' : 'summary',
       creator,
       title: note.title,
       description,

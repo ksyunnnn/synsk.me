@@ -642,13 +642,12 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
   };
 
   /**
-   * 共有したときに小さい画像のカードになるタグ（plan.md の U8）。X は summary で、サイト全体の
-   * summary_large_image は出さない。`imagePath` があれば OGP と X の画像はそれを 1 つだけ指し、
-   * 無ければ画像のタグを出さない（サイト共通の 1200×630 の画像を引き継がない）
+   * 共有したときのカードのタグ。`imagePath` があれば X は大きい画像の summary_large_image で、
+   * OGP と X の画像はそれを 1 つだけ指す。無ければ summary で、画像のタグを出さない（サイト共通の 1200×630 の画像を引き継がない）
    */
-  const expectSmallCard = (html: string, imagePath: string | null) => {
-    expect(html).toMatch(/<meta name="twitter:card" content="summary"/);
-    expect(html).not.toContain('summary_large_image');
+  const expectShareCard = (html: string, imagePath: string | null) => {
+    const card = imagePath === null ? 'summary' : 'summary_large_image';
+    expect(html).toContain(`<meta name="twitter:card" content="${card}"`);
     // サイト全体の twitter:creator は note のページでも出る
     expect(html).toMatch(/<meta name="twitter:creator" content="@ksyunnnn"/);
     if (imagePath === null) {
@@ -730,7 +729,7 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
     expect(original.status).toBe(200);
     expect(new Uint8Array(await original.arrayBuffer())).toEqual(PNG);
     const html = await (await ctx.server.fetch('/notes/integration-card-media')).text();
-    expectSmallCard(html, `/notes/integration-card-media/media/${key}`);
+    expectShareCard(html, `/notes/integration-card-media/media/${key}`);
   });
 
   it('代表画像を site にすると、画像の無い小さいカードになる（FR-024、plan.md の U8）', async () => {
@@ -743,14 +742,14 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
     await sendCardImage(note.uid, 'site');
     await publishNoteRow(ctx.db, note.id);
     const html = await (await ctx.server.fetch('/notes/integration-card-site')).text();
-    expectSmallCard(html, null);
+    expectShareCard(html, null);
   });
 
   it('代表画像を選ばない note は、画像の無い小さいカードになる（FR-024）', async () => {
     const note = await insertNote(ctx.db, { slug: 'integration-card-default' });
     await publishNoteRow(ctx.db, note.id);
     const html = await (await ctx.server.fetch('/notes/integration-card-default')).text();
-    expectSmallCard(html, null);
+    expectShareCard(html, null);
   });
 
   it('JWT のない changeNoteCardImage・addNoteMedia は D1 を変えない（FR-033）', async () => {
