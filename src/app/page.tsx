@@ -18,13 +18,14 @@ import { TopUnfocus } from '@/app/_top/unfocus';
 import { TopReflow } from '@/app/_top/reflow';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す。D1 から読めない
-// ときに 500 を返すため、`loading.tsx` を置かない。キャッシュしない（specs/005-feed/research.md の R9）
+// ときに 500 を返すため、`loading.tsx` を置かない。エッジのキャッシュに載せる（specs/005-feed/research.md の R9）
 export const instant = false;
 
 // 端を越えて引っ張った所の色（Safari 15〜18）
 export const viewport = PUBLIC_VIEWPORT;
 
 const Page = async () => {
+  'use cache';
   const [featured, { items: recent, hasNextPage: hasMore }] = await Promise.all([
     listFeaturedFeedItems(),
     listFeedItems(1),

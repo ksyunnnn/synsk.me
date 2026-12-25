@@ -11,7 +11,7 @@
 | `GET {一覧}`、並ぶ activity が 0 件 | 200。0 件の表示（NFR-02） |
 | `GET {一覧}`、D1 から読めない | 500 の画面 |
 
-キャッシュの指定（`'use cache'`・`revalidate`・`dynamic`）を持たない。データを読んでから決まる 404 は無い（research.md の R9）。
+`'use cache'` を持ち、エッジのキャッシュに載る。`revalidate` と `dynamic` は書かない。データを読んでから決まる 404 は無い（research.md の R9）。
 
 ## DTO `FeedItem`
 

@@ -1,7 +1,8 @@
-import { access, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestHarness } from 'wrangler';
 import { isNoStore } from '../../scripts/lib/verify-deploy.mjs';
+import { insertOrganization, insertProject } from '../support/career-and-project-rows';
+import { startTestServer, type TestServer } from './support/d1';
 
 /**
  * エッジのキャッシュに載りうる経路を、本番のビルド出力から確かめる。
@@ -16,8 +17,6 @@ import { isNoStore } from '../../scripts/lib/verify-deploy.mjs';
  * 画面がキャッシュに載ると、オーナーの画面や、削除した note が訪問者に返りうる。
  */
 
-const CONFIG = './dist/server/wrangler.json';
-
 /** `vinext build` が見つけた、動的なセグメントを持たない経路（HTML と RSC） */
 const PRERENDER_PATHS = './dist/server/vinext-prerender-paths.json';
 
@@ -26,8 +25,10 @@ const PRERENDER_PATHS = './dist/server/vinext-prerender-paths.json';
  * 経路を足すときは、データや認証によって応答が変わらないことを確かめてから足す。
  */
 const CACHEABLE_PATHS = [
-  // データも認証も使わない。トップ（`routes.home`）は要求ごとに D1 の一覧を読むので載せない
-  // （specs/005-feed/research.md の R9）。`/contact` は来たページで中身が変わるので載せない
+  // D1 の一覧を読む。オーナーの操作と定期実行の後に消す（specs/005-feed/research.md の R9）
+  '/',
+  '/activities',
+  // データも認証も使わない。`/contact` は来たページで中身が変わるので載せない
   '/about',
   '/privacy',
 ];
@@ -42,24 +43,18 @@ const IMAGE_PATHS = ['/icon', '/opengraph-image'];
 /** 画面の間を移るときの RSC の要求（`tests/integration/private-responses.test.ts` と同じ形） */
 const AS_RSC = { headers: { rsc: '1' }, query: '?_rsc' };
 
-let server: ReturnType<typeof createTestHarness>;
+let ctx: TestServer;
 
 beforeAll(async () => {
-  await access(CONFIG).catch(() => {
-    throw new Error(
-      `${CONFIG} がない。結合テストはビルドを前提とする。npm run test:integration を使う`,
-    );
-  });
-  server = createTestHarness({ workers: [{ configPath: CONFIG }] });
-  await server.listen();
+  ctx = await startTestServer();
 }, 60_000);
 
 afterAll(async () => {
-  await server?.close();
+  await ctx?.close();
 });
 
 const isStorable = async (path: string, init: { headers?: Record<string, string> } = {}) => {
-  const res = await server.fetch(path, { ...init, redirect: 'manual' });
+  const res = await ctx.server.fetch(path, { ...init, redirect: 'manual' });
   await res.arrayBuffer();
   return !isNoStore(res.headers);
 };
@@ -82,5 +77,28 @@ describe('エッジのキャッシュに載りうる経路', () => {
       if (await isStorable(`${path}${AS_RSC.query}`, { headers: AS_RSC.headers }))
         storableRsc.push(path);
     expect(CACHEABLE_PATHS).toEqual(expect.arrayContaining(storableRsc));
+  });
+
+  /**
+   * `'use cache'` の結果が Worker のメモリに残ると、エッジの写しを消した後に、古い結果から
+   * ページが作られる（next.config.js の `cacheMaxMemorySize`）
+   */
+  it.each(['/', '/activities'])(
+    '%s は、D1 が変わった直後の要求から新しい内容で作る',
+    async (path) => {
+      const title = `作り物の実績 ${path}`;
+      expect(await (await ctx.server.fetch(path)).text()).not.toContain(title);
+      const organizationId = await insertOrganization(ctx.db, { name: `作り物の組織 ${path}` });
+      await insertProject(ctx.db, { organizationId, title, isMasked: false, status: 'published' });
+      expect(await (await ctx.server.fetch(path)).text()).toContain(title);
+    },
+  );
+
+  // 表を消すので最後に置く
+  it.each(['/', '/activities'])('%s は、D1 から読めないときの 500 を載せない', async (path) => {
+    await ctx.db.exec('DROP VIEW IF EXISTS activity_feed');
+    const res = await ctx.server.fetch(path);
+    expect(res.status).toBe(500);
+    expect(isNoStore(res.headers)).toBe(true);
   });
 });

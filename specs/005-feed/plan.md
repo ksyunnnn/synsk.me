@@ -60,7 +60,7 @@
 | IX. Simplicity | 通る | `shared/` に足すものは無い。Repository のインタフェースは、単体の検査で渡す作り物の実装が 2 つ目の使い手（ADR-0026 のルール 2） |
 | Test Layering | 通る | ビューの条件は workerd、応答に値が無いことは結合、詰め替えは単体で確かめ、同じことを 2 つの段階で確かめない |
 | Display Speed | 通る | 一覧の画面は NFR-03〜NFR-07 の対象。判定はフィールドの計測 |
-| Cacheability | 通る | `'use cache'`・`revalidate`・`dynamic` を書かない。データを読んでから決まる 404・403 は無く、`src/proxy.ts` を変えない（R9） |
+| Cacheability | 通る | `'use cache'` を使い、`revalidate`・`dynamic` を書かない。データを読んでから決まる 404・403 は無く、`src/proxy.ts` を変えない（R9） |
 | Allowlist Visibility | 通る | DTO が出す項目を種類ごとに列挙する（contracts/visitor-feed.md） |
 
 ## 再利用する既存の部品

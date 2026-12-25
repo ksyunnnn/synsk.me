@@ -17,7 +17,7 @@ import { listAllFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp } from '@/lib/fonts';
 import { routes } from '@/shared/routes';
 
-// 要求時のデータ（D1）を `<Suspense>` の外で読む。トップと同じくキャッシュしない
+// 要求時のデータ（D1）を `<Suspense>` の外で読む。トップと同じくエッジのキャッシュに載せる
 export const instant = false;
 
 // 開発中のページは検索エンジンに載せない
@@ -34,6 +34,7 @@ const fadeDelay = (index: number) =>
 
 /** すべての activity の一覧（#503）。トップの段落と同じ文を、年を挟みながら 1 つの段落に流し込む */
 const Page = async () => {
+  'use cache';
   const items = await listAllFeedItems();
   const years = groupByYear(items);
   return (

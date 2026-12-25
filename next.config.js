@@ -26,6 +26,11 @@ const nextConfig = {
   // （https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents）
   cacheComponents: true,
 
+  // `'use cache'` の結果を Worker のメモリに残さない。メモリは起動している Worker ごとに別で、
+  // ほかの Worker の分を消せない。残すと、エッジの写しを消した後に古い結果からページを作り、
+  // それがまたエッジに載る。写しはエッジだけに置く（worker/purge-pages.ts が消す）
+  cacheMaxMemorySize: 0,
+
   experimental: {
     serverActions: {
       // Server Action が受ける本文の上限（constitution II の量の上限）。画像は 1 枚 10 MB まで

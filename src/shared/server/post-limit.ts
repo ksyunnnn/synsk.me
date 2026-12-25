@@ -12,7 +12,8 @@ import { routes } from '@/shared/routes';
 /** `/dash` の外への POST の本文の上限。vinext の Server Action の既定と同じ 1 MB */
 export const PUBLIC_POST_MAX_BYTES = 1024 * 1024;
 
-const isDashPath = (pathname: string) =>
+/** オーナーの画面の経路か */
+export const isDashPath = (pathname: string) =>
   pathname === routes.dash.index || pathname.startsWith(`${routes.dash.index}/`);
 
 /**
