@@ -20,9 +20,13 @@ const worker = {
     const rejected = rejectLargePublicPost(request);
     // 拒んだ要求の本文は読まずに捨てる。読み残すと、手元の workerd が接続を切ることがある
     if (rejected) await request.body?.cancel();
-    const response = rejected ?? (await handler.fetch(request, env, ctx));
-    if (!rejected && changesPages(request)) await purgePages(ctx);
-    return isPreviewRequest(request.url) ? withNoStore(response) : response;
+    try {
+      const response = rejected ?? (await handler.fetch(request, env, ctx));
+      return isPreviewRequest(request.url) ? withNoStore(response) : response;
+    } finally {
+      // 書き込んだ後に投げた操作でも消す
+      if (!rejected && changesPages(request)) await purgePages(ctx);
+    }
   },
   async scheduled(controller: ScheduledController, _env: Cloudflare.Env, ctx: ExecutionContext) {
     try {

@@ -15,8 +15,13 @@ type PurgeResult = { success: boolean; errors: { code: number; message: string }
 type PagesEntrypoint = {
   purge?: (options: { purgeEverything: true }) => Promise<PurgeResult | undefined>;
 };
+type PagesExports = {
+  VinextCachedResponse?: (options: { props: object }) => PagesEntrypoint;
+};
 type PagesContext = {
-  exports?: { VinextCachedResponse?: (options: { props: object }) => PagesEntrypoint };
+  waitUntil: (promise: Promise<unknown>) => void;
+  /** vinext が作る入口は、`wrangler types` の型に現れない */
+  exports?: object;
 };
 
 /** 応答を返した後に、ページの写しを消す要求か */
@@ -24,17 +29,34 @@ export const changesPages = (request: Request) =>
   request.method === 'POST' && isDashPath(new URL(request.url).pathname);
 
 /**
- * すべてのページの写しを消す。消せなくても投げない。書き込みは済んでいて、写しは寿命が尽きれば
- * 作り直される。消す回数には上限があり（続けて 25 回、その後は 1 分に 5 回）、超えると失敗する
+ * 消し損ねてからやり直すまでの時間。回数の上限は 1 分に 5 回ずつ戻るので、1 回分が戻る 12 秒より
+ * 長くする。応答を返した後に動ける 30 秒に収める
  */
-export const purgePages = async (ctx: unknown): Promise<void> => {
+const RETRY_AFTER_MS = 15_000;
+
+const purgeOnce = async (ctx: PagesContext) => {
+  const pages = (ctx.exports as PagesExports | undefined)?.VinextCachedResponse?.({ props: {} });
+  const result = await pages?.purge?.({ purgeEverything: true });
+  if (result?.success === false) throw new Error(JSON.stringify(result.errors));
+};
+
+/**
+ * すべてのページの写しを消す。消せなければ、応答を返した後に 1 回だけやり直す。それでも消せなければ
+ * 記録に残し、投げない。書き込みは済んでいて、写しは寿命（`FEED_PAGE_CACHE_LIFE`）が尽きれば
+ * 返らなくなる。消す回数には上限があり（続けて 25 回、その後は 1 分に 5 回）、超えると失敗する
+ */
+export const purgePages = async (ctx: PagesContext): Promise<void> => {
   try {
-    const pages = (ctx as PagesContext).exports?.VinextCachedResponse?.({ props: {} });
-    const result = await pages?.purge?.({ purgeEverything: true });
-    if (result?.success === false) throw new Error(JSON.stringify(result.errors));
-  } catch (error) {
-    // 消し損ねを Workers Logs に残す
-    // eslint-disable-next-line no-console
-    console.error('ページの写しを消せなかった', error);
+    await purgeOnce(ctx);
+  } catch {
+    ctx.waitUntil(
+      new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS))
+        .then(() => purgeOnce(ctx))
+        .catch((error: unknown) => {
+          // 消し損ねを Workers Logs に残す
+          // eslint-disable-next-line no-console
+          console.error('ページの写しを消せなかった', error);
+        }),
+    );
   }
 };

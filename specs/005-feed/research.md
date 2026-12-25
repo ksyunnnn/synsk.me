@@ -108,7 +108,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
 ## R9 キャッシュと画面の状態
 
 - 決めたこと: 一覧を出すトップ（`/`）と `/activities` は、ページに `'use cache'` を付けてエッジのキャッシュに載せる。`export const revalidate` と `export const dynamic` は書かない。データを読んでから決まる 404 は無いので、`src/proxy.ts` を変えない
-- 写しを消すとき: オーナーの操作（`/dash` への POST）と定期実行の後に、Worker の入口（`worker/purge-pages.ts`）がすべてのページの写しを消す。消す回数の上限（続けて 25 回、その後は 1 分に 5 回）を超えて消せないときは、写しの寿命（`cacheLife` の既定の 15 分）を過ぎた後の要求で作り直される
+- 写しを消すとき: オーナーの操作（`/dash` への POST）と定期実行の後に、Worker の入口（`worker/purge-pages.ts`）がすべてのページの写しを消す。消す回数の上限（続けて 25 回、その後は 1 分に 5 回）を超えて消せないときは、15 秒後に 1 回やり直す。それでも消せない写しは、15 分を過ぎた要求で裏で作り直し、1 時間を過ぎたら返さない（`src/features/activity/domain/limits.ts` の `FEED_PAGE_CACHE_LIFE`）
 - 写しの置き場: エッジだけに置く。`next.config.js` の `cacheMaxMemorySize: 0` で、`'use cache'` の結果を Worker のメモリに残さない。メモリは起動している Worker ごとに別で、ほかの Worker の分を消せない
 - 画面の状態（NFR-02）: 0 件は「まだ何もない」の表示、D1 から読めないときは 500 の画面。読み込み中は、実績のページ（`src/app/projects/[slug]/page.tsx`）と同じく `export const instant = false` で D1 を `<Suspense>` の外で読み、描画を終えてから応答を返す。`loading.tsx` を置かない。流し始めた後は状態の番号が 200 のまま変わらず、500 を返せないため（ADR-0040）。取得元はビュー 1 つで、一部欠損に当たる分かれは無い。外部の取得に失敗した取得元の activity は前回の値で行に残る（004 の FR-014）ので、一覧には失敗が表れない
 - 理由: constitution の Cacheability（ADR-0040）。要求ごとに描画すると、Workers Free の CPU 時間の上限（1 回の呼び出しにつき 10 ms）を超える（issue #538）。`/activities` は最新である必要があり、公開の操作や秘匿化の切り替えの後は新しい状態で出すため、寿命を待たずに消す

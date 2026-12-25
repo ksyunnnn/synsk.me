@@ -1,4 +1,5 @@
 // トップ（#410）。配置の決まりは src/features/activity/components/top-layout.ts にある
+import { cacheLife } from 'next/cache';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
 import { TopName } from '@/app/_top/name';
@@ -8,6 +9,7 @@ import { layoutTop } from '@/features/activity/components/top-layout';
 import { TopPage } from '@/features/activity/components/top-page';
 import { TopRecent } from '@/features/activity/components/top-recent';
 import { toTopCardView } from '@/features/activity/domain/top-card-view';
+import { FEED_PAGE_CACHE_LIFE } from '@/features/activity/domain/limits';
 import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp } from '@/lib/fonts';
 import '@/app/_top/layout.css';
@@ -26,6 +28,7 @@ export const viewport = PUBLIC_VIEWPORT;
 
 const Page = async () => {
   'use cache';
+  cacheLife(FEED_PAGE_CACHE_LIFE);
   const [featured, { items: recent, hasNextPage: hasMore }] = await Promise.all([
     listFeaturedFeedItems(),
     listFeedItems(1),
