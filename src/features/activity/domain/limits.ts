@@ -46,3 +46,10 @@ export const PRODUCTION_REFRESH_LIMITS: RefreshLimits = {
  * 1 つの解析だけを載せる
  */
 export const SOURCES_PER_RUN = 1;
+
+/**
+ * 一覧を出すページの写しの寿命（秒。`cacheLife` に渡す）。写しは書き込みの後に消す
+ * （worker/purge-pages.ts）ので、これは消し損ねたときの上限になる。`revalidate` を過ぎると、次の要求に
+ * 古い写しを返して裏で作り直す。`expire` を過ぎた写しは返さない。既定の `expire` は実質の期限が無い
+ */
+export const FEED_PAGE_CACHE_LIFE = { revalidate: 15 * 60, expire: 60 * 60 };

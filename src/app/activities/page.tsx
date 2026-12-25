@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cacheLife } from 'next/cache';
 import type { CSSProperties } from 'react';
 import '@/app/_top/layout.css';
 import '@/app/activities/activities.css';
@@ -13,11 +14,12 @@ import {
   SentenceSeparator,
 } from '@/features/activity/components/activity-sentence';
 import { groupByYear } from '@/features/activity/domain/feed';
+import { FEED_PAGE_CACHE_LIFE } from '@/features/activity/domain/limits';
 import { listAllFeedItems } from '@/features/activity/server/queries';
 import { notoSansJp } from '@/lib/fonts';
 import { routes } from '@/shared/routes';
 
-// 要求時のデータ（D1）を `<Suspense>` の外で読む。トップと同じくキャッシュしない
+// 要求時のデータ（D1）を `<Suspense>` の外で読む。トップと同じくエッジのキャッシュに載せる
 export const instant = false;
 
 // 開発中のページは検索エンジンに載せない
@@ -34,6 +36,8 @@ const fadeDelay = (index: number) =>
 
 /** すべての activity の一覧（#503）。トップの段落と同じ文を、年を挟みながら 1 つの段落に流し込む */
 const Page = async () => {
+  'use cache';
+  cacheLife(FEED_PAGE_CACHE_LIFE);
   const items = await listAllFeedItems();
   const years = groupByYear(items);
   return (
