@@ -11,6 +11,7 @@ import { pickFeedNote } from '@/features/activity/server/queries';
 import Link from 'next/link';
 import { routes } from '@/shared/routes';
 import '@/app/_top/layout.css';
+import '@/app/_top/motion.css';
 import '@/app/_top/detail-transition.css';
 import '@/app/not-found.css';
 
