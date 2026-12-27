@@ -84,7 +84,7 @@ export const rings = RING_EDGES.slice(0, -1).map((from, i) => {
   return {
     from: Math.max(from - FEATHER, 0),
     e: (from + Math.min(to, 22)) / 2,
-    mask: `radial-gradient(circle at 50% var(--lens-y, 50%), ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
+    mask: `radial-gradient(circle at 50% var(--lens-y), ${inner}, #000 ${b - f}px, transparent ${b + f}px)`,
   };
 });
 

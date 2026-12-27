@@ -1,6 +1,7 @@
 /*
  * 視界のぼけの出方（#410）。値は unfocus.tsx が入れ、ここは移り方だけを持つ。変数を型付きで登録すると、
- * 変数そのものを transition で動かせる（CSS Properties and Values API）。登録できないブラウザでは、一瞬で変わる
+ * 変数そのものを transition で動かせる（CSS Properties and Values API）。登録できないブラウザでは、一瞬で変わる。
+ * 長さで登録した変数を読むとき、var() の予備の値に % を書かない。WebKit 26.4 以前では、その宣言ごと無効になる（#548）
  */
 @property --unfocus-in {
   syntax: '<number>';
