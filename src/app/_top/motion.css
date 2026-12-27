@@ -18,12 +18,25 @@
   }
 }
 
-.top-field [data-top-card]:hover img {
+[data-top-card]:hover img {
   animation: top-lens 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* 画像の無いカードは、画像と逆に、指している間だけ文字が紙の奥へ沈む。長さと緩急は DESIGN.md の
+   motion.focus-shift と motion.focus-return */
+a[data-top-card]:not(:has(img)) > :first-child {
+  transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+a[data-top-card]:not(:has(img)):hover > :first-child {
+  scale: 0.978;
+  transition-duration: 0.6s;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .top-field [data-top-card]:hover img {
+  [data-top-card]:hover img {
     animation: none;
+  }
+  a[data-top-card]:not(:has(img)):hover > :first-child {
+    scale: none;
   }
 }
