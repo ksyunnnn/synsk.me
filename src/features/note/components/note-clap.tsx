@@ -1,32 +1,90 @@
 'use client';
 
-import { useState } from 'react';
-import { HandsClappingIcon } from '@phosphor-icons/react/dist/csr/HandsClapping';
+import { useId, useRef, useState } from 'react';
 import { routes } from '@/shared/routes';
 
-/** 拍手の動きの長さ（ms）。終わるまで次の拍手を受けない（note-body.css の 0.6 秒） */
-const CLAP_DURATION = 600;
+/** 開ききるまで・打つまで・合わせたまま・元の構えへ、の長さ（ms） */
+const WIND_UP = 110;
+const STRIKE = 70;
+const HOLD = 90;
+const SETTLE = 320;
+/** 打つ直前に開く大きさ。押している間の開き（1）より大きく振りかぶる */
+const WIDE = 1.6;
+
+/** 片手の線。Phosphor の HandsClapping（thin）は、この同じ手を指 1 本ぶんずらして 2 つ重ねた絵である */
+const HAND =
+  'M-49 216.5V146a18 18 0 0 1 36 0V116a18 18 0 0 1 36 0V127.5a18 18 0 0 1 36 0V176a18 18 0 0 1 36 0V216.5a72 72 0 0 1-144 0Z' +
+  'M-13 146V186.4M23 127.5V179.5M59 176V200.4';
+
+const Hand = ({ className, transform }: { className: string; transform?: string }) => (
+  <g className={className}>
+    <path d={HAND} transform={`${transform ?? ''} rotate(-30)`} />
+  </g>
+);
 
 /** 拍手のボタンと数。押した分をすぐに足し、送れなければ戻す */
 export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: number }) => {
   const [count, setCount] = useState(initialCount);
-  const [isClapping, setIsClapping] = useState(false);
+  const behindId = useId();
+  const iconRef = useRef<SVGSVGElement>(null);
+  /** 送ったが、まだ手が打ち合わさっていない拍手の数 */
+  const unstruckRef = useRef(0);
+  const soundRef = useRef<SVGGElement>(null);
   const [message, setMessage] = useState('');
 
+  /** 手を開いて打つ。打った瞬間に終わる */
+  const strike = async () => {
+    const icon = iconRef.current;
+    if (!icon || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const open = Number(getComputedStyle(icon).getPropertyValue('--clap-open'));
+    const windUp = WIND_UP * (1 - open / WIDE);
+    const contact = windUp + STRIKE;
+    const duration = contact + HOLD + SETTLE;
+    icon.getAnimations().forEach((animation) => {
+      if (!(animation instanceof CSSTransition)) animation.cancel();
+    });
+    icon.animate(
+      [
+        { '--clap-open': open, offset: 0, easing: 'ease-out' },
+        { '--clap-open': WIDE, scale: 1, offset: windUp / duration, easing: 'ease-in' },
+        { '--clap-open': 0, scale: 1.18, offset: contact / duration },
+        {
+          '--clap-open': 0,
+          scale: 1.18,
+          offset: (contact + HOLD) / duration,
+          easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+        },
+      ],
+      duration,
+    );
+    soundRef.current?.animate(
+      [
+        { opacity: 1, scale: 0.9 },
+        { opacity: 1, offset: 0.4 },
+        { opacity: 0, scale: 1.35 },
+      ],
+      { delay: contact, duration: 420, easing: 'ease-out' },
+    );
+    await new Promise((resolve) => setTimeout(resolve, contact));
+  };
+
   const clap = async () => {
-    if (isClapping) return;
-    setIsClapping(true);
     setMessage('');
-    setCount((value) => value + 1);
-    setTimeout(() => setIsClapping(false), CLAP_DURATION);
+    unstruckRef.current += 1;
+    const struck = strike().then(() => {
+      unstruckRef.current -= 1;
+      setCount((value) => value + 1);
+    });
 
     const response = await fetch(`${routes.note(encodeURIComponent(slug))}/clap`, {
       method: 'POST',
     }).catch(() => null);
+    await struck;
     if (response?.ok) {
       const { clapCount } = (await response.json()) as { clapCount: number };
-      // 先に送った拍手の返事が、後から足した分を減らさないようにする
-      setCount((value) => Math.max(value, clapCount));
+      // 先に送った拍手の返事が、後から足した分を減らさず、まだ打っていない分を先に足さないようにする
+      const struckCount = clapCount - unstruckRef.current;
+      setCount((value) => Math.max(value, struckCount));
       return;
     }
     setCount((value) => value - 1);
@@ -42,13 +100,36 @@ export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: n
       <button
         type="button"
         onClick={clap}
-        aria-disabled={isClapping}
-        data-clapping={isClapping ? '' : undefined}
-        className="flex min-h-12 cursor-pointer items-center gap-[12px] pr-[12px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+        className="note-clap flex touch-manipulation select-none min-h-12 cursor-pointer items-center gap-[12px] pr-[12px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
       >
-        <HandsClappingIcon size={36} weight="thin" aria-hidden className="note-clap-hand" />
+        <svg
+          ref={iconRef}
+          width={36}
+          height={36}
+          viewBox="0 0 256 256"
+          strokeWidth={8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+          className="note-clap-icon overflow-visible fill-none stroke-current"
+        >
+          {/* 手前の手に隠れる所は、奥の手の線を描かない。塗って隠すと、地のざらつきも消える */}
+          <mask id={behindId} maskUnits="userSpaceOnUse" x={-128} y={-128} width={512} height={512}>
+            <rect x={-128} y={-128} width={512} height={512} fill="white" stroke="none" />
+            <g fill="black" stroke="none">
+              <Hand className="note-clap-front" />
+            </g>
+          </mask>
+          <g mask={`url(#${behindId})`}>
+            <Hand className="note-clap-back" transform="translate(18.5 -40)" />
+          </g>
+          <Hand className="note-clap-front" />
+          <g ref={soundRef} className="note-clap-sound">
+            <path d="M168.22 8V24M208 20.3l-8 13.1M236 56l-15 4.850" />
+          </g>
+        </svg>
         <span className="text-body-sm text-text-secondary">拍手</span>
-        <span className="note-clap-count text-label-lg tabular-nums">{count}</span>
+        <span className="text-label-lg tabular-nums">{count}</span>
       </button>
       <p role="status" className="text-body-sm text-text-secondary">
         {message}
