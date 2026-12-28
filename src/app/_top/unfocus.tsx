@@ -232,7 +232,7 @@ export const TopUnfocus = ({ within }: { within?: string } = {}) => {
           backdropFilter:
             'blur(calc(var(--lens-blur, 0px) * var(--lens-k, 1) * var(--unfocus-in, 1)))',
           ...maskOf(
-            'radial-gradient(var(--lens-rx, 50%) var(--lens-ry, 50%) at calc(50% + var(--lens-shift, 0px)) var(--lens-cy, 50%), transparent calc(100% - var(--lens-edge, 0px)), #000 100%)',
+            'radial-gradient(var(--lens-rx) var(--lens-ry) at calc(50% + var(--lens-shift, 0px)) var(--lens-cy), transparent calc(100% - var(--lens-edge, 0px)), #000 100%)',
             within,
           ),
         }}
