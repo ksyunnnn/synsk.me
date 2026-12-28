@@ -199,6 +199,27 @@ npm run verify:deploy -- https://<version>-synsk-me.is-syunsukekobashi.workers.d
 
 **予算の検査は、HTML もチャンクもキャッシュを迂回して取る。** 昇格の直後、キャッシュには新しい版の HTML があり、Worker はまだ古い版で応答しうる。キャッシュ済みの HTML が参照するチャンクを古い版に求めると 404 になる（[ADR-0022](./docs/decisions/0022-deploy-version-window.md)）。
 
+### 大きさの変化の知らせ
+
+トップページ（`/`）の大きさ（gzip 後）の変化は、GitHub Actions が知らせる。大きくなっても CI とデプロイは止めない。上限で止めるのは `verify:deploy` である。
+
+| 対象 | 量る時 | 知らせる先 |
+|---|---|---|
+| JS | PR の CI（`.github/workflows/ci.yml`）。行のない D1 でビルド出力を起動して量る | PR のコメント。main の CI が最後に保存できた値との差を書く |
+| HTML | デプロイの直前と直後（`.github/workflows/page-size-html.yml`）。本番をキャッシュを迂回して取る | マージした PR のコメント。増加が知らせる幅を超えたら、ラベル `page size` の issue にも残す |
+
+- 知らせる幅は `scripts/lib/page-size.mjs` の `NOTIFY_INCREASE_RATIO` が持つ
+- 値が「量れなかった」のときは、コメントのリンク先の回のログを見る。HTML は、直前を量る前に新しい版が本番に出たときと、デプロイが本番に反映されなかったときも量れない
+- JS の値は、同じコードでもビルドのたびに数バイト変わる
+- main の JS の値は GitHub Actions の成果物 `page-size-js-main` が持ち、保存の期限（既定で 90 日）を過ぎると消える
+- HTML の計測は、Workers Builds のビルドが同時に 1 つだけ走ること（Workers Free の上限）を前提とする。Workers のプランを変えたら `scripts/lib/observe-deploy.mjs` を見直す
+
+手元で JS を量るときは、ビルドしてから実行する。
+
+```bash
+node scripts/measure-page-js.mjs /tmp/page-size-js.json
+```
+
 ## コンソール
 
 サイトの運用に使う外部の管理画面。開いた先で対象を選ぶ。アカウント ID とプロパティ ID は書かない。配信される HTML と JS に出ていないため、書けば新たに公開することになる。

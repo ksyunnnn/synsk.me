@@ -1,0 +1,39 @@
+# 本番のトップページの HTML を、デプロイの直前と直後に量り、マージした PR にコメントする。
+#
+# デプロイは Workers Builds が main への push で行う。この workflow はそれと並んで走り、
+# デプロイが終わるのを待つ。直前を量る前に新しい版が本番に出ることがあるため、npm ci をせずに
+# すぐ量り始める。量った値がどの版のものかは scripts/lib/observe-deploy.mjs が確かめる。
+#
+# concurrency は置かない。続けて push したときに、待っている回が取り消されるため。
+name: Page size HTML
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  checks: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  page-size-html:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 前の push のコミットを辿れる深さだけ取る
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: 直前と直後を量って知らせる
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/report-page-html.mjs

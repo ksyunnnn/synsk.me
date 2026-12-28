@@ -57,6 +57,23 @@ jobs:
       - name: ビルド
         run: npm run build
 
+      # 型検査やテストが落ちても値が残るよう、ビルドの直後に量る。main の回の値は、PR の
+      # 比較相手になるため別の名前で保存する
+      - name: トップページの JS を量る
+        id: page-size
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/measure-page-js.mjs page-size-js.json
+
+      - name: 量った値を保存
+        if: steps.page-size.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ github.event_name == 'push' && 'page-size-js-main' || 'page-size-js' }}
+          path: page-size-js.json
+          overwrite: true
+
       - name: 型検査（src）
         run: npx tsc --noEmit
 
@@ -87,3 +104,32 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # トップページの JS の大きさと、main との差を PR にコメントする。ci が落ちても知らせる。
+  # fork からの PR は、コメントを書く権限を持てないため飛ばす
+  page-size-js:
+    needs: ci
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: PR にコメント
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/report-page-js.mjs
