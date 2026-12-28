@@ -21,12 +21,14 @@
 // 全体が Access の後ろにあるため、`.env.local` の service token を付けて検査する。
 
 import { readFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
 import {
+  BROWSER_HEADERS,
   absentNotePath,
   accessHeadersFor,
   bypassCacheUrl,
+  cacheNonce,
   extractChunkPaths,
+  gzipBytes,
   isAccessLoginRedirect,
   isNoStore,
   isProductionBase,
@@ -51,14 +53,6 @@ const BASE = (process.argv[2] ?? process.env.VERIFY_BASE_URL ?? 'https://synsk.m
 
 /** gzip 後のバイト数の上限。2026-09-04 の実測は HTML 4.6 KB、JS 157 KB。 */
 const BUDGET = { html: 8_000, js: 200_000 };
-
-/** 訪問者のブラウザと同じ形の要求で、エッジのキャッシュを見る。 */
-const BROWSER_HEADERS = {
-  'User-Agent':
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
-  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-  'Accept-Language': 'ja,en-US;q=0.9',
-};
 
 /**
  * このビルドが出した版。`X-Vinext-Build-Id` と同じ値が入る。
@@ -121,8 +115,7 @@ async function getWithoutAccess(path) {
  * 関わらず `CDN-Cache-Control` を付けるため、迂回の効果が消える。
  */
 async function getFromOrigin(path) {
-  const nonce = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  return fetch(bypassCacheUrl(BASE, path, nonce), {
+  return fetch(bypassCacheUrl(BASE, path, cacheNonce()), {
     headers: { ...BROWSER_HEADERS, ...ACCESS_HEADERS },
     redirect: 'manual',
   });
@@ -275,7 +268,7 @@ async function checkAccess() {
  */
 async function checkAbsentNoteCache() {
   console.log('存在しない note');
-  const path = absentNotePath(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const path = absentNotePath(cacheNonce());
   // 1 回目の本文を読み切る。読まずに捨てると、接続が解放されるまで残る
   await (await get(path)).arrayBuffer();
   const res = await get(path);
@@ -306,7 +299,7 @@ async function checkPreviewNoStore() {
     console.log('  skip プレビュー配信のキャッシュ — 対象が本番');
     return;
   }
-  const absent = absentNotePath(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const absent = absentNotePath(cacheNonce());
   for (const path of ['/', '/icon', '/opengraph-image', '/dash', absent]) {
     await (await get(path)).arrayBuffer();
     const res = await get(path);
@@ -360,7 +353,7 @@ async function fetchChunk(path) {
   try {
     const res = await getWhenReady(getFromOrigin, path, 3, 2_000);
     if (!res.ok) return { ok: false, reason: `${res.status}` };
-    return { ok: true, bytes: gzipSync(Buffer.from(await res.text())).length };
+    return { ok: true, bytes: gzipBytes(await res.text()) };
   } catch (error) {
     return { ok: false, reason: error instanceof Error ? error.message : String(error) };
   }
@@ -456,7 +449,7 @@ async function checkBudget() {
       );
     }
 
-    const htmlBytes = gzipSync(Buffer.from(html)).length;
+    const htmlBytes = gzipBytes(html);
     check(
       htmlBytes <= BUDGET.html,
       `HTML が ${BUDGET.html} バイト以内（gzip）`,

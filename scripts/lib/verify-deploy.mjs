@@ -1,9 +1,19 @@
 /**
- * `scripts/verify-deploy.mjs` が使う純関数。
+ * `scripts/verify-deploy.mjs` と、大きさの変化を知らせる `scripts/*-page-*.mjs` が使う純関数。
  *
  * 検査の本体はネットワークに触れるため単体テストの対象にできない。判定の材料を
  * 作る部分だけをここに置き、`tests/unit/verify-deploy.test.ts` が検査する。
  */
+
+import { gzipSync } from 'node:zlib';
+
+/** 訪問者のブラウザと同じ形の要求のヘッダ。 */
+export const BROWSER_HEADERS = {
+  'User-Agent':
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'Accept-Language': 'ja,en-US;q=0.9',
+};
 
 /** PNG の先頭 8 バイト。 */
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -20,6 +30,16 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 export function extractChunkPaths(html) {
   const matches = html.matchAll(/["'](\/_next\/static\/[^"']+\.js)["']/g);
   return [...new Set(Array.from(matches, (match) => match[1]))].sort();
+}
+
+/**
+ * gzip 後のバイト数を返す。
+ *
+ * @param {string} text
+ * @returns {number}
+ */
+export function gzipBytes(text) {
+  return gzipSync(Buffer.from(text)).length;
 }
 
 /**
@@ -52,6 +72,15 @@ export function bypassCacheUrl(base, path, nonce) {
   const url = new URL(path, base);
   url.searchParams.set('__verify', nonce);
   return url.toString();
+}
+
+/**
+ * `bypassCacheUrl` に渡す、呼び出しごとに違う値を作る。
+ *
+ * @returns {string}
+ */
+export function cacheNonce() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 /** 本番のホスト名。これ以外はプレビュー配信とみなす。 */
