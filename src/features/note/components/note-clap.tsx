@@ -44,6 +44,9 @@ export const NoteClap = ({
   const iconRef = useRef<SVGSVGElement>(null);
   /** 送ったが、まだ手が打ち合わさっていない拍手の数 */
   const unstruckRef = useRef(0);
+  /** 返事を待っている拍手の数と、続けて送った拍手のどれかが失敗したか */
+  const pendingRef = useRef(0);
+  const hasFailedRef = useRef(false);
   const soundRef = useRef<SVGGElement>(null);
   const [isPressed, setIsPressed] = useState(false);
   const [message, setMessage] = useState('');
@@ -91,6 +94,8 @@ export const NoteClap = ({
   const clap = async () => {
     setMessage('');
     clearTimeout(thanksTimerRef.current);
+    if (pendingRef.current === 0) hasFailedRef.current = false;
+    pendingRef.current += 1;
     unstruckRef.current += 1;
     const struck = strike().then(() => {
       unstruckRef.current -= 1;
@@ -101,11 +106,14 @@ export const NoteClap = ({
       method: 'POST',
     }).catch(() => null);
     await struck;
+    pendingRef.current -= 1;
     if (response?.ok) {
       const { clapCount } = (await response.json()) as { clapCount: number };
       // 先に送った拍手の返事が、後から足した分を減らさず、まだ打っていない分を先に足さないようにする
       const struckCount = clapCount - unstruckRef.current;
       setCount((value) => Math.max(value, struckCount));
+      // 失敗の知らせと並ばないように、すべての返事が届き、どれも失敗していないときだけお礼をする
+      if (pendingRef.current > 0 || hasFailedRef.current) return;
       clearTimeout(thanksTimerRef.current);
       thanksTimerRef.current = setTimeout(
         () => setThanksState((state) => (state === 'waiting' ? 'shown' : state)),
@@ -113,6 +121,9 @@ export const NoteClap = ({
       );
       return;
     }
+    hasFailedRef.current = true;
+    clearTimeout(thanksTimerRef.current);
+    setThanksState((state) => (state === 'shown' ? 'waiting' : state));
     setCount((value) => value - 1);
     setMessage(
       response?.status === 429
@@ -126,6 +137,10 @@ export const NoteClap = ({
       <button
         type="button"
         onClick={clap}
+        onKeyDown={(event) => {
+          // Enter は押している間ずっと click を起こすので、最初の 1 回だけを拍手にする
+          if (event.key === 'Enter' && event.repeat) event.preventDefault();
+        }}
         onPointerDown={() => setIsPressed(true)}
         onPointerUp={() => setIsPressed(false)}
         onPointerCancel={() => setIsPressed(false)}
