@@ -256,8 +256,189 @@
       --clap-open: 0.4;
     }
   }
-  .note-clap:active .note-clap-icon {
+  .note-clap:is(:active, [data-pressed]) .note-clap-icon {
     --clap-open: 1;
     transition-duration: 0.12s;
+  }
+}
+
+/* 描き文字。1 秒 12 コマの、コマ送りで動かす */
+.note-drawn-word {
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.note-clap-word {
+  position: absolute;
+  bottom: calc(50% + 12px);
+  left: 22px;
+  width: 74px;
+  pointer-events: none;
+  transform-origin: 0 100%;
+  animation: note-clap-word 0.65s step-end both;
+}
+.note-drawn-letter {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: note-drawn-letter 0.332s step-end infinite;
+}
+.note-drawn-letter:nth-child(even) {
+  animation-delay: -0.166s;
+}
+@keyframes note-clap-word {
+  0% {
+    transform: scale(0.55);
+  }
+  11% {
+    transform: scale(1.1, 1.05);
+  }
+  22% {
+    transform: scale(0.96, 1.04);
+  }
+  33% {
+    transform: scale(1);
+  }
+  89% {
+    transform: scale(1.06, 0.7);
+  }
+  100% {
+    transform: scale(1.06, 0.7);
+    opacity: 0;
+  }
+}
+@keyframes note-drawn-letter {
+  0% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-2px);
+  }
+}
+
+/* 拍手への返事。メガネが見えない縁の下から伸び上がって出て、字を添え、縁の下へ去る。広い画面では数の隣、狭い画面では
+   拍手の下に出す */
+.note-clap-thanks {
+  position: absolute;
+  top: calc(100% + 16px);
+  /* 手の中央にメガネを、「拍手」の頭に字を揃える */
+  left: 4px;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  width: max-content;
+  pointer-events: none;
+  animation: note-clap-thanks 2.4s;
+}
+@media (width >= --theme(--breakpoint-md)) {
+  .note-clap-thanks {
+    top: auto;
+    bottom: 13px;
+    left: calc(100% + 12px);
+    gap: 6px;
+  }
+}
+.note-clap-glasses {
+  clip-path: inset(-40px -20px -2px);
+}
+.note-clap-glasses > svg {
+  width: 28px;
+  transform-origin: 50% 100%;
+}
+.note-thanks-word {
+  width: 100px;
+  margin-bottom: 2px;
+  transform-origin: 0 100%;
+}
+.note-thanks-word .note-drawn-letter {
+  animation-duration: 0.5s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .note-clap-glasses > svg {
+    animation: note-clap-glasses 2.4s step-end both;
+  }
+  .note-thanks-word {
+    animation: note-thanks-word 2.4s step-end both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-drawn-letter {
+    animation: none;
+  }
+}
+@keyframes note-clap-thanks {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes note-clap-glasses {
+  0% {
+    transform: translateY(75%) scale(0.75, 1.3);
+  }
+  3.5% {
+    transform: translateY(10%) scale(0.7, 1.7);
+  }
+  7% {
+    transform: translateY(-12%) scale(0.8, 1.5);
+  }
+  10.5% {
+    transform: scale(1.25, 0.65);
+  }
+  14% {
+    transform: scale(0.92, 1.18);
+  }
+  17.5% {
+    transform: scale(1.05, 0.94);
+  }
+  21% {
+    transform: none;
+  }
+  45% {
+    transform: scale(1.1, 0.78);
+  }
+  52% {
+    transform: none;
+  }
+  82% {
+    transform: scale(1.25, 0.6);
+  }
+  87% {
+    transform: translateY(-14%) scale(0.78, 1.55);
+  }
+  90.5% {
+    transform: translateY(45%) scale(0.72, 1.6);
+  }
+  94%,
+  100% {
+    transform: translateY(180%);
+  }
+}
+@keyframes note-thanks-word {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+    transform: scale(0.4, 0.6);
+  }
+  17.5% {
+    transform: scale(1.12, 1.06);
+  }
+  21% {
+    transform: scale(0.97, 1.03);
+  }
+  24.5% {
+    transform: none;
+  }
+  78% {
+    transform: scale(0.9, 1.1);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(0.4, 0.6);
+  }
+  85.5%,
+  100% {
+    opacity: 0;
   }
 }

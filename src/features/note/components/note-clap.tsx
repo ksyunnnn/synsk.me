@@ -1,6 +1,7 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { NoteDrawnWord } from '@/features/note/components/note-drawn-word';
 import { routes } from '@/shared/routes';
 
 /** 開ききるまで・打つまで・合わせたまま・元の構えへ、の長さ（ms） */
@@ -10,6 +11,8 @@ const HOLD = 90;
 const SETTLE = 320;
 /** 打つ直前に開く大きさ。押している間の開き（1）より大きく振りかぶる */
 const WIDE = 1.6;
+/** 拍手が止んでから、返事が出るまでの長さ（ms） */
+const THANKS_DELAY = 600;
 
 /** 片手の線。Phosphor の HandsClapping（thin）は、この同じ手を指 1 本ぶんずらして 2 つ重ねた絵である */
 const HAND =
@@ -23,14 +26,29 @@ const Hand = ({ className, transform }: { className: string; transform?: string 
 );
 
 /** 拍手のボタンと数。押した分をすぐに足し、送れなければ戻す */
-export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: number }) => {
+export const NoteClap = ({
+  slug,
+  initialCount,
+  glasses,
+}: {
+  slug: string;
+  initialCount: number;
+  /** 拍手が止んだときに、1 度だけ出てきて返事をする */
+  glasses: ReactNode;
+}) => {
+  const [thanksState, setThanksState] = useState<'waiting' | 'shown' | 'done'>('waiting');
+  const thanksTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(thanksTimerRef.current), []);
   const [count, setCount] = useState(initialCount);
   const behindId = useId();
   const iconRef = useRef<SVGSVGElement>(null);
   /** 送ったが、まだ手が打ち合わさっていない拍手の数 */
   const unstruckRef = useRef(0);
   const soundRef = useRef<SVGGElement>(null);
+  const [isPressed, setIsPressed] = useState(false);
   const [message, setMessage] = useState('');
+  const [words, setWords] = useState<number[]>([]);
+  const nextWordRef = useRef(0);
 
   /** 手を開いて打つ。打った瞬間に終わる */
   const strike = async () => {
@@ -66,10 +84,13 @@ export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: n
       { delay: contact, duration: 420, easing: 'ease-out' },
     );
     await new Promise((resolve) => setTimeout(resolve, contact));
+    const word = nextWordRef.current++;
+    setWords((shown) => [...shown, word]);
   };
 
   const clap = async () => {
     setMessage('');
+    clearTimeout(thanksTimerRef.current);
     unstruckRef.current += 1;
     const struck = strike().then(() => {
       unstruckRef.current -= 1;
@@ -85,6 +106,11 @@ export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: n
       // 先に送った拍手の返事が、後から足した分を減らさず、まだ打っていない分を先に足さないようにする
       const struckCount = clapCount - unstruckRef.current;
       setCount((value) => Math.max(value, struckCount));
+      clearTimeout(thanksTimerRef.current);
+      thanksTimerRef.current = setTimeout(
+        () => setThanksState((state) => (state === 'waiting' ? 'shown' : state)),
+        THANKS_DELAY,
+      );
       return;
     }
     setCount((value) => value - 1);
@@ -96,11 +122,16 @@ export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: n
   };
 
   return (
-    <div>
+    <div className="relative">
       <button
         type="button"
         onClick={clap}
-        className="note-clap flex touch-manipulation select-none min-h-12 cursor-pointer items-center gap-[12px] pr-[12px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+        onPointerDown={() => setIsPressed(true)}
+        onPointerUp={() => setIsPressed(false)}
+        onPointerCancel={() => setIsPressed(false)}
+        onPointerLeave={() => setIsPressed(false)}
+        data-pressed={isPressed ? '' : undefined}
+        className="note-clap relative flex touch-manipulation select-none min-h-12 cursor-pointer items-center gap-[12px] pr-[12px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
       >
         <svg
           ref={iconRef}
@@ -128,9 +159,35 @@ export const NoteClap = ({ slug, initialCount }: { slug: string; initialCount: n
             <path d="M168.22 8V24M208 20.3l-8 13.1M236 56l-15 4.850" />
           </g>
         </svg>
+        {words.map((word) => (
+          <NoteDrawnWord
+            key={word}
+            word="CLAP!"
+            className="note-clap-word"
+            tilt={[-9, 3, -3][word % 3]}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget)
+                setWords((shown) => shown.filter((other) => other !== word));
+            }}
+          />
+        ))}
         <span className="text-body-sm text-text-secondary">拍手</span>
         <span className="text-label-lg tabular-nums">{count}</span>
       </button>
+      <div role="status">
+        {thanksState === 'shown' && (
+          <div
+            className="note-clap-thanks"
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget) setThanksState('done');
+            }}
+          >
+            <span className="note-clap-glasses">{glasses}</span>
+            <NoteDrawnWord word="Thank you" className="note-thanks-word" tilt={-4} />
+            <span className="sr-only">Thank you</span>
+          </div>
+        )}
+      </div>
       <p role="status" className="text-body-sm text-text-secondary">
         {message}
       </p>
