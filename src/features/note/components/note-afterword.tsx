@@ -18,6 +18,7 @@ export const NoteAfterword = ({
   title,
   url,
   clapCount,
+  glasses,
   adjacent,
   others,
 }: {
@@ -26,6 +27,8 @@ export const NoteAfterword = ({
   /** 共有に使う絶対 URL */
   url: string;
   clapCount: number;
+  /** 拍手に返事をするメガネ。サイト共通の絵なので、app の層が渡す */
+  glasses: ReactNode;
   adjacent: AdjacentNotes;
   /** サイトのほかの中身の一覧。ほかの機能の部品なので、app の層が渡す */
   others: ReactNode;
@@ -35,7 +38,7 @@ export const NoteAfterword = ({
   return (
     <>
       <div className="mt-[48px] flex items-start justify-between gap-x-stack-md">
-        <NoteClap slug={slug} initialCount={clapCount} />
+        <NoteClap slug={slug} initialCount={clapCount} glasses={glasses} />
         <NoteShare title={title} url={url} />
       </div>
 

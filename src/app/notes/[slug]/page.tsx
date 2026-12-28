@@ -16,6 +16,7 @@ import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
+import { PrintedGlasses } from '@/app/_top/name';
 import { TopGrain } from '@/app/_top/grain';
 import { otherFeedItems } from '@/features/activity/domain/feed';
 import { TopRecent } from '@/features/activity/components/top-recent';
@@ -111,6 +112,7 @@ const Page = async ({ params }: Props) => {
           title={note.title}
           url={new URL(routes.note(note.slug), noteFeedUrl()).href}
           clapCount={note.clapCount}
+          glasses={<PrintedGlasses className="" />}
           adjacent={adjacent}
           others={<TopRecent items={others.slice(0, OTHER_ITEM_COUNT)} hasMore={false} />}
         />
