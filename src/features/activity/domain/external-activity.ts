@@ -74,6 +74,10 @@ export const sourceLabel = (source: string): string =>
   (OWNED_SOURCE_LABELS as Record<string, string>)[source] ??
   source;
 
+/** 訪問者のページに出す取得元の名前。X は「Twitter」と呼ぶ（DESIGN.md の用語） */
+export const visitorSourceLabel = (source: string): string =>
+  source === 'x' ? 'Twitter' : sourceLabel(source);
+
 export const EXTERNAL_ACTIVITY_FIELDS = ['source', 'url', 'title', 'publishedOn'] as const;
 export type ExternalActivityField = (typeof EXTERNAL_ACTIVITY_FIELDS)[number];
 export type ExternalActivityFieldError =

@@ -119,7 +119,7 @@ const Credit = () => (
     <a
       href={X_URL}
       {...linkTargetOf(X_URL)}
-      aria-label="synsk の X"
+      aria-label="synsk の Twitter"
       className="-my-[13px] inline-block py-[13px] hover:text-text"
     >
       synsk

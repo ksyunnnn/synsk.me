@@ -45,7 +45,8 @@ export const NoteShare = ({ title, url }: { title: string; url: string }) => {
                 closeOnClick
                 className={ITEM}
               >
-                <XLogoIcon size={16} aria-hidden />X で共有
+                <XLogoIcon size={16} aria-hidden />
+                Twitter で共有
               </Menu.LinkItem>
               {/* 結果を見せるため、押してもメニューを閉じない */}
               <Menu.Item closeOnClick={false} onClick={copy} className={ITEM}>
