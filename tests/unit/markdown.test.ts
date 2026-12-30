@@ -117,6 +117,10 @@ const render = (
     }),
   ).replace(/<link rel="preload" as="image" href="[^"]*"\/>/g, '');
 
+/** 外のサイトへのリンク */
+const link = (url: string, text = url) =>
+  `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+
 describe('splitMarkdownImages', () => {
   const KEY = '11111111-1111-4111-8111-111111111111';
   const source = { kind: 'media', key: KEY };
@@ -201,7 +205,7 @@ describe('MarkdownBody', () => {
 
   it('強制改行の後のキャプションと、キャプションの中の書式も描く', () => {
     expect(render(`![代替](media:${KEY_A})  \n*[出典](https://example.com/) の図*`)).toBe(
-      `<figure><img src="/notes/n/media/${KEY_A}" alt="代替"/><figcaption><a href="https://example.com/">出典</a> の図</figcaption></figure>`,
+      `<figure><img src="/notes/n/media/${KEY_A}" alt="代替"/><figcaption>${link('https://example.com/', '出典')} の図</figcaption></figure>`,
     );
   });
 
@@ -280,13 +284,50 @@ describe('MarkdownBody', () => {
     expect(render('[押す](javascript:alert(1))')).toBe('<p><a href="">押す</a></p>');
   });
 
-  it('URL だけの段落を renderUrlLine で描き、渡さなければ文字列で出す', () => {
+  it('URL だけの段落を renderUrlLine で描き、渡さなければリンクで出す', () => {
     const card = (url: string) => createElement('aside', null, `カード ${url}`);
     expect(render('https://example.com/a', card)).toBe(
       '<aside>カード https://example.com/a</aside>',
     );
-    expect(render('https://example.com/a')).toBe('<p>https://example.com/a</p>');
-    expect(render('文と https://example.com/a', card)).toBe('<p>文と https://example.com/a</p>');
+    expect(render('https://example.com/a')).toBe(`<p>${link('https://example.com/a')}</p>`);
+    expect(render('文と https://example.com/a', card)).toBe(
+      `<p>文と ${link('https://example.com/a')}</p>`,
+    );
+  });
+
+  it('文の中の URL をリンクにし、続く日本語・句読点・対の無い閉じ括弧を含めない', () => {
+    const a = link('https://example.com/a');
+    expect(render('詳細はhttps://example.com/a。続き')).toBe(`<p>詳細は${a}。続き</p>`);
+    expect(render('（https://example.com/a）と (https://example.com/a).')).toBe(
+      `<p>（${a}）と (${a}).</p>`,
+    );
+    expect(render('**https://example.com/a** と https://example.com/b_(c)')).toBe(
+      `<p><strong>${a}</strong> と ${link('https://example.com/b_(c)')}</p>`,
+    );
+    expect(render('https://example.com/a\nhttps://example.com/b')).toBe(
+      `<p>${a}\n${link('https://example.com/b')}</p>`,
+    );
+  });
+
+  it('コードとリンクの中の URL、http(s) でない URL は自動でリンクにしない', () => {
+    expect(render('文 `https://example.com/a`')).toBe(
+      '<p>文 <code>https://example.com/a</code></p>',
+    );
+    expect(render('[**https://example.com/a**](/notes)')).toBe(
+      '<p><a href="/notes"><strong>https://example.com/a</strong></a></p>',
+    );
+    expect(render('文 ftp://example.com/a と https://')).toBe(
+      '<p>文 ftp://example.com/a と https://</p>',
+    );
+  });
+
+  it('外のサイトへのリンクは別のタブで、サイトの中のリンクは同じタブで開く', () => {
+    expect(render('[外](https://example.com/)')).toBe(
+      `<p>${link('https://example.com/', '外')}</p>`,
+    );
+    expect(render('文 https://synsk.me/notes')).toBe(
+      '<p>文 <a href="https://synsk.me/notes">https://synsk.me/notes</a></p>',
+    );
   });
 
   it('リストと引用の中の URL だけの段落と画像だけの段落も、読む側と同じに描く。詰めたリストを含む', () => {
@@ -301,7 +342,7 @@ describe('MarkdownBody', () => {
       `<ul>\n<li>\n<figure><img src="/notes/n/media/${KEY_A}" alt="代替"/><figcaption>キャプション</figcaption></figure>\n</li>\n</ul>`,
     );
     expect(render('- 文と https://example.com/a', card)).toBe(
-      '<ul>\n<li>文と https://example.com/a</li>\n</ul>',
+      `<ul>\n<li>文と ${link('https://example.com/a')}</li>\n</ul>`,
     );
     expect(render('- https://example.com/a\n  - 下の項目', card)).toBe(
       '<ul>\n<li>\n<aside>カード https://example.com/a</aside>\n<ul>\n<li>下の項目</li>\n</ul>\n</li>\n</ul>',
@@ -320,9 +361,7 @@ describe('MarkdownBody', () => {
 
   it('autolink だけの段落はカードにせず、リンクで出す。形の違う印は代替テキストで出す', () => {
     const card = (url: string) => createElement('aside', null, `カード ${url}`);
-    expect(render('<https://example.com/a>', card)).toBe(
-      '<p><a href="https://example.com/a">https://example.com/a</a></p>',
-    );
+    expect(render('<https://example.com/a>', card)).toBe(`<p>${link('https://example.com/a')}</p>`);
     expect(render('![形が違う](media:1)')).toBe('<p>形が違う</p>');
   });
 

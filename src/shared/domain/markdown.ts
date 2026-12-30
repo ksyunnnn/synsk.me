@@ -6,8 +6,9 @@ import { isWebUrl } from '@/shared/domain/web-url';
 
 /**
  * 本文の Markdown の決まりと読み方（U4「本文の書式」の決定、specs/003-note/research.md の R11）。
- * 書式は CommonMark だけで、生の HTML を通さない。使い手は 001 の職歴・実績の本文と 003 の note の
- * 本文。描く部品は src/shared/components/markdown-body.tsx。
+ * 書式は CommonMark に、文の中の URL の自動リンク（`remarkLinkUrls`）だけを足し、生の HTML を
+ * 通さない。使い手は 001 の職歴・実績の本文と 003 の note の本文。描く部品は
+ * src/shared/components/markdown-body.tsx。
  *
  * 本文は構文木にしてから読む。正規表現で読むと、コードの中に書いた印まで拾う。画像だけの段落・
  * URL だけの段落・部品を差し込む記法（`::name`）だけの段落の見分けは `paragraphKindOf` の 1 か所が
@@ -174,6 +175,55 @@ export const remarkMarkParagraphs = () => (tree: Root) => {
             : { [MARKED_EMBED_PROPERTY]: kind.name },
     };
   });
+};
+
+/**
+ * 文の中の http か https の URL。ASCII の文字だけを URL とみなし、`https://example.com/a。続き` の
+ * ように空白なしで続く日本語を含めない。日本語を含む URL は `<https://…>` かリンクの記法で書く
+ */
+const URL_IN_TEXT = /https?:\/\/[\w\-.~:/?#[\]@!$&'()*+,;=%]+/gi;
+
+/** URL の終わりに付いた文の句読点と、対になる開き括弧が URL の中に無い閉じ括弧を外す */
+const trimUrlEnd = (url: string): string => {
+  const trimmed = url.replace(/[.,:;!?'*]+$/, '');
+  const isUnpaired =
+    (trimmed.endsWith(')') && trimmed.split(')').length > trimmed.split('(').length) ||
+    (trimmed.endsWith(']') && trimmed.split(']').length > trimmed.split('[').length);
+  if (isUnpaired) return trimUrlEnd(trimmed.slice(0, -1));
+  return trimmed;
+};
+
+/** 文字列を、URL のリンクと間の文字列に分ける */
+const linkUrlsIn = (text: string): PhrasingContent[] => {
+  const parts: PhrasingContent[] = [];
+  let end = 0;
+  for (const match of text.matchAll(URL_IN_TEXT)) {
+    const url = trimUrlEnd(match[0]);
+    if (!isWebUrl(url)) continue;
+    if (match.index > end) parts.push({ type: 'text', value: text.slice(end, match.index) });
+    parts.push({ type: 'link', url, children: [{ type: 'text', value: url }] });
+    end = match.index + url.length;
+  }
+  if (end < text.length) parts.push({ type: 'text', value: text.slice(end) });
+  return parts;
+};
+
+/**
+ * react-markdown に渡す remark の plugin。文の中にそのまま書いた URL をリンクにする。コードと、
+ * リンクの中の文字列は変えない。`remarkMarkParagraphs` は文字列の URL だけの段落を見分けるため、
+ * その後に置く
+ */
+export const remarkLinkUrls = () => (tree: Root) => {
+  const linkUrls = (node: Nodes) => {
+    if (!('children' in node) || node.type === 'link' || node.type === 'linkReference') return;
+    node.children.forEach(linkUrls);
+    // 子の型は親ごとに違う。文字列を持つ親は、リンクも子に持てる
+    const parent = node as { children: Nodes[] };
+    parent.children = parent.children.flatMap((child): Nodes[] =>
+      child.type === 'text' ? linkUrlsIn(child.value) : [child],
+    );
+  };
+  linkUrls(tree);
 };
 
 export type MarkdownSummary = {

@@ -6,7 +6,6 @@ import type { NotePreview, VisitorNote } from '@/features/note/domain/note';
 import { LinkCard } from '@/features/note/components/link-card';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import { readHeadings } from '@/shared/domain/markdown';
-import { linkTargetOf } from '@/shared/domain/site';
 import { routes } from '@/shared/routes';
 
 /**
@@ -122,7 +121,6 @@ export const VisitorNoteView = ({
           <MarkdownBody
             body={note.body}
             hasHeadingIds
-            linkTarget={linkTargetOf}
             renderCodeBlock={(code) => <CodeBlock>{code}</CodeBlock>}
             mediaSrc={(storageKey) =>
               visibleMedia.has(storageKey) ? `${mediaBase}/${storageKey}` : null
