@@ -61,6 +61,16 @@ describe('purgePages', () => {
     expect(log).toHaveBeenCalledOnce();
   });
 
+  it('写しを持つ入口が無ければ、記録に残す', async () => {
+    vi.useFakeTimers();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const waiting: Promise<unknown>[] = [];
+    await purgePages({ waitUntil: (promise) => waiting.push(promise), exports: {} });
+    await vi.runAllTimersAsync();
+    await Promise.all(waiting);
+    expect(log).toHaveBeenCalledOnce();
+  });
+
   it('キャッシュの無い環境では何もしない', async () => {
     const { log } = await run();
     expect(log).not.toHaveBeenCalled();

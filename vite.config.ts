@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import vinext from 'vinext';
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { cdnAdapter } from '@vinext/cloudflare/cache/cdn-adapter';
+import { workersCacheCdnAdapter } from '@vinext/cloudflare/cache/workers-cache-cdn-adapter';
 import { imagesOptimizer } from '@vinext/cloudflare/images/images-optimizer';
 
 /**
@@ -59,7 +59,7 @@ export default defineConfig(({ command }) => ({
   },
   plugins: [
     vinext({
-      cache: { cdn: cdnAdapter() },
+      cache: { cdn: workersCacheCdnAdapter() },
       images: { optimizer: imagesOptimizer() },
       prerender: { routes: '*' },
     }),

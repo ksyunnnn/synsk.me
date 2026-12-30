@@ -59,7 +59,7 @@ describe('キャッシュを Cache Components で作る', () => {
 
 describe('エッジのキャッシュに載る条件（設定側）', () => {
   /**
-   * ADR-0018 が定める 3 条件の 2 つ目。`vite.config.ts` の `cdnAdapter()`、
+   * ADR-0018 が定める 3 条件の 2 つ目。`vite.config.ts` の `workersCacheCdnAdapter()`、
    * `wrangler.jsonc` の `cache.enabled` と `version_metadata` の binding。
    *
    * 1 つでも欠けると全経路が `cf-cache-status: BYPASS` になる。静的に確かめられるので、
@@ -68,9 +68,9 @@ describe('エッジのキャッシュに載る条件（設定側）', () => {
    * 3 つ目（デプロイ時の判定）は ADR-0042 で外した。エッジのキャッシュに当たるかは
    * `scripts/verify-deploy.mjs` が本番で確かめる。
    */
-  it('vite.config.ts が cdnAdapter を使う', async () => {
+  it('vite.config.ts が workersCacheCdnAdapter を使う', async () => {
     const source = await readFile(join(process.cwd(), 'vite.config.ts'), 'utf8');
-    expect(source).toMatch(/cdnAdapter\s*\(/);
+    expect(source).toMatch(/workersCacheCdnAdapter\s*\(/);
     expect(source).toMatch(/cache\s*:\s*\{[^}]*cdn\s*:/);
   });
 

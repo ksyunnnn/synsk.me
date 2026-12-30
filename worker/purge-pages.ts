@@ -35,8 +35,12 @@ export const changesPages = (request: Request) =>
 const RETRY_AFTER_MS = 15_000;
 
 const purgeOnce = async (ctx: PagesContext) => {
-  const pages = (ctx.exports as PagesExports | undefined)?.VinextCachedResponse?.({ props: {} });
-  const result = await pages?.purge?.({ purgeEverything: true });
+  // 開発サーバーと単体テストには、ビルドが作る入口が無い
+  if (!ctx.exports) return;
+  const pages = (ctx.exports as PagesExports).VinextCachedResponse?.({ props: {} });
+  // vinext の更新で名前が変わると、写しが消えないまま残る。黙って済ませず、失敗にする
+  if (!pages?.purge) throw new Error('写しを持つ入口 VinextCachedResponse が無い');
+  const result = await pages.purge({ purgeEverything: true });
   if (result?.success === false) throw new Error(JSON.stringify(result.errors));
 };
 
