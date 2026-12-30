@@ -20,9 +20,10 @@ const attempt = (label, read) => {
 };
 
 const current = attempt('測れなかった', () => {
-  // 3 回のうち、Lighthouse CI が代表に選んだ回
-  const run = readJson('.lighthouseci/report/manifest.json').find((r) => r.isRepresentativeRun);
-  return { sha: HEAD_SHA, values: readValues(readJson(run.jsonPath)) };
+  // 画面ごとに 3 回測ったうち、Lighthouse CI が代表に選んだ回
+  const runs = readJson('.lighthouseci/report/manifest.json').filter((r) => r.isRepresentativeRun);
+  const pages = runs.map((r) => [new URL(r.url).pathname, readValues(readJson(r.jsonPath))]);
+  return { sha: HEAD_SHA, pages: Object.fromEntries(pages) };
 });
 const base = attempt('土台の値がない', () => readJson('lighthouse-base/lighthouse.json'));
 

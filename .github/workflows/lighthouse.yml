@@ -1,4 +1,4 @@
-# トップページ（/）を Lighthouse CI で測り、土台のコミットとの差を PR にコメントする。
+# トップ、note の詳細、実績の詳細を Lighthouse CI で測り、土台のコミットとの差を PR にコメントする。
 #
 # PR では、値が悪くても、測れなくても失敗にしない。測る条件は lighthouserc.json、測るページに出す
 # 行は scripts/lib/lighthouse-seed.sql が持つ。

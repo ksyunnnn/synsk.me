@@ -30,8 +30,8 @@ const report = () => ({
 });
 
 const VALUES = readValues(report());
-const current = { sha: 'b'.repeat(40), values: VALUES };
-const base = { sha: 'a'.repeat(40), values: VALUES };
+const current = { sha: 'b'.repeat(40), pages: { '/': VALUES } };
+const base = { sha: 'a'.repeat(40), pages: { '/': VALUES } };
 
 describe('readValues', () => {
   it('点数を 100 点満点に、大きさを種類ごとの KB にする。0 は値として残す', () => {
@@ -67,7 +67,9 @@ describe('buildComment', () => {
     const body = buildComment({
       current: {
         ...current,
-        values: { ...VALUES, Performance: 70, LCP: 7027, CLS: 0.1, 'HTML（圧縮前）': 340.3 },
+        pages: {
+          '/': { ...VALUES, Performance: 70, LCP: 7027, CLS: 0.1, 'HTML（圧縮前）': 340.3 },
+        },
       },
       base,
       runUrl: RUN_URL,
@@ -84,12 +86,26 @@ describe('buildComment', () => {
   it('土台の値がなければ、この PR の値だけを出す', () => {
     const body = buildComment({ current, base: null, runUrl: RUN_URL });
     expect(body).toContain('| LCP | — | 6,027 ms | — |');
-    expect(body).toContain('土台のコミットを測った結果がないため、差を出せない。');
+    expect(body).toContain('「—」は、土台のコミットを測った結果がない');
+  });
+
+  it('画面ごとに表を出し、土台にない画面だけ差を出さない', () => {
+    const pages = { '/': VALUES, '/notes/a': { ...VALUES, LCP: 1000 } };
+    const body = buildComment({ current: { ...current, pages }, base, runUrl: RUN_URL });
+    const [, top, note] = body.split('#### ');
+    expect(top).toContain('`/`');
+    expect(top).toContain('| LCP | 6,027 ms | 6,027 ms | 0 ms |');
+    expect(note).toContain('`/notes/a`');
+    expect(note).toContain('| LCP | — | 1,000 ms | — |');
   });
 
   it('土台の値に行が足りなければ、その行だけ差を出さない', () => {
     const rest = Object.fromEntries(Object.entries(VALUES).filter(([label]) => label !== 'LCP'));
-    const body = buildComment({ current, base: { ...base, values: rest }, runUrl: RUN_URL });
+    const body = buildComment({
+      current,
+      base: { ...base, pages: { '/': rest } },
+      runUrl: RUN_URL,
+    });
     expect(body).toContain('| LCP | — | 6,027 ms | — |');
     expect(body).toContain('| FCP | 2,451 ms | 2,451 ms | 0 ms |');
   });
