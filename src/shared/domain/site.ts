@@ -24,7 +24,7 @@ export const AUTHOR_INTRODUCTION = {
   /** `public/` の下の画像の経路 */
   imageSrc: '/profile-photo.jpg',
   links: [
-    { label: 'X', href: X_URL },
+    { label: 'Twitter', href: X_URL },
     { label: 'note', href: '/notes' },
   ],
 } as const;

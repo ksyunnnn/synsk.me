@@ -1,4 +1,4 @@
-import { sourceLabel } from '@/features/activity/domain/external-activity';
+import { visitorSourceLabel } from '@/features/activity/domain/external-activity';
 import { type FeedItem, toTokyoCalendarDate } from '@/features/activity/domain/feed';
 import { formatPeriod } from '@/shared/domain/period';
 import { PROJECT_KIND_LABELS } from '@/shared/domain/project-kind';
@@ -79,7 +79,7 @@ const notesOf = (item: FeedItem): [string, string] => {
     case 'note':
       return ['note', toTokyoCalendarDate(item.createdAt)];
     case 'external_activity':
-      return [sourceLabel(item.source), toTokyoCalendarDate(item.publishedAt)];
+      return [visitorSourceLabel(item.source), toTokyoCalendarDate(item.publishedAt)];
     case 'life_event':
       return ['life event', item.happenedOn];
   }
