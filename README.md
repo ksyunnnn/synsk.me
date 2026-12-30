@@ -103,6 +103,7 @@ npm run test:workers  # workerd の中。D1 の binding とマイグレーショ
 npm run test:migrations # 既にある行を移すマイグレーションを、当てる前に一度だけ確かめる
 npm run test:integration # 結合。ビルドしてから本番出力を workerd で起動する
 npm run test:e2e      # E2E。ビルドしてから実ブラウザで開く
+npx playwright test -c playwright.readable.config.ts  # 公開ページを Safari のエンジンで視認して操作できるか。先にビルドする
 ```
 
 E2E の前に `npx playwright install chromium` でブラウザを入れる。
