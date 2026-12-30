@@ -9,17 +9,17 @@ const ADDED: ActivityPhrase = ['', 'を追加しました'];
 
 /** 取得元ごとの文。取得元を足すと、文を決めるまで型検査が通らない */
 const SOURCE_PHRASES: Record<ExternalSourceName, ActivityPhrase> = {
-  zenn: ['Zennに', 'の記事を公開しました'],
-  qiita: ['Qiitaに', 'の記事を公開しました'],
-  devto: ['dev.toに', 'の記事を公開しました'],
-  medium: ['Mediumに', 'の記事を公開しました'],
-  speakerdeck: ['Speaker Deckに', 'のスライドを公開しました'],
-  github: ['GitHubにリポジトリ', 'を作成しました'],
-  spotify: ['Spotifyにプレイリスト', 'を作成しました'],
-  youtube: ['YouTubeにプレイリスト', 'を作成しました'],
-  codepen: ['CodePenに', 'を作成しました'],
-  codesandbox: ['CodeSandboxに', 'を作成しました'],
-  x: ['Twitterに', 'を投稿しました'],
+  zenn: ['Zenn に', 'の記事を公開しました'],
+  qiita: ['Qiita に', 'の記事を公開しました'],
+  devto: ['dev.to に', 'の記事を公開しました'],
+  medium: ['Medium に', 'の記事を公開しました'],
+  speakerdeck: ['Speaker Deck に', 'のスライドを公開しました'],
+  github: ['GitHub にリポジトリ', 'を作成しました'],
+  spotify: ['Spotify にプレイリスト', 'を作成しました'],
+  youtube: ['YouTube にプレイリスト', 'を作成しました'],
+  codepen: ['CodePen に', 'を作成しました'],
+  codesandbox: ['CodeSandbox に', 'を作成しました'],
+  x: ['Twitter に', 'を投稿しました'],
   connpass: ADDED,
   unlisted: ADDED,
 };
@@ -28,13 +28,13 @@ const SOURCE_PHRASES: Record<ExternalSourceName, ActivityPhrase> = {
 export const activityPhraseOf = (item: FeedItem): ActivityPhrase => {
   switch (item.type) {
     case 'note':
-      return ['noteに', 'を書きました'];
+      return ['note に', 'を書きました'];
     case 'project':
       return ['実績に', 'を追加しました'];
     case 'career':
       return ['職歴に', 'を追加しました'];
     case 'life_event':
-      return ['life eventに', 'を追加しました'];
+      return ['life event に', 'を追加しました'];
     case 'external_activity':
       // 取得元は D1 の文字列で届くので、表に無い名前もありうる
       return Object.hasOwn(SOURCE_PHRASES, item.source)

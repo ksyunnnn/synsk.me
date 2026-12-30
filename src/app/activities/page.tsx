@@ -24,7 +24,7 @@ export const instant = false;
 
 // 開発中のページは検索エンジンに載せない
 export const metadata: Metadata = {
-  title: 'activity | synsk.me',
+  title: 'activities | synsk.me',
   robots: { index: false, follow: false },
 };
 
@@ -73,8 +73,8 @@ const Page = async () => {
         ))}
       </main>
       <TopUnfocus within="var(--activities-unfocus)" />
-      <SiteNav section="activity" contactPage={routes.activities} isNarrowNamePinned />
-      <SiteFooter section="activity" contactPage={routes.activities} />
+      <SiteNav section="activities" contactPage={routes.activities} isNarrowNamePinned />
+      <SiteFooter section="activities" contactPage={routes.activities} />
     </div>
   );
 };

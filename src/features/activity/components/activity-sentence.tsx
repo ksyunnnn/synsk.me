@@ -10,7 +10,7 @@ const BOX =
   'border border-text px-[5px] py-[1px] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]';
 const PHRASE = 'mx-[2px] text-recent-phrase text-text-secondary';
 
-/** 1 件の activity を「noteに 〜 を書きました」の文にする。段落の中に続けて流し込める */
+/** 1 件の activity を「note に 〜 を書きました」の文にする。段落の中に続けて流し込める */
 export const ActivitySentence = ({ item }: { item: FeedItem }) => {
   const link = linkOf(item);
   const [before, after] = activityPhraseOf(item);
