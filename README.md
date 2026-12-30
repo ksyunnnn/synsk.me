@@ -199,6 +199,21 @@ npm run verify:deploy -- https://<version>-synsk-me.is-syunsukekobashi.workers.d
 
 **予算の検査は、HTML もチャンクもキャッシュを迂回して取る。** 昇格の直後、キャッシュには新しい版の HTML があり、Worker はまだ古い版で応答しうる。キャッシュ済みの HTML が参照するチャンクを古い版に求めると 404 になる（[ADR-0022](./docs/decisions/0022-deploy-version-window.md)）。
 
+## 速さと大きさの変化の知らせ
+
+PR を出すと、GitHub Actions がトップページ（`/`）を [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) で測り、main との差を 1 つのコメントに書く（`.github/workflows/lighthouse.yml`）。値が悪くても、測れなくても、マージは止めない。
+
+- 測るのは CI の中で起動したビルド出力で、スマートフォンの条件で 3 回測った代表の値を出す。NFR-03〜07 の合否は実際の訪問の値で判定するもので、この値では判定しない
+- ページに出す行は作り物（`scripts/lib/lighthouse-seed.sql`）。本番でカードや画像を足して増えた分は、ここには出ない
+- HTML と JS の大きさは、同じコードならほぼ同じ値になる。Performance と時間は揺れる
+
+手元で測るときは、ビルドしてから実行する。報告書は `.lighthouseci/report/` に出る。
+
+```bash
+node scripts/prepare-lighthouse.mjs
+npx -y @lhci/cli@0.18.0 autorun
+```
+
 ## コンソール
 
 サイトの運用に使う外部の管理画面。開いた先で対象を選ぶ。アカウント ID とプロパティ ID は書かない。配信される HTML と JS に出ていないため、書けば新たに公開することになる。

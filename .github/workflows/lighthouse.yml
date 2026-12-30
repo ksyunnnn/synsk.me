@@ -1,0 +1,95 @@
+# トップページ（/）を Lighthouse CI で測り、main との差を PR にコメントする。
+#
+# PR では、値が悪くても、測れなくても失敗にしない。測る条件は lighthouserc.json、測るページに出す
+# 行は scripts/lib/lighthouse-seed.sql が持つ。
+name: Lighthouse
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# main の回は取り消さない。取り消すと、PR の比較相手になる値が保存されない
+concurrency:
+  group: lighthouse-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # main の回の成果物を読む
+  actions: read
+  pull-requests: write
+
+env:
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 書く権限のあるトークンを、依存のコードから読める場所に残さない
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+
+      - run: npm ci
+
+      - name: ビルド
+        run: npm run build
+
+      # Chrome は GitHub のランナーに入っているものを使う。main で測れなかった回は失敗にし、
+      # 比較相手に選ばれないようにする
+      - name: 測る
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        timeout-minutes: 5
+        run: |
+          node scripts/prepare-lighthouse.mjs
+          npx -y @lhci/cli@0.18.0 autorun
+
+      - name: main の値を取る
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run=$(gh run list --workflow lighthouse.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$run" --name lighthouse --dir lighthouse-main
+
+      - name: 結果をまとめる
+        run: node scripts/report-lighthouse.mjs
+
+      - name: 結果を保存
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse
+          path: lighthouse.json
+          if-no-files-found: error
+
+      - name: 報告書を保存
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/report/*.html
+          include-hidden-files: true
+          retention-days: 14
+
+      # fork からの PR は、コメントを書く権限を持てないため飛ばす
+      - name: PR にコメント
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PULL_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PULL_NUMBER" --edit-last --create-if-none --body-file lighthouse.md
