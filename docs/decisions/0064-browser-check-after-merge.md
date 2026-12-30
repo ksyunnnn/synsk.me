@@ -13,7 +13,7 @@ consulted: Claude Code
 
 - main へのマージがそのままリリースになり、1 日に何度もある。標準の Safari を毎回手で開くのは続かない
 - 最低限を報告があるまで確かめないとする扱いには、出典がない。Yahoo! の [Graded Browser Support](https://github.com/yui/yui3/wiki/Graded-Browser-Support) は C を代表の 1〜2 種類で試すとし、MDN の[テスト戦略](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing/Testing_strategies)は古いブラウザの等級を試すとする
-- [ADR-0019](./0019-testing-strategy.md) は複数ブラウザの検査を定期の段階に置くが、2026-12-30 の時点で作られていない。PR の CI は約 6 分で、Goal の 5 分を超える
+- [ADR-0019](./0019-testing-strategy.md) は複数ブラウザの検査を定期の段階に置くが、この決定の前には作られていなかった。PR の CI は約 6 分で、Goal の 5 分を超える
 - WebKit 26.0 と 26.4 で出た表示の崩れは、26.5 と 26.6 では出なかった（[#548](https://github.com/ksyunnnn/synsk.me/issues/548)）。最新の版だけを試しても見つからない崩れがある
 - Playwright の WebKit は開発中の最新版から作られ、本物の Safari では動かせない（[公式の説明](https://playwright.dev/docs/browsers#webkit)）
 
@@ -39,9 +39,10 @@ Chosen option: "main へのマージごと", because PR を待たせずに、崩
 * 公開ページを視認して操作できるかを、自動で確かめる。視認は、文字と画像が左右で切れていないことと、ぼかしの膜の切り抜きが無効になっていないことで見る
 * 対象は Safari の標準の各メジャー版と、最低限の下限に近い版にする。Firefox と、Chrome・Edge の下限の版は含めない。崩れが起きたことがあるのは Safari だけのため
 * 古い版は、Playwright の古い版が配るブラウザを使う
+* 検査、結果のコメント、issue の作成は、GitHub Actions が自動で行う。崩れを直すのは、オーナーか、オーナーが頼んだ Claude とする
 * 結果は、通った回も含めて毎回、マージした PR にコメントする。検査を終えられなかった回も、そのことを書く。コメントが無ければ、回っていないと分かる
 * 崩れが見つかった回と、検査を終えられなかった回は、issue を作る。開いた issue があれば、コメントを足す
-* 配置は、公開ページの見た目を変えた PR で、マージの前に iOS のシミュレータの Safari で見る
+* 配置は、公開ページの見た目を変えた PR で、作った人か Claude が、マージの前に iOS のシミュレータの Safari で見る
 
 ADR-0019 が定期の段階に置いた複数ブラウザの検査は、この検査が担う。
 
