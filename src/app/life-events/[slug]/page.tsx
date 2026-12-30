@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitorLifeEventView } from '@/features/activity/components/visitor-life-event';
 import { getVisitorLifeEvent } from '@/features/activity/server/queries';
@@ -17,12 +17,16 @@ type Props = { params: Promise<{ slug: string }> };
 
 // メタデータは訪問者向けの DTO の値だけから作る。開発中のページは検索エンジンに載せない
 // （https://developers.google.com/search/docs/crawling-indexing/block-indexing）
-export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
+// openGraph は書くと root layout の値を丸ごと置き換えるため、サイト共通の画像を引き継ぐ
+export const generateMetadata = async (
+  { params }: Props,
+  parent: ResolvingMetadata,
+): Promise<Metadata> => {
   const lifeEvent = await getVisitorLifeEvent((await params).slug);
   if (!lifeEvent) notFound();
   return {
     title: `${lifeEvent.title} | synsk.me`,
-    openGraph: { title: lifeEvent.title },
+    openGraph: { title: lifeEvent.title, images: (await parent).openGraph?.images },
     robots: { index: false },
   };
 };

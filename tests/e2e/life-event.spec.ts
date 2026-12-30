@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { tabTo, typeDate } from './support/dash';
+import { alertOf, tabTo, typeDate } from './support/dash';
 import { PNG_1X1 } from './support/media';
 
 /**
@@ -56,7 +56,7 @@ test(
     await page.goto('/dash/life-events/new');
     await page.getByRole('textbox', { name: '題', exact: true }).fill('E2E 起きた日の無い出来事');
     await page.getByRole('button', { name: '作る' }).click();
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(page.getByText('起きた日を入力してください')).toBeVisible();
     await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
       'E2E 起きた日の無い出来事',
@@ -77,7 +77,7 @@ test(
       .getByRole('textbox', { name: '識別子', exact: true })
       .fill('e2e-life-event-untitled');
     await page.getByRole('button', { name: '作る' }).click();
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(page.getByText('題を入力してください')).toBeVisible();
     await expect(page.getByRole('textbox', { name: '起きた日', exact: true })).toHaveValue(
       '2017-05-01',
@@ -160,9 +160,7 @@ test(
       buffer: Buffer.from('作り物'),
     });
     await page.getByRole('button', { name: '画像を登録する' }).click();
-    await expect(page.getByRole('alert')).toHaveText(
-      '画像は JPEG・PNG・WebP・GIF のどれかにしてください',
-    );
+    await expect(alertOf(page)).toHaveText('画像は JPEG・PNG・WebP・GIF のどれかにしてください');
 
     await file.setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: PNG_1X1 });
     await page.getByRole('button', { name: '画像を登録する' }).click();

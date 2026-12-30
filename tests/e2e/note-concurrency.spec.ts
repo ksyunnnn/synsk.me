@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { saveEdit, textbox } from './support/dash';
+import { alertOf, saveEdit, textbox } from './support/dash';
 import { createNote, openNoteEditor, uniqueNoteSlug } from './support/note';
 
 /**
@@ -25,7 +25,7 @@ test(
 
     await textbox(other, '本文').fill('画面 B で後から書いた本文');
     await other.getByRole('button', { name: '保存する' }).click();
-    await expect(other.getByRole('alert')).toContainText('別の画面で保存されていました');
+    await expect(alertOf(other)).toContainText('別の画面で保存されていました');
     await expect(textbox(other, '本文')).toHaveValue('画面 B で後から書いた本文');
 
     await openNoteEditor(other, editUrl);
@@ -52,7 +52,7 @@ test(
 
     await textbox(page, '本文').fill('2 回目の本文');
     await saveEdit(page);
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(alertOf(page)).toHaveCount(0);
 
     await page.goto(`${editUrl}/revisions`);
     await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);

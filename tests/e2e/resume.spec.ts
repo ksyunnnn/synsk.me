@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import {
+  alertOf,
   createLimitedResume,
+  openResumeTab,
   registerCareer,
   registerEducation,
-  openResumeTab,
   setResumeVisible,
 } from './support/dash';
 
@@ -137,7 +138,7 @@ test(
 
     await other.getByRole('textbox', { name: '題' }).fill('後から保存した題');
     await other.getByRole('button', { name: '保存する' }).click();
-    await expect(other.getByRole('alert')).toContainText('別の画面で書き換えられていました');
+    await expect(alertOf(other)).toContainText('別の画面で書き換えられていました');
     await expect(other.getByRole('textbox', { name: '題' })).toHaveValue('後から保存した題');
 
     await other.goto(settingsUrl);

@@ -435,3 +435,10 @@ export const expectAbsentFromVisitorPages = async (
     }
   }
 };
+
+/**
+ * 画面の知らせ（role=alert）。ページの移動を読み上げる Next.js の要素も同じ role を持つので除く
+ * （https://nextjs.org/docs/architecture/accessibility#route-announcements ）
+ */
+export const alertOf = (page: Page) =>
+  page.getByRole('alert').and(page.locator(':not(#__next-route-announcer__)'));

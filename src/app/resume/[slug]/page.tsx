@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata, ResolvingMetadata, Viewport } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
@@ -14,11 +14,12 @@ export const instant = false;
 
 // 限定公開用のページの `<title>` と OGP に、職務経歴書の中身を出さない（ADR-0024）。
 // 題を訪問者に出すかは specs/002-resume/plan.md の U10 で決まっていない
-export const metadata: Metadata = {
+// openGraph は書くと root layout の値を丸ごと置き換えるため、サイト共通の画像を引き継ぐ
+export const generateMetadata = async (_: Props, parent: ResolvingMetadata): Promise<Metadata> => ({
   title: '職務経歴書 | synsk.me',
-  openGraph: { title: '職務経歴書' },
+  openGraph: { title: '職務経歴書', images: (await parent).openGraph?.images },
   robots: { index: false, follow: false },
-};
+});
 
 // 職務経歴書は PDF と同じく、どの画面でも A4 の横幅（794px）の組みのまま全体を縮めて見せる。
 // このページだけに効かせる（https://nextjs.org/docs/app/api-reference/functions/generate-viewport）。

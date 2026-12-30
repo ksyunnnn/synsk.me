@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { openVisitor, saveEdit, submitAndWait, tabTo, textbox, visit } from './support/dash';
+import {
+  alertOf,
+  openVisitor,
+  saveEdit,
+  submitAndWait,
+  tabTo,
+  textbox,
+  visit,
+} from './support/dash';
 import {
   createNote,
   openNoteEditor,
@@ -58,7 +66,7 @@ test(
     await actAsAuthor(context);
     await createNote(page, { slug: uniqueSlug('untitled'), title: '' });
     await submitAndWait(page, '最も新しい版を公開する');
-    await expect(page.getByRole('alert')).toContainText('題が空の版は公開できません');
+    await expect(alertOf(page)).toContainText('題が空の版は公開できません');
     await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
   },
 );
@@ -186,7 +194,7 @@ test(
 
     await textbox(page, '本文').fill('E2E の公開した後の本文');
     await saveEdit(page);
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(alertOf(page)).toHaveCount(0);
     await page.reload();
     await expect(page.getByText(slug, { exact: true })).toBeVisible();
     await expect(textbox(page, '本文')).toHaveValue('E2E の公開した後の本文');
