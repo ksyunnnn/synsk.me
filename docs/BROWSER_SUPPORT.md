@@ -19,7 +19,7 @@
 - 最低限は、標準に入らない版を指す。表にないブラウザは対象外とする
 - iOS では、Chrome など Safari 以外のブラウザも、iOS の版で Safari と同じ等級にする
 
-補足：最低限の下限は、公開から 2 年 6 か月以内の版から出している。Safari の新しいメジャー版が公開されたときに、MDN の [browser-compat-data](https://github.com/mdn/browser-compat-data/tree/main/browsers) の公開日から計算し直し、表の版と日付を書き換える。
+補足：最低限の下限は、公開から 2 年 6 か月以内の版から出している。Safari の新しいメジャー版が公開されたときに、MDN の [browser-compat-data](https://github.com/mdn/browser-compat-data/tree/main/browsers) の公開日から計算し直し、表の版と日付、自動テストの版を書き換える。
 
 ## 保証すること
 
@@ -40,7 +40,8 @@
 
 ## 確かめ方
 
-- **内容と操作**：標準と最低限を、main へのマージごとに自動テストで確かめる。最低限は、下限に近い版を代表にする
+- **内容と操作**：Safari は、標準の各メジャー版と、最低限の下限に近い版を、main へのマージごとに自動テストで確かめる。Chrome の最新版は、PR ごとの E2E で確かめる
+- Firefox と、Chrome・Edge の下限の版は、自動テストに含めない
 - **配置**：公開ページの見た目を変えた PR で、マージの前に、iOS のシミュレータの Safari で見る
 - 対象外は確かめない
 
