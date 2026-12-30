@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { TOUCH_HOLE } from '@/app/_touch-focus';
 import '@/app/_top/unfocus.css';
+import '@/app/_touch-glass.css';
 import {
   DEG_PER_PX,
   EDGE_BAND,
@@ -49,14 +51,27 @@ const isBack = () =>
 const filterFor = (px: number) =>
   px < 0.05 ? 'none' : `blur(calc(${px.toFixed(2)}px * var(--blur-k, 1) * var(--unfocus-in, 1)))`;
 
-/** 膜の形に、ぼけを残す範囲（`within`）を重ねる。どちらにも入る所だけがぼける */
-const maskOf = (mask: string, within?: string) =>
-  within
-    ? { maskImage: `${mask}, ${within}`, maskComposite: 'intersect, add' }
-    : { maskImage: mask };
+/** 膜の形に、ぼけを残す範囲（`within`）と、触れたものの所に開ける穴（`hole`）を重ねる。すべてに入る所だけがぼける */
+const maskOf = (mask: string, within?: string, hole?: string) => {
+  const cuts = hole ? [mask, hole] : [mask];
+  return within
+    ? {
+        maskImage: [...cuts, within].join(', '),
+        maskComposite: [...cuts.map(() => 'intersect'), 'add'].join(', '),
+      }
+    : { maskImage: cuts.join(', '), maskComposite: hole && 'intersect' };
+};
 
-/** `within` は、ぼけを残す範囲のマスク（mask-image の値）。渡さなければ画面全体 */
-export const TopUnfocus = ({ within }: { within?: string } = {}) => {
+/**
+ * `within` は、ぼけを残す範囲のマスク（mask-image の値）。渡さなければ画面全体。`touch` を渡すと、触れたものの所に
+ * 穴を開けてピントを合わせる（_touch-focus.ts）。値は、`within` がぼけを残す所を表す。穴の指定を読めないブラウザでは
+ * 膜の切り抜きごと無効になりうる（#548）ので、触れたときの返事を持たないトップには渡さない
+ */
+export const TopUnfocus = ({
+  within,
+  touch,
+}: { within?: string; touch?: 'everywhere' | 'sides' | 'edges' } = {}) => {
+  const hole = touch && TOUCH_HOLE;
   const layer = useRef<HTMLDivElement>(null);
   /** 視線の中心から、画面のいちばん遠い角までの角度（度）。これより外の輪は画面に届かないので描かない */
   const reach = useRef(Infinity);
@@ -203,10 +218,11 @@ export const TopUnfocus = ({ within }: { within?: string } = {}) => {
     <div
       ref={layer}
       aria-hidden
+      data-touchable={touch}
       className="top-unfocus pointer-events-none fixed inset-x-0 top-0 h-lvh"
     >
       {rings.map(({ mask }) => (
-        <div key={mask} data-ring className="absolute inset-0" style={maskOf(mask, within)} />
+        <div key={mask} data-ring className="absolute inset-0" style={maskOf(mask, within, hole)} />
       ))}
       {/* 最上段は右上の角の楕円、最下段は下の縁の帯 */}
       {(['top', 'bottom'] as const).map((edge) => (
@@ -221,6 +237,7 @@ export const TopUnfocus = ({ within }: { within?: string } = {}) => {
                 ? TOP_CORNER
                 : `linear-gradient(to top, #000 0, transparent ${EDGE_BAND}px)`,
               within,
+              hole,
             ),
           }}
         />
@@ -234,6 +251,7 @@ export const TopUnfocus = ({ within }: { within?: string } = {}) => {
           ...maskOf(
             'radial-gradient(var(--lens-rx) var(--lens-ry) at calc(50% + var(--lens-shift, 0px)) var(--lens-cy), transparent calc(100% - var(--lens-edge, 0px)), #000 100%)',
             within,
+            hole,
           ),
         }}
       />

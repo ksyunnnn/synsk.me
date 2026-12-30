@@ -1,4 +1,5 @@
 import { TopGrain } from '@/app/_top/grain';
+import { TouchGlass } from '@/app/_touch-glass';
 import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopUnfocus } from '@/app/_top/unfocus';
@@ -72,6 +73,7 @@ const NotFound = async () => {
       className={`${notoSansJp.className} relative min-h-dvh overflow-x-clip bg-surface font-light text-text`}
     >
       <TopGrain />
+      <TouchGlass />
       <div className="top-view relative flex min-h-dvh items-center">
         {/* 狭い画面は、左上のサイト名に重ならないよう上を、ぼけに埋もれないよう下を、問い合わせ画面と同じく大きく空ける。広い画面は真ん中に置き、下だけぼけの外まで空ける */}
         <main className="relative mx-auto w-[min(var(--spacing-sm-sheet),100%-2*var(--top-gutter))] pt-[124px] pb-[170px] lg:pt-stack-md lg:pb-stack-lg">
@@ -116,7 +118,7 @@ const NotFound = async () => {
           </p>
         </main>
       </div>
-      <TopUnfocus />
+      <TopUnfocus touch="everywhere" />
       <SiteNav section="404" />
       <SiteFooter section="404" />
     </div>

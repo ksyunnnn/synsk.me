@@ -13,6 +13,7 @@ import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { TopGrain } from '@/app/_top/grain';
+import { TouchGlass } from '@/app/_touch-glass';
 import { PrintedGlasses } from '@/app/_top/name';
 import '@/features/note/components/note-body.css';
 import { TopRecent } from '@/features/activity/components/top-recent';
@@ -88,6 +89,7 @@ const Page = async ({ params }: Props) => {
       >
         <DetailTransition />
         <TopGrain />
+        <TouchGlass />
         <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
         <main className="relative flex min-h-svh flex-col pb-[200px] text-sm-body-md leading-sm-body-md md:text-body-md lg:pb-[160px]">
           <ProjectShowcase
@@ -127,6 +129,7 @@ const Page = async ({ params }: Props) => {
     <div lang="ja" className="vt-page relative min-h-svh bg-surface">
       <DetailTransition />
       <TopGrain />
+      <TouchGlass />
       <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
       {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
       <main className="relative mx-auto min-h-svh max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">

@@ -1,0 +1,55 @@
+@property --touch-hole {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --touch-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --touch-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --touch-rx {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --touch-ry {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .touch-glass {
+    transition: opacity 0.6s ease-out;
+  }
+  .touch-glass[data-leaving] {
+    transition: opacity 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-touch] {
+    transition: --touch-hole 0.6s ease-out;
+  }
+  [data-touch='close'] {
+    transition: --touch-hole 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-touch='move'] {
+    transition:
+      --touch-x 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --touch-y 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --touch-rx 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      --touch-ry 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @starting-style {
+    .touch-glass {
+      opacity: 0;
+    }
+  }
+}
+.touch-glass[data-leaving] {
+  opacity: 0;
+}

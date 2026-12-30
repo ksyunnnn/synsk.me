@@ -1,6 +1,7 @@
 import { AI_NOTE, INTRODUCTION, WORKS, WORKS_HEADING } from '@/app/about/_content';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { TopGrain } from '@/app/_top/grain';
+import { TouchGlass } from '@/app/_touch-glass';
 import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopUnfocus } from '@/app/_top/unfocus';
@@ -19,6 +20,7 @@ export const About = () => (
   >
     <DetailTransition />
     <TopGrain />
+    <TouchGlass />
     <div className="top-view relative min-h-screen">
       <main lang="ja" className="about-sheet relative">
         <h1 className={BODY}>{INTRODUCTION.name}</h1>
@@ -66,7 +68,7 @@ export const About = () => (
         </section>
       </main>
     </div>
-    <TopUnfocus within="var(--about-unfocus)" />
+    <TopUnfocus touch="sides" within="var(--about-unfocus)" />
     <SiteNav section="about" contactPage={routes.about} />
     <SiteFooter section="about" contactPage={routes.about} />
   </div>

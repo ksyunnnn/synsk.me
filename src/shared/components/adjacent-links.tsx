@@ -1,5 +1,3 @@
-import '@/shared/components/adjacent-links.css';
-
 type AdjacentLink = { href: string; title: string };
 
 /** 詳細ページの下に置く、同じ種類の前後の 1 件へのリンク。無い側は出さない */
@@ -28,7 +26,7 @@ export const AdjacentLinks = ({
             <a
               key={label}
               href={link.href}
-              className={`adjacent-link relative block py-inset before:absolute before:top-0 before:h-px before:w-[24px] before:bg-separator hover:before:bg-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${line}`}
+              className={`relative block py-inset before:absolute before:top-0 before:h-px before:w-[24px] before:bg-separator hover:before:bg-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${line}`}
             >
               <span className="block text-label-sm text-text-secondary">{label}</span>
               <span className="block">{link.title}</span>
