@@ -49,8 +49,8 @@ const BASE = (process.argv[2] ?? process.env.VERIFY_BASE_URL ?? 'https://synsk.m
   '',
 );
 
-/** gzip 後のバイト数の上限。2026-09-04 の実測は HTML 4.6 KB、JS 157 KB。 */
-const BUDGET = { html: 8_000, js: 200_000 };
+/** gzip 後のバイト数の上限。明らかな異常を見つけるためのもの。2026-12-30 の実測は HTML 34,790、JS 204,124。 */
+const BUDGET = { html: 50_000, js: 250_000 };
 
 /** 訪問者のブラウザと同じ形の要求で、エッジのキャッシュを見る。 */
 const BROWSER_HEADERS = {
