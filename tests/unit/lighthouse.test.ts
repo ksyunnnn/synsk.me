@@ -31,7 +31,7 @@ const report = () => ({
 
 const VALUES = readValues(report());
 const current = { sha: 'b'.repeat(40), values: VALUES };
-const main = { sha: 'a'.repeat(40), values: VALUES };
+const base = { sha: 'a'.repeat(40), values: VALUES };
 
 describe('readValues', () => {
   it('点数を 100 点満点に、大きさを種類ごとの KB にする。0 は値として残す', () => {
@@ -63,16 +63,16 @@ describe('readValues', () => {
 });
 
 describe('buildComment', () => {
-  it('main との差を符号つきで出し、比べたコミットと測った回を示す', () => {
+  it('土台との差を符号つきで出し、比べたコミットと測った回を示す', () => {
     const body = buildComment({
       current: {
         ...current,
         values: { ...VALUES, Performance: 70, LCP: 7027, CLS: 0.1, 'HTML（圧縮前）': 340.3 },
       },
-      main,
+      base,
       runUrl: RUN_URL,
     });
-    expect(body).toContain('| | main（aaaaaaaa） | この PR（bbbbbbbb） | 差 |');
+    expect(body).toContain('| | 土台（aaaaaaaa） | この PR（bbbbbbbb） | 差 |');
     expect(body).toContain('| Performance | 72 | 70 | -2 |');
     expect(body).toContain('| Accessibility | 100 | 100 | 0 |');
     expect(body).toContain('| LCP | 6,027 ms | 7,027 ms | +1,000 ms |');
@@ -81,21 +81,21 @@ describe('buildComment', () => {
     expect(body).toContain(RUN_URL);
   });
 
-  it('main の値がなければ、この PR の値だけを出す', () => {
-    const body = buildComment({ current, main: null, runUrl: RUN_URL });
+  it('土台の値がなければ、この PR の値だけを出す', () => {
+    const body = buildComment({ current, base: null, runUrl: RUN_URL });
     expect(body).toContain('| LCP | — | 6,027 ms | — |');
-    expect(body).toContain('main の値は、まだ保存されていないか、取れなかった。');
+    expect(body).toContain('土台のコミットを測った結果がないため、差を出せない。');
   });
 
-  it('main の値に行が足りなければ、その行だけ差を出さない', () => {
+  it('土台の値に行が足りなければ、その行だけ差を出さない', () => {
     const rest = Object.fromEntries(Object.entries(VALUES).filter(([label]) => label !== 'LCP'));
-    const body = buildComment({ current, main: { ...main, values: rest }, runUrl: RUN_URL });
+    const body = buildComment({ current, base: { ...base, values: rest }, runUrl: RUN_URL });
     expect(body).toContain('| LCP | — | 6,027 ms | — |');
     expect(body).toContain('| FCP | 2,451 ms | 2,451 ms | 0 ms |');
   });
 
   it('測れなければ、表を出さずにそう書く', () => {
-    const body = buildComment({ current: null, main, runUrl: RUN_URL });
+    const body = buildComment({ current: null, base, runUrl: RUN_URL });
     expect(body).toContain('測れなかった');
     expect(body).toContain(RUN_URL);
     expect(body).not.toContain('|');

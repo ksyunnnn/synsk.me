@@ -201,7 +201,7 @@ npm run verify:deploy -- https://<version>-synsk-me.is-syunsukekobashi.workers.d
 
 ## 速さと大きさの変化の知らせ
 
-PR を出すと、GitHub Actions がトップページ（`/`）を [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) で測り、main との差を 1 つのコメントに書く（`.github/workflows/lighthouse.yml`）。値が悪くても、測れなくても、マージは止めない。
+PR を出すと、GitHub Actions がトップページ（`/`）を [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) で測り、土台のコミット（main か、積んだ先の PR）との差を 1 つのコメントに書く（`.github/workflows/lighthouse.yml`）。土台を測った結果がなければ、差は出ない。値が悪くても、測れなくても、マージは止めない。
 
 - 測るのは CI の中で起動したビルド出力で、スマートフォンの条件で 3 回測った代表の値を出す。NFR-03〜07 の合否は実際の訪問の値で判定するもので、この値では判定しない
 - ページに出す行は作り物（`scripts/lib/lighthouse-seed.sql`）。本番でカードや画像を足して増えた分は、ここには出ない

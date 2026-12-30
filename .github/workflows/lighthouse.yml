@@ -1,4 +1,4 @@
-# トップページ（/）を Lighthouse CI で測り、main との差を PR にコメントする。
+# トップページ（/）を Lighthouse CI で測り、土台のコミットとの差を PR にコメントする。
 #
 # PR では、値が悪くても、測れなくても失敗にしない。測る条件は lighthouserc.json、測るページに出す
 # 行は scripts/lib/lighthouse-seed.sql が持つ。
@@ -28,7 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # 土台のコミットを辿れる深さまで取る
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v7
         with:
@@ -50,17 +53,20 @@ jobs:
           node scripts/prepare-lighthouse.mjs
           npx -y @lhci/cli@0.18.0 autorun
 
-      - name: main の値を取る
+      # 測ったのは、土台のコミットにこの PR を足したマージコミット。同じ土台を測った回と比べ、ほかの PR の
+      # 変化を混ぜない。土台は main か、この PR を積んだ先の PR。測った回がなければ比べない
+      - name: 土台の値を取る
         if: github.event_name == 'pull_request'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          run=$(gh run list --workflow lighthouse.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          # 番号が空だと、gh は main 以外も含めた最新の成果物を取る
+          base=$(git rev-parse HEAD^1)
+          run=$(gh run list --workflow lighthouse.yml --commit "$base" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          # 番号が空だと、gh は関係のない回も含めた最新の成果物を取る
           test -n "$run"
-          gh run download "$run" --name lighthouse --dir lighthouse-main
+          gh run download "$run" --name lighthouse --dir lighthouse-base
 
       - name: 結果をまとめる
         run: node scripts/report-lighthouse.mjs

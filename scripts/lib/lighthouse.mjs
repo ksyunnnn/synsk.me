@@ -1,4 +1,4 @@
-/** Lighthouse の報告書から値を取り出し、main との差を表にする。通信をしない。 */
+/** Lighthouse の報告書から値を取り出し、土台のコミットとの差を表にする。通信をしない。 */
 
 /**
  * @typedef {{ categories: Record<string, { score: number | null }>, audits: Record<string, any> }} Report
@@ -57,10 +57,10 @@ export function readValues(report) {
 }
 
 /**
- * @param {{ current: Measurement | null, main: Measurement | null, runUrl: string }} input
+ * @param {{ current: Measurement | null, base: Measurement | null, runUrl: string }} input
  * @returns {string}
  */
-export function buildComment({ current, main, runUrl }) {
+export function buildComment({ current, base, runUrl }) {
   const title = '### トップページ（`/`）の Lighthouse';
   if (!current) return `${title}\n\n測れなかった。[測った回のログ](${runUrl})`;
 
@@ -69,20 +69,20 @@ export function buildComment({ current, main, runUrl }) {
     const format = (value) =>
       value === undefined ? '—' : `${value.toLocaleString('en-US')}${unit}`;
     const value = current.values[label];
-    // main の値は、行を足す前に保存されたものかもしれない
-    const base = main?.values[label];
-    const diff = base === undefined ? undefined : Number((value - base).toFixed(digits));
+    // 土台の値は、行を足す前に保存されたものかもしれない
+    const before = base?.values[label];
+    const diff = before === undefined ? undefined : Number((value - before).toFixed(digits));
     const sign = diff !== undefined && diff > 0 ? '+' : '';
-    return `| ${label} | ${format(base)} | ${format(value)} | ${sign}${format(diff)} |`;
+    return `| ${label} | ${format(before)} | ${format(value)} | ${sign}${format(diff)} |`;
   });
   return [
     title,
     '',
-    `| | main${main ? `（${main.sha.slice(0, 8)}）` : ''} | この PR（${current.sha.slice(0, 8)}） | 差 |`,
+    `| | 土台${base ? `（${base.sha.slice(0, 8)}）` : ''} | この PR（${current.sha.slice(0, 8)}） | 差 |`,
     '|---|---|---|---|',
     ...rows,
     '',
-    ...(main ? [] : ['main の値は、まだ保存されていないか、取れなかった。', '']),
+    ...(base ? [] : ['土台のコミットを測った結果がないため、差を出せない。', '']),
     `Performance と時間（ms）は、同じコードでも揺れる目安。[測った回と報告書](${runUrl})`,
   ].join('\n');
 }

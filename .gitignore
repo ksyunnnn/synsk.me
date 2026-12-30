@@ -64,6 +64,6 @@ cloudflare-env.d.ts
 
 # Lighthouse CI の結果（.github/workflows/lighthouse.yml）
 /.lighthouseci/
-/lighthouse-main/
+/lighthouse-base/
 /lighthouse.json
 /lighthouse.md
