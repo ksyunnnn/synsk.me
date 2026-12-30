@@ -202,11 +202,20 @@ npm run verify:deploy -- https://<version>-synsk-me.is-syunsukekobashi.workers.d
 
 ## 速さと大きさの変化の知らせ
 
-PR を出すと、GitHub Actions がトップページ（`/`）を [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) で測り、土台のコミット（main か、積んだ先の PR）との差を 1 つのコメントに書く（`.github/workflows/lighthouse.yml`）。土台を測った結果がなければ、差は出ない。値が悪くても、測れなくても、マージは止めない。
+PR を出すと、GitHub Actions がトップ、note の詳細、実績の詳細を [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) で測り、土台のコミット（main か、積んだ先の PR）との差を 1 つのコメントに書く（`.github/workflows/lighthouse.yml`）。土台を測った結果がなければ、差は出ない。値が悪くても、測れなくても、マージは止めない。文書だけの PR では測らない。測る画面は `lighthouserc.json` の `url` が持つ。
 
-- 測るのは CI の中で起動したビルド出力で、スマートフォンの条件で 3 回測った代表の値を出す。NFR-03〜07 の合否は実際の訪問の値で判定するもので、この値では判定しない
+- 測るのは CI の中で起動したビルド出力で、スマートフォンの条件で、画面ごとに 3 回測った代表の値を出す。NFR-03〜07 の合否は実際の訪問の値で判定するもので、この値では判定しない
 - ページに出す行は作り物（`scripts/lib/lighthouse-seed.sql`）。本番でカードや画像を足して増えた分は、ここには出ない
 - HTML と JS の大きさは、同じコードならほぼ同じ値になる。Performance と時間は揺れる
+
+**速さの調査では、この計測に出ない INP（NFR-04）と TTFB（NFR-06）も見る。** INP は押してから画面が変わるまで、TTFB はサーバーが応答を始めるまでの時間で、CI の値では判断できない。Cloudflare Web Analytics が、実際の訪問から集めている。
+
+| 指標 | 見る所 |
+|---|---|
+| INP | Cloudflare の管理画面の Web Analytics → Core Web Vitals |
+| TTFB | Cloudflare の GraphQL Analytics API の `rumWebVitalsEventsAdaptiveGroups` の `timeToFirstByteP75`（単位はマイクロ秒）。管理画面には LCP の内訳としてだけ出る |
+
+API で取るときは `/dash` 以下と、自動操作のブラウザ（`userAgentBrowser` が `ChromeHeadless`）を除き、`deviceType` で分ける。同じ所から LCP・CLS・FCP も取れる。
 
 手元で測るときは、ビルドしてから実行する。報告書は `.lighthouseci/report/` に出る。
 
