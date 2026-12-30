@@ -43,11 +43,12 @@
 }
 .pv-link {
   text-decoration: underline;
+  text-decoration-color: var(--color-separator);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 .pv-link:hover {
-  color: var(--color-text);
+  text-decoration-color: currentcolor;
 }
 .pv-date {
   font-size: var(--text-label-sm);

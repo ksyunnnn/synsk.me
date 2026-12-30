@@ -1,6 +1,6 @@
 import { GLASSES, GLASSES_VIEW_BOX } from '@/app/_top/glasses';
 import { SourceIcon } from '@/features/activity/components/source-icon';
-import { sourceLabel } from '@/features/activity/domain/external-activity';
+import { visitorSourceLabel } from '@/features/activity/domain/external-activity';
 import type { FeedItem } from '@/features/activity/domain/feed';
 import { type ExternalSourceName, isExternalSourceName } from '@/features/activity/domain/sources';
 
@@ -44,7 +44,7 @@ export const SourceFilter = ({ items }: { items: FeedItem[] }) => {
         <legend className="sr-only">取得元で絞り込む</legend>
         <style>{sources.map(keepRule).join('')}</style>
         {sources.map((source) => (
-          <label key={source} title={sourceLabel(source)}>
+          <label key={source} title={visitorSourceLabel(source)}>
             <input type="checkbox" value={source} className="sr-only" />
             {source === OWN_SOURCE ? (
               <svg width={18} viewBox={GLASSES_VIEW_BOX} aria-hidden>
@@ -53,7 +53,7 @@ export const SourceFilter = ({ items }: { items: FeedItem[] }) => {
             ) : (
               <SourceIcon source={source} size={15} />
             )}
-            <span className="sr-only">{sourceLabel(source)}</span>
+            <span className="sr-only">{visitorSourceLabel(source)}</span>
           </label>
         ))}
       </fieldset>

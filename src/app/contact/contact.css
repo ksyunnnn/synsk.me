@@ -109,16 +109,16 @@
   color: var(--color-text-secondary);
 }
 .ct-foot .ct-link {
-  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
   text-underline-offset: 4px;
 }
 .ct-link {
   text-decoration: underline;
+  text-decoration-color: var(--color-separator);
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
 .ct-link:hover {
-  color: var(--color-text);
+  text-decoration-color: currentcolor;
 }
 .ct-label {
   display: block;
@@ -309,6 +309,16 @@ input.ct-area {
 .ct-send[data-ready='1'] {
   background: var(--color-text);
   color: var(--color-surface);
+}
+/* 指すと紙が 1 段変わる。暗い紙はそれより濃くできないので、明るくする */
+@media (hover: hover) {
+  .ct-send:enabled:hover {
+    background: color-mix(in srgb, var(--color-surface-secondary), var(--color-text) 8%);
+    transition-duration: 150ms;
+  }
+  .ct-send[data-ready='1']:enabled:hover {
+    background: color-mix(in srgb, var(--color-text), var(--color-surface) 12%);
+  }
 }
 .ct-send:disabled {
   cursor: progress;
