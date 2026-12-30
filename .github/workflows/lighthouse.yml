@@ -16,23 +16,19 @@ concurrency:
 
 permissions:
   contents: read
-  # main の回の成果物を読む
+  # 成果物を読む
   actions: read
-  pull-requests: write
 
 env:
   HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
-  lighthouse:
+  measure:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # 書く権限のあるトークンを、依存のコードから読める場所に残さない
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -84,12 +80,30 @@ jobs:
           include-hidden-files: true
           retention-days: 14
 
-      # fork からの PR は、コメントを書く権限を持てないため飛ばす
+      - name: コメントの本文を保存
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse-comment
+          path: lighthouse.md
+
+  # 依存のコードを動かす job に書く権限を渡さないために分ける。ここではリポジトリのコードを動かさない。
+  # fork からの PR は、コメントを書く権限を持てないため飛ばす
+  comment:
+    needs: measure
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
       - name: PR にコメント
-        if: github.event.pull_request.head.repo.full_name == github.repository
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PULL_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PULL_NUMBER" --edit-last --create-if-none --body-file lighthouse.md
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name lighthouse-comment
+          gh pr comment "$PULL_NUMBER" --edit-last --create-if-none --body-file lighthouse.md
