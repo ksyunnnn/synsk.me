@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import {
+  alertOf,
   createEmptyLimitedResume,
   openVisitor,
   registerEducation,
@@ -193,7 +194,7 @@ test.describe('失敗の位置', () => {
       await other.close();
 
       await page.getByRole('button', { name: '保存する', exact: true }).click();
-      await expect(page.getByRole('alert')).toBeFocused();
+      await expect(alertOf(page)).toBeFocused();
     },
   );
 });
@@ -227,7 +228,7 @@ test.describe('保存の知らせ', () => {
       await waitForHydration(page.locator('main form').first());
       await textbox(page, '題').fill('');
       await page.getByRole('button', { name: '保存する', exact: true }).click();
-      await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+      await expect(alertOf(page)).toHaveText('入力を確かめてください');
       await expect(page.getByRole('status')).toHaveCount(0);
 
       // 保存していない入力があるので、再読み込みの前の確かめを受け入れる

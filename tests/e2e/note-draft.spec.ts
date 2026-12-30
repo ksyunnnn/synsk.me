@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { saveEdit, textbox } from './support/dash';
+import { alertOf, saveEdit, textbox } from './support/dash';
 import { typeBeforeHydration } from './support/hydration';
 import { createNote, openNoteEditor, uniqueNoteSlug, waitForHydration } from './support/note';
 
@@ -82,7 +82,7 @@ test(
 
     await fillUntilDrafted(page, 'E2E 止められる前の書きかけ');
     await page.getByRole('button', { name: '保存する' }).click();
-    await expect(page.getByRole('alert')).toContainText('別の画面で保存されていました');
+    await expect(alertOf(page)).toContainText('別の画面で保存されていました');
 
     // 書きかけは、開いたときの版の名前のまま持ち続ける。開き直しても自動では戻さない（R10）
     await page.reload();

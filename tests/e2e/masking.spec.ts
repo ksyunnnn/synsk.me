@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import {
+  alertOf,
   chooseSiteOptions,
   fillProject,
   openVisitor,
@@ -118,7 +119,7 @@ test(
     });
     await page.getByRole('button', { name: '登録する' }).click();
 
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(
       page.getByText(
         '秘匿化するには、組織の秘匿化した組織名が要ります。秘匿化した組織名を入力してください',

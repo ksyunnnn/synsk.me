@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { registerProject, registerSkill } from './support/dash';
+import { alertOf, registerProject, registerSkill } from './support/dash';
 
 /**
  * スキルの画面（specs/001-career-and-project/spec.md の User Story 4 の 1〜3、FR-031〜FR-034）。
@@ -61,7 +61,7 @@ test(
     await page.goto('/dash/skills/new');
     await page.getByRole('textbox', { name: '名前' }).fill('e2e-skill-case');
     await page.getByRole('button', { name: '登録する' }).click();
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(
       page.getByText('大文字と小文字だけが違う名前のスキルが、ほかにあります'),
     ).toBeVisible();

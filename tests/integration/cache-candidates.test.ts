@@ -60,6 +60,15 @@ const isStorable = async (path: string, init: { headers?: Record<string, string>
 };
 
 describe('エッジのキャッシュに載りうる経路', () => {
+  /** worker/purge-pages.ts がこの名前の入口から写しを消す。名前が変わると、写しが消えずに残る */
+  it('写しを持つ入口は VinextCachedResponse', async () => {
+    const { exports } = JSON.parse(await readFile('./dist/server/wrangler.json', 'utf8')) as {
+      exports: Record<string, { cache?: { enabled: boolean } }>;
+    };
+    const cached = Object.keys(exports).filter((name) => exports[name]?.cache?.enabled);
+    expect(cached).toEqual(['VinextCachedResponse']);
+  });
+
   it('誰が要求しても同じになる経路だけ', async () => {
     const { paths, rscPaths } = JSON.parse(await readFile(PRERENDER_PATHS, 'utf8')) as {
       paths: string[];

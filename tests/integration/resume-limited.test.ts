@@ -47,6 +47,8 @@ const WITHHELD = {
 };
 
 const AS_HTML = { headers: {}, query: '' };
+/** OGP を読むプログラム。人のブラウザと違い、メタデータを `<head>` に入れて返す（Next.js の htmlLimitedBots） */
+const AS_LINK_PREVIEW = { headers: { 'user-agent': 'Twitterbot/1.0' }, query: '' };
 const AS_RSC = { headers: { rsc: '1' }, query: '?_rsc' };
 
 const LIMITED_HEADERS = {
@@ -212,10 +214,11 @@ describe('作って、訪問者に見せる（User Story 2 の 1、FR-010・FR-0
   });
 
   it('<title> と OGP に中身を出さない（ADR-0024）', async () => {
-    const { text } = await fetchVisitor(url.path, AS_HTML);
+    const { text } = await fetchVisitor(url.path, AS_LINK_PREVIEW);
     const head = text.slice(0, text.indexOf('</head>'));
     for (const value of Object.values(REAL)) expect(head).not.toContain(value);
     expect(head).toMatch(/<title>職務経歴書 \| synsk\.me<\/title>/);
+    expect(head).toMatch(/<meta property="og:image" content="[^"]*\/opengraph-image/);
   });
 });
 

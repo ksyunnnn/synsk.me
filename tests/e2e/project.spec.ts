@@ -2,9 +2,10 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PROJECT_KIND_LABELS } from '../../src/shared/domain/project-kind';
 import { actAsAuthor } from './support/author';
 import {
+  alertOf,
   fillProject,
-  organizationInput,
   openVisitor,
+  organizationInput,
   readProjectPath,
   registerProject,
   registerSkill,
@@ -171,7 +172,7 @@ test(
     await page.getByRole('textbox', { name: '識別子' }).fill('e2e-taken-slug');
     await page.getByRole('button', { name: '保存する' }).click();
 
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(page.getByText('この識別子はほかの実績が使っています')).toBeVisible();
     await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
       'E2E 実績の直した題 重複 2',
@@ -195,7 +196,7 @@ test(
     });
     await page.getByRole('button', { name: '登録する' }).click();
 
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(page.getByText('題を入力してください', { exact: true })).toBeVisible();
     await expect(page.getByText('終わりの日は始まりの日より前にできません')).toBeVisible();
     await expect(

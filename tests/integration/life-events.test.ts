@@ -68,6 +68,11 @@ describe('/life-events/{slug}（SC-007）', () => {
     expect(html).toMatch(/<meta name="robots" content="noindex"\s*\/?>/);
   });
 
+  it('共有したときの画像は、サイト共通の画像', async () => {
+    const html = await (await ctx.server.fetch(`/life-events/${SEEDED.slug}`)).text();
+    expect(html).toMatch(/<meta property="og:image" content="[^"]*\/opengraph-image/);
+  });
+
   it('無い識別子は 404', async () => {
     const res = await ctx.server.fetch('/life-events/no-such-life-event');
     expect(res.status).toBe(404);

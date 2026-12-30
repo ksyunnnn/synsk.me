@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { tabTo, typeDate } from './support/dash';
+import { alertOf, tabTo, typeDate } from './support/dash';
 import { waitForHydration } from './support/note';
 
 /**
@@ -68,7 +68,7 @@ test(
       .fill('https://codepen.io/fake/pen/e2e-no-date');
     await page.getByRole('textbox', { name: '題', exact: true }).fill('E2E 日付の無いペン');
     await page.getByRole('button', { name: '登録する' }).click();
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(page.getByText('日付を入力してください')).toBeVisible();
     await expect(page.getByRole('textbox', { name: '題', exact: true })).toHaveValue(
       'E2E 日付の無いペン',

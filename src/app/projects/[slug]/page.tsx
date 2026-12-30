@@ -36,8 +36,8 @@ const OTHER_ITEM_COUNT = 8;
 // メタデータは訪問者向けの DTO の値だけから作る。秘匿化した実績では秘匿化した題になる。
 // 開発中のページは検索エンジンに載せない（https://developers.google.com/search/docs/crawling-indexing/block-indexing）
 // 代表画像がある実績は、共有したときの画像も代表画像にする。無い実績と、秘匿化した実績は、サイト共通の
-// 画像（`src/app/opengraph-image.tsx`）を引き継ぐ。twitter は書くと root layout の値を丸ごと
-// 置き換えるため、説明と作者を引き継ぐ
+// 画像（`src/app/opengraph-image.tsx`）を引き継ぐ。openGraph と twitter は書くと root layout の値を
+// 丸ごと置き換えるため、画像・説明・作者を引き継ぐ
 export const generateMetadata = async (
   { params }: Props,
   parent: ResolvingMetadata,
@@ -50,10 +50,10 @@ export const generateMetadata = async (
       url: routes.projectMedia(project.slug, cover),
       ...project.dimensions[cover],
     };
-  const { twitter } = await parent;
+  const { openGraph, twitter } = await parent;
   return {
     title: `${project.title} | synsk.me`,
-    openGraph: { title: project.title, ...(image && { images: [image] }) },
+    openGraph: { title: project.title, images: image ? [image] : openGraph?.images },
     ...(image && {
       twitter: {
         card: 'summary_large_image',

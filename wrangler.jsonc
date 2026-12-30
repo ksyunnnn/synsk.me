@@ -37,7 +37,7 @@
     // next/image の最適化。vite.config.ts の imagesOptimizer() が実行時に使う
     "binding": "IMAGES",
   },
-  // vinext の CDN キャッシュ（vite.config.ts の cdnAdapter）が使う Workers Cache
+  // vinext の CDN キャッシュ（vite.config.ts の workersCacheCdnAdapter）が使う Workers Cache
   "cache": { "enabled": true },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // 訪問者の拍手の、送り手ごとの上限（src/features/note/server/clap.ts）。期間は 10 秒か 60 秒。

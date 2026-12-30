@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { openVisitor, registerCareer, registerProject, saveEdit } from './support/dash';
+import { alertOf, openVisitor, registerCareer, registerProject, saveEdit } from './support/dash';
 
 /**
  * 組織の画面（specs/001-career-and-project/spec.md の User Story 3 の 2・3、FR-001・FR-003・
@@ -81,7 +81,7 @@ test(
     await openOrganization(page, 'E2E 重なる組織名 2');
     await page.getByRole('textbox', { name: '組織名', exact: true }).fill('E2E 重なる組織名 1');
     await page.getByRole('button', { name: '保存する' }).click();
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(page.getByText('この組織名の組織はほかにあります')).toBeVisible();
     await expect(page.getByRole('textbox', { name: '組織名', exact: true })).toHaveValue(
       'E2E 重なる組織名 1',
@@ -104,7 +104,7 @@ test(
     await openOrganization(page, 'E2E 秘匿化した実績の組織');
     await page.getByRole('textbox', { name: '秘匿化した組織名' }).fill('');
     await page.getByRole('button', { name: '保存する' }).click();
-    await expect(page.getByRole('alert')).toHaveText('入力を確かめてください');
+    await expect(alertOf(page)).toHaveText('入力を確かめてください');
     await expect(
       page.getByText(
         '秘匿化した職歴・実績がこの組織を指しているため、秘匿化した組織名を空にできません',
