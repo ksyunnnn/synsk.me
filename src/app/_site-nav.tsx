@@ -6,7 +6,7 @@ export type SiteSection =
   | 'about'
   | 'contact'
   | 'privacy'
-  | 'activity'
+  | 'activities'
   | 'note'
   | 'project'
   | 'life event'
@@ -20,7 +20,7 @@ const SINGLE_PAGE_SECTIONS: ReadonlySet<SiteSection> = new Set([
   'about',
   'contact',
   'privacy',
-  'activity',
+  'activities',
   'lab',
   '403',
   '404',

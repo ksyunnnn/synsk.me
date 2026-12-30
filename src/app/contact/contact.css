@@ -95,7 +95,7 @@
   font-size: var(--text-body-sm);
   line-height: var(--leading-body-sm);
 }
-/* 物を名指す小さな字（項目名・ページのカード・プライバシー方針）は、DESIGN.md の label-sm にそろえる */
+/* 物を名指す小さな字（項目名・ページのカード・プライバシーポリシー）は、DESIGN.md の label-sm にそろえる */
 .ct-label,
 .ct-about,
 .ct-foot {

@@ -21,17 +21,17 @@ const sentenceOf = (item: FeedItem) => activityPhraseOf(item).join('〜');
 
 describe('直近のアクティビティの文', () => {
   it.each([
-    ['zenn', 'Zennに〜の記事を公開しました'],
-    ['qiita', 'Qiitaに〜の記事を公開しました'],
-    ['devto', 'dev.toに〜の記事を公開しました'],
-    ['medium', 'Mediumに〜の記事を公開しました'],
-    ['speakerdeck', 'Speaker Deckに〜のスライドを公開しました'],
-    ['github', 'GitHubにリポジトリ〜を作成しました'],
-    ['spotify', 'Spotifyにプレイリスト〜を作成しました'],
-    ['youtube', 'YouTubeにプレイリスト〜を作成しました'],
-    ['codepen', 'CodePenに〜を作成しました'],
-    ['codesandbox', 'CodeSandboxに〜を作成しました'],
-    ['x', 'Twitterに〜を投稿しました'],
+    ['zenn', 'Zenn に〜の記事を公開しました'],
+    ['qiita', 'Qiita に〜の記事を公開しました'],
+    ['devto', 'dev.to に〜の記事を公開しました'],
+    ['medium', 'Medium に〜の記事を公開しました'],
+    ['speakerdeck', 'Speaker Deck に〜のスライドを公開しました'],
+    ['github', 'GitHub にリポジトリ〜を作成しました'],
+    ['spotify', 'Spotify にプレイリスト〜を作成しました'],
+    ['youtube', 'YouTube にプレイリスト〜を作成しました'],
+    ['codepen', 'CodePen に〜を作成しました'],
+    ['codesandbox', 'CodeSandbox に〜を作成しました'],
+    ['x', 'Twitter に〜を投稿しました'],
     ['connpass', '〜を追加しました'],
     ['unlisted', '〜を追加しました'],
     ['表に無い取得元', '〜を追加しました'],
@@ -41,7 +41,7 @@ describe('直近のアクティビティの文', () => {
 
   it.each<[string, FeedItem]>([
     [
-      'noteに〜を書きました',
+      'note に〜を書きました',
       {
         type: 'note',
         title: '題',
@@ -75,7 +75,7 @@ describe('直近のアクティビティの文', () => {
       },
     ],
     [
-      'life eventに〜を追加しました',
+      'life event に〜を追加しました',
       {
         type: 'life_event',
         title: '題',

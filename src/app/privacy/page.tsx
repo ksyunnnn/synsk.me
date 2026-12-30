@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export const viewport = PUBLIC_VIEWPORT;
 
 /**
- * プライバシー方針（specs/006-contact の FR-032）。要件や画面が変わっても通じるよう、欄の名前や
+ * プライバシーポリシー（specs/006-contact の FR-032）。要件や画面が変わっても通じるよう、欄の名前や
  * 届け方の仕組みではなく、受け取るものの種類と約束で書く。根拠は #410 の調べ
  * （https://github.com/ksyunnnn/synsk.me/issues/410#issuecomment-7920794976）
  */
@@ -35,7 +35,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <a href={routes.contact} className="pv-link">
-          問い合わせの画面
+          問い合わせのページ
         </a>
         か DM で知らせてください。困ったことの相談も、同じ所で受け付けます。
       </>
@@ -52,7 +52,7 @@ const Page = async () => {
       <TopGrain />
       <main className="pv-page relative min-h-dvh">
         <article className="pv-sheet">
-          <h1 className="pv-title">プライバシー方針</h1>
+          <h1 className="pv-title">プライバシーポリシー</h1>
           {SECTIONS.map(({ title, body }) => (
             <section key={title} className="pv-section">
               <h2 className="pv-heading">{title}</h2>
