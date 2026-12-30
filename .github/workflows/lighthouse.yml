@@ -58,6 +58,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           run=$(gh run list --workflow lighthouse.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          # 番号が空だと、gh は main 以外も含めた最新の成果物を取る
+          test -n "$run"
           gh run download "$run" --name lighthouse --dir lighthouse-main
 
       - name: 結果をまとめる
