@@ -1,0 +1,15 @@
+{
+  "ci": {
+    "collect": {
+      "url": ["http://127.0.0.1:8798/"],
+      "startServerCommand": "npx wrangler dev --config dist/server/wrangler.json --port 8798 --inspector-port 8799 --persist-to .wrangler/lighthouse",
+      "startServerReadyPattern": "Ready on",
+      "startServerReadyTimeout": 60000,
+      "numberOfRuns": 3
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci/report"
+    }
+  }
+}
