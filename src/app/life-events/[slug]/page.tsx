@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitorLifeEventView } from '@/features/activity/components/visitor-life-event';
 import { getVisitorLifeEvent } from '@/features/activity/server/queries';
-import { BackToTopLink } from '@/shared/components/back-to-top-link';
 import { routes } from '@/shared/routes';
 import '@/app/_top/layout.css';
 import { SiteFooter } from '@/app/_site-footer';
@@ -46,7 +45,6 @@ const Page = async ({ params }: Props) => {
       {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
       <main className="relative mx-auto min-h-svh max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
         <VisitorLifeEventView lifeEvent={lifeEvent} />
-        <BackToTopLink />
       </main>
       <SiteFooter section="life event" contactPage={routes.lifeEvent(lifeEvent.slug)} />
     </div>

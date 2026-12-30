@@ -164,6 +164,10 @@ components:
   button-primary-ready:
     backgroundColor: "{colors.text}"
     textColor: "{colors.surface}"
+  button-primary-hover:
+    backgroundColor: "#CDCAC6"
+  button-primary-ready-hover:
+    backgroundColor: "#3B3937"
   button-secondary:
     backgroundColor: "{colors.surface-secondary}"
     textColor: "{colors.text}"
@@ -307,7 +311,7 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 
 奥行きは、影や重なりではなく、ピントの合い方で出す。何かをじっと見ているとき、見ている所ははっきりし、視界の端はぼやけている。その見え方を、画面に置く。
 
-- **視界：** ぼけるのは物ではなく視界。カードや画像を個別にぼかさず、画面全体に 1 枚のぼけを重ねて、見ている所だけをはっきりさせる。
+- **視界：** ぼけるのは物ではなく視界。カードや画像を個別にぼかさず、画面全体に 1 枚のぼけを重ねて、見ている所だけをはっきりさせる。ぼけは視界と、サイト名の後ろのような重要な所に絞り、リンクやボタンを指したときの返事には使わない。
 - **面：** 紙は地の上に置くだけにし、影で浮かせない。地との差は、明るさとざらつきで出す。
 - **空押し：** 名前は、紙に押した凹みとして、明るい縁と暗い縁で出す。沈ませるために使い、浮かせるためには使わない。
 - **サイト名とナビ：** 視界のぼけの手前に置く。どこを見ていても、読めて押せるようにする。
@@ -361,8 +365,9 @@ synsk.me を場所にたとえると、街の外れにある、何十年も使�
 
 - **移動のリンク (`link-nav`)・控えめな操作 (`button-quiet`)：** `text-secondary` で置き、指すと `text` に濃くなる。面を持たない。
 - **文中のリンク：** `separator` の 1px の下線を引き、指すと下線が文字の色になる。
+- **前後の実績・note へのリンク：** 上に `separator` の短い線を置き、指すと線が文字の色になり、内側へ伸びる。
 - **呼びかけのリンク (`link-call`)：** 作り手へ声をかける誘いだけを、`accent` の文字にする。
-- **主の操作 (`button-primary`)：** 大きな紙の面。押せないうちは `surface-secondary` に沈め、押せるようになると `text` の面に変える (`button-primary-ready`)。
+- **主の操作 (`button-primary`)：** 大きな紙の面。押せないうちは `surface-secondary` に沈め、押せるようになると `text` の面に変える (`button-primary-ready`)。指すと、紙の色が 1 段濃くなる (`button-primary-hover`)。`text` の面はそれより濃くできないので、1 段明るくする (`button-primary-ready-hover`)。問い合わせの「送る」では、指すかキーボードで選ぶと、書いたものを見渡せるよう、視界のピントをフォーム全体に広げる。
 - **副の操作 (`button-secondary`)：** 進んでほしい道を、静かに示す。`surface-secondary` に沈めた紙に `text` の文字を置き、地のままの文字より見つけやすく、主の操作よりは控えめにする。指すと、紙の色が 1 段濃くなる (`button-secondary-hover`)。移動にも操作にも使う。
 
 ### 入力の欄
