@@ -5,7 +5,13 @@
 name: Lighthouse
 
 on:
+  # 文書だけの PR では測らない。main では常に測る。測らないと、そのコミットを土台にした PR の差を出せない
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'specs/**'
+      - '.claude/**'
   push:
     branches: [main]
 
