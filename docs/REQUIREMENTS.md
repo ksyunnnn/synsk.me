@@ -36,3 +36,6 @@
 
 ## NFR-09: 認証を要する応答と、公開していない内容を含む応答は、どのキャッシュにも残らない。認証には、配信の環境全体にかける認証を含む。ただし、静的ファイルを、Cloudflare の静的ファイルの配信がエッジに持つことは除く
 根拠: [ADR-0040](./decisions/0040-cache-components.md)、[ADR-0041](./decisions/0041-preview-no-store.md)
+
+## NFR-10: 訪問者が到達する経路は、[ブラウザの等級](./BROWSER_SUPPORT.md)ごとに保証することを満たす
+根拠: [ADR-0063](./decisions/0063-browser-support-grades.md)
