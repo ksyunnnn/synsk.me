@@ -63,51 +63,64 @@ describe('readValues', () => {
 });
 
 describe('buildComment', () => {
-  it('土台との差を符号つきで出し、比べたコミットと測った回を示す', () => {
-    const body = buildComment({
-      current: {
-        ...current,
-        pages: {
-          '/': { ...VALUES, Performance: 70, LCP: 7027, CLS: 0.1, 'HTML（圧縮前）': 340.3 },
-        },
-      },
-      base,
-      runUrl: RUN_URL,
+  /** 折りたたみの前（開かずに見える所）と、中 */
+  const build = (
+    pages: Record<string, Record<string, number>>,
+    from: typeof base | null = base,
+  ) => {
+    const body = buildComment({ current: { ...current, pages }, base: from, runUrl: RUN_URL });
+    const [visible = '', folded = ''] = body.split('<details>');
+    return { visible, folded };
+  };
+
+  it('変わった値を先頭と表に出し、比べたコミットと測った回を折りたたみに示す', () => {
+    const { visible, folded } = build({
+      '/': { ...VALUES, SEO: 90, LCP: 7027, 'HTML（圧縮前）': 340.3 },
     });
-    expect(body).toContain('| | 土台（aaaaaaaa） | この PR（bbbbbbbb） | 差 |');
-    expect(body).toContain('| Performance | 72 | 70 | -2 |');
-    expect(body).toContain('| Accessibility | 100 | 100 | 0 |');
-    expect(body).toContain('| LCP | 6,027 ms | 7,027 ms | +1,000 ms |');
-    expect(body).toContain('| CLS | 0.012 | 0.1 | +0.088 |');
-    expect(body).toContain('| HTML（圧縮前） | 312.1 KB | 340.3 KB | +28.2 KB |');
-    expect(body).toContain(RUN_URL);
+    expect(visible).toContain('**変化あり**');
+    expect(visible).toContain('- **トップ**: HTML（圧縮前） +28.2 KB、LCP +1,000 ms、SEO +90');
+    expect(visible).toContain(
+      '| トップ | 340.3 KB (**+28.2 KB**) | 225.2 KB | 7,027 ms (**+1,000 ms**) |',
+    );
+    expect(folded).toContain('| SEO | 90 (+90) |');
+    expect(folded).toContain('aaaaaaaa → bbbbbbbb');
+    expect(folded).toContain(RUN_URL);
   });
 
-  it('土台の値がなければ、この PR の値だけを出す', () => {
-    const body = buildComment({ current, base: null, runUrl: RUN_URL });
-    expect(body).toContain('| LCP | — | 6,027 ms | — |');
-    expect(body).toContain('「—」は、土台のコミットを測った結果がない');
+  it('揺れの範囲の差と、判定しない値の差は、折りたたみにだけ出す', () => {
+    const { visible, folded } = build({
+      '/': { ...VALUES, Performance: 60, LCP: 5500, CLS: 0.1, 'HTML（圧縮前）': 311.2 },
+    });
+    expect(visible).toContain('**変化なし**');
+    expect(visible).toContain('| トップ | 311.2 KB | 225.2 KB | 5,500 ms |');
+    expect(folded).toContain('| Performance | 60 (-12) |');
+    expect(folded).toContain('| LCP | 5,500 ms (-527 ms) |');
+    expect(folded).toContain('| CLS | 0.1 (+0.088) |');
+    expect(folded).toContain('| HTML（圧縮前） | 311.2 KB (-0.9 KB) |');
   });
 
-  it('画面ごとに表を出し、土台にない画面だけ差を出さない', () => {
-    const pages = { '/': VALUES, '/notes/a': { ...VALUES, LCP: 1000 } };
-    const body = buildComment({ current: { ...current, pages }, base, runUrl: RUN_URL });
-    const [, top, note] = body.split('#### ');
-    expect(top).toContain('`/`');
-    expect(top).toContain('| LCP | 6,027 ms | 6,027 ms | 0 ms |');
-    expect(note).toContain('`/notes/a`');
-    expect(note).toContain('| LCP | — | 1,000 ms | — |');
+  it('土台の値がなければ、変化なしと書かず、この PR の値だけを出す', () => {
+    const { visible } = build({ '/': VALUES }, null);
+    expect(visible).toContain('**比べられない**');
+    expect(visible).not.toContain('変化なし');
+    expect(visible).toContain('| トップ | 312.1 KB | 225.2 KB | 6,027 ms |');
+  });
+
+  it('画面ごとに 1 行を出し、土台にない画面を示す', () => {
+    const { visible } = build({ '/': VALUES, '/notes/a': VALUES, '/other': VALUES });
+    expect(visible).toContain('**変化なし**');
+    expect(visible).toContain('土台を測った結果がない画面: note の詳細、/other');
+    expect(visible).toContain('| note の詳細 | 312.1 KB |');
   });
 
   it('土台の値に行が足りなければ、その行だけ差を出さない', () => {
     const rest = Object.fromEntries(Object.entries(VALUES).filter(([label]) => label !== 'LCP'));
-    const body = buildComment({
-      current,
-      base: { ...base, pages: { '/': rest } },
-      runUrl: RUN_URL,
-    });
-    expect(body).toContain('| LCP | — | 6,027 ms | — |');
-    expect(body).toContain('| FCP | 2,451 ms | 2,451 ms | 0 ms |');
+    const { folded } = build(
+      { '/': { ...VALUES, FCP: 2551 } },
+      { ...base, pages: { '/': rest } as never },
+    );
+    expect(folded).toContain('| LCP | 6,027 ms |');
+    expect(folded).toContain('| FCP | 2,551 ms (+100 ms) |');
   });
 
   it('測れなければ、表を出さずにそう書く', () => {
