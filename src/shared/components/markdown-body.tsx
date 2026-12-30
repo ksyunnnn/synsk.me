@@ -9,8 +9,10 @@ import {
   MEDIA_URL_PREFIX,
   imageSourceOf,
   remarkHeadingIds,
+  remarkLinkUrls,
   remarkMarkParagraphs,
 } from '@/shared/domain/markdown';
+import { linkTargetOf } from '@/shared/domain/site';
 
 /**
  * 本文の Markdown を描く（U4「本文の書式」の決定、specs/003-note/research.md の R11）。読み方の
@@ -25,7 +27,8 @@ import {
  *   する。画像だけの段落は `<figure>` にし、画像のすぐ下の行の強調だけの行を `<figcaption>` にする
  * - 外の URL の画像は、取りに行かず、変換もせず、そのまま `src` にする。遅れて読み
  *   （`loading="lazy"`）、参照元のページの URL を画像のサーバへ送らない（`referrerPolicy="no-referrer"`）
- * - URL だけの段落は `renderUrlLine` で描く。渡さなければ文字列の段落で出す
+ * - URL だけの段落は `renderUrlLine` で描く。渡さなければ URL の文字列のリンクで出す
+ * - 文の中にそのまま書いた URL はリンクにする。外のサイトへのリンクは別のタブで開く
  * - 部品を差し込む記法だけの段落は `renderEmbed` で描く。渡さないか null を返せば、文字列の段落で出す
  *
  * Server Component からも Client Component からも使える。関数の引数を受けるため、Server
@@ -42,8 +45,6 @@ type Props = {
   renderEmbed?: (name: string) => ReactNode;
   /** コードの囲みを描く。渡さなければ `<pre>` で出す */
   renderCodeBlock?: (code: ReactNode) => ReactNode;
-  /** リンクの開き方（例: note は外のサイトを別のタブで開く）。渡さなければ同じタブで開く */
-  linkTarget?: (href: string) => { target?: '_blank'; rel?: string };
   /** 見出しに `readHeadings` と同じ `id` を付けるか。1 ページに本文を 1 つだけ置く画面で使う */
   hasHeadingIds?: boolean;
 };
@@ -58,8 +59,8 @@ const urlTransform: UrlTransform = (url, key, node) =>
     ? url
     : defaultUrlTransform(url);
 
-const remarkPlugins = [remarkMarkParagraphs];
-const remarkPluginsWithIds = [remarkMarkParagraphs, remarkHeadingIds];
+const remarkPlugins = [remarkMarkParagraphs, remarkLinkUrls];
+const remarkPluginsWithIds = [...remarkPlugins, remarkHeadingIds];
 
 const asString = (value: unknown): string | undefined =>
   typeof value === 'string' ? value : undefined;
@@ -76,7 +77,6 @@ export const MarkdownBody = ({
   renderUrlLine,
   renderEmbed,
   renderCodeBlock,
-  linkTarget,
   hasHeadingIds = false,
 }: Props) => {
   /** 出さない置き場の画像か。外の URL の画像はいつも出す */
@@ -95,19 +95,26 @@ export const MarkdownBody = ({
         return <figure>{children}</figure>;
       }
       const url = asString(node?.properties[MARKED_URL_PROPERTY]);
-      if (url !== undefined && renderUrlLine) return renderUrlLine(url);
+      if (url !== undefined)
+        return renderUrlLine ? (
+          renderUrlLine(url)
+        ) : (
+          <p>
+            <a href={url} {...linkTargetOf(url)}>
+              {url}
+            </a>
+          </p>
+        );
       const embed = asString(node?.properties[MARKED_EMBED_PROPERTY]);
       const embedded = embed === undefined ? null : (renderEmbed?.(embed) ?? null);
       if (embedded !== null) return embedded;
       return <p>{children}</p>;
     },
-    ...(linkTarget && {
-      a: ({ href, title, children }) => (
-        <a href={href} title={title} {...linkTarget(href ?? '')}>
-          {children}
-        </a>
-      ),
-    }),
+    a: ({ href, title, children }) => (
+      <a href={href} title={title} {...linkTargetOf(href ?? '')}>
+        {children}
+      </a>
+    ),
     pre: ({ children }) => (renderCodeBlock ? renderCodeBlock(children) : <pre>{children}</pre>),
     // 出さない画像だけの項目は、中身の無い項目を残さず、項目ごと描かない
     li: ({ node, children }) => {

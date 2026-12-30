@@ -38,18 +38,7 @@ const Text = ({
   mediaSrc: (key: MediaStorageKey) => string | null;
 }) => (
   <div className="note-body">
-    <MarkdownBody
-      body={body}
-      mediaSrc={mediaSrc}
-      linkTarget={linkTargetOf}
-      renderUrlLine={(url) => (
-        <p>
-          <a href={url} {...linkTargetOf(url)}>
-            {url}
-          </a>
-        </p>
-      )}
-    />
+    <MarkdownBody body={body} mediaSrc={mediaSrc} />
   </div>
 );
 
@@ -215,13 +204,7 @@ export const ProjectShowcase = ({
                   key={i}
                   images={segment.images.map(({ source, caption, ...image }) => ({
                     ...image,
-                    caption: caption && (
-                      <MarkdownBody
-                        body={caption.body}
-                        mediaSrc={bodySrcOf}
-                        linkTarget={linkTargetOf}
-                      />
-                    ),
+                    caption: caption && <MarkdownBody body={caption.body} mediaSrc={bodySrcOf} />,
                     captionText: caption && caption.text,
                     src: source.kind === 'media' ? srcOf(source.key) : source.url,
                     ratio: source.kind === 'media' ? ratioOf(source.key) : undefined,
