@@ -7,7 +7,6 @@ import '@/app/_top/layout.css';
 import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopGrain } from '@/app/_top/grain';
-import { TouchGlass } from '@/app/_touch-glass';
 
 // 要求時のデータ（D1）を `<Suspense>` の外で読み、描画を終えてから応答を返す
 // （https://nextjs.org/docs/messages/blocking-prerender-dynamic）。キャッシュしない
@@ -38,7 +37,6 @@ const Page = async ({ params }: Props) => {
     // 背景はトップと同じ地の色とざらつき
     <div lang="ja" className="relative min-h-svh bg-surface">
       <TopGrain />
-      <TouchGlass />
       <SiteNav
         section="life event"
         contactPage={routes.lifeEvent(lifeEvent.slug)}

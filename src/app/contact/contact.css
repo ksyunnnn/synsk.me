@@ -109,16 +109,16 @@
   color: var(--color-text-secondary);
 }
 .ct-foot .ct-link {
-  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
   text-underline-offset: 4px;
 }
 .ct-link {
   text-decoration: underline;
+  text-decoration-color: var(--color-separator);
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
 .ct-link:hover {
-  color: var(--color-text);
+  text-decoration-color: currentcolor;
 }
 .ct-label {
   display: block;
@@ -374,25 +374,17 @@ input.ct-area {
 .ct-film {
   --see-blur: 1.1px;
   backdrop-filter: blur(var(--see-blur));
-  mask-image:
-    radial-gradient(
-      var(--see-rx) var(--see-ry) at var(--see-x) var(--see-y),
-      transparent 70%,
-      #000 100%
-    ),
-    radial-gradient(
-      var(--touch-rx) var(--touch-ry) at var(--touch-x) var(--touch-y),
-      rgb(0 0 0 / var(--touch-hole)) 55%,
-      #000 100%
-    );
-  mask-composite: intersect;
+  mask-image: radial-gradient(
+    var(--see-rx) var(--see-ry) at var(--see-x) var(--see-y),
+    transparent 70%,
+    #000 100%
+  );
 }
 .ct-film[data-at='rest'] {
   --see-blur: 2.5px;
 }
 .ct-film[data-moving] {
   transition:
-    --touch-hole 600ms ease-out,
     --see-x 600ms var(--ease),
     --see-y 600ms var(--ease),
     --see-rx 600ms var(--ease),

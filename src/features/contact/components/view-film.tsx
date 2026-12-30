@@ -10,12 +10,12 @@ const restingSight = (): Sight => {
   return { x: w / 2, y: h / 2, rx: Math.max(w * 0.68, 420), ry: h * 0.62, atHand: false };
 };
 
-/** 書いている紙と、そろっていれば「送る」を囲む楕円。ボタンかリンクに触れている間は、送る前に見渡せるようフォーム全体を囲む */
+/** 書いている紙と、そろっていれば「送る」を囲む楕円。「送る」に触れている間は、送る前に見渡せるようフォーム全体を囲む */
 const sightOf = (ready: boolean, isPointing: boolean): Sight => {
   const focused = document.activeElement?.closest('[data-see]');
   const send = document.querySelector('[data-see="send"]');
   const form = send?.closest('form');
-  const isSurveying = form && (isPointing || form.querySelector(':is(a, button):focus-visible'));
+  const isSurveying = form && (isPointing || send?.querySelector(':focus-visible'));
   if (!focused && !isSurveying) return restingSight();
   const seen = isSurveying ? [form] : [focused, ready ? send : null];
   const boxes = seen.flatMap((el) => (el ? [el.getBoundingClientRect()] : []));
@@ -45,9 +45,7 @@ export const ViewFilm = ({ ready }: { ready: boolean }) => {
     let frame = 0;
     let timer = 0;
     let isPointing = false;
-    const form = document.querySelector('[data-see="send"]')?.closest('form');
-    const isPressable = (target: EventTarget | null) =>
-      target instanceof Element && target.closest('a, button') !== null;
+    const send = document.querySelector<HTMLElement>('[data-see="send"]');
     const request = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -68,16 +66,16 @@ export const ViewFilm = ({ ready }: { ready: boolean }) => {
       move();
     };
     const focus = (event: FocusEvent) => {
-      if (!isPressable(event.target)) isPointing = false;
+      if (!send?.contains(event.target as Node)) isPointing = false;
       move();
     };
-    const over = (event: PointerEvent) => {
-      if (event.pointerType !== 'touch') point(isPressable(event.target));
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') point(true);
     };
     const leave = () => point(false);
     move();
-    form?.addEventListener('pointerover', over);
-    form?.addEventListener('pointerleave', leave);
+    send?.addEventListener('pointerenter', enter);
+    send?.addEventListener('pointerleave', leave);
     document.addEventListener('focusin', focus);
     document.addEventListener('focusout', move);
     window.addEventListener('scroll', request, { passive: true });
@@ -85,8 +83,8 @@ export const ViewFilm = ({ ready }: { ready: boolean }) => {
     const sizes = new ResizeObserver(request);
     sizes.observe(document.body);
     return () => {
-      form?.removeEventListener('pointerover', over);
-      form?.removeEventListener('pointerleave', leave);
+      send?.removeEventListener('pointerenter', enter);
+      send?.removeEventListener('pointerleave', leave);
       document.removeEventListener('focusin', focus);
       document.removeEventListener('focusout', move);
       window.removeEventListener('scroll', request);

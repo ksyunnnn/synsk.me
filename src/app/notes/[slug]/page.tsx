@@ -18,7 +18,6 @@ import { DetailTransition } from '@/app/_top/detail-transition';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import { PrintedGlasses } from '@/app/_top/name';
 import { TopGrain } from '@/app/_top/grain';
-import { TouchGlass } from '@/app/_touch-glass';
 import { otherFeedItems } from '@/features/activity/domain/feed';
 import { TopRecent } from '@/features/activity/components/top-recent';
 import { listFeedItems } from '@/features/activity/server/queries';
@@ -105,7 +104,6 @@ const Page = async ({ params }: Props) => {
     >
       <DetailTransition />
       <TopGrain />
-      <TouchGlass />
       <SiteNav section="note" contactPage={routes.note(note.slug)} narrowNav="end" />
       <main className="relative mx-auto flex min-h-svh w-[min(var(--spacing-measure),100%-2*var(--spacing-margin))] flex-col pb-[200px] text-sm-body-md leading-sm-body-md md:text-body-md lg:pb-[160px]">
         <VisitorNoteView note={note} renderEmbed={renderNoteEmbed} />

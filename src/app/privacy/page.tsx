@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { TopGrain } from '@/app/_top/grain';
-import { TouchGlass } from '@/app/_touch-glass';
 import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
@@ -51,7 +50,6 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-dvh overflow-x-clip bg-surface font-light text-text`}
     >
       <TopGrain />
-      <TouchGlass />
       <main className="pv-page relative min-h-dvh">
         <article className="pv-sheet">
           <h1 className="pv-title">プライバシー方針</h1>

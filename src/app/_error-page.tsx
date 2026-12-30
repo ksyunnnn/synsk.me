@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { TopGrain } from '@/app/_top/grain';
-import { TouchGlass } from '@/app/_touch-glass';
 import { TopUnfocus } from '@/app/_top/unfocus';
 import { notoSansJp, sourceSans } from '@/lib/fonts';
 import '@/app/_top/layout.css';
@@ -36,7 +35,6 @@ export const ErrorPage = ({
     className={`${notoSansJp.className} relative min-h-dvh overflow-x-clip bg-surface font-light text-text`}
   >
     <TopGrain />
-    <TouchGlass />
     <div className="top-view relative flex min-h-dvh items-center">
       <main className="relative mx-auto w-[min(var(--spacing-sm-sheet),100%-2*var(--top-gutter))] pt-[124px] pb-[170px] lg:pt-stack-md lg:pb-stack-lg">
         <p
@@ -52,7 +50,7 @@ export const ErrorPage = ({
         <div className="mt-stack-md flex items-center gap-stack-md">{actions}</div>
       </main>
     </div>
-    <TopUnfocus touch="everywhere" />
+    <TopUnfocus />
     <SiteNav section={code} />
     <SiteFooter section={code} />
   </div>

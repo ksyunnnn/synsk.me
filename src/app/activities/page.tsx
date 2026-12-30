@@ -7,7 +7,6 @@ import { SiteFooter } from '@/app/_site-footer';
 import { SiteNav } from '@/app/_site-nav';
 import { SourceFilter, filterSourceOf } from '@/app/activities/source-filter';
 import { TopGrain } from '@/app/_top/grain';
-import { TouchGlass } from '@/app/_touch-glass';
 import { TopUnfocus } from '@/app/_top/unfocus';
 import { PUBLIC_VIEWPORT } from '@/app/_top/viewport';
 import {
@@ -47,7 +46,6 @@ const Page = async () => {
       className={`${notoSansJp.className} relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
     >
       <TopGrain />
-      <TouchGlass />
       <main className="activities relative min-h-svh text-justify font-recent text-recent">
         <h1 className="sr-only">アクティビティ</h1>
         <SourceFilter items={items} />
@@ -74,7 +72,7 @@ const Page = async () => {
           </section>
         ))}
       </main>
-      <TopUnfocus touch="edges" within="var(--activities-unfocus)" />
+      <TopUnfocus within="var(--activities-unfocus)" />
       <SiteNav section="activity" contactPage={routes.activities} isNarrowNamePinned />
       <SiteFooter section="activity" contactPage={routes.activities} />
     </div>
