@@ -2,7 +2,7 @@
 
 > 訪問者が到達する経路を、どのブラウザで、どこまで保証するかを書く。理由と実装方法は書かない。
 
-根拠: [ADR-0063](./decisions/0063-browser-support-grades.md)
+根拠: [ADR-0063](./decisions/0063-browser-support-grades.md)、[ADR-0064](./decisions/0064-browser-check-after-merge.md)
 
 ---
 
@@ -19,7 +19,7 @@
 - 最低限は、標準に入らない版を指す。表にないブラウザは対象外とする
 - iOS では、Chrome など Safari 以外のブラウザも、iOS の版で Safari と同じ等級にする
 
-補足：最低限の下限は、公開から 2 年 6 か月以内の版から出している。Safari の新しいメジャー版が公開されたときに、MDN の [browser-compat-data](https://github.com/mdn/browser-compat-data/tree/main/browsers) の公開日から計算し直し、表の版と日付を書き換える。
+補足：最低限の下限は、公開から 2 年 6 か月以内の版から出している。Safari の新しいメジャー版が公開されたときに、MDN の [browser-compat-data](https://github.com/mdn/browser-compat-data/tree/main/browsers) の公開日から計算し直し、表の版と日付、自動テストの版を書き換える。
 
 ## 保証すること
 
@@ -40,8 +40,17 @@
 
 ## 確かめ方
 
-- 標準は、リリースの前に確かめる。自動テストが回らないブラウザは、手で開いて確かめる
-- 最低限は、不具合の報告を受けたときに確かめ、内容と操作の不具合を直す
+| すること | 誰が | いつ |
+|---|---|---|
+| Safari の標準の各メジャー版と、最低限の下限に近い版で、内容と操作を確かめる | 自動（GitHub Actions） | main へのマージごと |
+| 結果を、通った回も含めて、マージした PR にコメントする | 自動（GitHub Actions） | 上の検査が終わるたび |
+| issue を作る。開いた issue があれば、コメントを足す | 自動（GitHub Actions） | 崩れが見つかったときと、検査を終えられなかったとき |
+| 内容と操作の崩れを、ほかの作業より先に直すか、原因の変更を取り消す | オーナーか、オーナーが頼んだ Claude | issue ができたとき |
+| Chrome の最新版で、内容と操作を確かめる | 自動（PR の CI の E2E） | PR ごと |
+| 配置を、iOS のシミュレータの Safari で見る | PR を作った人か Claude | 公開ページの見た目を変えた PR のマージの前 |
+
+- マージした PR に結果のコメントが無ければ、検査は回っていない
+- Firefox と、Chrome・Edge の下限の版は、自動テストに含めない
 - 対象外は確かめない
 
 ## 対象外のブラウザへの応答
