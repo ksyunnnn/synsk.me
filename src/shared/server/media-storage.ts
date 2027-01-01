@@ -15,7 +15,6 @@ import {
 import { MEDIA_DIMENSIONS_BYTES, readMediaDimensions } from '@/shared/domain/media-dimensions';
 import { readEnv } from '@/shared/server/env';
 import { createD1MediaUsage } from '@/shared/server/media-usage';
-import { NO_STORE } from '@/shared/server/preview-no-store';
 
 /**
  * 画像の置き場の R2 の実装と、画像の応答の組み立て（U5 の決定、2026-11-09）。R2 を使うのは
@@ -141,6 +140,8 @@ export const createMediaSweepStorage = async (): Promise<MediaSweepStorage> =>
  * （原則 6）
  */
 const PUBLIC_CACHE_CONTROL = 'no-cache';
+
+const NO_STORE = 'no-store, must-revalidate';
 
 /**
  * 404 は、どのキャッシュにも残さない。公開していない画像の経路の応答をキャッシュに置かず（NFR-09）、
