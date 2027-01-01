@@ -24,7 +24,10 @@ const Unavailable = () => (
   </p>
 );
 
-/** 決めた高さに丸ごと入る文だけを残す。画面の幅と書体が変わるたびに選び直す */
+/**
+ * 決めた高さに丸ごと入る文だけを残す。先頭の文だけは、入らなくても残して、はみ出す行を切る。画面の幅と書体が
+ * 変わるたびに選び直す
+ */
 const Sentences = ({ sentences }: { sentences: ActivitySentenceView[] }) => {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -37,7 +40,8 @@ const Sentences = ({ sentences }: { sentences: ActivitySentenceView[] }) => {
       // 囲みの罫は行から少しはみ出すので、行の高さの半分まで許す
       const slack = parseFloat(getComputedStyle(box).lineHeight) / 2;
       const end = items.findIndex((item) => item.getBoundingClientRect().bottom > bottom + slack);
-      if (end >= 0) items.slice(end).forEach((item) => (item.hidden = true));
+      if (end >= 0) items.slice(Math.max(end, 1)).forEach((item) => (item.hidden = true));
+      box.style.overflow = end === 0 ? 'hidden' : '';
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -61,8 +65,8 @@ const Sentences = ({ sentences }: { sentences: ActivitySentenceView[] }) => {
 };
 
 /**
- * 詳細ページの直近のアクティビティ。ページを開いた後に読む。詳細ページはキャッシュから返るため、ほかの項目の題を
- * ページに入れると、その項目を秘匿化した後も元の題が残りうる（#569）
+ * 詳細ページの直近のアクティビティ。ページを開いた後、区画が 1 画面分まで近づいたら読む。詳細ページはキャッシュから
+ * 返るため、ほかの項目の題をページに入れると、その項目を秘匿化した後も元の題が残りうる（#569）
  */
 export const DeferredRecent = ({
   selfHref,
@@ -73,23 +77,40 @@ export const DeferredRecent = ({
   const [sentences, setSentences] = useState<ActivitySentenceView[] | 'loading' | 'failed'>(
     'loading',
   );
+  const ref = useRef<HTMLElement>(null);
   useEffect(() => {
+    const section = ref.current;
+    if (!section) return;
     const controller = new AbortController();
-    fetch(routes.recentActivities, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<{ sentences: ActivitySentenceView[] }>;
-      })
-      .then((body) => setSentences(body.sentences.filter(({ link }) => link?.href !== selfHref)))
-      .catch(() => {
-        if (!controller.signal.aborted) setSentences('failed');
-      });
-    return () => controller.abort();
+    const load = () =>
+      fetch(routes.recentActivities, { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error(String(response.status));
+          return response.json() as Promise<{ sentences: ActivitySentenceView[] }>;
+        })
+        .then((body) => setSentences(body.sentences.filter(({ link }) => link?.href !== selfHref)))
+        .catch(() => {
+          if (!controller.signal.aborted) setSentences('failed');
+        });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        void load();
+      },
+      { rootMargin: '100% 0px' },
+    );
+    observer.observe(section);
+    return () => {
+      observer.disconnect();
+      controller.abort();
+    };
   }, [selfHref]);
 
   return (
     <section
       {...RECENT_SECTION}
+      ref={ref}
       className={`${RECENT_SECTION.className} deferred-recent`}
       aria-busy={sentences === 'loading'}
     >
