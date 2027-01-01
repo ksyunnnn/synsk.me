@@ -1,10 +1,6 @@
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
-import {
-  CardFrame,
-  CardKind,
-  META_LATIN,
-  withMonoEmoji,
-} from '@/features/activity/components/top-card-parts';
+import { CardFrame, CardKind, META_LATIN } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /**
  * Text の Plain のカード。罫を引かず、添え書き・題・説明文を縦に積む。高さは

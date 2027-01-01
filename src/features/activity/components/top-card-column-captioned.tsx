@@ -6,8 +6,8 @@ import {
   META_LATIN,
   PRINT,
   VERTICAL,
-  withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /** Column の Captioned のカード。左に縦組みの題、右上に画像、その下に添え書き */
 export const TopCardColumnCaptioned = ({ view }: { view: TopCardView }) => (

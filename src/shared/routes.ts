@@ -83,6 +83,8 @@ export const routes = {
   contact: '/contact',
   privacy: '/privacy',
   activities: '/activities',
+  /** 直近のアクティビティを JSON で返す経路 */
+  recentActivities: '/activities/recent',
   lab: '/lab',
   labPage: (...segments: string[]) => ['/lab', ...segments].join('/'),
 

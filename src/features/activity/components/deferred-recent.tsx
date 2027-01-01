@@ -1,0 +1,107 @@
+'use client';
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  ActivitySentence,
+  SentenceSeparator,
+} from '@/features/activity/components/activity-sentence';
+import { fadeDelay } from '@/features/activity/components/fade-delay';
+import { RECENT_SECTION, RECENT_TEXT } from '@/features/activity/components/recent-section';
+import type { ActivitySentenceView } from '@/features/activity/domain/activity-sentence';
+import { routes } from '@/shared/routes';
+import './deferred-recent.css';
+
+const Unavailable = () => (
+  <p className="text-body-sm text-text-secondary">
+    直近のアクティビティを読み込めませんでした。
+    <a
+      href={routes.activities}
+      className="underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      アクティビティの一覧
+    </a>
+    からも見られます。
+  </p>
+);
+
+/** 決めた高さに丸ごと入る文だけを残す。画面の幅と書体が変わるたびに選び直す */
+const Sentences = ({ sentences }: { sentences: ActivitySentenceView[] }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const fit = () => {
+      const items = [...box.children] as HTMLElement[];
+      items.forEach((item) => (item.hidden = false));
+      const { bottom } = box.getBoundingClientRect();
+      // 囲みの罫は行から少しはみ出すので、行の高さの半分まで許す
+      const slack = parseFloat(getComputedStyle(box).lineHeight) / 2;
+      const end = items.findIndex((item) => item.getBoundingClientRect().bottom > bottom + slack);
+      if (end >= 0) items.slice(end).forEach((item) => (item.hidden = true));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    document.fonts.addEventListener('loadingdone', fit);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', fit);
+    };
+  }, [sentences]);
+  return (
+    <div ref={ref} className={`h-full ${RECENT_TEXT}`}>
+      {sentences.map((sentence, index) => (
+        <span key={index} className="deferred-recent-sentence" style={fadeDelay(index)}>
+          {index > 0 && <SentenceSeparator />}
+          <ActivitySentence sentence={sentence} />
+        </span>
+      ))}
+    </div>
+  );
+};
+
+/**
+ * 詳細ページの直近のアクティビティ。ページを開いた後に読む。詳細ページはキャッシュから返るため、ほかの項目の題を
+ * ページに入れると、その項目を秘匿化した後も元の題が残りうる（#569）
+ */
+export const DeferredRecent = ({
+  selfHref,
+}: {
+  /** 開いている詳細ページの経路。一覧から除く */
+  selfHref: string;
+}) => {
+  const [sentences, setSentences] = useState<ActivitySentenceView[] | 'loading' | 'failed'>(
+    'loading',
+  );
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(routes.recentActivities, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<{ sentences: ActivitySentenceView[] }>;
+      })
+      .then((body) => setSentences(body.sentences.filter(({ link }) => link?.href !== selfHref)))
+      .catch(() => {
+        if (!controller.signal.aborted) setSentences('failed');
+      });
+    return () => controller.abort();
+  }, [selfHref]);
+
+  return (
+    <section
+      {...RECENT_SECTION}
+      className={`${RECENT_SECTION.className} deferred-recent`}
+      aria-busy={sentences === 'loading'}
+    >
+      {sentences === 'loading' ? (
+        <noscript>
+          <Unavailable />
+        </noscript>
+      ) : sentences === 'failed' ? (
+        <Unavailable />
+      ) : (
+        <Sentences sentences={sentences} />
+      )}
+    </section>
+  );
+};

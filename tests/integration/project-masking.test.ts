@@ -8,6 +8,8 @@ import {
   uidOf,
 } from '../support/career-and-project-rows';
 import { insertMedia, insertProjectImages, putMediaObject } from '../support/media-rows';
+import { insertNote, publishNoteRow } from '../support/note-rows';
+import { isNoStore } from '../../scripts/lib/verify-deploy.mjs';
 
 /**
  * 秘匿化した実績の実際の値を、訪問者への応答に含めない（specs/001-career-and-project/spec.md の
@@ -175,7 +177,7 @@ describe.each([
     expect(text).not.toContain('非公開');
   });
 
-  it.each(['/', '/dash/projects?selected={uid}'])(
+  it.each(['/', '/activities/recent', '/dash/projects?selected={uid}'])(
     '訪問者が到達するほかの経路 %s も、隠す値を含まない',
     async (template) => {
       const path = template.replace('{uid}', await uidOf(ctx.db, 'project', maskedId));
@@ -424,6 +426,31 @@ describe('実績の本文と画像（FR-021・FR-023・FR-027・FR-028・FR-030�
   });
 });
 
+// 詳細ページはキャッシュに載るため、ほかの項目の題を入れると、秘匿化した後も元の題が残りうる（#569）
+describe('直近のアクティビティ', () => {
+  it.each([
+    ['HTML', AS_HTML],
+    ['RSC', AS_RSC],
+  ])('note の詳細ページ（%s）には、実績の題を入れない', async (as, { headers, query }) => {
+    const slug = `masking-recent-${as.toLowerCase()}`;
+    const { id } = await insertNote(ctx.db, { slug });
+    await publishNoteRow(ctx.db, id);
+    const res = await ctx.server.fetch(`/notes/${slug}${query}`, { headers });
+    expect(res.status).toBe(200);
+    expect(await res.text()).not.toContain(UNMASKED.title);
+  });
+
+  it('開いた後に読む経路は、秘匿化した題で返し、どのキャッシュにも残さない', async () => {
+    const res = await ctx.server.fetch('/activities/recent');
+    expect(res.status).toBe(200);
+    expect(isNoStore(res.headers)).toBe(true);
+    const text = await res.text();
+    expect(text).toContain(UNMASKED.title);
+    expect(text).toContain(SHOWN.title);
+    expectNoHiddenValues(text);
+  });
+});
+
 describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
   const authorHeaders = async () => ({ 'cf-access-jwt-assertion': await ctx.signAuthorJwt() });
 
@@ -468,6 +495,10 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
     expect(text).toContain('切り替える秘匿化した題');
     expect(text).not.toContain('切り替える作り物のアプリ');
     expect(text).not.toContain(TOGGLE_ORGANIZATION);
+
+    const recent = await (await ctx.server.fetch('/activities/recent')).text();
+    expect(recent).toContain('切り替える秘匿化した題');
+    expect(recent).not.toContain('切り替える作り物のアプリ');
   });
 
   // このファイルの最後に置く。秘匿化した実績を、秘匿化しない実績に変える

@@ -1,11 +1,6 @@
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
-import {
-  CardFrame,
-  CardKind,
-  META,
-  VERTICAL,
-  withMonoEmoji,
-} from '@/features/activity/components/top-card-parts';
+import { CardFrame, CardKind, META, VERTICAL } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 import { sourceSans } from '@/lib/fonts';
 
 /** Year のカード。左上に年を大きく、右端に縦組みの題、左下に添え書き */

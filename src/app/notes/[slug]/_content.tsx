@@ -17,13 +17,8 @@ import { SiteNav } from '@/app/_site-nav';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { PrintedGlasses } from '@/app/_top/name';
 import { TopGrain } from '@/app/_top/grain';
-import { otherFeedItems } from '@/features/activity/domain/feed';
-import { TopRecent } from '@/features/activity/components/top-recent';
-import { listFeedItems } from '@/features/activity/server/queries';
+import { DeferredRecent } from '@/features/activity/components/deferred-recent';
 import { notoSansJp } from '@/lib/fonts';
-
-/** 読み終えた後に並べる、ほかの中身の数。トップの一覧より短くして、読み切れる量に留める */
-const OTHER_ITEM_COUNT = 8;
 
 // `'use cache'` は、識別子だけを受け取る部品に付ける。ページに付けると、vinext は検索の値も
 // キャッシュの鍵に含め、応答を載せない
@@ -34,12 +29,7 @@ export const NoteContent = async ({ slug }: { slug: string }) => {
   // 下書きに戻した・削除した note はここで 404 にする
   const note = await getVisitorNote(slug);
   if (!note) notFound();
-  // 直近の一覧から、この note を除く（FR-041）
-  const [{ items: recent }, adjacent] = await Promise.all([
-    listFeedItems(1),
-    getAdjacentVisitorNotes(note.slug),
-  ]);
-  const others = otherFeedItems(recent, { type: 'note', slug: note.slug });
+  const adjacent = await getAdjacentVisitorNotes(note.slug);
 
   return (
     // 背景はトップと同じ地の色とざらつき
@@ -58,7 +48,7 @@ export const NoteContent = async ({ slug }: { slug: string }) => {
           url={new URL(routes.note(note.slug), noteFeedUrl()).href}
           glasses={<PrintedGlasses className="" />}
           adjacent={adjacent}
-          others={<TopRecent items={others.slice(0, OTHER_ITEM_COUNT)} hasMore={false} />}
+          others={<DeferredRecent selfHref={routes.note(note.slug)} />}
         />
       </main>
       <SiteFooter section="note" contactPage={routes.note(note.slug)} />

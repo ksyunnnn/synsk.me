@@ -7,8 +7,8 @@ import {
   PRINT,
   VERTICAL,
   verticalMetaSize,
-  withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /** Column の Portrait のカード。左に縦組みの題と添え書き、右に縦長の画像 */
 export const TopCardColumnPortrait = ({ view }: { view: TopCardView }) => (
