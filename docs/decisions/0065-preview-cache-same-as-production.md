@@ -21,8 +21,8 @@ consulted: Claude Code
 ## Decision Drivers
 
 * キャッシュに関わる変更を、本番に出す前に確かめられる
-* キャッシュを禁じるのは、機密を含む応答である（[OWASP ASVS 5.0](https://github.com/OWASP/ASVS/tree/v5.0.0) の 14.2.2 と 14.3.2）
-* プレビュー配信の動きを本番に近づける（The Twelve-Factor App の [Dev/prod parity](https://12factor.net/dev-prod-parity)）
+* キャッシュを禁じるのは、機密を含む応答である
+* プレビュー配信の動きを本番に近づける
 
 ## Considered Options
 
@@ -43,7 +43,7 @@ Chosen option: "公開ページを本番と同じくキャッシュする", beca
 
 * Good, because キャッシュに載るか、操作の後に消えるかを、プレビュー配信で確かめられる
 * Good, because プレビュー配信だけの分かれ道が、コードと設定から無くなる
-* Good, because プレビューのキャッシュは本番と分かれており、本番の応答に触れない（[Workers Cache](https://developers.cloudflare.com/workers/cache/)）
+* Good, because プレビューのキャッシュは本番と分かれており、本番の応答に触れない（More Information の Cloudflare の文書）
 * Bad, because まだ公開していない見た目の公開ページが、プレビューのエッジに残る。認証なしの要求に返らないことは、Access がキャッシュより先に働くことに頼る
 
 ### Confirmation
@@ -64,3 +64,14 @@ Chosen option: "公開ページを本番と同じくキャッシュする", beca
 
 * Good, because ADR-0041 の判断を保てる
 * Bad, because キャッシュの動きを、本番に出すまで確かめられない
+
+## More Information
+
+この決定の拠り所にした文書。引用は 2027-01-01 に原文で確かめた。
+
+- Cloudflare [Workers Cache](https://developers.cloudflare.com/workers/cache/)。キャッシュに関わる変更を、プレビューで試せるとする
+  > Each Preview caches independently of your production deployment, so testing a cache-affecting change in a Preview never touches production's cached responses.
+- The Twelve-Factor App [Dev/prod parity](https://12factor.net/dev-prod-parity)。本番の前の環境を、本番に近づける
+  > Keep development, staging, and production as similar as possible
+- OWASP ASVS 5.0 [V14 Data Protection](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x23-V14-Data-Protection.md) の 14.2.2 と 14.3.2。キャッシュを防ぐ対象を、機密のデータ（sensitive data）とする
+  > Verify that the application prevents sensitive data from being cached in server components, such as load balancers and application caches, or ensures that the data is securely purged after use.
