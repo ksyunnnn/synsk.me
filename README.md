@@ -167,7 +167,7 @@ npx vitest run --config vitest.workers.config.ts --coverage.enabled --coverage.p
 
 `main` 以外のブランチはバージョン コマンドでビルドされ、PR にプレビュー URL がコメントされる。
 
-**プレビュー配信は、どの応答もキャッシュに残さない。** 全体が Access の後ろにあり、どの応答も認証を要するため（NFR-09）。Worker の入口 `worker/index.ts` が `*.workers.dev` への応答を `no-store` にし、静的ファイルは `public/_headers` のプレビューの規則が `no-store` にする（[ADR-0041](./docs/decisions/0041-preview-no-store.md)）。エッジのキャッシュに当たるかは、本番で確かめる。
+**プレビュー配信は、本番と同じ応答をキャッシュに残す。** 公開ページのキャッシュの動きを、マージの前に確かめられる（[ADR-0065](./docs/decisions/0065-preview-cache-same-as-production.md)）。プレビューのキャッシュは本番と分かれている。
 
 ## 配信の検査
 
@@ -186,9 +186,10 @@ npx vitest run --config vitest.workers.config.ts --coverage.enabled --coverage.p
 | プレビュー配信では、認証なしの `/` も Access のログインへ移される | プレビュー全体を対象にする Access のアプリケーション |
 | `/notes/<存在しない slug>` が 404 を返す | `src/proxy.ts` の rewrite、`src/app/notes/[slug]/missing/page.tsx` |
 | `/notes/<存在しない slug>` の 2 回目が `cf-cache-status: HIT` を返さない | `src/proxy.ts` の `matcher` |
-| プレビュー配信では、`/`、`/icon`、`/opengraph-image`、`/dash`、`/notes/<存在しない slug>` が `no-store` を返し、`CDN-Cache-Control` を返さず、2 回目が `cf-cache-status: HIT` を返さない。`/archive-banner.js` とクライアント JS が `no-store` を返す | `worker/index.ts`、`public/_headers` のプレビューの規則 |
+| プレビュー配信では、キャッシュに載った `/` も、認証なしでは Access のログインへ移される | プレビュー全体を対象にする Access のアプリケーション |
+| プレビュー配信では、`/dash` と `/notes/<存在しない slug>` が `no-store` を返し、2 回目が `cf-cache-status: HIT` を返さない | `src/proxy.ts` |
 
-プレビュー配信を見るときは URL を渡す。
+プレビュー配信を見るときは URL を渡す。プレビュー配信のビルドはこの検査を実行しないため、実装の変更をマージする前に手で実行する。
 
 ```bash
 npm run verify:deploy -- https://<version>-synsk-me.is-syunsukekobashi.workers.dev

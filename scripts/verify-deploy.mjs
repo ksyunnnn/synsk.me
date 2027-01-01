@@ -6,13 +6,13 @@
 // - HTML と画像の経路が返るか（#59）
 // - OG 画像とアイコンが実体のある PNG か（satori と resvg が workerd で動くか）
 // - HTML がエッジのキャッシュに載るか（#38 の後退。`/` の `'use cache'` が落ちると
-//   当たらなくなる）。synsk.me でのみ見る
+//   当たらなくなる）
 // - アクセス解析のタグが埋まるか（#38。`next.config.js` の env が壊れると消える）
 // - HTML とクライアント JS が予算に収まるか
 // - 作り手の画面が Access の後ろにあり、存在しない note がキャッシュに載らないか
 //   （specs/005-note-write-and-read/research.md の R2、R6）
-// - プレビュー配信で、Worker が返す応答がどのキャッシュにも残らないか
-//   （docs/REQUIREMENTS.md の NFR-09）
+// - 作り手の画面と存在しない note の応答が、どのキャッシュにも残らないか
+//   （docs/REQUIREMENTS.md の NFR-09）。作り手の画面を取れるプレビュー配信でのみ見る
 // - 過去の版のサイトが読み込む帯（`public/archive-banner.js`）が返るか。
 //   このリポジトリの外から使われるため、コードを見ても消してよいかが分からない
 //
@@ -210,18 +210,9 @@ async function checkArchiveBanner() {
 }
 
 /** 2 回目の取得でエッジのキャッシュに当たることを見る。デプロイの直後は当たるまで
- *  間があるため待つ。
- *
- *  ブランチの Preview では Workers Cache が有効にならず、`cf-cache-status` が付かない
- *  （https://github.com/cloudflare/workers-sdk/issues/16218）。直るまで synsk.me でのみ見る。 */
+ *  間があるため待つ。プレビュー配信では、載った後も、認証なしの要求に中身を返さないことを見る。 */
 async function checkEdgeCache() {
   console.log('エッジのキャッシュ');
-  const isProductionHost = new URL(BASE).hostname === 'synsk.me';
-  if (!isProductionHost) {
-    notes.add('エッジのキャッシュの検査は synsk.me 以外では行わない');
-    console.log('  skip エッジのキャッシュ — 対象が synsk.me ではない');
-    return;
-  }
   for (const path of ['/']) {
     let status = 'なし';
     for (let i = 1; i <= 6; i++) {
@@ -232,6 +223,14 @@ async function checkEdgeCache() {
       await sleep(5_000);
     }
     check(status === 'HIT', `${path} の 2 回目が HIT を返す`, `cf-cache-status: ${status}`);
+    if (isProductionBase(BASE)) continue;
+    const res = await getWithoutAccess(path);
+    const location = res.headers.get('location');
+    check(
+      isAccessLoginRedirect(res.status, location, BASE),
+      `キャッシュに載った ${path} も、認証なしでは Access のログインへ移される`,
+      `${res.status} ${location ?? 'Location なし'}`,
+    );
   }
 }
 
@@ -289,25 +288,18 @@ async function checkAbsentNoteCache() {
 }
 
 /**
- * プレビュー配信で、応答がどのキャッシュにも残らないか（NFR-09）。
+ * 作り手の画面と、存在しない note の応答が、どのキャッシュにも残らないか（NFR-09）。
  *
- * プレビュー配信は全体が Access の後ろにあり、どの応答も認証を要する。Worker が返す
- * 応答は `worker/index.ts`、静的ファイルは `public/_headers` が `no-store` にする。
- * Worker が返す応答は、2 回目が HIT を返さないことも見る。静的ファイルは、Cloudflare の
- * 静的ファイルの配信が `Cache-Control` と別にエッジに持つため、HIT を見ない
- * （NFR-09 の例外）。
- *
- * エッジは `CDN-Cache-Control` を落として返すことがある。外し忘れは
- * `tests/integration/private-responses.test.ts` が Worker の応答で確かめる。
+ * 本番の `/dash` は service token で通れないため、プレビュー配信でのみ見る。
  */
-async function checkPreviewNoStore() {
-  console.log('プレビュー配信のキャッシュ');
+async function checkPrivateNoStore() {
+  console.log('キャッシュに残さない応答');
   if (isProductionBase(BASE)) {
-    console.log('  skip プレビュー配信のキャッシュ — 対象が本番');
+    console.log('  skip キャッシュに残さない応答 — 対象が本番');
     return;
   }
   const absent = absentNotePath(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
-  for (const path of ['/', '/icon', '/opengraph-image', '/dash', absent]) {
+  for (const path of ['/dash', absent]) {
     await (await get(path)).arrayBuffer();
     const res = await get(path);
     await res.arrayBuffer();
@@ -316,17 +308,6 @@ async function checkPreviewNoStore() {
       isNoStore(res.headers) && status !== 'HIT',
       `${path} がどのキャッシュにも残らない`,
       `${res.status} cache-control: ${res.headers.get('cache-control') ?? 'なし'} cf-cache-status: ${status}`,
-    );
-  }
-  const chunk = extractChunkPaths(await (await get('/')).text())[0];
-  if (!chunk) check(false, 'HTML がクライアント JS を参照している', '0 本');
-  for (const path of chunk ? ['/archive-banner.js', chunk] : ['/archive-banner.js']) {
-    const res = await get(path);
-    await res.arrayBuffer();
-    check(
-      isNoStore(res.headers),
-      `${path} がブラウザのキャッシュに残らない`,
-      `${res.status} cache-control: ${res.headers.get('cache-control') ?? 'なし'}`,
     );
   }
 }
@@ -488,7 +469,7 @@ if (ACCESS.ok) {
   await checkArchiveBanner();
   await checkEdgeCache();
   await checkAbsentNoteCache();
-  await checkPreviewNoStore();
+  await checkPrivateNoStore();
   checkAnalytics(pages['/']);
   checkCardImage(pages['/']);
   await checkBudget();

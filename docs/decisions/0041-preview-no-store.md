@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0065
 date: 2026-10-16
 decision-makers: synsk
 consulted: Claude Code

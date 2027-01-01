@@ -104,30 +104,20 @@ describe.each([
   );
 });
 
-/**
- * キャッシュしてよい画面。トップ（`routes.home`）は要求ごとに D1 を読みキャッシュしないため使わない
- * （tests/integration/cache-candidates.test.ts の CACHEABLE_PATHS）
- */
+/** キャッシュしてよい画面（tests/integration/cache-candidates.test.ts の CACHEABLE_PATHS） */
 const CACHEABLE_PAGE = '/about';
 
-it('プレビュー配信では、キャッシュしてよい /about の RSC も、どのキャッシュにも残らない', async () => {
-  // Worker の入口 worker/index.ts が、ホスト名でプレビュー配信を見分ける
-  const res = await ctx.server.fetch(`${PREVIEW_ORIGIN}${CACHEABLE_PAGE}${AS_RSC.query}`, {
+it.each([
+  ['本番', ''],
+  ['プレビュー配信', PREVIEW_ORIGIN],
+])('%s の /about の RSC は、no-store を返さない', async (_, origin) => {
+  // プレビュー配信も本番と同じくキャッシュする（ADR-0065）。上の検査が、どの応答にも no-store が
+  // 付く状態で素通りしていないことも、ここで確かめる
+  const res = await ctx.server.fetch(`${origin}${CACHEABLE_PAGE}${AS_RSC.query}`, {
     headers: AS_RSC.headers,
     redirect: 'manual',
   });
   await res.arrayBuffer();
   expect(res.status).toBe(200);
-  expectNoStore(res);
-});
-
-it('対照: キャッシュしてよい /about の RSC は、no-store を返さない', async () => {
-  // 上の検査が、どの応答にも no-store が付く状態で素通りしていないことを確かめる
-  const res = await ctx.server.fetch(`${CACHEABLE_PAGE}${AS_RSC.query}`, {
-    headers: AS_RSC.headers,
-    redirect: 'manual',
-  });
-  await res.arrayBuffer();
-  expect(res.status).toBe(200);
-  expect(() => expectNoStore(res)).toThrow();
+  expect(isNoStore(res.headers)).toBe(false);
 });
