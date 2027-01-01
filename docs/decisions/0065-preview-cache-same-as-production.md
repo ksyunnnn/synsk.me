@@ -48,7 +48,7 @@ Chosen option: "公開ページを本番と同じくキャッシュする", beca
 
 ### Confirmation
 
-- `scripts/verify-deploy.mjs` が、プレビュー配信で、`/` の 2 回目が HIT を返すこと、キャッシュに載った `/` も認証なしでは Access のログインへ移されること、`/dash` と存在しない note が `no-store` で HIT を返さないことを検査する
+- `scripts/verify-deploy.mjs` が、プレビュー配信で、`/` の 2 回目が HIT を返すこと、キャッシュに載った `/` も認証なしでは Access のログインへ移されること、`/dash` と存在しない note が `no-store` で HIT を返さないことを検査する。プレビュー配信に対しては、手で実行したときだけ走る。Access の設定は PR と関わりなく変わりうるため、PR ごとに走らせても、後から外れたことには気づけない
 - `tests/integration/private-responses.test.ts` が、プレビュー配信のホスト名でも、公開ページの応答がキャッシュしてよい形であることを検査する
 
 ## Pros and Cons of the Options

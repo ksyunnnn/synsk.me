@@ -189,7 +189,7 @@ npx vitest run --config vitest.workers.config.ts --coverage.enabled --coverage.p
 | プレビュー配信では、キャッシュに載った `/` も、認証なしでは Access のログインへ移される | プレビュー全体を対象にする Access のアプリケーション |
 | プレビュー配信では、`/dash` と `/notes/<存在しない slug>` が `no-store` を返し、2 回目が `cf-cache-status: HIT` を返さない | `src/proxy.ts` |
 
-プレビュー配信を見るときは URL を渡す。
+プレビュー配信を見るときは URL を渡す。プレビュー配信のビルドはこの検査を実行しないため、実装の変更をマージする前に手で実行する。
 
 ```bash
 npm run verify:deploy -- https://<version>-synsk-me.is-syunsukekobashi.workers.dev
