@@ -77,7 +77,6 @@
 | URL の形 | `src/shared/domain/web-url.ts`（`isWebUrl`） | 転載先の URL |
 | 入力の部品 | `src/shared/components/field.tsx`、`src/shared/components/text-link.tsx` | 識別子・題・説明文・本文・転載先の入力、リンク |
 | 削除の確認 | `src/shared/components/delete-form.tsx` | `/dash/notes/{uid}/delete` |
-| プレビュー配信の no-store | `src/shared/server/preview-no-store.ts` | 変えずに効く |
 | 書きかけの保持 | `src/shared/components/draft-retention.tsx`（`DraftRetainingForm`。共有担当、001 の T072、PR #222） | 編集の画面。`version` に開いた版の uid を渡す（R10） |
 | slug の形の検査 | `src/shared/domain/slug.ts`（`isSlug`。共有担当、PR #222） | 識別子の検査（R8）。`newSlug` は使わない |
 | 画像の保存と配信の共通部分 | `src/shared/server/media-storage.ts`（共有担当、PR #225） | note の画像の追加と配信。配る応答は `respondWithMedia`（R12） |
@@ -168,7 +167,7 @@ constitution II と `docs/SOFTWARE_DESIGN.md` の原則 2 が求める上限の�
 | U9 | 決定済み（2026-11-10、オーナー）。参照先の情報は、見た目の確認の画面（`/dash/notes/{uid}/preview`、保存した最も新しい版）を開いたときに、持たない URL だけを取る。定期実行で取り直さず、書きかけを即時に描くプレビューは作らない。取れなかった URL は URL の文字列のリンクで出す（2026-11-10、オーナー）。見た目の確認の URL カードごとに「取り直す」を置き、押すとその URL を取り直して行を書き換える。取れなければ行を残し、カードのそばに理由を出す（2026-11-10、オーナー）。カードの画像の出し方は 2026-11-10 に PM が承認した。本文から消えた URL の行は消さずに残す（2026-11-10、オーナー。行は複数の note が共有し（FR-029）、完全に消す処理も残す（FR-017・R6）。量は測ってから決める（原則 6・9））。spec.md の Clarifications と research.md の R13 | — | 無し |
 | U10 | 削除した note の URL を訪問者が開いたときの応答 | オーナー | 無し。決まるまで無い識別子と同じ 404 |
 | U11 | 転載先の URL を訪問者に見せるか | オーナー | 無し。決まるまで DTO に入れない |
-| U12 | 公開の操作のあと、訪問者に見えるまでの時機とキャッシュの扱い | オーナー | 無し。キャッシュを使わず、次の要求から見える |
+| U12 | 公開の操作のあと、訪問者に見えるまでの時機とキャッシュの扱い | オーナー | 決定済み（2026-12-25、オーナー）。キャッシュに載せ、操作の後に写しを消して次の要求から見えるようにする（research.md の R9） |
 | U13 | note の更新日（初めて公開した日とは別の日付）をどこに持つか | オーナー | 無し。訪問者に更新日を出さない |
 | U14 | 本文から消した画像のデータを残すか、画像の置き場と保管するデータのずれの扱い | オーナー | 無し。決まるまで残し、訪問者には出さない（research.md の R12） |
 

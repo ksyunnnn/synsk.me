@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { isNoStore } from '../../scripts/lib/verify-deploy.mjs';
+import { insertActivity } from '../support/activity-rows';
 import { insertOrganization, insertProject } from '../support/career-and-project-rows';
+import { insertNote, publishNoteRow } from '../support/note-rows';
 import { startTestServer, type TestServer } from './support/d1';
 
 /**
@@ -13,8 +15,8 @@ import { startTestServer, type TestServer } from './support/d1';
  * 手元の workerd で起きないため、ここでは外に出る指示を見て、`no-store` でないものを
  * 保存できる応答とみなす。
  *
- * キャッシュしてよいのは、誰が要求しても同じになる応答だけ。オーナーの画面と note の
- * 画面がキャッシュに載ると、オーナーの画面や、削除した note が訪問者に返りうる。
+ * キャッシュしてよいのは、誰が要求しても同じになる応答だけ。オーナーの画面や、秘匿化した
+ * 実績のページが載ると、見せない内容の写しが残る。
  */
 
 /** `vinext build` が見つけた、動的なセグメントを持たない経路（HTML と RSC） */
@@ -102,6 +104,59 @@ describe('エッジのキャッシュに載りうる経路', () => {
       expect(await (await ctx.server.fetch(path)).text()).toContain(title);
     },
   );
+
+  describe.each([
+    ['HTML', { headers: {}, query: '' }],
+    ['RSC', AS_RSC],
+  ])('識別子を持つページ（%s）', (as, { headers, query }) => {
+    const slugOf = (name: string) => `cache-${name}-${as.toLowerCase()}`;
+    const isPageStorable = (path: string) => isStorable(`${path}${query}`, { headers });
+    const insertFakeProject = async (slug: string, isMasked: boolean) =>
+      insertProject(ctx.db, {
+        organizationId: await insertOrganization(ctx.db, {
+          name: `作り物の組織 ${slug}`,
+          nameMasked: 'ある組織',
+        }),
+        slug,
+        title: `作り物の実績 ${slug}`,
+        titleMasked: '秘匿化した題',
+        isMasked,
+        status: 'published',
+      });
+
+    it('秘匿化しない実績は載せ、秘匿化した後は載せない', async () => {
+      const slug = slugOf('project');
+      const id = await insertFakeProject(slug, false);
+      expect(await isPageStorable(`/projects/${slug}`)).toBe(true);
+      await ctx.db.prepare('UPDATE project SET is_masked = 1 WHERE id = ?').bind(id).run();
+      expect(await isPageStorable(`/projects/${slug}`)).toBe(false);
+    });
+
+    it('公開した note は載せ、下書きに戻した後は載せない', async () => {
+      const slug = slugOf('note');
+      const { id } = await insertNote(ctx.db, { slug });
+      expect(await isPageStorable(`/notes/${slug}`)).toBe(false);
+      await publishNoteRow(ctx.db, id);
+      expect(await isPageStorable(`/notes/${slug}`)).toBe(true);
+      await ctx.db.prepare("UPDATE note SET status = 'draft' WHERE id = ?").bind(id).run();
+      expect(await isPageStorable(`/notes/${slug}`)).toBe(false);
+    });
+
+    it('life event は載せる', async () => {
+      const slug = slugOf('life-event');
+      await insertActivity(ctx.db, {
+        source: 'life_event',
+        slug,
+        title: '作り物の出来事',
+        happenedOn: '2020-04-01',
+      });
+      expect(await isPageStorable(`/life-events/${slug}`)).toBe(true);
+    });
+
+    it.each(['/projects', '/notes', '/life-events'])('%s の無い識別子は載せない', async (base) => {
+      expect(await isPageStorable(`${base}/cache-missing`)).toBe(false);
+    });
+  });
 
   // 表を消すので最後に置く
   it.each(['/', '/activities'])('%s は、D1 から読めないときの 500 を載せない', async (path) => {

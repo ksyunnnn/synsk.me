@@ -19,7 +19,6 @@ const note = (body: string, linkPreviews: VisitorNote['linkPreviews']): VisitorN
   cardImage: { kind: 'site' },
   media: [],
   linkPreviews,
-  clapCount: 0,
   syndicationUrls: [],
   tags: [],
   editedAt: null,

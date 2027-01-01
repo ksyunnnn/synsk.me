@@ -52,6 +52,31 @@ test(
     expect(await visit(visitor, `/notes/${slug}`)).toBe(200);
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(visitor.getByText('E2E の直した本文')).toBeVisible();
+
+    // 拍手の数は、ページを開いた後に読む。送った分は開き直しても残る
+    const clap = visitor.getByRole('button', { name: /^拍手/ });
+    await expect(clap).toHaveText(/拍手0$/);
+    await clap.click();
+    await expect(clap).toHaveText(/拍手1$/);
+    await visitor.reload();
+    await expect(clap).toHaveText(/拍手1$/);
+
+    // 数が届く前に送った拍手が失敗しても、サーバーの数より減らない
+    let isCountReleased = false;
+    await visitor.route(`**/notes/${slug}/clap`, async (route) => {
+      if (route.request().method() === 'POST') {
+        isCountReleased = true;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return route.fulfill({ status: 429 });
+      }
+      await expect.poll(() => isCountReleased).toBe(true);
+      return route.continue();
+    });
+    await visitor.reload();
+    await waitForHydration(clap);
+    await clap.click();
+    await expect(visitor.getByText('拍手が続いたので、少し間を空けてください')).toBeVisible();
+    await expect(clap).toHaveText(/拍手1$/);
     await visitor.close();
 
     await page.goto('/dash/notes');

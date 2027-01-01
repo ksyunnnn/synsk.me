@@ -229,7 +229,7 @@ plan.md の Technical Context の不明点と、作り方の決め方を置く�
 
 ## R14 キャッシュと 404・403
 
-- `'use cache'`・`revalidate`・`dynamic` を書かない（constitution の Cacheability）
+- `/life-events/{slug}` は `'use cache'` でエッジのキャッシュに載せる。付ける場所・寿命・写しの消し方は specs/001-career-and-project/research.md の R12 と specs/005-feed/research.md の R9 と同じ。`revalidate` と `dynamic` は書かない
 - 無い slug の `/life-events/{slug}` は `src/proxy.ts` が描画の前に `/life-events/{slug}/missing` へ rewrite する（404）。`/projects/{slug}` と同じ形
 - `/dash/life-events/{uid}`・`/dash/activities/{uid}` の無い uid も `src/proxy.ts` が `missing` へ rewrite する。`/dash` の 403 と `no-store` は既にある
 

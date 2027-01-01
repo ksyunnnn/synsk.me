@@ -54,7 +54,6 @@ type VisitorRow = {
   card_image: NoteCardImage;
   card_media_storage_key: string | null;
   is_first_paragraph_as_description: 0 | 1;
-  clap_count: number;
   /** 描く版を保存した日時。編集した日（FR-039）に使う */
   revision_created_at: string;
 };
@@ -78,7 +77,6 @@ const VISITOR_FROM = `
   FROM note n
   JOIN note_revision r ON r.id = n.published_revision_id AND r.note_id = n.id
   LEFT JOIN media m ON m.id = n.card_media_id AND m.note_id = n.id
-  LEFT JOIN note_clap c ON c.note_id = n.id
   WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL`;
 
 /** 最も新しい版の uid。版は書き換えず消さないため、id の最も大きい版が最も新しい（R4） */
@@ -195,7 +193,6 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       cardImage: toCardImage(row.card_image, row.card_media_storage_key),
       media,
       linkPreviews,
-      clapCount: row.clap_count,
       syndicationUrls,
       tags,
       editedAt: editedAtOf(row.revision_created_at, row.published_at),
@@ -208,7 +205,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
              m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
-             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
+             r.created_at AS revision_created_at
            ${VISITOR_FROM}`,
         )
         .bind(slug)
@@ -224,12 +221,11 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         .prepare(
           `SELECT n.id, n.slug, r.title, r.description, r.body, n.published_at, n.card_image,
              m.storage_key AS card_media_storage_key, n.is_first_paragraph_as_description,
-             coalesce(c.count, 0) AS clap_count, r.created_at AS revision_created_at
+             r.created_at AS revision_created_at
            FROM note n
            JOIN note_revision r
              ON r.id = (SELECT max(id) FROM note_revision WHERE note_id = n.id)
            LEFT JOIN media m ON m.id = n.card_media_id AND m.note_id = n.id
-           LEFT JOIN note_clap c ON c.note_id = n.id
            WHERE n.id = ?`,
         )
         .bind(id)
@@ -675,6 +671,18 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         .bind(slug)
         .first<{ count: number }>();
       return row ? { ok: true, clapCount: row.count } : { ok: false };
+    },
+
+    findClapCount: async (slug) => {
+      const row = await db
+        .prepare(
+          `SELECT coalesce(c.count, 0) AS count
+           FROM note n LEFT JOIN note_clap c ON c.note_id = n.id
+           WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL`,
+        )
+        .bind(slug)
+        .first<{ count: number }>();
+      return row?.count ?? null;
     },
 
     findLinkPreviews: async (urls) => {

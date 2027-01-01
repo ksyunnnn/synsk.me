@@ -297,7 +297,6 @@ describe('findVisitorBySlug（FR-012・FR-015、research.md の R7）', () => {
       cardImage: { kind: 'site' },
       media: [],
       linkPreviews: [],
-      clapCount: 0,
       syndicationUrls: [],
       tags: [],
       // 作り物の版は今の日時で保存し、初めて公開した日時（2026-11-01）より後になる
@@ -864,13 +863,13 @@ describe('拍手（FR-035〜FR-037、User Story 8）', () => {
     return { id, slug };
   };
 
-  it('公開した note に送るたびに数が 1 増え、訪問者の DTO に出る（User Story 8 の 1）', async () => {
+  it('公開した note に送るたびに数が 1 増え、訪問者が読む数に出る（User Story 8 の 1）', async () => {
     const { slug } = await published();
-    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(0);
+    expect(await notes.findClapCount(slug)).toBe(0);
     expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 1 });
     expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 2 });
     expect(await notes.addClap(slug)).toEqual({ ok: true, clapCount: 3 });
-    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(3);
+    expect(await notes.findClapCount(slug)).toBe(3);
   });
 
   it('下書きと削除した note には足さない（FR-036、User Story 8 の 2）', async () => {
@@ -880,6 +879,7 @@ describe('拍手（FR-035〜FR-037、User Story 8）', () => {
     expect(await notes.addClap((await readNoteRow(draft.id))?.slug ?? '')).toEqual({ ok: false });
     expect(await notes.addClap(deleted.slug)).toEqual({ ok: false });
     expect(await notes.addClap('missing-note')).toEqual({ ok: false });
+    expect(await notes.findClapCount(deleted.slug)).toBeNull();
     expect(await env.DB.prepare('SELECT count(*) AS n FROM note_clap').first()).toEqual({ n: 0 });
   });
 
@@ -891,7 +891,7 @@ describe('拍手（FR-035〜FR-037、User Story 8）', () => {
     await notes.publish(id, LATER);
     await notes.delete(id, LATER);
     await notes.restore(id);
-    expect((await notes.findVisitorBySlug(slug))?.clapCount).toBe(2);
+    expect(await notes.findClapCount(slug)).toBe(2);
   });
 });
 

@@ -98,12 +98,13 @@ plan.md の Technical Context の不明点と、使う道具の決め方を置�
 
 ## R9 キャッシュと 404・403
 
-- 決めたこと: `/notes/[slug]` と `/dash/notes/*` は `'use cache'` を使わない。データを読んでから決まる 404（識別子の公開の note が無い、管理画面の uid の note・版が無い）と 403（オーナーでない `/dash`）は `src/proxy.ts` が描画の前に決め、`notFound()` か `forbidden()` を呼ぶだけのページへ rewrite する。`export const revalidate` と `export const dynamic` は書かない
+- 決めたこと: `/notes/[slug]` は `'use cache'` でエッジのキャッシュに載せ、`/dash/notes/*` は載せない。`'use cache'` は識別子だけを受け取る部品に付ける（理由と、寿命・写しの消し方は specs/001-career-and-project/research.md の R12 と specs/005-feed/research.md の R9）。データを読んでから決まる 404（識別子の公開の note が無い、管理画面の uid の note・版が無い）と 403（オーナーでない `/dash`）は `src/proxy.ts` が描画の前に決め、`notFound()` か `forbidden()` を呼ぶだけのページへ rewrite する。`export const revalidate` と `export const dynamic` は書かない
 - `src/proxy.ts` の matcher に `/notes/:slug` と `/notes/:slug/media/:key`（R12）を足し、`DASH_ROW_EXISTS` に `notes` を足す。過去の版の画面（`/dash/notes/{uid}/revisions/{revisionUid}`）は、002 の写した行と同じく、note と版の有無を 1 回で確かめる
 - 画像の経路（`/notes/{slug}/media/{key}`）は matcher に入れて dynamic に固定する（ADR-0040 の Consequences）が、proxy は D1 を読まない。見せてよいかは `route.ts` が 1 回だけ確かめ、見せなければ自分で 404 と `Cache-Control: no-store` を返す。ADR-0040 が proxy で 404 を決める理由は、描画をストリーミングすると状態コードが保てないことで、`route.ts` は描画せずに `Response` を返すため当たらない。proxy でも確かめると、画像 1 枚ごとに公開した版の本文（100,000 文字まで）を 2 回読んで構文木にする。proxy は判定に失敗すると素通しにする（`respond` の `catch`）ため、`route.ts` の確かめは省けない
-- 理由: constitution の Cacheability（ADR-0040）。キャッシュを使わないため、公開・下書きに戻す・削除の直後の要求から新しい状態で出る。公開の操作のあと見えるまでの時機とキャッシュの扱いは未決（U12）で、計測値が閾値を割るまでキャッシュを足さない（constitution VI）
+- 下書きに戻した・削除した note は、写しが残っていても 404 になる。`src/proxy.ts` が、写しを探す前に要求ごとに D1 で確かめるため
+- 拍手の数: 写しに入れず、ページを開いた後に `GET /notes/{slug}/clap` で読む。数が届くまでは数を出さない。返事を待つ拍手がある間は読んだ数を使わず、返事がそろったときにサーバーの数にする（`src/features/note/domain/clap-count.ts`）。数は訪問者の拍手で変わり、写しを消すきっかけにならないため
+- 理由: 要求ごとの描画が Workers Free の CPU 時間の上限を超える（issue #538）。公開・編集の後は写しを消して新しくする。消し損ねたときの限りと、ほかのページに出る題の限りは、specs/001-career-and-project/research.md の R12 と同じ
 - `src/proxy.ts` は 001・002 の作業者も直すため、003 の変更は既にある分岐を変えずに足す
-- 退けた案: `/notes/[slug]` を `'use cache'` にし、公開のたびに無効化する（計測値が無い）
 
 ## R10 書きかけの保持
 

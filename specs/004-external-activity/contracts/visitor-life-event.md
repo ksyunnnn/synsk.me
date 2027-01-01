@@ -8,7 +8,7 @@
 | `GET /life-events/{slug}`、life event が無い（書き換える前の古い slug を含む） | 404。`src/proxy.ts` が描画の前に `/life-events/{slug}/missing` へ rewrite する |
 | `GET /life-events/{slug}`、D1 から読めない | proxy は判定せずに通し、ページが 500 の画面を返す |
 
-life event は訪問者に見せない状態を持たない（FR-026）ので、保存した life event はすべて 200 になる。外部の activity は個別のページを持たない（FR-034）。キャッシュの指定（`'use cache'`・`revalidate`・`dynamic`）を持たない。
+life event は訪問者に見せない状態を持たない（FR-026）ので、保存した life event はすべて 200 になる。外部の activity は個別のページを持たない（FR-034）。200 は `'use cache'` でエッジのキャッシュに載り、404 は `no-store`（research.md の R14）。`revalidate` と `dynamic` は書かない。
 
 ## DTO `VisitorLifeEvent`
 

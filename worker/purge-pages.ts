@@ -46,7 +46,7 @@ const purgeOnce = async (ctx: PagesContext) => {
 
 /**
  * すべてのページの写しを消す。消せなければ、応答を返した後に 1 回だけやり直す。それでも消せなければ
- * 記録に残し、投げない。書き込みは済んでいて、写しは寿命（`FEED_PAGE_CACHE_LIFE`）が尽きれば
+ * 記録に残し、投げない。書き込みは済んでいて、写しは寿命（`PAGE_CACHE_LIFE`）が尽きれば
  * 返らなくなる。消す回数には上限があり（続けて 25 回、その後は 1 分に 5 回）、超えると失敗する
  */
 export const purgePages = async (ctx: PagesContext): Promise<void> => {

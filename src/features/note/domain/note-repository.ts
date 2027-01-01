@@ -169,6 +169,8 @@ export type NoteRepository = {
    * でなければ何も書かず `ok: false`（FR-036）。送った人は持たない（FR-037）
    */
   addClap: (slug: string) => Promise<{ ok: true; clapCount: number } | { ok: false }>;
+  /** 識別子の note が受けた拍手の数。受けていなければ 0。公開で削除していない note でなければ null */
+  findClapCount: (slug: string) => Promise<number | null>;
   /**
    * 参照先の情報を URL の並びで読む（FR-028・FR-029）。取ったことのない URL は返さない。並びは
    * 渡した順
