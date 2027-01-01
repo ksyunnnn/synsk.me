@@ -383,14 +383,21 @@ describe('拍手（FR-035・FR-036、User Story 8 の 1・2）', () => {
     expect(first.headers.get('cache-control')).toBe('no-store');
     expect(await first.json()).toEqual({ clapCount: 1 });
     expect(await (await clap('integration-clap')).json()).toEqual({ clapCount: 2 });
+
+    const count = await ctx.server.fetch('/notes/integration-clap/clap');
+    expect(count.headers.get('cache-control')).toBe('no-store');
+    expect(await count.json()).toEqual({ clapCount: 2 });
   });
 
   it.each([
     ['下書き', HIDDEN.draft.slug],
     ['削除した', HIDDEN.deleted.slug],
     ['無い', 'integration-missing'],
-  ])('%s note には送れず 404', async (_, slug) => {
+  ])('%s note には送れず、数も読めず 404', async (_, slug) => {
     expect((await clap(slug)).status).toBe(404);
+    const count = await ctx.server.fetch(`/notes/${slug}/clap`);
+    expect(count.status).toBe(404);
+    expect(count.headers.get('cache-control')).toBe('no-store');
   });
 
   it.each([

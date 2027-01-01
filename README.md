@@ -171,7 +171,7 @@ npx vitest run --config vitest.workers.config.ts --coverage.enabled --coverage.p
 
 ## 配信の検査
 
-`npm run deploy` はデプロイの後に `scripts/verify-deploy.mjs` を実行する。**通らなければデプロイが失敗として扱われる。** 検査するのは、過去に実際に壊れたものと、オーナーの画面を守る Access の設定と、note の応答がキャッシュに載らないことである。
+`npm run deploy` はデプロイの後に `scripts/verify-deploy.mjs` を実行する。**通らなければデプロイが失敗として扱われる。** 検査するのは、過去に実際に壊れたものと、オーナーの画面を守る Access の設定と、存在しない note の応答がキャッシュに載らないことである。
 
 | 検査 | 落ちたときに疑うもの |
 | --- | --- |

@@ -52,6 +52,14 @@ test(
     expect(await visit(visitor, `/notes/${slug}`)).toBe(200);
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(visitor.getByText('E2E の直した本文')).toBeVisible();
+
+    // 拍手の数は、ページを開いた後に読む。送った分は開き直しても残る
+    const clap = visitor.getByRole('button', { name: /^拍手/ });
+    await expect(clap).toHaveText(/拍手0$/);
+    await clap.click();
+    await expect(clap).toHaveText(/拍手1$/);
+    await visitor.reload();
+    await expect(clap).toHaveText(/拍手1$/);
     await visitor.close();
 
     await page.goto('/dash/notes');

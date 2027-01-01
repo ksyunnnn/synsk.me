@@ -370,8 +370,6 @@ export type VisitorNote = {
   media: MediaStorageKey[];
   /** 公開した版の URL だけの段落が指す参照先の情報。取ったことのある URL だけ */
   linkPreviews: VisitorLinkPreview[];
-  /** 受けた拍手の数。一度も受けていなければ 0（FR-035〜FR-037） */
-  clapCount: number;
   /** 記録した転載先の URL。記録した順（FR-038） */
   syndicationUrls: string[];
   /** 付けたタグの名前。付けた順（#484）。版には属さないため、公開した版でも最も新しい版でも同じ */

@@ -17,6 +17,18 @@ const isCrossSite = (request: Request) => {
   return origin !== null && origin !== new URL(request.url).origin;
 };
 
+/** どのキャッシュにも残さない。数は拍手のたびに変わる */
+const NO_STORE = { headers: { 'Cache-Control': 'no-store' } };
+
+/** 拍手の数を返す（`GET /notes/{slug}/clap`、contracts/visitor-note.md）。見せない note は 404 */
+export const respondWithClapCount = async (slug: string): Promise<Response> => {
+  const env = await readEnv();
+  const clapCount = await createD1NoteRepository(env.DB).findClapCount(slug);
+  return clapCount === null
+    ? new Response(null, { ...NO_STORE, status: 404 })
+    : Response.json({ clapCount }, NO_STORE);
+};
+
 /**
  * 訪問者の拍手の経路（`POST /notes/{slug}/clap`、contracts/visitor-note.md）が呼ぶ組み立て用の
  * 関数（ADR-0030）。
@@ -28,8 +40,7 @@ const isCrossSite = (request: Request) => {
  * ときは拍手を受けない（src/shared/server/rate-limit.ts）
  */
 export const respondToNoteClap = async (slug: string, request: Request): Promise<Response> => {
-  const init = { headers: { 'Cache-Control': 'no-store' } };
-  if (isCrossSite(request)) return new Response(null, { ...init, status: 403 });
+  if (isCrossSite(request)) return new Response(null, { ...NO_STORE, status: 403 });
 
   const env = await readEnv();
   const result = await clapNote(
@@ -38,6 +49,6 @@ export const respondToNoteClap = async (slug: string, request: Request): Promise
     slug,
     request.headers.get('cf-connecting-ip'),
   );
-  if (result.ok) return Response.json({ clapCount: result.clapCount }, init);
-  return new Response(null, { ...init, status: result.reason === 'limited' ? 429 : 404 });
+  if (result.ok) return Response.json({ clapCount: result.clapCount }, NO_STORE);
+  return new Response(null, { ...NO_STORE, status: result.reason === 'limited' ? 429 : 404 });
 };

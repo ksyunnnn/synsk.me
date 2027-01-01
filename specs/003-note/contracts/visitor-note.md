@@ -8,6 +8,8 @@
 | `GET /notes/{slug}`、note が無い・下書き・下書きに戻した・削除した | 404。`src/proxy.ts` が描画の前に `/notes/{slug}/missing` へ rewrite する。中身を応答に含めない。削除した note の応答を別にするかは plan.md の U10 |
 | `GET /notes/{slug}`、D1 から読めない | proxy は判定せずに通し、ページが 500 の画面を返す |
 | `GET /notes/{slug}/media/{key}`、公開で削除していない note の、公開した版の本文が指す画像か代表画像 | 200。R2 の原本を変換せずに返す（research.md の R12） |
+| `GET /notes/{slug}/clap`、公開で削除していない note | 200。`{ "clapCount": 受けた数 }`。受けていなければ 0（FR-037）。`no-store` |
+| `GET /notes/{slug}/clap`、note が無い・下書き・削除した | 404。`no-store` |
 | `POST /notes/{slug}/clap`、公開で削除していない note | 200。`{ "clapCount": 足した後の数 }`。ログインを求めない（FR-035） |
 | `POST /notes/{slug}/clap`、note が無い・下書き・削除した | 404。数を足さない（FR-036） |
 | `POST /notes/{slug}/clap`、別のサイトのページから送らせた（`Sec-Fetch-Site` が `same-origin` でない、無ければ `Origin` が自分でない） | 403。D1 を読まない |
@@ -16,7 +18,7 @@
 
 経路の形 `/notes/{slug}` は ADR-0048 から導いた。オーナーの確認は plan.md の U2。
 
-キャッシュの指定（`'use cache'`・`revalidate`・`dynamic`）を持たない（research.md の R9）。
+`GET /notes/{slug}` の 200 は `'use cache'` でエッジのキャッシュに載り、404 は `no-store`（research.md の R9）。`revalidate` と `dynamic` は書かない。
 
 ## DTO
 
@@ -32,10 +34,9 @@ Repository の実装は `note.status = 'published' AND note.deleted_at IS NULL` 
 | `publishedAt` | `note.published_at`（初めて公開した日時、FR-013） |
 | `cardImage` | `note.card_image` と、`media` のときは `note.card_media_id` の画像。`site` は note 用のサイト共通の 400×400 の画像で、オーナーが用意するまで出さない |
 | `media` | 公開した版の本文が指す画像のうち、その note の `media` の行にある `storage_key` の並び。画像の `src` はこの並びにある値だけから作る（research.md の R11・R12） |
-| `clapCount` | `note_clap.count`。行が無ければ 0（FR-037） |
 | `linkPreviews` | 公開した版の本文の URL が指す `link_preview` の `url`・`title`・`image_url`。カードにするのは行に URL だけを書いた行（research.md の R11）。題を持つ URL は題・ホスト名・画像を添えたカードで、行が無いか題が NULL の URL は URL の文字列のリンクで出す（R13） |
 
-DTO が持たないもの: `note.uid`・`note.id`・最も新しい版と公開した後に保存した版・`deleted_at`・`syndication.url`（訪問者に見せるかは plan.md の U11）。
+DTO が持たないもの: `note_clap.count`（`GET /notes/{slug}/clap` が返す）・`note.uid`・`note.id`・最も新しい版と公開した後に保存した版・`deleted_at`・`syndication.url`（訪問者に見せるかは plan.md の U11）。
 
 ## OGP
 
@@ -43,7 +44,7 @@ DTO が持たないもの: `note.uid`・`note.id`・最も新しい版と公開�
 
 ## 検査
 
-- 結合: 公開した note への拍手で数が 1 ずつ増え、下書き・削除した・無い note には 404（FR-035・FR-036）。`POST /notes/{slug}/clap` の応答はすべて `no-store`
+- 結合: 公開した note への拍手で数が 1 ずつ増え、下書き・削除した・無い note には 404（FR-035・FR-036）。`/notes/{slug}/clap` の応答はすべて `no-store`
 - 結合: 本文に書いた `<script>` などの HTML が、応答の中で HTML の要素にならない（U4 の決定）
 - 結合: 下書き・下書きに戻した・削除した note の `/notes/{slug}` が 404 で、HTML と RSC の応答に題・説明文・本文が含まれない（SC-001、User Story 1 の 1、User Story 2 の 1・3）
 - 結合: 公開した後に保存して公開し直していない版の題・説明文・本文が、`/notes/{slug}` の応答に含まれない（FR-012・SC-001）

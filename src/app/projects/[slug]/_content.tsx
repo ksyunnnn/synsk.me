@@ -1,0 +1,109 @@
+import { cacheLife } from 'next/cache';
+import { notFound } from 'next/navigation';
+import { VisitorProjectView } from '@/features/project/components/visitor-project';
+import { getAdjacentVisitorProjects, getVisitorProject } from '@/features/project/server/queries';
+import { otherFeedItems } from '@/features/activity/domain/feed';
+import { listFeaturedFeedItems, listFeedItems } from '@/features/activity/server/queries';
+import { ConsoleJson } from '@/shared/components/console-json';
+import { NO_PAGE_CACHE_LIFE, PAGE_CACHE_LIFE } from '@/shared/domain/page-cache';
+import { routes } from '@/shared/routes';
+import '@/app/_top/layout.css';
+import '@/app/_top/detail-transition.css';
+import { SiteFooter } from '@/app/_site-footer';
+import { SiteNav } from '@/app/_site-nav';
+import { DetailTransition } from '@/app/_top/detail-transition';
+import { TopGrain } from '@/app/_top/grain';
+import { PrintedGlasses } from '@/app/_top/name';
+import '@/features/note/components/note-body.css';
+import { TopRecent } from '@/features/activity/components/top-recent';
+import { ContactEntry } from '@/features/contact/components/contact-entry';
+import { ProjectShowcase } from '@/features/project/components/project-showcase';
+import { notoSansJp } from '@/lib/fonts';
+
+/** 読み終えた後に並べる、ほかの中身の数。note の詳細ページと同じ */
+const OTHER_ITEM_COUNT = 8;
+
+// `'use cache'` は、識別子だけを受け取る部品に付ける。ページに付けると、vinext は検索の値も
+// キャッシュの鍵に含め、応答を載せない
+export const ProjectContent = async ({ slug }: { slug: string }) => {
+  'use cache';
+  // 無い識別子は `src/proxy.ts` が描画の前に 404 の画面へ移す。読み出しの間に消えた
+  // 実績はここで 404 にする
+  const project = await getVisitorProject(slug);
+  if (!project) notFound();
+  cacheLife(project.isMasked ? NO_PAGE_CACHE_LIFE : PAGE_CACHE_LIFE);
+  // トップに表示するアクティビティと直近の一覧から、この実績を除く（FR-050）
+  const self = { type: 'project', slug: project.slug } as const;
+  const [featured, { items: recent }, adjacent] = await Promise.all([
+    listFeaturedFeedItems(),
+    listFeedItems(1),
+    getAdjacentVisitorProjects(project.slug),
+  ]);
+
+  if (!project.isMasked) {
+    return (
+      <div
+        lang="ja"
+        className={`${notoSansJp.className} vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
+      >
+        <DetailTransition />
+        <TopGrain />
+        <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
+        <main className="relative flex min-h-svh flex-col pb-[200px] text-sm-body-md leading-sm-body-md md:text-body-md lg:pb-[160px]">
+          <ProjectShowcase
+            project={project}
+            adjacent={adjacent}
+            call={
+              // トップのメガネが話しかける。吹き出しは、トップのカードと同じ紙の面にする
+              <div className="pj-call">
+                <PrintedGlasses className="" />
+                <p className="pj-bubble">
+                  気になることや相談があれば
+                  <ContactEntry
+                    page={routes.project(project.slug)}
+                    className="whitespace-nowrap underline decoration-separator decoration-1 underline-offset-4 hover:decoration-current"
+                  >
+                    気軽にどうぞ
+                  </ContactEntry>
+                  。 <span className="whitespace-nowrap">シゴトヲクレ…</span>
+                </p>
+              </div>
+            }
+            others={
+              <TopRecent
+                items={otherFeedItems(recent, self).slice(0, OTHER_ITEM_COUNT)}
+                hasMore={false}
+              />
+            }
+          />
+        </main>
+        <SiteFooter section="project" contactPage={routes.project(project.slug)} />
+      </div>
+    );
+  }
+
+  return (
+    // 背景はトップと同じ地の色とざらつき
+    <div lang="ja" className="vt-page relative min-h-svh bg-surface">
+      <DetailTransition />
+      <TopGrain />
+      <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />
+      {/* 広い画面では、文字を大きくしても両脇のサイト名とナビに重ならないよう、両脇の分（170px ずつ）を空ける */}
+      <main className="relative mx-auto min-h-svh max-w-2xl px-4 pt-[124px] pb-[200px] flex flex-col gap-6 lg:max-w-[min(42rem,100vw-340px)] lg:pt-stack-lg lg:pb-[160px]">
+        <VisitorProjectView project={project} />
+        {/* 見せ方を決めるまで、画面に描かずにコンソールへ出す（#473・#475） */}
+        <ConsoleJson
+          label="実績のページに添える情報"
+          value={{
+            kinds: project.kinds,
+            responsibilities: project.responsibilities,
+            adjacent,
+            featuredItems: otherFeedItems(featured, self),
+            recentItems: otherFeedItems(recent, self),
+          }}
+        />
+      </main>
+      <SiteFooter section="project" contactPage={routes.project(project.slug)} />
+    </div>
+  );
+};

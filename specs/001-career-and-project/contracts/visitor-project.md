@@ -8,7 +8,7 @@
 | `GET /projects/{slug}`、実績が無い（サイトに載せない実績と、秘匿化に切り替えて変わった古い識別子と、秘匿化した組織名の無い組織を指す秘匿化した実績を含む） | 404。`src/proxy.ts` が描画の前に `/projects/{slug}/missing` へ rewrite する |
 | `GET /projects/{slug}`、D1 から読めない | proxy は判定せずに通し、ページが 500 の画面を返す |
 
-キャッシュの指定（`'use cache'`・`revalidate`・`dynamic`）を持たない。
+秘匿化しない実績の 200 は `'use cache'` でエッジのキャッシュに載る。秘匿化した実績の 200 と 404 は `no-store`（research.md の R12）。`revalidate` と `dynamic` は書かない。
 
 ## DTO
 

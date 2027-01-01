@@ -25,21 +25,35 @@ const Hand = ({ className, transform }: { className: string; transform?: string 
   </g>
 );
 
-/** 拍手のボタンと数。押した分をすぐに足し、送れなければ戻す */
+/**
+ * 拍手のボタンと数。押した分をすぐに足し、送れなければ戻す。ページはキャッシュから返るため、数は開いた後に
+ * 読み、届くまで出さない
+ */
 export const NoteClap = ({
   slug,
-  initialCount,
   glasses,
 }: {
   slug: string;
-  initialCount: number;
   /** 拍手が止んだときに、1 度だけ出てきて返事をする */
   glasses: ReactNode;
 }) => {
   const [thanksState, setThanksState] = useState<'waiting' | 'shown' | 'done'>('waiting');
   const thanksTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(thanksTimerRef.current), []);
-  const [count, setCount] = useState(initialCount);
+  const [count, setCount] = useState<number | null>(null);
+  const clapUrl = `${routes.note(encodeURIComponent(slug))}/clap`;
+  useEffect(() => {
+    const controller = new AbortController();
+    const readCount = async () => {
+      const response = await fetch(clapUrl, { signal: controller.signal }).catch(() => null);
+      if (!response?.ok) return;
+      const { clapCount } = (await response.json()) as { clapCount: number };
+      // 先に届いた拍手の返事の数を減らさない
+      setCount((value) => Math.max(value ?? 0, clapCount));
+    };
+    void readCount();
+    return () => controller.abort();
+  }, [clapUrl]);
   const behindId = useId();
   const iconRef = useRef<SVGSVGElement>(null);
   /** 送ったが、まだ手が打ち合わさっていない拍手の数 */
@@ -99,19 +113,17 @@ export const NoteClap = ({
     unstruckRef.current += 1;
     const struck = strike().then(() => {
       unstruckRef.current -= 1;
-      setCount((value) => value + 1);
+      setCount((value) => (value === null ? null : value + 1));
     });
 
-    const response = await fetch(`${routes.note(encodeURIComponent(slug))}/clap`, {
-      method: 'POST',
-    }).catch(() => null);
+    const response = await fetch(clapUrl, { method: 'POST' }).catch(() => null);
     await struck;
     pendingRef.current -= 1;
     if (response?.ok) {
       const { clapCount } = (await response.json()) as { clapCount: number };
       // 先に送った拍手の返事が、後から足した分を減らさず、まだ打っていない分を先に足さないようにする
       const struckCount = clapCount - unstruckRef.current;
-      setCount((value) => Math.max(value, struckCount));
+      setCount((value) => Math.max(value ?? 0, struckCount));
       // 失敗の知らせと並ばないように、すべての返事が届き、どれも失敗していないときだけお礼をする
       if (pendingRef.current > 0 || hasFailedRef.current) return;
       clearTimeout(thanksTimerRef.current);
@@ -124,7 +136,7 @@ export const NoteClap = ({
     hasFailedRef.current = true;
     clearTimeout(thanksTimerRef.current);
     setThanksState((state) => (state === 'shown' ? 'waiting' : state));
-    setCount((value) => value - 1);
+    setCount((value) => (value === null ? null : value - 1));
     setMessage(
       response?.status === 429
         ? '拍手が続いたので、少し間を空けてください'
