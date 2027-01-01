@@ -1,7 +1,12 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useReducer, useRef, useState } from 'react';
 import { NoteDrawnWord } from '@/features/note/components/note-drawn-word';
+import {
+  INITIAL_CLAP_COUNT,
+  nextClapCount,
+  shownClapCount,
+} from '@/features/note/domain/clap-count';
 import { routes } from '@/shared/routes';
 
 /** 開ききるまで・打つまで・合わせたまま・元の構えへ、の長さ（ms） */
@@ -40,24 +45,26 @@ export const NoteClap = ({
   const [thanksState, setThanksState] = useState<'waiting' | 'shown' | 'done'>('waiting');
   const thanksTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(thanksTimerRef.current), []);
-  const [count, setCount] = useState<number | null>(null);
+  const [clapCount, dispatch] = useReducer(nextClapCount, INITIAL_CLAP_COUNT);
   const clapUrl = `${routes.note(encodeURIComponent(slug))}/clap`;
+  const readCount = useCallback(
+    async (signal?: AbortSignal) => {
+      const body = await fetch(clapUrl, { signal })
+        .then((response) =>
+          response.ok ? (response.json() as Promise<{ clapCount: number }>) : null,
+        )
+        .catch(() => null);
+      if (body) dispatch({ type: 'read', count: body.clapCount });
+    },
+    [clapUrl],
+  );
   useEffect(() => {
     const controller = new AbortController();
-    const readCount = async () => {
-      const response = await fetch(clapUrl, { signal: controller.signal }).catch(() => null);
-      if (!response?.ok) return;
-      const { clapCount } = (await response.json()) as { clapCount: number };
-      // 先に届いた拍手の返事の数を減らさない
-      setCount((value) => Math.max(value ?? 0, clapCount));
-    };
-    void readCount();
+    void readCount(controller.signal);
     return () => controller.abort();
-  }, [clapUrl]);
+  }, [readCount]);
   const behindId = useId();
   const iconRef = useRef<SVGSVGElement>(null);
-  /** 送ったが、まだ手が打ち合わさっていない拍手の数 */
-  const unstruckRef = useRef(0);
   /** 返事を待っている拍手の数と、続けて送った拍手のどれかが失敗したか */
   const pendingRef = useRef(0);
   const hasFailedRef = useRef(false);
@@ -110,20 +117,15 @@ export const NoteClap = ({
     clearTimeout(thanksTimerRef.current);
     if (pendingRef.current === 0) hasFailedRef.current = false;
     pendingRef.current += 1;
-    unstruckRef.current += 1;
-    const struck = strike().then(() => {
-      unstruckRef.current -= 1;
-      setCount((value) => (value === null ? null : value + 1));
-    });
+    dispatch({ type: 'sent' });
+    const struck = strike().then(() => dispatch({ type: 'struck' }));
 
     const response = await fetch(clapUrl, { method: 'POST' }).catch(() => null);
     await struck;
     pendingRef.current -= 1;
     if (response?.ok) {
-      const { clapCount } = (await response.json()) as { clapCount: number };
-      // 先に送った拍手の返事が、後から足した分を減らさず、まだ打っていない分を先に足さないようにする
-      const struckCount = clapCount - unstruckRef.current;
-      setCount((value) => Math.max(value ?? 0, struckCount));
+      const body = (await response.json()) as { clapCount: number };
+      dispatch({ type: 'accepted', count: body.clapCount });
       // 失敗の知らせと並ばないように、すべての返事が届き、どれも失敗していないときだけお礼をする
       if (pendingRef.current > 0 || hasFailedRef.current) return;
       clearTimeout(thanksTimerRef.current);
@@ -136,7 +138,9 @@ export const NoteClap = ({
     hasFailedRef.current = true;
     clearTimeout(thanksTimerRef.current);
     setThanksState((state) => (state === 'shown' ? 'waiting' : state));
-    setCount((value) => (value === null ? null : value - 1));
+    dispatch({ type: 'rejected' });
+    // 待つ間に読んだ数は使っていないので、読み直す
+    if (pendingRef.current === 0) void readCount();
     setMessage(
       response?.status === 429
         ? '拍手が続いたので、少し間を空けてください'
@@ -199,7 +203,7 @@ export const NoteClap = ({
           />
         ))}
         <span className="text-body-sm text-text-secondary">拍手</span>
-        <span className="text-label-lg tabular-nums">{count}</span>
+        <span className="text-label-lg tabular-nums">{shownClapCount(clapCount)}</span>
       </button>
       <div role="status">
         {thanksState === 'shown' && (

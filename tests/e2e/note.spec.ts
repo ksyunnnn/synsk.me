@@ -60,6 +60,23 @@ test(
     await expect(clap).toHaveText(/拍手1$/);
     await visitor.reload();
     await expect(clap).toHaveText(/拍手1$/);
+
+    // 数が届く前に送った拍手が失敗しても、サーバーの数より減らない
+    let isCountReleased = false;
+    await visitor.route(`**/notes/${slug}/clap`, async (route) => {
+      if (route.request().method() === 'POST') {
+        isCountReleased = true;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return route.fulfill({ status: 429 });
+      }
+      await expect.poll(() => isCountReleased).toBe(true);
+      return route.continue();
+    });
+    await visitor.reload();
+    await waitForHydration(clap);
+    await clap.click();
+    await expect(visitor.getByText('拍手が続いたので、少し間を空けてください')).toBeVisible();
+    await expect(clap).toHaveText(/拍手1$/);
     await visitor.close();
 
     await page.goto('/dash/notes');
