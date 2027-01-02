@@ -9,6 +9,7 @@ import {
   useDeferredValue,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -22,7 +23,7 @@ import { notoSansJp } from '@/lib/fonts';
 import { KEEPS_SCROLL_ATTRIBUTE } from '@/features/note/components/note-keep-position';
 import { cn } from '@/lib/utils';
 import { CONTROL, FOCUS_VISIBLE } from '@/shared/components/field';
-import { MarkdownBody } from '@/shared/components/markdown-body';
+import { MarkdownBody, type RenderEmbed } from '@/shared/components/markdown-body';
 import { VIEW_SWITCH, viewSwitchItem } from '@/shared/components/split-view';
 import { TypedTextarea } from '@/shared/components/typed-textarea';
 import {
@@ -30,7 +31,7 @@ import {
   useMediaAttach,
   type MediaAttach,
 } from '@/shared/components/use-media-attach';
-import { mediaMarkOf } from '@/shared/domain/markdown';
+import { mediaMarkOf, readMarkdown } from '@/shared/domain/markdown';
 import { MEDIA_TYPES } from '@/shared/domain/media';
 
 /**
@@ -56,6 +57,8 @@ export type NoteBodyMedia = {
   linkPreviews: VisitorLinkPreview[];
 };
 
+export type EmbedProblemOf = (name: string, argument: string | null) => string | null;
+
 type Props = {
   name: string;
   label: string;
@@ -67,7 +70,9 @@ type Props = {
   /** 編集する note の画像。まだ作っていない note は持たない */
   media?: NoteBodyMedia;
   /** 本文の `::name` の段落に差し込む部品 */
-  renderEmbed?: (name: string) => ReactNode;
+  renderEmbed?: RenderEmbed;
+  /** 本文の `::name` の問題を知らせる文。簡易表示を隠していても見えるよう、欄の下に出す */
+  embedProblemOf?: EmbedProblemOf;
   /** 簡易表示の地に敷く、訪問者のページと同じ紙のざらつき。app の層が渡す */
   paper?: ReactNode;
 };
@@ -158,7 +163,7 @@ const LiveBody = memo(function LiveBody({
   storageKeys: string[];
   base: string;
   linkPreviews: VisitorLinkPreview[];
-  renderEmbed?: (name: string) => ReactNode;
+  renderEmbed?: RenderEmbed;
 }) {
   // 渡す関数を打つたびに作ると、本文の部品が作り直され、X の投稿を読み直す
   const mediaSrc = useCallback(
@@ -198,6 +203,7 @@ export const NoteBodyField = ({
   error,
   media,
   renderEmbed,
+  embedProblemOf,
   paper,
 }: Props) => {
   const id = `${useId()}-${name}`;
@@ -207,6 +213,12 @@ export const NoteBodyField = ({
   const view = useSyncExternalStore(subscribeView, readView, () => 'split' as const);
   const [body, setBody] = useState(defaultValue);
   const shownBody = useDeferredValue(body);
+  const embedProblems = useMemo(() => {
+    const problems = readMarkdown(shownBody).embeds.map(({ name, argument }) =>
+      embedProblemOf?.(name, argument),
+    );
+    return [...new Set(problems.filter((problem) => typeof problem === 'string'))];
+  }, [shownBody, embedProblemOf]);
   const textarea = () => writeRef.current?.querySelector('textarea') ?? null;
   const { upload, dragging, uploading, uploadError, handlers } = useMediaAttach(
     media?.attach,
@@ -336,6 +348,11 @@ export const NoteBodyField = ({
           {error}
         </p>
       )}
+      <div role="status" className="text-sm text-dash-danger empty:hidden">
+        {embedProblems.map((problem) => (
+          <p key={problem}>{problem}</p>
+        ))}
+      </div>
 
       {media ? (
         <div className={cn('flex flex-col gap-3', view === 'preview' && 'hidden')}>

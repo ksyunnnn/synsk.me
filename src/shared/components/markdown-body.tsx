@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import Markdown, { defaultUrlTransform, type Components, type UrlTransform } from 'react-markdown';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import {
+  MARKED_EMBED_ARGUMENT_PROPERTY,
   MARKED_EMBED_PROPERTY,
   MARKED_IMAGE_PROPERTY,
   MARKED_URL_PROPERTY,
@@ -36,14 +37,20 @@ import { linkTargetOf } from '@/shared/domain/site';
  * Component から Client Component へは渡せない
  */
 
+/**
+ * 記法の名前と、後ろに書いた値（無ければ null）から、差し込む部品を描く。null は記法を文字列で出し、
+ * false は何も出さない
+ */
+export type RenderEmbed = (name: string, argument: string | null) => ReactNode;
+
 type Props = {
   body: string;
   /** 置き場のキーから画像の `src` を作る（例: note は `/notes/{slug}/media/{storageKey}`）。出さない画像は null */
   mediaSrc: (storageKey: MediaStorageKey) => string | null;
   /** URL だけの段落を描く（例: note の URL カード） */
   renderUrlLine?: (url: string) => ReactNode;
-  /** 部品を差し込む段落（`::name`）を描く。null を返すか渡さなければ、記法を文字列の段落で出す */
-  renderEmbed?: (name: string) => ReactNode;
+  /** 部品を差し込む段落（`::name` か `::name 値`）を描く。渡さなければ、記法を文字列の段落で出す */
+  renderEmbed?: RenderEmbed;
   /** コードの囲みを描く。渡さなければ `<pre>` で出す */
   renderCodeBlock?: (code: ReactNode) => ReactNode;
   /** 見出しに `readHeadings` と同じ `id` を付けるか。1 ページに本文を 1 つだけ置く画面で使う */
@@ -88,6 +95,25 @@ export const MarkdownBody = ({
       return source?.kind === 'media' && mediaSrc(source.key) === null;
     };
 
+    /** 印の付いた要素の記法を描いたもの。記法でないか、文字列で出す記法なら null */
+    const embedOf = (node: ElementContent | undefined): ReactNode => {
+      const name =
+        node?.type === 'element' ? asString(node.properties[MARKED_EMBED_PROPERTY]) : undefined;
+      if (node?.type !== 'element' || name === undefined) return null;
+      const argument = asString(node.properties[MARKED_EMBED_ARGUMENT_PROPERTY]) ?? null;
+      return renderEmbed?.(name, argument) ?? null;
+    };
+
+    /** 中身のどれも出さないか。出さないのは、出さない画像・何も出さない記法と、それだけを持つリストと引用 */
+    const hasNothingToShow = (node: ElementContent | undefined): boolean => {
+      if (node?.type !== 'element') return false;
+      const imageUrl = markedImageUrlOf(node);
+      if (imageUrl !== null) return isHidden(imageUrl);
+      if (!['li', 'ul', 'ol', 'blockquote'].includes(node.tagName)) return embedOf(node) === false;
+      const content = node.children.filter((child) => !isBlank(child));
+      return content.length > 0 && content.every(hasNothingToShow);
+    };
+
     return {
       // 印を付けた段落。生の HTML は文字列で出るため、ほかに div の要素は出ない
       div: ({ node, children }) => {
@@ -108,8 +134,7 @@ export const MarkdownBody = ({
               </a>
             </p>
           );
-        const embed = asString(node?.properties[MARKED_EMBED_PROPERTY]);
-        const embedded = embed === undefined ? null : (renderEmbed?.(embed) ?? null);
+        const embedded = embedOf(node);
         if (embedded !== null) return embedded;
         return <p>{children}</p>;
       },
@@ -119,13 +144,10 @@ export const MarkdownBody = ({
         </a>
       ),
       pre: ({ children }) => (renderCodeBlock ? renderCodeBlock(children) : <pre>{children}</pre>),
-      // 出さない画像だけの項目は、中身の無い項目を残さず、項目ごと描かない
-      li: ({ node, children }) => {
-        const content = node?.children.filter((child) => !isBlank(child)) ?? [];
-        const imageUrl = content.length === 1 ? markedImageUrlOf(content[0]) : null;
-        if (imageUrl !== null && isHidden(imageUrl)) return null;
-        return <li>{children}</li>;
-      },
+      // 出さないものだけの項目と引用は、点や線だけを残さず、外側ごと描かない
+      li: ({ node, children }) => (hasNothingToShow(node) ? null : <li>{children}</li>),
+      blockquote: ({ node, children }) =>
+        hasNothingToShow(node) ? null : <blockquote>{children}</blockquote>,
       // 画像。文の中に置いた画像はキャプションを持たない
       img: ({ src, alt: altField, title }) => {
         const source = imageSourceOf(asString(src) ?? '');

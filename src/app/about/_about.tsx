@@ -1,4 +1,5 @@
-import { AI_NOTE, INTRODUCTION, WORKS, WORKS_HEADING } from '@/app/about/_content';
+import { INTRODUCTION, WORKS_ID } from '@/app/about/_content';
+import { AboutWorks } from '@/app/about/_works';
 import { DetailTransition } from '@/app/_top/detail-transition';
 import { TopGrain } from '@/app/_top/grain';
 import { SiteFooter } from '@/app/_site-footer';
@@ -48,21 +49,8 @@ export const About = () => (
             />
           </div>
         </div>
-        <section className="about-works">
-          <h2 className="text-body-sm leading-body-sm text-text-secondary">{WORKS_HEADING}</h2>
-          <ul>
-            {WORKS.map(({ name, scope }) => (
-              <li key={name}>
-                <h3 className={`${BODY} [word-break:auto-phrase]`}>{name}</h3>
-                <p className="text-body-sm leading-body-sm text-text-secondary [line-break:strict] [text-wrap:balance] [word-break:auto-phrase]">
-                  {scope}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-stack-md text-body-sm leading-body-sm text-text-secondary [line-break:strict] [word-break:auto-phrase]">
-            {AI_NOTE}
-          </p>
+        <section id={WORKS_ID} className="about-works">
+          <AboutWorks />
         </section>
       </main>
     </div>

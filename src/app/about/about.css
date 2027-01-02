@@ -29,9 +29,6 @@
 }
 .about-works {
   margin-top: var(--spacing-stack-lg);
-}
-.about-works > ul {
-  display: grid;
-  gap: var(--spacing-stack-md);
-  margin-top: var(--spacing-stack-md);
+  /* 引用のリンクから移ったとき、左上のサイト名と画面の上側のぼけに重ねない */
+  scroll-margin-top: max(8rem, 16svh);
 }

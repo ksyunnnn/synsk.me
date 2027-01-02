@@ -1,6 +1,8 @@
 @reference '../../../app/globals.css';
 
-/* note の本文の組み。字の段・色・余白は DESIGN.md の値を参照する */
+/* note の本文の組み。字の段・色・余白は DESIGN.md の値を参照する。
+   サイト内の引用（.site-quote）の中は、引用元の見た目のまま出すので、要素に当てる決まりから外す。`:where` は
+   詳細度を変えないために使う */
 .note-body {
   font-size: var(--text-sm-body-md);
   line-height: var(--leading-sm-body-md);
@@ -17,29 +19,29 @@
   margin-top: 1.5em;
 }
 
-.note-body :is(h1, h2, h3, h4, h5, h6) {
+.note-body :is(h1, h2, h3, h4, h5, h6):where(:not(.site-quote *)) {
   text-wrap: balance;
   word-break: auto-phrase;
   /* 目次から移ったとき、狭い画面で上に留まる目次の行に隠れないようにする */
   scroll-margin-top: 5.5rem;
 }
-.note-body :is(h1, h2) {
+.note-body :is(h1, h2):where(:not(.site-quote *)) {
   margin-top: 4rem;
   font-size: var(--text-headline-md);
   line-height: var(--leading-headline-md);
   letter-spacing: var(--tracking-headline-md);
 }
-.note-body h3 {
+.note-body h3:where(:not(.site-quote *)) {
   margin-top: 2.75rem;
   font-size: var(--text-headline-sm);
   line-height: var(--leading-headline-sm);
 }
-.note-body :is(h4, h5, h6) {
+.note-body :is(h4, h5, h6):where(:not(.site-quote *)) {
   margin-top: 2.25rem;
   color: var(--color-text-secondary);
   font-weight: 500;
 }
-.note-body :is(h5, h6) {
+.note-body :is(h5, h6):where(:not(.site-quote *)) {
   font-size: 0.85em;
 }
 .note-body > :first-child {
@@ -48,19 +50,19 @@
 .note-body > :last-child {
   margin-bottom: 0;
 }
-.note-body :is(h1, h2, h3, h4, h5, h6) + * {
+.note-body :is(h1, h2, h3, h4, h5, h6) + *:where(:not(.site-quote *)) {
   margin-top: 1em;
 }
-.note-body :is(h4, h5, h6) + * {
+.note-body :is(h4, h5, h6) + *:where(:not(.site-quote *)) {
   margin-top: 0.5em;
 }
 
-.note-body strong {
+.note-body strong:where(:not(.site-quote *)) {
   font-weight: 600;
 }
 /* 日本語の書体に斜めの字は無く、傾けると崩れるので、傍点で強める。`text-emphasis` は Safari で行の間を広げるので、
    全角 1 文字に 1 つの点を背景に置く */
-.note-body em {
+.note-body em:where(:not(.site-quote *)) {
   padding-top: 0.2em;
   background: radial-gradient(circle, var(--color-text-secondary) 1px, transparent 1.5px) 0 0 / 1em
     4px repeat-x;
@@ -68,43 +70,43 @@
   box-decoration-break: clone;
   font-style: normal;
 }
-.note-body a:not([data-link-card]) {
+.note-body a:not([data-link-card]):where(:not(.site-quote *)) {
   text-decoration: underline;
   text-decoration-color: var(--color-separator);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
-.note-body a:not([data-link-card]):hover {
+.note-body a:not([data-link-card]):hover:where(:not(.site-quote *)) {
   text-decoration-color: currentcolor;
 }
 
-.note-body :is(ul, ol) {
+.note-body :is(ul, ol):where(:not(.site-quote *)) {
   padding-left: 1.5em;
 }
-.note-body ul {
+.note-body ul:where(:not(.site-quote *)) {
   list-style: disc;
 }
-.note-body ol {
+.note-body ol:where(:not(.site-quote *)) {
   list-style: decimal;
 }
-.note-body li + li {
+.note-body li + li:where(:not(.site-quote *)) {
   margin-top: 0.4em;
 }
-.note-body li::marker {
+.note-body li:where(:not(.site-quote *))::marker {
   color: var(--color-separator);
 }
 
-.note-body blockquote {
+.note-body blockquote:where(:not(.site-quote *)) {
   padding-left: 1.5em;
   border-left: 1px solid var(--color-separator);
   color: var(--color-text-secondary);
 }
-.note-body blockquote > * + * {
+.note-body blockquote:where(:not(.site-quote *)) > * + * {
   margin-top: 1em;
 }
 
 /* 区切り記号 */
-.note-body hr {
+.note-body hr:where(:not(.site-quote *)) {
   height: auto;
   margin-block: 3.5rem;
   border: 0;
@@ -112,22 +114,22 @@
   text-align: center;
   line-height: 1;
 }
-.note-body hr::before {
+.note-body hr:where(:not(.site-quote *))::before {
   content: '・・・';
 }
 /* 区切りのすぐ後の見出しは、区切りの間だけで分かれる */
-.note-body hr + :is(h1, h2, h3) {
+.note-body hr + :is(h1, h2, h3):where(:not(.site-quote *)) {
   margin-top: 0;
 }
 
-.note-body figure {
+.note-body figure:where(:not(.site-quote *)) {
   margin-block: 2.5rem;
 }
-.note-body img {
+.note-body img:where(:not(.site-quote *)) {
   border-radius: var(--radius-paper);
 }
 /* 画像の大きさ（本文の `![説明|small](…)`）。large は、両脇が空く画面でだけ列からはみ出す */
-.note-body img[data-size='small'] {
+.note-body img[data-size='small']:where(:not(.site-quote *)) {
   max-width: min(100%, max(50%, 14rem));
 }
 .note-body img[data-size='medium'] {
@@ -138,7 +140,7 @@
     margin-inline: -5rem;
   }
 }
-.note-body figcaption {
+.note-body figcaption:where(:not(.site-quote *)) {
   margin-top: 12px;
   color: var(--color-text-secondary);
   font-size: var(--text-label-sm);
@@ -148,22 +150,22 @@
   text-wrap: balance;
 }
 
-.note-body code {
+.note-body code:where(:not(.site-quote *)) {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;
 }
-.note-body :not(pre) > code {
+.note-body :not(pre) > code:where(:not(.site-quote *)) {
   padding: 0.15em 0.4em;
   border-radius: var(--radius-paper);
   background-color: var(--color-surface-secondary);
 }
-.note-body pre {
+.note-body pre:where(:not(.site-quote *)) {
   overflow-x: auto;
   padding: 2.75rem var(--spacing-inset) var(--spacing-inset);
   line-height: 1.7;
   overflow-wrap: normal;
 }
-.note-body pre:focus-visible {
+.note-body pre:focus-visible:where(:not(.site-quote *)) {
   outline: 2px solid var(--color-focus);
 }
 

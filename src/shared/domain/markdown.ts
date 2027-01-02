@@ -121,14 +121,16 @@ const isLineBreak = (child: PhrasingContent) =>
 export type ParagraphKind =
   | { kind: 'image'; url: string; image: PhrasingContent; caption: Emphasis | null }
   | { kind: 'url'; url: string }
-  | { kind: 'embed'; name: string };
+  | { kind: 'embed'; name: string; argument: string | null };
 
 /**
  * 部品を差し込む記法（`::hello-world`）。名前は英小文字で始まり、英小文字・数字・ハイフンが続く。
+ * `quote` だけは、名前の後に空白を挟み、引用する場所を値として書ける（`::quote /about#works`）。値の正しさは部品を
+ * 選ぶ側が確かめる。ほかの名前に続けて書いた行は、`::before は…` のような文として読む。
  * 構文木の文字列で見分けるため、`\::name` の打ち消しは効かない。記法を文字列で書くときは、コード
  * （`` `::name` ``）として書く
  */
-const EMBED_LINE = /^::([a-z][a-z0-9-]*)$/;
+const EMBED_LINE = /^::(?:(quote)[ \t]+(\S.*)|([a-z][a-z0-9-]*))$/;
 
 /** 段落を見分ける。どれでもなければ null。リストと引用の中の段落も同じに見分ける（R11） */
 const paragraphKindOf = (
@@ -146,7 +148,8 @@ const paragraphKindOf = (
     return { kind: 'image', url, image: child, caption };
   if (content.length !== 1) return null;
   const embed = child.type === 'text' ? EMBED_LINE.exec(child.value.trim()) : null;
-  if (embed !== null) return { kind: 'embed', name: embed[1] };
+  if (embed !== null)
+    return { kind: 'embed', name: embed[1] ?? embed[3], argument: embed[2] ?? null };
   // autolink（`<https://…>`）は link の子になるため、ここで文字列 1 つにならない（R11）
   const line =
     paragraph.children.length === 1 && child.type === 'text' ? urlLineOf(child.value) : null;
@@ -160,6 +163,8 @@ export const MARKED_IMAGE_PROPERTY = 'dataMarkdownImage';
 export const MARKED_URL_PROPERTY = 'dataMarkdownUrl';
 /** 部品を差し込む段落の印。値は記法の名前 */
 export const MARKED_EMBED_PROPERTY = 'dataMarkdownEmbed';
+/** 部品を差し込む段落に書いた、部品に渡す値。書かなければ付けない */
+export const MARKED_EMBED_ARGUMENT_PROPERTY = 'dataMarkdownEmbedArgument';
 
 /** 描く側がキャプションの強調に付ける要素の名前 */
 const CAPTION_TAG = 'figcaption';
@@ -188,7 +193,10 @@ export const remarkMarkParagraphs = () => (tree: Root) => {
           ? { [MARKED_IMAGE_PROPERTY]: kind.url }
           : kind.kind === 'url'
             ? { [MARKED_URL_PROPERTY]: kind.url }
-            : { [MARKED_EMBED_PROPERTY]: kind.name },
+            : {
+                [MARKED_EMBED_PROPERTY]: kind.name,
+                ...(kind.argument !== null && { [MARKED_EMBED_ARGUMENT_PROPERTY]: kind.argument }),
+              },
     };
   });
 };
@@ -247,6 +255,8 @@ export type MarkdownSummary = {
   mediaKeys: MediaStorageKey[];
   /** URL だけの段落の URL。現れた順で、重ねない */
   urlLines: string[];
+  /** 部品を差し込む記法だけの段落の、名前と値。現れた順で、重ねたまま */
+  embeds: { name: string; argument: string | null }[];
   /**
    * 文書の順で最初の、文字列を持つ段落の文字列。リストと引用の中の段落を含む。改行は空白にし、
    * 画像の代替テキストは含めない。画像だけの段落（キャプションを含む）と、部品を差し込む記法だけの
@@ -263,6 +273,7 @@ export const readMarkdown = (body: string): MarkdownSummary => {
 
   const mediaKeys = new Set<MediaStorageKey>();
   const urlLines = new Set<string>();
+  const embeds: MarkdownSummary['embeds'] = [];
   let firstParagraph: string | null = null;
   walk(tree, (node) => {
     const imageUrl = imageUrlOf(node, definitions);
@@ -272,13 +283,14 @@ export const readMarkdown = (body: string): MarkdownSummary => {
     if (node.type !== 'paragraph') return;
     const kind = paragraphKindOf(node, definitions);
     if (kind?.kind === 'url') urlLines.add(kind.url);
+    if (kind?.kind === 'embed') embeds.push({ name: kind.name, argument: kind.argument });
     if (firstParagraph === null && kind?.kind !== 'image' && kind?.kind !== 'embed') {
       const content = toString(node, { includeImageAlt: false }).replace(/\s+/g, ' ').trim();
       if (content !== '') firstParagraph = content;
     }
   });
 
-  return { mediaKeys: [...mediaKeys], urlLines: [...urlLines], firstParagraph };
+  return { mediaKeys: [...mediaKeys], urlLines: [...urlLines], embeds, firstParagraph };
 };
 
 /** 画像の題の欄（ホバーで出す文）。参照の記法は定義を引く。無ければ null */

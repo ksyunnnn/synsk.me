@@ -97,6 +97,21 @@ describe('readMarkdown', () => {
 
   it('記法の段落を、最初の段落として読まない', () => {
     expect(readMarkdown('::hello-world\n\n本文の一行目').firstParagraph).toBe('本文の一行目');
+    expect(readMarkdown('::quote /about#works\n\n本文の一行目').firstParagraph).toBe(
+      '本文の一行目',
+    );
+  });
+
+  it('記法に似た文は、最初の段落として読む', () => {
+    const text = '::before と ::after で飾りを付ける方法を書く。';
+    expect(readMarkdown(`${text}\n\n二つ目`).firstParagraph).toBe(text);
+  });
+
+  it('記法の名前と値を、リストの中も含めて現れた順に読む', () => {
+    expect(readMarkdown('::quote /a\n\n- ::hello-world\n\n::before は文').embeds).toEqual([
+      { name: 'quote', argument: '/a' },
+      { name: 'hello-world', argument: null },
+    ]);
   });
 });
 
@@ -106,7 +121,7 @@ describe('readMarkdown', () => {
 const render = (
   body: string,
   renderUrlLine?: (url: string) => ReactNode,
-  renderEmbed?: (name: string) => ReactNode,
+  renderEmbed?: (name: string, path: string | null) => ReactNode,
 ) =>
   renderToStaticMarkup(
     createElement(MarkdownBody, {
@@ -395,6 +410,27 @@ describe('MarkdownBody', () => {
     expect(render('> ::a-1', undefined, embed)).toBe(
       '<blockquote>\n<aside>部品 a-1</aside>\n</blockquote>',
     );
+  });
+
+  it('記法の後ろに書いた値を renderEmbed に渡す。書かなければ null を渡す', () => {
+    const embed = (name: string, path: string | null) =>
+      createElement('aside', null, `${name} ${path ?? 'なし'}`);
+    expect(render('::quote /about#works', undefined, embed)).toBe(
+      '<aside>quote /about#works</aside>',
+    );
+    expect(render('::quote', undefined, embed)).toBe('<aside>quote なし</aside>');
+    expect(render('::quote あ い', undefined, embed)).toBe('<aside>quote あ い</aside>');
+    expect(render('::quote https://example.com/', undefined, embed)).toBe(
+      '<aside>quote https://example.com/</aside>',
+    );
+  });
+
+  it('何も出さない記法だけの項目と引用は、外側ごと描かない', () => {
+    const nothing = () => false;
+    expect(render('- ::quote /a\n- 残る', undefined, nothing)).toBe('<ul>\n\n<li>残る</li>\n</ul>');
+    expect(render('> ::quote /a', undefined, nothing)).toBe('');
+    expect(render('> - ::quote /a', undefined, nothing)).toBe('');
+    expect(render('> ::quote /a\n>\n> 残る', undefined, nothing)).toContain('<p>残る</p>');
   });
 
   it('名前に合う部品が無い記法と、renderEmbed を渡さないときの記法は、文字列の段落で出す', () => {

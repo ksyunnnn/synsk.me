@@ -1,0 +1,27 @@
+@reference '../../globals.css';
+
+/* サイト内の引用。四隅のかぎ線は、1 つの角につき横と縦の 2 本を背景に置く */
+.site-quote {
+  --corner: 18px;
+  --line: linear-gradient(var(--color-separator) 0 0);
+  padding: var(--spacing-inset) var(--spacing-inset) 0;
+  background:
+    var(--line) 0 0 / var(--corner) 1px,
+    var(--line) 0 0 / 1px var(--corner),
+    var(--line) 100% 0 / var(--corner) 1px,
+    var(--line) 100% 0 / 1px var(--corner),
+    var(--line) 0 100% / var(--corner) 1px,
+    var(--line) 0 100% / 1px var(--corner),
+    var(--line) 100% 100% / var(--corner) 1px,
+    var(--line) 100% 100% / 1px var(--corner);
+  background-repeat: no-repeat;
+}
+@media (width >= --theme(--breakpoint-md)) {
+  .site-quote {
+    padding: var(--spacing-stack-md) var(--spacing-stack-md) var(--spacing-stack-sm);
+  }
+}
+/* 列が狭くなるので、見出しの終わりの 1 文字だけが次の行に落ちないようにする */
+.site-quote :is(h2, h3, h4) {
+  text-wrap: balance;
+}
