@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LinkCard } from '@/features/note/components/link-card';
 
 /**
  * X の投稿を、X の公式の部品で埋め込む（specs/003-note/research.md の R13）。
  *
  * - 画面に近づくまで、X のスクリプトも投稿も読まない。投稿を載せない note は X へ通信しない
- * - 出るまでと、出せないとき（消えた投稿・通信の失敗・JavaScript なし）は、URL のリンクを出す
+ * - 出るまでは場所だけを空け、届いたらピントを合わせて出す（見た目は note-body.css の `data-x-post`）
+ * - 出せないとき（消えた投稿・通信の失敗・JavaScript なし）は、URL のリンクを出す
  * - `dnt` で、表示を X のおすすめと広告に使わせない
  *   （https://docs.x.com/x-for-websites/embedded-posts/guides/embedded-tweet-parameter-reference ）
  */
@@ -31,6 +32,9 @@ const SCRIPT_URL = 'https://platform.x.com/widgets.js';
 
 /** 読み始める、画面の端からの距離。読む人が着く前に高さを決め、読んでいる行を動かさない */
 const LOAD_MARGIN = '1000px';
+
+/** 投稿が届かないとき、リンクに替えるまでの時間 */
+const WAIT_LIMIT_MS = 10_000;
 
 let widgets: Promise<Widgets> | null = null;
 
@@ -68,17 +72,22 @@ const loadWidgets = (): Promise<Widgets> => {
 
 export const XPost = ({ id, url }: { id: string; url: string }) => {
   const frame = useRef<HTMLDivElement>(null);
-  const [shownId, setShownId] = useState<string | null>(null);
+  const waitingHeight = useRef(0);
+  const [status, setStatus] = useState<'waiting' | 'shown' | 'failed'>('waiting');
 
   useEffect(() => {
     const parent = frame.current;
     if (!parent) return;
     // X の部品が書き込む箱は、React が描かない要素にする
     const target = document.createElement('div');
+    target.dataset.xPostBody = '';
     parent.appendChild(target);
     let isActive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const show = async () => {
+      timer = setTimeout(() => setStatus('failed'), WAIT_LIMIT_MS);
+      let isShown = false;
       try {
         const loaded = await loadWidgets();
         if (!isActive) return;
@@ -89,10 +98,12 @@ export const XPost = ({ id, url }: { id: string; url: string }) => {
           lang: 'ja',
           theme: 'light',
         });
-        if (isActive && post) setShownId(id);
+        isShown = post !== undefined;
       } catch {
-        // 出せなければ、リンクのまま残す
+        // 出せなければ、リンクを出す
       }
+      clearTimeout(timer);
+      if (isActive) setStatus(isShown ? 'shown' : 'failed');
     };
     const observer = new IntersectionObserver(
       (entries) => {
@@ -105,14 +116,30 @@ export const XPost = ({ id, url }: { id: string; url: string }) => {
     observer.observe(parent);
     return () => {
       isActive = false;
+      clearTimeout(timer);
       observer.disconnect();
       target.remove();
     };
   }, [id]);
 
+  // 空けておいた高さから、出したものの高さへ滑らかに移す。下の文を跳ばさない
+  useLayoutEffect(() => {
+    const parent = frame.current;
+    if (!parent) return;
+    if (status === 'waiting') {
+      waitingHeight.current = parent.offsetHeight;
+      return;
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    parent.animate(
+      [{ height: `${waitingHeight.current}px` }, { height: `${parent.offsetHeight}px` }],
+      { duration: 300, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+    );
+  }, [status]);
+
   return (
-    <div ref={frame} data-x-post>
-      {shownId !== id && <LinkCard url={url} />}
+    <div ref={frame} data-x-post={status}>
+      {status !== 'shown' && <LinkCard url={url} />}
     </div>
   );
 };

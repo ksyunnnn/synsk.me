@@ -442,3 +442,44 @@
     opacity: 0;
   }
 }
+
+/* X の投稿の埋め込み（x-post.tsx）。届くまでは、画像を持つ投稿の高さに近い場所だけを空ける。
+   JavaScript が動かなければ空けず、リンクを出す */
+.note-body [data-x-post] {
+  display: grid;
+  align-content: start;
+  overflow: clip;
+}
+.note-body [data-x-post] > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.note-body [data-x-post] .twitter-tweet {
+  margin-block: 0 !important;
+}
+/* 幅を絞ると、X は画像だけでなく文字も小さくし、本文より目立たない */
+.note-body [data-x-post-body] {
+  justify-self: center;
+  width: 100%;
+  max-width: 21rem;
+  transition:
+    opacity 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.note-body [data-x-post]:not([data-x-post='shown']) [data-x-post-body] {
+  opacity: 0;
+  filter: blur(10px);
+}
+@media (scripting: enabled) {
+  .note-body [data-x-post='waiting'] {
+    height: 35rem;
+  }
+  .note-body [data-x-post='waiting'] > :not([data-x-post-body]) {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-body [data-x-post-body] {
+    transition: none;
+  }
+}

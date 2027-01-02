@@ -9,6 +9,6 @@ export const UrlLine = ({ url, preview }: { url: string; preview?: VisitorLinkPr
   return postId === null ? (
     <LinkCard url={url} preview={preview} />
   ) : (
-    <XPost id={postId} url={url} />
+    <XPost key={postId} id={postId} url={url} />
   );
 };
