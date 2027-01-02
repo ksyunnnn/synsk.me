@@ -44,6 +44,7 @@ DTO が持たないもの: `note_clap.count`（`GET /notes/{slug}/clap` が返�
 
 ## 検査
 
+- 結合: note のページの HTML と RSC の応答に、直近の一覧の項目が含まれない。一覧は、ページを開いた後に `GET /activities/recent`（[一覧の契約](../../005-feed/contracts/visitor-feed.md)）から読む（FR-041）
 - 結合: 公開した note への拍手で数が 1 ずつ増え、下書き・削除した・無い note には 404（FR-035・FR-036）。`/notes/{slug}/clap` の応答はすべて `no-store`
 - 結合: 本文に書いた `<script>` などの HTML が、応答の中で HTML の要素にならない（U4 の決定）
 - 結合: 下書き・下書きに戻した・削除した note の `/notes/{slug}` が 404 で、HTML と RSC の応答に題・説明文・本文が含まれない（SC-001、User Story 1 の 1、User Story 2 の 1・3）

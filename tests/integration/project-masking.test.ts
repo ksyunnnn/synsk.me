@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeForm, readActionFields } from './support/form';
 import {
+  insertCareer,
   insertOrganization,
   insertProject,
   readProjectFormValues,
@@ -52,6 +53,9 @@ const UNMASKED = {
  * （FR-050）、同じ組織の秘匿化しない実績があると、その組織名が一覧から応答に入るため
  */
 const TOGGLE_ORGANIZATION = '切り替える作り物の組織';
+
+/** 職歴の組織。サイトの中で、一覧と直近のアクティビティにだけ出る */
+const CAREER_ORGANIZATION = '職歴だけを持つ作り物の組織';
 
 /** 送り手ごとの上限を数えるために、Cloudflare が付ける接続元 */
 const SENDER = { 'cf-connecting-ip': '192.0.2.1' };
@@ -134,6 +138,14 @@ beforeAll(async () => {
         slug: 'fake-toggle-app',
         title: '切り替える作り物のアプリ',
         titleMasked: '切り替える秘匿化した題',
+        isMasked: false,
+        status: 'published',
+      });
+      await insertCareer(db, {
+        organizationId: await insertOrganization(db, {
+          name: CAREER_ORGANIZATION,
+          nameMasked: null,
+        }),
         isMasked: false,
         status: 'published',
       });
@@ -435,13 +447,15 @@ describe('直近のアクティビティ', () => {
   it.each([
     ['HTML', AS_HTML],
     ['RSC', AS_RSC],
-  ])('note の詳細ページ（%s）には、実績の題を入れない', async (as, { headers, query }) => {
+  ])('note と実績の詳細ページ（%s）には、一覧の項目を入れない', async (as, { headers, query }) => {
     const slug = `masking-recent-${as.toLowerCase()}`;
     const { id } = await insertNote(ctx.db, { slug });
     await publishNoteRow(ctx.db, id);
-    const res = await ctx.server.fetch(`/notes/${slug}${query}`, { headers });
-    expect(res.status).toBe(200);
-    expect(await res.text()).not.toContain(UNMASKED.title);
+    for (const path of [`/notes/${slug}`, `/projects/${UNMASKED.slug}`]) {
+      const res = await ctx.server.fetch(`${path}${query}`, { headers });
+      expect(res.status, path).toBe(200);
+      expect(await res.text(), path).not.toContain(CAREER_ORGANIZATION);
+    }
   });
 
   it('開いた後に読む経路は、秘匿化した題で返し、どのキャッシュにも残さない', async () => {
@@ -450,6 +464,7 @@ describe('直近のアクティビティ', () => {
     expect(isNoStore(res.headers)).toBe(true);
     const text = await res.text();
     expect(text).toContain(UNMASKED.title);
+    expect(text).toContain(CAREER_ORGANIZATION);
     expect(text).toContain(SHOWN.title);
     expectNoHiddenValues(text);
   });

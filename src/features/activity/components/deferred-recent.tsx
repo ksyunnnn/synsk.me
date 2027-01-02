@@ -25,22 +25,22 @@ const Unavailable = () => (
 );
 
 const hideOverflowingSentences = (box: HTMLElement) => {
-  const sentences = [...box.children] as HTMLElement[];
-  sentences.forEach((sentence) => (sentence.hidden = false));
+  const [first, ...rest] = [...box.children] as HTMLElement[];
+  if (!first) return;
+  rest.forEach((sentence) => (sentence.hidden = true));
 
   // 囲みの罫は行から少しはみ出すので、行の高さの半分まで許す
   const allowedOverflow = parseFloat(getComputedStyle(box).lineHeight) / 2;
   const limit = box.getBoundingClientRect().bottom + allowedOverflow;
-  const firstOverflowing = sentences.findIndex(
-    (sentence) => sentence.getBoundingClientRect().bottom > limit,
-  );
-  if (firstOverflowing === -1) {
-    box.style.overflow = '';
-    return;
-  }
+  const overflows = (sentence: HTMLElement) => sentence.getBoundingClientRect().bottom > limit;
+
   // 先頭の文まで隠すと区画が空になるので、残して、はみ出す行を切る
-  box.style.overflow = firstOverflowing === 0 ? 'hidden' : '';
-  sentences.slice(Math.max(firstOverflowing, 1)).forEach((sentence) => (sentence.hidden = true));
+  box.style.overflow = overflows(first) ? 'hidden' : '';
+  // 長い文の後ろにも収まる文があるので、1 つずつ出して確かめる
+  for (const sentence of rest) {
+    sentence.hidden = false;
+    sentence.hidden = overflows(sentence);
+  }
 };
 
 const Sentences = ({ sentences }: { sentences: ActivitySentenceView[] }) => {

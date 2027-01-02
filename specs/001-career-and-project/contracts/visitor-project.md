@@ -50,15 +50,16 @@ Repository の実装は `status` が `published` の行だけを読み、`is_mas
 
 ## 添える情報
 
-ページは、DTO とは別に次の値を読む。
+DTO とは別に、次の値を添える。
 
 | 値 | 中身 |
 |---|---|
 | 前後の実績 | `slug` と題。秘匿化した実績の題は `project.title_masked`（FR-049） |
-| サイトのほかの中身の一覧 | [一覧の契約](../../005-feed/contracts/visitor-feed.md)の形のまま、そのページの実績を除く（FR-050） |
+| サイトのほかの中身の一覧 | [一覧の契約](../../005-feed/contracts/visitor-feed.md)の `FeedItem` の形で、そのページの実績を除く。秘匿化しない実績のページでは、トップの直近の一覧をページへの応答に含めず、ページを開いた後に `GET /activities/recent`（同じ契約の `RecentSentence`）から読む（FR-050） |
 
 ## 検査
 
+- 結合: 秘匿化しない実績のページの HTML と RSC の応答に、直近の一覧の項目が含まれない（FR-050）
 - 結合: 秘匿化した実績のページの HTML と RSC の応答に、実際の題・実際の組織名・本文の中身・関連 URL・リポジトリの URL・画像の URL が含まれない（SC-001）
 - 結合: 秘匿化しない実績のページに、実際の題・組織名・本文が含まれる（User Story 1 の 1、User Story 2 の 4）
 - 結合: サイトに載せない実績のページは HTML と RSC で 404 で、その実績の値が応答に含まれない。載せないに切り替えた直後の要求から 404（FR-014・FR-043・FR-045・SC-006、tests/integration/career-and-project-status.test.ts）

@@ -1,7 +1,7 @@
 import 'server-only';
 
-import { toActivitySentence } from '@/features/activity/domain/activity-sentence';
-import { listFeedItems } from '@/features/activity/server/queries';
+import { listRecentSentences } from '@/features/activity/application/list-recent-sentences';
+import { createActivityDeps } from '@/features/activity/server/queries';
 import { readEnv } from '@/shared/server/env';
 import { createRateLimiter } from '@/shared/server/rate-limit';
 
@@ -19,6 +19,6 @@ export const respondWithRecentActivities = async (request: Request): Promise<Res
   if (sender === null || !(await isWithinLimit(sender)))
     return new Response(null, { ...NO_STORE, status: 429 });
 
-  const { items } = await listFeedItems(1);
-  return Response.json({ sentences: items.map(toActivitySentence) }, NO_STORE);
+  const sentences = await listRecentSentences(await createActivityDeps());
+  return Response.json({ sentences }, NO_STORE);
 };
