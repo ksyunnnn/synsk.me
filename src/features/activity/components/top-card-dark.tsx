@@ -23,7 +23,10 @@ export const TopCardDark = ({ view, size }: { view: TopCardView; size: keyof typ
         <br />
         {view.date}
       </span>
-      <span className="absolute bottom-inset left-inset w-[193px] text-[18px] leading-[1.6] text-surface">
+      <span
+        data-top-card-title
+        className="absolute bottom-inset left-inset w-[193px] text-[18px] leading-[1.6] text-surface"
+      >
         {withMonoEmoji(view.title)}
       </span>
     </span>

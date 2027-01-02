@@ -22,7 +22,9 @@ export const TopCardLead = ({ view }: { view: TopCardView }) => (
           </span>
           <span>{view.date}</span>
         </span>
-        <span className="text-[18px] leading-[1.6]">{withMonoEmoji(view.title)}</span>
+        <span data-top-card-title className="text-[18px] leading-[1.6]">
+          {withMonoEmoji(view.title)}
+        </span>
       </span>
       <span className="relative w-[200px] shrink-0 overflow-hidden bg-surface-secondary">
         {view.image !== null && (

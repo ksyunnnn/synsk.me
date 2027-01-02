@@ -30,15 +30,18 @@ export const fitsStacked = (view: TopCardView) => {
 };
 /** 画像があり、題がその字数までの行 */
 const image = (max: number) => (view: TopCardView) => hasImage(view) && fits(max)(view);
+/** 画像のある実績で、題がその字数までの行 */
+const projectImage = (max: number) => (view: TopCardView) =>
+  view.type === 'project' && image(max)(view);
 /** 画像が無く、題がその字数までの行 */
 const text = (max: number) => (view: TopCardView) => !hasImage(view) && fits(max)(view);
 
 /** その形で、画像と題が読める行か。ここに無い形は、枠に使わない */
 const ACCEPTS: Partial<Record<TopCardShape, (view: TopCardView) => boolean>> = {
   lead: hasImage,
-  tallStrip: image(35),
-  tallDark: (view) => view.type === 'project' && image(60)(view),
-  dark: image(60),
+  tallStrip: projectImage(35),
+  tallDark: projectImage(60),
+  dark: projectImage(60),
   stacked: fitsStacked,
   columnPortrait: image(16),
   wideSpread: image(50),
@@ -50,8 +53,8 @@ const ACCEPTS: Partial<Record<TopCardShape, (view: TopCardView) => boolean>> = {
 
 /** 枠の形に合わない行を出す形。上から試す */
 const SPARE: Record<Slot['width'], readonly TopCardShape[]> = {
-  225: ['stacked', 'dark', 'year'],
-  474: ['wideBand', 'wideSpread'],
+  225: ['stacked', 'columnPortrait', 'dark', 'year'],
+  474: ['wideBand', 'wideSpread', 'lead'],
 };
 
 /** 行の形を選ぶ。どの形にも題が収まらない行は、高さが中身で決まる Text の Plain で出す */

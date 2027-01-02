@@ -15,7 +15,9 @@ export const TopCardTextPlain = ({ view, width }: { view: TopCardView; width: nu
         </span>
         <span>{view.date}</span>
       </span>
-      <span className="text-[24px] leading-[1.45]">{withMonoEmoji(view.title)}</span>
+      <span data-top-card-title className="text-[24px] leading-[1.45]">
+        {withMonoEmoji(view.title)}
+      </span>
       {view.description !== null && (
         <span
           className="text-card-description text-text-secondary"

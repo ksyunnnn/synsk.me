@@ -34,6 +34,7 @@ export const TopCardStacked = ({ view }: { view: TopCardView }) => {
           </span>
         )}
         <span
+          data-top-card-title
           className="absolute left-0 w-[225px] text-[18px] leading-[1.8]"
           style={{ top: imageHeight + 16 }}
         >

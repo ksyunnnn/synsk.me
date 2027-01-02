@@ -22,7 +22,10 @@ export const TopCardYear = ({ view, size }: { view: TopCardView; size: keyof typ
       >
         {view.date.slice(0, 4)}
       </span>
-      <span className={`absolute inset-y-0 right-0 text-[24px] leading-[1.4] ${VERTICAL}`}>
+      <span
+        data-top-card-title
+        className={`absolute inset-y-0 right-0 text-[24px] leading-[1.4] ${VERTICAL}`}
+      >
         {withMonoEmoji(view.title)}
       </span>
       <span className={`absolute bottom-0 left-0 ${META}`}>

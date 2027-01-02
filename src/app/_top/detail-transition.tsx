@@ -23,6 +23,7 @@ function install() {
   const TOP = '/';
   /** カードの外枠（CardFrame の data-top-card） */
   const CARD = '.top-field [data-top-card]';
+  const CARD_TITLE = '[data-top-card-title]';
   /** 「トップへ戻る」（BackToTopLink の data-back-to-top） */
   const BACK_LINK = '[data-back-to-top]';
   const isDetail = (path: string) => path.startsWith('/projects/') || path.startsWith('/notes/');
@@ -49,25 +50,11 @@ function install() {
     element.style.viewTransitionName = value;
     named.push(element);
   };
-  /** カードの中で、いちばん大きい字の葉の要素を題とみなす */
-  const titleOf = (card: HTMLElement) => {
-    let best: HTMLElement | null = null;
-    let size = 0;
-    card.querySelectorAll<HTMLElement>('*').forEach((element) => {
-      if (element.children.length > 0 || !element.textContent?.trim()) return;
-      const s = parseFloat(getComputedStyle(element).fontSize);
-      if (s > size) {
-        best = element;
-        size = s;
-      }
-    });
-    return best;
-  };
   const nameCard = (card: HTMLElement) => {
     clear();
     name(card, 'vt-window');
     name(card.querySelector<HTMLElement>('img'), 'vt-image');
-    name(titleOf(card), 'vt-title');
+    name(card.querySelector<HTMLElement>(CARD_TITLE), 'vt-title');
   };
   const cardFor = (path: string | null) =>
     path

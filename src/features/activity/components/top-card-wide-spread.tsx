@@ -28,7 +28,10 @@ export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (
       >
         <CardKind view={view} />　{view.date}
       </span>
-      <span className={`absolute top-0 right-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
+      <span
+        data-top-card-title
+        className={`absolute top-0 right-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}
+      >
         {withMonoEmoji(view.title)}
       </span>
     </span>

@@ -82,6 +82,26 @@ describe('layoutTop', () => {
     expect(shapeOf(layoutTop(viewsOf(1, () => ({ image: null }))).areaA, 1)).toBe('textPlain');
   });
 
+  it('実績でない画像つきの行は、画像を横倒しにする縦の帯にも、題を画像に重ねる Dark にもしない', () => {
+    for (const isSquareImage of [true, false])
+      for (const length of [4, 14, 40]) {
+        const views = viewsOf(45, () => ({
+          type: 'external_activity',
+          title: '題'.repeat(length),
+          isSquareImage,
+        }));
+        const { areaA, areaB, narrowA, narrowB } = layoutTop(views);
+        const shapes = [areaA, areaB, narrowA, narrowB].flatMap(cardsOf).map(({ shape }) => shape);
+        expect(shapes).toHaveLength(90);
+        for (const shape of ['tallStrip', 'tallDark', 'dark']) expect(shapes).not.toContain(shape);
+      }
+  });
+
+  it('2 列幅の枠では、題が長くても画像を残す', () => {
+    const { areaB } = layoutTop(viewsOf(7, (n) => (n === 7 ? { title: '長'.repeat(55) } : {})));
+    expect(cardsOf(areaB)).toContainEqual({ title: '長'.repeat(55), shape: 'lead' });
+  });
+
   it('どの形にも収まらない長い題も、飛ばさずに文字だけで出す', () => {
     const title = '長'.repeat(200);
     const { areaA } = layoutTop([viewOf(1), viewOf(2), viewOf(3, { title }), viewOf(4)]);

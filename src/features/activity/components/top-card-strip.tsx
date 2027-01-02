@@ -40,6 +40,7 @@ export const TopCardStrip = ({ view, size }: { view: TopCardView; size: keyof ty
           </span>
         )}
         <span
+          data-top-card-title
           className={`absolute top-0 right-0 text-[18px] leading-[1.8] ${VERTICAL}`}
           style={{ height }}
         >
