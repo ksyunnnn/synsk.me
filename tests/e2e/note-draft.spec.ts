@@ -1,8 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { alertOf, saveEdit, textbox } from './support/dash';
+import { alertOf, textbox } from './support/dash';
 import { typeBeforeHydration } from './support/hydration';
-import { createNote, openNoteEditor, uniqueNoteSlug, waitForHydration } from './support/note';
+import {
+  createNote,
+  openNoteEditor,
+  saveNote,
+  toastOf,
+  uniqueNoteSlug,
+  waitForHydration,
+} from './support/note';
 
 /**
  * 書きかけの note の保持（specs/003-note/spec.md の FR-018・FR-019、User Story 4 の 1・2、
@@ -77,7 +84,7 @@ test(
     const other = await context.newPage();
     await openNoteEditor(other, editUrl);
     await textbox(other, '本文').fill('先に保存した本文');
-    await saveEdit(other);
+    await saveNote(other);
     await other.close();
 
     await fillUntilDrafted(page, 'E2E 止められる前の書きかけ');
@@ -128,7 +135,7 @@ const leaveStaleDraft = async (page: Page, editUrl: string, draft: string) => {
   const other = await page.context().newPage();
   await openNoteEditor(other, editUrl);
   await textbox(other, '本文').fill('先に保存した本文');
-  await saveEdit(other);
+  await saveNote(other);
   await other.close();
   await fillUntilDrafted(page, draft);
   await reopen(page);
@@ -322,7 +329,7 @@ test(
     const other = await context.newPage();
     await openNoteEditor(other, editUrl);
     await textbox(other, '題').fill('E2E 先に保存した題');
-    await saveEdit(other);
+    await saveNote(other);
     await other.close();
     await fillUntilDrafted(page, 'E2E 書きかけで変えた本文');
     await reopen(page);
@@ -349,7 +356,7 @@ test(
     const other = await context.newPage();
     await openNoteEditor(other, editUrl);
     await textbox(other, '題').fill('E2E 変えない書きかけの後に先に保存した題');
-    await saveEdit(other);
+    await saveNote(other);
     await other.close();
     // 打ってから元に戻す。書きかけは、開いたときと同じ値を持つ
     await expect
@@ -372,8 +379,10 @@ test(
   async ({ page, context }) => {
     await actAsAuthor(context);
     // 別の note を作り、保存の知らせのある画面の URL を控える
-    await createNote(page, { slug: uniqueNoteSlug('back-saved'), title: 'E2E 戻る先の note' });
-    const savedUrl = page.url();
+    const savedUrl = `${await createNote(page, {
+      slug: uniqueNoteSlug('back-saved'),
+      title: 'E2E 戻る先の note',
+    })}?saved=1`;
     const editUrl = await createNote(page, {
       slug: uniqueNoteSlug('back-failed'),
       title: 'E2E 送れなかった note',
@@ -395,8 +404,11 @@ test(
 
     // ブラウザの「戻る」で、別の note の保存の知らせのある画面へ戻る
     await page.goBack();
-    await expect(page).toHaveURL(savedUrl);
-    await expect(page.getByRole('status')).toHaveText('保存しました');
+    // 知らせを出した後に、印は URL から外れている。印のある画面をもう一度開き、ほかの note の
+    // 書きかけを消さないことを確かめる
+    await expect(page).toHaveURL(savedUrl.replace('?saved=1', ''));
+    await page.goto(savedUrl);
+    await expect(toastOf(page)).toContainText('保存しました');
     await waitForHydration(textbox(page, '本文'));
 
     await openNoteEditor(page, editUrl);
@@ -420,7 +432,7 @@ test(
       title: 'E2E 動く前に打つ',
     });
     await typeBeforeHydration(page, editUrl, typed);
-    await saveEdit(page);
+    await saveNote(page);
     await openNoteEditor(page, editUrl);
     await expect(textbox(page, '本文')).toHaveValue(typed);
   },

@@ -193,7 +193,8 @@ plan.md の Technical Context の不明点と、使う道具の決め方を置�
 
 ## R15 公開前の見た目の確認
 
-- 決めたこと: `/dash/notes/{uid}/preview` で、最も新しい版を訪問者向けと同じ部品で描く。状態と削除に関わらず出す（`docs/REQUIREMENTS.md` の FR-13）。DTO は訪問者向けと同じ形を、最も新しい版から詰める
+- 決めたこと: `/dash/notes/{uid}/preview` で、最も新しい版を訪問者向けと同じ部品で描く。状態と削除に関わらず出す（`docs/REQUIREMENTS.md` の FR-13）。DTO は訪問者向けと同じ形を、最も新しい版から詰める。管理画面の枠と CSS が混ざらないよう、Route Group `src/app/(visitor-look)/` に置く
+- 見た目の確認の画像の経路は、確認している版の本文が指す画像・代表画像に加えて、その note に足しただけの画像もオーナーに返す。編集の画面で、本文に入れる前の画像を見分けるため。別の note の画像は 404
 - 理由: 002 の `/dash/resumes/{uid}/preview` と同じ形
 
 ## R16 スマートフォンからの操作

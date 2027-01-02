@@ -2,6 +2,7 @@
 
 import 'server-only';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { addNoteMedia as addNoteMediaUseCase } from '@/features/note/application/add-note-media';
 import { addNoteSyndication as addNoteSyndicationUseCase } from '@/features/note/application/add-note-syndication';
@@ -32,6 +33,7 @@ import {
   type LinkPreviewRefetchFormResult,
   type MediaFormResult,
   type NoteFormResult,
+  type RemoveSyndicationResult,
   type RevertNoteResult,
   type SyndicationFormResult,
 } from '@/features/note/domain/note';
@@ -47,11 +49,20 @@ import { routes } from '@/shared/routes';
  *
  * どの操作も、何より先にオーナーであることを確かめる。Server Action は経路に縛られず、`/dash` の
  * 外への POST からも呼べるため（ADR-0036）。オーナーでなければ、入力した値を返さない。
- * note は uid と開いた版の uid を隠しフィールドで送る。無い・削除した note は一覧へ移す
+ * note は uid と開いた版の uid を隠しフィールドで送る。無い・削除した note は一覧へ移す。
+ *
+ * 編集の画面の中で済む操作（保存を除く）は、画面を移らずに `refresh` で描き直し、`saved` を返す。
+ * 移ると、見ていた位置が失われるため。保存は `?saved=1` へ移し、書きかけを消す合図にする
  */
 
 const LIST = routes.dash.notes.list;
 const editPath = (uid: string) => routes.dash.notes.row(uid);
+
+/** 同じ画面を描き直し、できたことを返す */
+const saved = (): { status: 'saved' } => {
+  refresh();
+  return { status: 'saved' };
+};
 
 /** フォームの uid が指す note の id。無い uid なら null。オーナーの確認の後に呼ぶ */
 const resolveNote = async (formData: FormData) => {
@@ -99,36 +110,35 @@ export const saveNote = async (
   return outcome;
 };
 
-/** その時点の最も新しい版を公開し、同じ画面へ移る（FR-011） */
+/** その時点の最も新しい版を公開する（FR-011） */
 export const publishNote = async (
   _state: NoteFormResult | null,
   formData: FormData,
 ): Promise<NoteFormResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const outcome = await publishNoteUseCase(deps.notes, author, id, new Date().toISOString());
-  if (outcome.status === 'published') redirect(`${editPath(uid)}?published=1`);
   if (outcome.status === 'not-found') redirect(LIST);
-  return outcome;
+  return outcome.status === 'published' ? saved() : outcome;
 };
 
-/** 下書きに戻し、同じ画面へ移る（FR-014） */
+/** 下書きに戻す（FR-014） */
 export const unpublishNote = async (
   _state: NoteFormResult | null,
   formData: FormData,
 ): Promise<NoteFormResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const outcome = await unpublishNoteUseCase(deps.notes, author, id);
   if (outcome.status === 'forbidden') return outcome;
   if (outcome.status === 'not-found') redirect(LIST);
-  redirect(`${editPath(uid)}?unpublished=1`);
+  return saved();
 };
 
 /** 削除済みの印を付け、一覧へ移る（FR-016）。確認の画面（`/dash/notes/{uid}/delete`）のフォームが呼ぶ */
@@ -184,19 +194,19 @@ export const revertNote = async (
   return outcome;
 };
 
-/** 転載先の URL を記録し、同じ画面へ移る（FR-031）。記録済みの URL は入力を残して知らせる */
+/** 転載先の URL を記録する（FR-031）。記録済みの URL は入力を残して知らせる */
 export const addNoteSyndication = async (
   _state: SyndicationFormResult | null,
   formData: FormData,
 ): Promise<SyndicationFormResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const url = readString(formData, SYNDICATION_URL_FIELD);
   const outcome = await addNoteSyndicationUseCase(deps.notes, author, id, url);
-  if (outcome.status === 'added') redirect(`${editPath(uid)}?syndicated=1`);
+  if (outcome.status === 'added') return saved();
   if (outcome.status === 'not-found') redirect(LIST);
   if (outcome.status === 'forbidden') return outcome;
   return {
@@ -206,14 +216,14 @@ export const addNoteSyndication = async (
   };
 };
 
-/** 転載先の URL を外し、同じ画面へ移る（FR-031、research.md の R14）。フォームは URL を送る */
+/** 転載先の URL を外す（FR-031、research.md の R14）。フォームは URL を送る */
 export const removeNoteSyndication = async (
-  _state: { status: 'forbidden' } | null,
+  _state: RemoveSyndicationResult | null,
   formData: FormData,
-): Promise<{ status: 'forbidden' }> => {
+): Promise<RemoveSyndicationResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const outcome = await removeNoteSyndicationUseCase(
@@ -224,17 +234,17 @@ export const removeNoteSyndication = async (
   );
   if (outcome.status === 'forbidden') return outcome;
   if (outcome.status === 'not-found') redirect(LIST);
-  redirect(`${editPath(uid)}?unsyndicated=1`);
+  return saved();
 };
 
-/** 代表画像の出どころを変え、同じ画面へ移る（FR-024・FR-025） */
+/** 代表画像の出どころを変える（FR-024・FR-025） */
 export const changeNoteCardImage = async (
   _state: CardImageFormResult | null,
   formData: FormData,
 ): Promise<CardImageFormResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const outcome = await changeNoteCardImageUseCase(
@@ -243,20 +253,20 @@ export const changeNoteCardImage = async (
     id,
     readString(formData, CARD_IMAGE_FIELD),
   );
-  if (outcome.status === 'changed') redirect(`${editPath(uid)}?cardImageChanged=1`);
+  if (outcome.status === 'changed') return saved();
   if (outcome.status === 'not-found') redirect(LIST);
   if (outcome.status === 'forbidden') return outcome;
   return { status: 'invalid', errors: { [CARD_IMAGE_FIELD]: outcome.error }, values: {} };
 };
 
-/** 説明文が空のときに本文の最初の段落を説明に使うかを変え、同じ画面へ移る（FR-034） */
+/** 説明文が空のときに本文の最初の段落を説明に使うかを変える（FR-034） */
 export const changeNoteFirstParagraphAsDescription = async (
   _state: FirstParagraphAsDescriptionFormResult | null,
   formData: FormData,
 ): Promise<FirstParagraphAsDescriptionFormResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const outcome = await changeNoteFirstParagraphAsDescriptionUseCase(
@@ -265,7 +275,7 @@ export const changeNoteFirstParagraphAsDescription = async (
     id,
     readString(formData, FIRST_PARAGRAPH_AS_DESCRIPTION_FIELD),
   );
-  if (outcome.status === 'changed') redirect(`${editPath(uid)}?firstParagraphChanged=1`);
+  if (outcome.status === 'changed') return saved();
   if (outcome.status === 'not-found') redirect(LIST);
   if (outcome.status === 'forbidden') return outcome;
   return {

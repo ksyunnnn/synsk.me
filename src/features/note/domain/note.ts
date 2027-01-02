@@ -146,6 +146,9 @@ export type NoteFormValues = Record<NoteField, string>;
 export type NoteFieldErrors = Partial<Record<NoteField, NoteFieldError>>;
 export type NoteFormResult = ActionResult<NoteField, NoteFieldError>;
 
+/** 転載先を外すフォームの結果 */
+export type RemoveSyndicationResult = { status: 'saved' } | { status: 'forbidden' };
+
 /** 過去の版に戻すフォームの結果。戻せたときは Server Action が編集の画面へ移す */
 export type RevertNoteResult = { status: 'forbidden' } | { status: 'conflict' };
 

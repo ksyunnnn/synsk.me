@@ -3,12 +3,12 @@
 import { useLayoutEffect, useRef } from 'react';
 
 /**
- * 編集の画面で操作を送った後も、書いていた位置を保つ（#575）。
+ * 保存の後も、書いていた位置を保つ（#575）。
  *
- * 送信に成功すると Server Action が同じ画面へ移すので、ページは先頭へ戻り、保存では新しい版の入力に
- * 置き直される。送る前に、送ったフォームの区画の位置と、本文の欄の送った量・カーソル・高さを控え、
- * 描き直した後に戻す。区画の位置で合わせるのは、上に知らせや状態の文が増えても、見ていた所を
- * 動かさないため。誤りがあるときは、誤りの項目へ移るフォーカスを優先して戻さない
+ * 保存は、書きかけを消す合図の `?saved=1` へ移り、新しい版の入力に置き直すので、ページの位置・
+ * 本文の欄の送った量・カーソル・高さ・フォーカスが失われる。送る前に控え、描き直した後に戻す。
+ * 区画の位置で合わせるのは、上に状態の文が増えても、見ていた所を動かさないため。誤りがあるときは、
+ * 誤りの項目へ移るフォーカスを優先して戻さない。ほかの操作は画面を移らないので、ここを通らない
  */
 
 /** 位置を保つ要素に付ける属性。値は要素の名前 */
@@ -22,6 +22,8 @@ type Snapshot = {
   indexFromEnd: number;
   top: number;
   inner: Map<string, Inner>;
+  /** フォーカスのあった入力の名前。送信のボタンなら null */
+  focused: string | null;
 };
 
 /** 応答を待つ時間の上限。過ぎた控えは使わない */
@@ -30,12 +32,6 @@ const TTL_MS = 30_000;
 const SETTLE_MS = 400;
 
 let snapshot: Snapshot | null = null;
-
-const KEEP_EVENT = 'note:keep-position';
-
-/** フォームを送らずに画面を移る操作の前に呼び、`element` の区画の位置を保つ */
-export const keepPositionFrom = (element: HTMLElement) =>
-  element.dispatchEvent(new Event(KEEP_EVENT, { bubbles: true }));
 
 const keptElements = (main: HTMLElement) =>
   Array.from(main.querySelectorAll<HTMLElement>(`[${KEEPS_SCROLL_ATTRIBUTE}]`), (element) => ({
@@ -50,7 +46,8 @@ export const NoteKeepPosition = ({ renderId }: { renderId: string }) => {
   useLayoutEffect(() => {
     const take = (event: Event) => {
       const main = ref.current?.closest('main');
-      if (!main || !(event.target instanceof Element)) return;
+      if (!main || !(event.target instanceof HTMLFormElement)) return;
+      if (!event.target.querySelector(`[${KEEPS_SCROLL_ATTRIBUTE}]`)) return;
       const sections = Array.from(main.children);
       const index = sections.findIndex((section) => section.contains(event.target as Element));
       if (index === -1) return;
@@ -59,6 +56,7 @@ export const NoteKeepPosition = ({ renderId }: { renderId: string }) => {
         takenAt: Date.now(),
         indexFromEnd: sections.length - index,
         top: sections[index].getBoundingClientRect().top,
+        focused: document.activeElement?.getAttribute('name') ?? null,
         inner: new Map(
           keptElements(main).map(({ name, element }) => [
             name,
@@ -74,10 +72,8 @@ export const NoteKeepPosition = ({ renderId }: { renderId: string }) => {
       };
     };
     document.addEventListener('submit', take, true);
-    document.addEventListener(KEEP_EVENT, take);
     return () => {
       document.removeEventListener('submit', take, true);
-      document.removeEventListener(KEEP_EVENT, take);
     };
   }, []);
 
@@ -97,6 +93,12 @@ export const NoteKeepPosition = ({ renderId }: { renderId: string }) => {
         element.setSelectionRange(...inner.selection);
       element.scrollTop = inner.scrollTop;
     }
+    // 置き直した入力は、フォーカスを失っている
+    const form = main.querySelector(`[${KEEPS_SCROLL_ATTRIBUTE}]`)?.closest('form');
+    const target = kept.focused
+      ? form?.querySelector<HTMLElement>(`[name="${kept.focused}"]`)
+      : form?.querySelector<HTMLElement>('button[type="submit"]');
+    target?.focus({ preventScroll: true });
     const align = () => {
       const section = main.children[main.children.length - kept.indexFromEnd];
       if (section) window.scrollBy(0, section.getBoundingClientRect().top - kept.top);
