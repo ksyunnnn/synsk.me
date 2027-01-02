@@ -16,7 +16,10 @@ export const DashToastProvider = ({ children }: { children: ReactNode }) => (
   <Toast.Provider>
     {children}
     <Toast.Portal className="palette-dash">
-      <Toast.Viewport className="fixed top-4 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 outline-none">
+      <Toast.Viewport
+        aria-label="知らせ"
+        className="fixed top-4 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 outline-none"
+      >
         <ToastList />
       </Toast.Viewport>
     </Toast.Portal>

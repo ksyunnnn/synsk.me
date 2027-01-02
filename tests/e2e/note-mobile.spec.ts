@@ -1,7 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import { textbox } from './support/dash';
-import { uniqueNoteSlug, waitForHydration } from './support/note';
+import { toastOf, uniqueNoteSlug, waitForHydration } from './support/note';
 
 /**
  * スマートフォンの端末の設定で、note を作り、保存し、公開する（specs/003-note/spec.md の FR-022・
@@ -27,7 +27,7 @@ test(
     await textbox(page, '本文').tap();
     await textbox(page, '本文').fill('E2E のスマートフォンの本文');
     await page.getByRole('button', { name: '作る' }).tap();
-    await expect(page.getByRole('status')).toHaveText('保存しました');
+    await expect(toastOf(page)).toContainText('保存しました');
     await waitForHydration(textbox(page, '本文'));
 
     await textbox(page, '本文').tap();
@@ -40,9 +40,10 @@ test(
     await page.reload();
     await expect(textbox(page, '本文')).toHaveValue('E2E のスマートフォンで直した本文');
 
+    await page.getByRole('button', { name: '最も新しい版を公開する' }).tap();
     await Promise.all([
       page.waitForResponse((res) => res.request().method() === 'POST'),
-      page.getByRole('button', { name: '最も新しい版を公開する' }).tap(),
+      page.getByRole('alertdialog').getByRole('button', { name: '公開する' }).tap(),
     ]);
     await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
 

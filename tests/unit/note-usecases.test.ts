@@ -506,6 +506,15 @@ describe('addNoteMedia（FR-023・FR-033、research.md の R12）', () => {
       storageKey: KEY,
     });
     expect(notes.addMedia).toHaveBeenCalledWith(1, KEY, 3);
+    expect(notes.changeCardImage).not.toHaveBeenCalled();
+  });
+
+  it('代表画像にもする指定があれば、記録した後に代表画像にする（FR-025）', async () => {
+    const notes = fakeNotes();
+    expect(
+      await addNoteMedia({ notes, media: fakeStorage() }, OWNER, 1, file, { asCardImage: true }),
+    ).toEqual({ status: 'added', storageKey: KEY });
+    expect(notes.changeCardImage).toHaveBeenCalledWith(1, { kind: 'media', storageKey: KEY });
   });
 
   it('記録の前に note が消えていたら、置いた画像を消す', async () => {
@@ -633,6 +642,14 @@ describe('getPreviewNoteMedia（REQUIREMENTS.md の FR-13）', () => {
     expect(await getPreviewNoteMedia(notes, OWNER, 1, BODY_KEY)).toBe('restricted');
     expect(await getPreviewNoteMedia(notes, OWNER, 1, CARD_KEY)).toBe('restricted');
     expect(await getPreviewNoteMedia(notes, OWNER, 1, crypto.randomUUID())).toBe('hidden');
+  });
+
+  it('足しただけで本文に無い画像も、オーナーには restricted にする。編集の画面で見分けるため', async () => {
+    const added = crypto.randomUUID();
+    const notes = fakeNotes(note({ mediaStorageKeys: [added] }), {
+      findPreview: vi.fn(async () => preview),
+    });
+    expect(await getPreviewNoteMedia(notes, OWNER, 1, added)).toBe('restricted');
   });
 
   it('オーナーでなければ、note を読まずに hidden', async () => {

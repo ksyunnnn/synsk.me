@@ -1,17 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import {
-  alertOf,
-  openVisitor,
-  saveEdit,
-  submitAndWait,
-  tabTo,
-  textbox,
-  visit,
-} from './support/dash';
+import { alertOf, openVisitor, submitAndWait, tabTo, textbox, visit } from './support/dash';
 import {
   createNote,
   openNoteEditor,
+  publishFirstTime,
+  saveNote,
+  toastOf,
   uniqueNoteSlug as uniqueSlug,
   waitForHydration,
 } from './support/note';
@@ -35,11 +30,11 @@ test(
     await expect(textbox(page, '識別子')).toBeEditable();
 
     await textbox(page, '本文').fill('E2E の直した本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(textbox(page, '本文')).toHaveValue('E2E の直した本文');
 
-    await submitAndWait(page, '最も新しい版を公開する');
-    await expect(page.getByRole('status')).toHaveText('公開しました');
+    await publishFirstTime(page);
+    await expect(toastOf(page)).toContainText('公開しました');
     await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
     await expect(textbox(page, '識別子')).toHaveCount(0);
     await expect(page.getByText(slug, { exact: true })).toBeVisible();
@@ -120,7 +115,7 @@ test(
   async ({ page, context }) => {
     await actAsAuthor(context);
     await createNote(page, { slug: uniqueSlug('untitled'), title: '' });
-    await submitAndWait(page, '最も新しい版を公開する');
+    await publishFirstTime(page);
     await expect(alertOf(page)).toContainText('題が空の版は公開できません');
     await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
   },
@@ -143,7 +138,7 @@ test(
     await page.keyboard.type('E2E のキーボードの本文');
     await tabTo(page, page.getByRole('button', { name: '作る' }), 5);
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('保存しました');
+    await expect(toastOf(page)).toContainText('保存しました');
     await waitForHydration(textbox(page, '本文'));
 
     await tabTo(page, textbox(page, '本文'));
@@ -157,6 +152,8 @@ test(
     await expect(textbox(page, '本文')).toHaveValue('E2E のキーボードの本文、足した');
 
     await tabTo(page, page.getByRole('button', { name: '最も新しい版を公開する' }));
+    await page.keyboard.press('Enter');
+    await tabTo(page, page.getByRole('alertdialog').getByRole('button', { name: '公開する' }), 5);
     await Promise.all([
       page.waitForResponse((res) => res.request().method() === 'POST'),
       page.keyboard.press('Enter'),
@@ -180,7 +177,7 @@ test(
     for (const url of [first, `HTTPS://EXAMPLE.com/e2e-syndication-${suffix}-2#top`]) {
       await textbox(page, '転載先の URL').fill(url);
       await submitAndWait(page, '転載先を記録する');
-      await expect(page.getByRole('status')).toHaveText('転載先を記録しました');
+      await expect(toastOf(page)).toContainText('転載先を記録しました');
     }
     await expect(page.getByText(first, { exact: true })).toBeVisible();
     await expect(page.getByText(second, { exact: true })).toBeVisible();
@@ -199,7 +196,7 @@ test(
     const third = `https://example.com/e2e-syndication-${suffix}-3`;
     await textbox(page, '転載先の URL').fill(third);
     await submitAndWait(page, '転載先を記録する');
-    await expect(page.getByRole('status')).toHaveText('転載先を記録しました');
+    await expect(toastOf(page)).toContainText('転載先を記録しました');
     await expect(page.getByText(third, { exact: true })).toBeVisible();
     await expect(page.getByText('この URL は、この note かほかの note に記録済みです')).toHaveCount(
       0,
@@ -222,7 +219,7 @@ test(
     await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
     for (const body of ['E2E の 1 回目', 'E2E の 2 回目']) {
       await textbox(page, '本文').fill(body);
-      await saveEdit(page);
+      await saveNote(page);
       await expect(textbox(page, '本文')).toHaveValue(body);
     }
     await expect
@@ -243,12 +240,17 @@ test(
     const slug = uniqueSlug('lock');
     await createNote(page, { slug, title: 'E2E の識別子の題' });
     await textbox(page, '識別子').fill(`${slug}-changed`);
-    await submitAndWait(page, '最も新しい版を公開する');
+    await page.getByRole('button', { name: '最も新しい版を公開する' }).click();
+    const unsaved = page.getByRole('alertdialog', { name: '保存していない変更があります' });
+    await Promise.all([
+      page.waitForResponse((res) => res.request().method() === 'POST'),
+      unsaved.getByRole('button', { name: '保存済みの内容を公開する' }).click(),
+    ]);
     await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
     await expect(page.getByText(slug, { exact: true })).toBeVisible();
 
     await textbox(page, '本文').fill('E2E の公開した後の本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(alertOf(page)).toHaveCount(0);
     await page.reload();
     await expect(page.getByText(slug, { exact: true })).toBeVisible();
@@ -267,7 +269,7 @@ test(
 
     /** Tab のキーだけで `target` に移り、Enter で押して、送った操作の応答を待つ */
     const pressWithKeyboard = async (name: string, role: 'button' | 'link' = 'button') => {
-      await tabTo(page, page.getByRole(role, { name }));
+      await tabTo(page, page.getByRole(role, { name, exact: true }));
       await Promise.all([
         role === 'button'
           ? page.waitForResponse((res) => res.request().method() === 'POST')
@@ -276,11 +278,13 @@ test(
       ]);
     };
 
-    await pressWithKeyboard('最も新しい版を公開する');
+    await tabTo(page, page.getByRole('button', { name: '最も新しい版を公開する' }));
+    await page.keyboard.press('Enter');
+    await pressWithKeyboard('公開する');
     await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
 
     await pressWithKeyboard('下書きに戻す');
-    await expect(page.getByRole('status')).toHaveText('下書きに戻しました');
+    await expect(toastOf(page)).toContainText('下書きに戻しました');
     await expect(page.getByRole('heading', { name: '状態: 下書き' })).toBeVisible();
 
     await pressWithKeyboard('この note を削除する', 'link');
@@ -311,7 +315,7 @@ test(
     });
     await openNoteEditor(page, editUrl);
     await textbox(page, '本文').fill('E2E の 2 つ目の版の本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(textbox(page, '本文')).toHaveValue('E2E の 2 つ目の版の本文');
 
     await tabTo(page, page.getByRole('link', { name: '版の一覧' }));
@@ -347,12 +351,12 @@ test(
     const slug = uniqueSlug('published-mark');
     const editUrl = await createNote(page, { slug, title: `E2E の版の印の題 ${slug}` });
 
-    await submitAndWait(page, '最も新しい版を公開する');
+    await publishFirstTime(page);
     await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
     // 公開した後に版を足し、公開した版と最も新しい版を別の版にする
     await openNoteEditor(page, editUrl);
     await textbox(page, '本文').fill('E2E の公開した後の版の本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(textbox(page, '本文')).toHaveValue('E2E の公開した後の版の本文');
     await page.goto(`${editUrl}/revisions`);
     await expect(page.getByRole('main').getByRole('listitem').first()).toContainText(
@@ -386,9 +390,9 @@ test(
     });
     await openNoteEditor(page, editUrl);
     await textbox(page, '本文').fill('E2E の 2 つ目の版の本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(textbox(page, '本文')).toHaveValue('E2E の 2 つ目の版の本文');
-    await submitAndWait(page, '最も新しい版を公開する');
+    await publishFirstTime(page);
     await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
 
     await page.goto(`${editUrl}/delete`);
@@ -424,7 +428,7 @@ test(
     });
     await openNoteEditor(page, editUrl);
     await textbox(page, '本文').fill('E2E の 2 つ目の版の本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(textbox(page, '本文')).toHaveValue('E2E の 2 つ目の版の本文');
 
     const openOldest = async () => {
@@ -443,7 +447,7 @@ test(
     await expect(notice).toHaveCount(0);
 
     await openNoteEditor(page, editUrl);
-    await submitAndWait(page, '最も新しい版を公開する');
+    await publishFirstTime(page);
     await expect(page.getByRole('heading', { name: '状態: 公開' })).toBeVisible();
     await openOldest();
     await expect(notice).toBeVisible();

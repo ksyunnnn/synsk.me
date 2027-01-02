@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { actAsAuthor } from './support/author';
-import { alertOf, saveEdit, textbox } from './support/dash';
-import { createNote, openNoteEditor, uniqueNoteSlug } from './support/note';
+import { alertOf, textbox } from './support/dash';
+import { createNote, openNoteEditor, saveNote, uniqueNoteSlug } from './support/note';
 
 /**
  * 同じ note を 2 つの画面で開いたときの保存（specs/003-note/spec.md の FR-020・FR-021・SC-002、
@@ -21,7 +21,7 @@ test(
     await openNoteEditor(other, editUrl);
 
     await textbox(page, '本文').fill('画面 A で先に保存した本文');
-    await saveEdit(page);
+    await saveNote(page);
 
     await textbox(other, '本文').fill('画面 B で後から書いた本文');
     await other.getByRole('button', { name: '保存する' }).click();
@@ -47,11 +47,11 @@ test(
     await openNoteEditor(page, editUrl);
 
     await textbox(page, '本文').fill('1 回目の本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(textbox(page, '本文')).toHaveValue('1 回目の本文');
 
     await textbox(page, '本文').fill('2 回目の本文');
-    await saveEdit(page);
+    await saveNote(page);
     await expect(alertOf(page)).toHaveCount(0);
 
     await page.goto(`${editUrl}/revisions`);

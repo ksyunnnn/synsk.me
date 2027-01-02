@@ -83,7 +83,12 @@ export const encodeActionCall = async (
   const form = new FormData();
   for (const [name, value] of Object.entries(values))
     form.append(name, value instanceof Blob ? value : String(value));
-  const encoded = new Response(await encodeReply([previousState, form]));
+  return encodeInvocation(id, [previousState, form]);
+};
+
+/** Server Action を、id と引数で呼ぶ要求 */
+const encodeInvocation = async (id: string, args: unknown[]) => {
+  const encoded = new Response(await encodeReply(args));
   return {
     body: await encoded.arrayBuffer(),
     headers: {
@@ -93,4 +98,14 @@ export const encodeActionCall = async (
       'next-action': id,
     },
   };
+};
+
+/**
+ * フォームを使わずに、画面の部品が props で受け取って呼ぶ Server Action の要求を組み立てる。
+ * 操作の id は、画面の HTML に埋め込まれた RSC の参照（`<hash>#<名前>`）から取り出す
+ */
+export const encodeNamedActionCall = async (html: string, name: string, args: unknown[]) => {
+  const id = html.match(new RegExp(`[\\w-]+#${name}\\b`))?.[0];
+  if (!id) throw new Error(`画面に Server Action ${name} がない`);
+  return encodeInvocation(id, args);
 };
