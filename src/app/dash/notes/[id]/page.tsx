@@ -48,16 +48,13 @@ type Props = {
   searchParams: Promise<Partial<Record<'saved' | keyof typeof NOTICES, Flag>>>;
 };
 
-/** 操作の後に移った画面で出す知らせ。保存の知らせは書きかけを消す `NoteSavedNotice` が出す */
+/**
+ * 別の画面から移ってきたときに出す知らせ。この画面の中の操作は、画面を移らずに Toast で知らせる
+ * （src/shared/components/dash-toast.tsx）
+ */
 const NOTICES = {
-  published: '公開しました',
-  unpublished: '下書きに戻しました',
   restored: '元に戻しました',
   reverted: '過去の版の中身を、新しい版として保存しました',
-  syndicated: '転載先を記録しました',
-  unsyndicated: '転載先を外しました',
-  cardImageChanged: '代表画像を変えました',
-  firstParagraphChanged: '説明文が空のときの説明を変えました',
 } as const;
 
 const Page = async ({ params, searchParams }: Props) => {
@@ -69,17 +66,6 @@ const Page = async ({ params, searchParams }: Props) => {
     (key) => flags[key] === '1',
   );
   const mediaBase = routes.dash.notes.previewMediaBase(note.uid);
-  // 知らせを置き直す値。知らせを出す操作は、どれもこのどれかを変える
-  const noticeVersion = JSON.stringify([
-    note.status,
-    note.deletedAt,
-    note.latestRevision.uid,
-    note.syndicationUrls,
-    note.cardImage,
-    note.cardMediaStorageKey,
-    note.isFirstParagraphAsDescription,
-  ]);
-
   if (note.deletedAt !== null) {
     // 削除した note は、中身を読み取りだけで出し、「元に戻す」だけを置く（contracts/dash.md）
     const { latestRevision } = note;
@@ -115,11 +101,7 @@ const Page = async ({ params, searchParams }: Props) => {
       {flags.saved === '1' && (
         <NoteSavedNotice noteUid={note.uid} revisionUid={note.latestRevision.uid} />
       )}
-      {notice && (
-        <SavedNotice key={noticeVersion} flags={[notice]} floating>
-          {NOTICES[notice]}
-        </SavedNotice>
-      )}
+      {notice && <SavedNotice flags={[notice]}>{NOTICES[notice]}</SavedNotice>}
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         <li>
           <TextLink href={routes.dash.notes.preview(note.uid)}>

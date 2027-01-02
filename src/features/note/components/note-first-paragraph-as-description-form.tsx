@@ -6,6 +6,7 @@ import {
   NOTE_UID_FIELD,
   type FirstParagraphAsDescriptionFormResult,
 } from '@/features/note/domain/note';
+import { useNotifySaved } from '@/shared/components/dash-toast';
 import { FORBIDDEN_MESSAGE, FormAlert } from '@/shared/components/form-alert';
 import { SubmitButton } from '@/shared/components/submit-button';
 
@@ -36,6 +37,7 @@ const RADIO =
 
 export const NoteFirstParagraphAsDescriptionForm = ({ action, noteUid, current }: Props) => {
   const [result, formAction] = useActionState(action, null);
+  useNotifySaved(result, '説明文が空のときの説明を変えました');
   const message =
     result?.status === 'forbidden'
       ? MESSAGES.forbidden

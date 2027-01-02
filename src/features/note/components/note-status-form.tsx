@@ -13,6 +13,7 @@ import {
   type NoteFormResult,
   type NoteStatus,
 } from '@/features/note/domain/note';
+import { useNotifySaved } from '@/shared/components/dash-toast';
 import { FORBIDDEN_MESSAGE, FormAlert } from '@/shared/components/form-alert';
 import { SubmitButton } from '@/shared/components/submit-button';
 
@@ -76,6 +77,8 @@ export const NoteStatusForm = ({
   const [isUnsaved, setIsUnsaved] = useState(false);
   const [publishResult, publish] = useActionState(publishAction, null);
   const [unpublishResult, unpublish] = useActionState(unpublishAction, null);
+  useNotifySaved(publishResult, '公開しました');
+  useNotifySaved(unpublishResult, '下書きに戻しました');
   const message = messageOf(publishResult) ?? messageOf(unpublishResult);
 
   return (

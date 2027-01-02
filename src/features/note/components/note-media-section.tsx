@@ -1,8 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef } from 'react';
-import { keepPositionFrom } from '@/features/note/components/note-keep-position';
 import {
   AS_CARD_IMAGE_FIELD,
   CARD_IMAGE_FIELD,
@@ -10,6 +8,7 @@ import {
   toCardImageValue,
   type CardImageFormResult,
 } from '@/features/note/domain/note';
+import { useNotify } from '@/shared/components/dash-toast';
 import { FORBIDDEN_MESSAGE } from '@/shared/components/form-alert';
 import { MediaSection } from '@/shared/components/media-section';
 import { MEDIA_ERROR_MESSAGES } from '@/shared/components/media-upload-form';
@@ -49,50 +48,46 @@ export const NoteMediaSection = ({
   addMedia,
 }: Props) => {
   const router = useRouter();
-  const ref = useRef<HTMLDivElement>(null);
+  const notify = useNotify();
 
   return (
-    <div ref={ref}>
-      <MediaSection
-        ownerName=" note "
-        heading="h3"
-        noCardLabel="サイト共通の画像を使います"
-        mediaStorageKeys={mediaStorageKeys}
-        cardMediaKey={cardMediaKey}
-        bodyMediaKeys={bodyMediaKeys}
-        mediaUrls={Object.fromEntries(mediaStorageKeys.map((key) => [key, `${mediaBase}/${key}`]))}
-        changeCardImage={async (storageKey) => {
-          // フォームの送信にならないため、位置を保つことを自分で頼む
-          if (ref.current) keepPositionFrom(ref.current);
-          const formData = new FormData();
-          formData.append(NOTE_UID_FIELD, noteUid);
-          formData.append(
-            CARD_IMAGE_FIELD,
-            toCardImageValue(
-              storageKey === null ? { kind: 'site' } : { kind: 'media', storageKey },
-            ),
-          );
-          const result = await changeCardImage(null, formData);
-          if (result?.status === 'forbidden') return FORBIDDEN_MESSAGE;
-          if (result?.status !== 'invalid') return null;
-          return result.errors[CARD_IMAGE_FIELD] === 'media-not-owned'
-            ? 'この note の画像だけを代表画像に選べます'
-            : '代表画像を選び直してください';
-        }}
-        addMedia={async (file, asCardImage) => {
-          const formData = new FormData();
-          formData.append(NOTE_UID_FIELD, noteUid);
-          formData.append(MEDIA_FILE_FIELD, file);
-          if (asCardImage) formData.append(AS_CARD_IMAGE_FIELD, '1');
-          const result = await addMedia(formData);
-          if (result?.status === 'forbidden') return FORBIDDEN_MESSAGE;
-          if (result?.status === 'invalid')
-            return MEDIA_ERROR_MESSAGES[result.errors[MEDIA_FILE_FIELD] ?? 'empty'];
-          // 画面を移らないので、足した画像を一覧と本文の入力に出す
-          router.refresh();
-          return null;
-        }}
-      />
-    </div>
+    <MediaSection
+      ownerName=" note "
+      heading="h3"
+      noCardLabel="サイト共通の画像を使います"
+      mediaStorageKeys={mediaStorageKeys}
+      cardMediaKey={cardMediaKey}
+      bodyMediaKeys={bodyMediaKeys}
+      mediaUrls={Object.fromEntries(mediaStorageKeys.map((key) => [key, `${mediaBase}/${key}`]))}
+      changeCardImage={async (storageKey) => {
+        const formData = new FormData();
+        formData.append(NOTE_UID_FIELD, noteUid);
+        formData.append(
+          CARD_IMAGE_FIELD,
+          toCardImageValue(storageKey === null ? { kind: 'site' } : { kind: 'media', storageKey }),
+        );
+        const result = await changeCardImage(null, formData);
+        if (result?.status === 'forbidden') return FORBIDDEN_MESSAGE;
+        if (result?.status === 'saved') notify('代表画像を変えました');
+        if (result?.status !== 'invalid') return null;
+        return result.errors[CARD_IMAGE_FIELD] === 'media-not-owned'
+          ? 'この note の画像だけを代表画像に選べます'
+          : '代表画像を選び直してください';
+      }}
+      addMedia={async (file, asCardImage) => {
+        const formData = new FormData();
+        formData.append(NOTE_UID_FIELD, noteUid);
+        formData.append(MEDIA_FILE_FIELD, file);
+        if (asCardImage) formData.append(AS_CARD_IMAGE_FIELD, '1');
+        const result = await addMedia(formData);
+        if (result?.status === 'forbidden') return FORBIDDEN_MESSAGE;
+        if (result?.status === 'invalid')
+          return MEDIA_ERROR_MESSAGES[result.errors[MEDIA_FILE_FIELD] ?? 'empty'];
+        // 画面を移らないので、足した画像を一覧と本文の入力に出す
+        router.refresh();
+        notify('画像を足しました');
+        return null;
+      }}
+    />
   );
 };

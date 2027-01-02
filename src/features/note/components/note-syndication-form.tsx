@@ -4,9 +4,11 @@ import { useActionState } from 'react';
 import {
   NOTE_UID_FIELD,
   SYNDICATION_URL_FIELD,
+  type RemoveSyndicationResult,
   type SyndicationFieldError,
   type SyndicationFormResult,
 } from '@/features/note/domain/note';
+import { useNotifySaved } from '@/shared/components/dash-toast';
 import { InputField } from '@/shared/components/field';
 import { FORBIDDEN_MESSAGE, FormAlert } from '@/shared/components/form-alert';
 import { SubmitButton } from '@/shared/components/submit-button';
@@ -22,9 +24,9 @@ type AddAction = (
 ) => Promise<SyndicationFormResult>;
 
 type RemoveAction = (
-  state: { status: 'forbidden' } | null,
+  state: RemoveSyndicationResult | null,
   formData: FormData,
-) => Promise<{ status: 'forbidden' }>;
+) => Promise<RemoveSyndicationResult>;
 
 type Props = {
   noteUid: string;
@@ -49,24 +51,26 @@ const RemoveForm = ({
 }: {
   noteUid: string;
   url: string;
-  action: RemoveAction;
+  action: (formData: FormData) => void;
 }) => {
-  const [result, formAction] = useActionState(action, null);
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-3">
+    <form action={action} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name={NOTE_UID_FIELD} value={noteUid} />
       <input type="hidden" name={SYNDICATION_URL_FIELD} value={url} />
       <span className="break-all">{url}</span>
       <SubmitButton className={BUTTON} aria-label={`${url} を外す`}>
         外す
       </SubmitButton>
-      {result?.status === 'forbidden' && <FormAlert>{FORBIDDEN_MESSAGE}</FormAlert>}
     </form>
   );
 };
 
 export const NoteSyndicationForm = ({ noteUid, urls, addAction, removeAction }: Props) => {
   const [result, formAction] = useActionState(addAction, null);
+  // 外した行のフォームは画面から消えるので、結果は一覧の側で受ける
+  const [removeResult, remove] = useActionState(removeAction, null);
+  useNotifySaved(result, '転載先を記録しました');
+  useNotifySaved(removeResult, '転載先を外しました');
   const error = result?.status === 'invalid' ? result.errors[SYNDICATION_URL_FIELD] : undefined;
   const value = result && 'values' in result ? (result.values[SYNDICATION_URL_FIELD] ?? '') : '';
 
@@ -81,11 +85,12 @@ export const NoteSyndicationForm = ({ noteUid, urls, addAction, removeAction }: 
         <ul className="flex flex-col gap-2">
           {urls.map((url) => (
             <li key={url}>
-              <RemoveForm noteUid={noteUid} url={url} action={removeAction} />
+              <RemoveForm noteUid={noteUid} url={url} action={remove} />
             </li>
           ))}
         </ul>
       )}
+      {removeResult?.status === 'forbidden' && <FormAlert>{FORBIDDEN_MESSAGE}</FormAlert>}
       <form action={formAction} className="flex flex-col gap-3">
         <input type="hidden" name={NOTE_UID_FIELD} value={noteUid} />
         {result?.status === 'forbidden' && <FormAlert>{FORBIDDEN_MESSAGE}</FormAlert>}
