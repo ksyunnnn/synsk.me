@@ -17,6 +17,7 @@ import { FOCUS_VISIBLE } from '@/shared/components/field';
 import { FormAlert } from '@/shared/components/form-alert';
 import { MEDIA_BUTTON, MediaPicker, mediaLabelOf } from '@/shared/components/media-picker';
 import { MEDIA_ERROR_MESSAGES } from '@/shared/components/media-upload-form';
+import { SavedNotice } from '@/shared/components/saved-notice';
 import { mediaMarkOf } from '@/shared/domain/markdown';
 import {
   MEDIA_MAX_BYTES,
@@ -182,8 +183,6 @@ const MediaGrid = ({
 
 /** コピーしたことを出しておく長さ（ミリ秒） */
 const COPIED_MS = 2000;
-/** 足したことを出しておく長さ（ミリ秒）。次の操作の知らせと並べない */
-const ADDED_MS = 4000;
 
 /**
  * 一覧の画像 1 枚。画像ごとの操作は右上の「…」のメニューにまとめる（HIG の Pull-down buttons、
@@ -391,7 +390,7 @@ const AddMediaTile = ({ addMedia }: { addMedia: Props['addMedia'] }) => {
   const [file, setFile] = useState<File | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
-  /** 画面を移らずに足せたか。少しの間だけ知らせを出す */
+  /** 画面を移らずに足せた知らせを出しているか */
   const [added, setAdded] = useState(false);
   const hintId = useId();
 
@@ -409,12 +408,6 @@ const AddMediaTile = ({ addMedia }: { addMedia: Props['addMedia'] }) => {
     setFile(null);
     setAsCard(false);
   };
-
-  useEffect(() => {
-    if (!added) return;
-    const timer = setTimeout(() => setAdded(false), ADDED_MS);
-    return () => clearTimeout(timer);
-  }, [added]);
 
   const [serverError, dispatch, pending] = useActionState(
     async (_state: string | null, picked: File) => {
@@ -533,9 +526,11 @@ const AddMediaTile = ({ addMedia }: { addMedia: Props['addMedia'] }) => {
           </label>
         )}
         {message && <FormAlert>{message}</FormAlert>}
-        <p role="status" className="text-dash-caption empty:hidden">
-          {added ? '画像を足しました' : ''}
-        </p>
+        {added && (
+          <SavedNotice floating onHide={() => setAdded(false)}>
+            画像を足しました
+          </SavedNotice>
+        )}
       </div>
     </li>
   );

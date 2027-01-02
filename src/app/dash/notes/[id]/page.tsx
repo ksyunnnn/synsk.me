@@ -60,10 +60,6 @@ const NOTICES = {
   firstParagraphChanged: '説明文が空のときの説明を変えました',
 } as const;
 
-/** 操作した位置を保ったまま見えるよう、知らせを画面の上の端に重ねる */
-const FLOATING_NOTICE =
-  'fixed top-4 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-dash-text px-5 py-2 text-dash-small text-dash-surface shadow-lg outline-none';
-
 const Page = async ({ params, searchParams }: Props) => {
   // オーナーでなければ、note を読む前に 403 になる
   const note = await getNoteForEdit((await params).id);
@@ -73,19 +69,16 @@ const Page = async ({ params, searchParams }: Props) => {
     (key) => flags[key] === '1',
   );
   const mediaBase = routes.dash.notes.previewMediaBase(note.uid);
-  // 知らせを置き直す値。知らせを出す操作は、どれもこのどれかを変える。代表画像は、画面を移らずに
-  // 画像を足す操作でも変わるので、代表画像の知らせだけが見る。ほかの知らせを出し直さないため
-  const noticeVersion = JSON.stringify(
-    notice === 'cardImageChanged'
-      ? [note.cardImage, note.cardMediaStorageKey]
-      : [
-          note.status,
-          note.deletedAt,
-          note.latestRevision.uid,
-          note.syndicationUrls,
-          note.isFirstParagraphAsDescription,
-        ],
-  );
+  // 知らせを置き直す値。知らせを出す操作は、どれもこのどれかを変える
+  const noticeVersion = JSON.stringify([
+    note.status,
+    note.deletedAt,
+    note.latestRevision.uid,
+    note.syndicationUrls,
+    note.cardImage,
+    note.cardMediaStorageKey,
+    note.isFirstParagraphAsDescription,
+  ]);
 
   if (note.deletedAt !== null) {
     // 削除した note は、中身を読み取りだけで出し、「元に戻す」だけを置く（contracts/dash.md）
@@ -120,14 +113,10 @@ const Page = async ({ params, searchParams }: Props) => {
       title="note を編集する"
     >
       {flags.saved === '1' && (
-        <NoteSavedNotice
-          noteUid={note.uid}
-          revisionUid={note.latestRevision.uid}
-          className={FLOATING_NOTICE}
-        />
+        <NoteSavedNotice noteUid={note.uid} revisionUid={note.latestRevision.uid} />
       )}
       {notice && (
-        <SavedNotice key={noticeVersion} className={FLOATING_NOTICE} keepScroll hideOnInput>
+        <SavedNotice key={noticeVersion} flags={[notice]} floating>
           {NOTICES[notice]}
         </SavedNotice>
       )}

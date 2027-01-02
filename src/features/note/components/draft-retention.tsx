@@ -656,11 +656,9 @@ const StaleDraftNotice = ({
 export const DraftSavedNotice = ({
   storageKeys,
   version,
-  className,
 }: {
   storageKeys: string[];
   version?: string;
-  className?: string;
 }) => {
   const keys = storageKeys.join('\n');
   useEffect(() => {
@@ -686,9 +684,10 @@ export const DraftSavedNotice = ({
     if (isSentFrom(sent, keys.split('\n'))) remove(sent);
     remove(SENT_KEY);
   }, [keys, version]);
-  // `?saved=1` は書きかけを消す合図を兼ね、戻る・再読み込みで読み直すので、URL から外さない
+  // `?saved=1` は書きかけを消す合図を兼ねる。`SavedNotice` は、上の effect とフォームの effect が
+  // 読み終えてから URL から外す
   return (
-    <SavedNotice className={className} keepScroll hideOnInput>
+    <SavedNotice flags={['saved']} floating>
       保存しました
     </SavedNotice>
   );

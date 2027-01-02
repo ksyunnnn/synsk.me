@@ -9,15 +9,7 @@ import { DraftSavedNotice, noteDraftKey } from '@/features/note/components/draft
 export const NoteSavedNotice = ({
   noteUid,
   revisionUid,
-  className,
 }: {
   noteUid: string;
   revisionUid: string;
-  className?: string;
-}) => (
-  <DraftSavedNotice
-    key={revisionUid}
-    storageKeys={[noteDraftKey(), noteDraftKey(noteUid)]}
-    className={className}
-  />
-);
+}) => <DraftSavedNotice key={revisionUid} storageKeys={[noteDraftKey(), noteDraftKey(noteUid)]} />;
