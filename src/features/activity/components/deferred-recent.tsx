@@ -24,25 +24,31 @@ const Unavailable = () => (
   </p>
 );
 
-/**
- * 決めた高さに丸ごと入る文だけを残す。先頭の文だけは、入らなくても残して、はみ出す行を切る。画面の幅と書体が
- * 変わるたびに選び直す
- */
+const hideOverflowingSentences = (box: HTMLElement) => {
+  const sentences = [...box.children] as HTMLElement[];
+  sentences.forEach((sentence) => (sentence.hidden = false));
+
+  // 囲みの罫は行から少しはみ出すので、行の高さの半分まで許す
+  const allowedOverflow = parseFloat(getComputedStyle(box).lineHeight) / 2;
+  const limit = box.getBoundingClientRect().bottom + allowedOverflow;
+  const firstOverflowing = sentences.findIndex(
+    (sentence) => sentence.getBoundingClientRect().bottom > limit,
+  );
+  if (firstOverflowing === -1) {
+    box.style.overflow = '';
+    return;
+  }
+  // 先頭の文まで隠すと区画が空になるので、残して、はみ出す行を切る
+  box.style.overflow = firstOverflowing === 0 ? 'hidden' : '';
+  sentences.slice(Math.max(firstOverflowing, 1)).forEach((sentence) => (sentence.hidden = true));
+};
+
 const Sentences = ({ sentences }: { sentences: ActivitySentenceView[] }) => {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
-    const fit = () => {
-      const items = [...box.children] as HTMLElement[];
-      items.forEach((item) => (item.hidden = false));
-      const { bottom } = box.getBoundingClientRect();
-      // 囲みの罫は行から少しはみ出すので、行の高さの半分まで許す
-      const slack = parseFloat(getComputedStyle(box).lineHeight) / 2;
-      const end = items.findIndex((item) => item.getBoundingClientRect().bottom > bottom + slack);
-      if (end >= 0) items.slice(Math.max(end, 1)).forEach((item) => (item.hidden = true));
-      box.style.overflow = end === 0 ? 'hidden' : '';
-    };
+    const fit = () => hideOverflowingSentences(box);
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(box);
@@ -64,16 +70,20 @@ const Sentences = ({ sentences }: { sentences: ActivitySentenceView[] }) => {
   );
 };
 
+const fetchRecentActivities = async (signal: AbortSignal): Promise<ActivitySentenceView[]> => {
+  const response = await fetch(routes.recentActivitiesJson, { signal });
+  if (!response.ok) throw new Error(String(response.status));
+  const body = (await response.json()) as { sentences: ActivitySentenceView[] };
+  return body.sentences;
+};
+
+const ONE_SCREEN_AHEAD = '100% 0px';
+
 /**
- * 詳細ページの直近のアクティビティ。ページを開いた後、区画が 1 画面分まで近づいたら読む。詳細ページはキャッシュから
- * 返るため、ほかの項目の題をページに入れると、その項目を秘匿化した後も元の題が残りうる（#569）
+ * 詳細ページはキャッシュから返るため、ほかの項目の題をページに入れると、その項目を秘匿化した後も元の題が残りうる。
+ * そのため、ページを開いた後に読む（#569）
  */
-export const DeferredRecent = ({
-  selfHref,
-}: {
-  /** 開いている詳細ページの経路。一覧から除く */
-  selfHref: string;
-}) => {
+export const DeferredRecent = ({ excludedHref }: { excludedHref: string }) => {
   const [sentences, setSentences] = useState<
     ActivitySentenceView[] | 'not-hydrated' | 'loading' | 'failed'
   >('not-hydrated');
@@ -83,30 +93,28 @@ export const DeferredRecent = ({
     if (!section) return;
     setSentences('loading');
     const controller = new AbortController();
-    const load = () =>
-      fetch(routes.recentActivitiesJson, { signal: controller.signal })
-        .then((response) => {
-          if (!response.ok) throw new Error(String(response.status));
-          return response.json() as Promise<{ sentences: ActivitySentenceView[] }>;
-        })
-        .then((body) => setSentences(body.sentences.filter(({ link }) => link?.href !== selfHref)))
-        .catch(() => {
-          if (!controller.signal.aborted) setSentences('failed');
-        });
+    const load = async () => {
+      try {
+        const recent = await fetchRecentActivities(controller.signal);
+        setSentences(recent.filter(({ link }) => link?.href !== excludedHref));
+      } catch {
+        if (!controller.signal.aborted) setSentences('failed');
+      }
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
         void load();
       },
-      { rootMargin: '100% 0px' },
+      { rootMargin: ONE_SCREEN_AHEAD },
     );
     observer.observe(section);
     return () => {
       observer.disconnect();
       controller.abort();
     };
-  }, [selfHref]);
+  }, [excludedHref]);
 
   return (
     <section

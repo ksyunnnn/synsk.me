@@ -27,6 +27,7 @@
   - 失敗の表し方
   - 見た目と操作を分ける
   - 列の名前を意味ごとに1つにする
+  - 説明より先に名前を直す
 
 ---
 
@@ -338,3 +339,25 @@ CREATE TABLE project (is_masked INTEGER NOT NULL CHECK (is_masked IN (0, 1)));
 
 もとにした原則: 1
 手本のファイル: 未定（その形を最初に書いたときに足す）
+
+### 説明より先に名前を直す
+
+何をしているかをコメントで補うと、コードだけが変わったときに、コメントが嘘になる。読む人は、両方を読み比べることになる。説明を書きたくなったら、先に名前・型・関数の分け方を直す。コメントには、コードから読めない理由と制約だけを書く。コードを直さずに、コメントだけを消さない。
+
+Bad: 引数の意味を、コメントで説明する。
+
+```ts
+// 3 つめは印の値、4 つめは送った時点の一覧の検索の値
+redirect(careers.selected(uid, "saved", "1", from));
+```
+
+Good: 呼ぶ側だけで意味が読める。
+
+```ts
+redirect(careers.selected(uid, { notice: "saved", returnQuery: from }));
+```
+
+一般名との違い: Intention-Revealing Interfaces（Evans、Domain-Driven Design）は、クラスと操作に、効果と目的を表す名前を付けるところまで。コメントに何を書くかは、synsk.me が足したもの。
+
+もとにした原則: 9
+手本のファイル: `src/shared/routes.ts`、`src/features/activity/components/deferred-recent.tsx`
