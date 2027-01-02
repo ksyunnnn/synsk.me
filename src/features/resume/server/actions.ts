@@ -58,7 +58,7 @@ import { findIdByUid } from '@/shared/domain/uid';
 import { getCurrentAuthor } from '@/shared/server/author';
 import { readString, readStrings, readValues } from '@/shared/server/form-data';
 import { RETURN_QUERY_FIELD } from '@/shared/domain/search-param';
-import { routes, withFlag } from '@/shared/routes';
+import { routes, withNotice } from '@/shared/routes';
 
 /**
  * 職務経歴書の管理画面のフォームが呼ぶ Server Action（specs/002-resume/contracts/dash.md）。
@@ -114,7 +114,7 @@ export const createResume = async (
 const finish = <V, E>({ uid }: ResumeTarget, outcome: EditOutcome<V, E>, next?: string) => {
   if (outcome.status === 'saved') {
     const to = next ?? routes.dash.resumes.row(uid);
-    redirect(withFlag(to, 'saved'));
+    redirect(withNotice(to, 'saved'));
   }
   if (outcome.status === 'not-found') redirect(routes.dash.resumes.row(uid));
   return outcome;

@@ -149,7 +149,9 @@ const LABELS = {
 
 /** 本文のプレビューと、並べる画像の欄の画像。その実績の画像だけを、オーナーにだけ返す経路で出す */
 const bodyMediaSrc = (project: { uid: string; mediaStorageKeys?: string[] }, key: string) =>
-  project.mediaStorageKeys?.includes(key) ? routes.dash.projects.media(project.uid, key) : null;
+  project.mediaStorageKeys?.includes(key)
+    ? routes.dash.projects.ownerOnlyMedia(project.uid, key)
+    : null;
 
 export const ProjectForm = ({
   action,

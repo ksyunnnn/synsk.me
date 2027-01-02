@@ -61,7 +61,7 @@ export const generateMetadata = async (
  */
 const cardImageUrl = ({ slug, cardImage }: VisitorNote): string[] =>
   cardImage.kind === 'media'
-    ? [`${routes.noteMedia(encodeURIComponent(slug))}/${cardImage.storageKey}`]
+    ? [`${routes.noteMediaBase(encodeURIComponent(slug))}/${cardImage.storageKey}`]
     : [];
 
 const Page = async ({ params }: Props) => <NoteContent slug={(await params).slug} />;

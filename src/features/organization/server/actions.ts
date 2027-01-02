@@ -40,12 +40,10 @@ export const editOrganization = async (
   });
   if (outcome.status === 'saved')
     redirect(
-      routes.dash.organizations.selected(
-        uid,
-        'saved',
-        '1',
-        readString(formData, RETURN_QUERY_FIELD),
-      ),
+      routes.dash.organizations.selected(uid, {
+        notice: 'saved',
+        returnQuery: readString(formData, RETURN_QUERY_FIELD),
+      }),
     );
   if (outcome.status === 'not-found') redirect(routes.dash.organizations.list);
   return outcome;
