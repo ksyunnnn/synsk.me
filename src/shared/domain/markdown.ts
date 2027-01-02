@@ -23,7 +23,7 @@ import { isWebUrl } from '@/shared/domain/web-url';
  * 外の URL の画像も同じ書き方でキャプションを付けられる。ほかの URL（`javascript:`・`data:`・相対の
  * URL）の画像は画像にしない
  *
- * 画像の大きさは、代替テキストの終わりに `|small` か `|large` と書いて選ぶ（`readImageAlt`）。大きさを
+ * 画像の大きさは、代替テキストの終わりに `|small`・`|medium`・`|large` と書いて選ぶ（`readImageAlt`）。大きさを
  * 変えて描くのは note の本文だけで、ほかの本文では指定を外して読む
  */
 
@@ -56,9 +56,9 @@ export const imageSourceOf = (url: string): ImageSource | null => {
 };
 
 /** 本文の画像の大きさ。書かなければ、列の幅までの原寸 */
-export type ImageSize = 'small' | 'large';
+export type ImageSize = 'small' | 'medium' | 'large';
 
-const IMAGE_SIZE_SUFFIX = /\s*\|\s*(small|large)\s*$/;
+const IMAGE_SIZE_SUFFIX = /\s*\|\s*(small|medium|large)\s*$/;
 
 /** 画像の代替テキストの欄を、読み上げる文と、終わりに書いた大きさ（`写真|small`）に分ける */
 export const readImageAlt = (text: string): { alt: string; size: ImageSize | null } => {

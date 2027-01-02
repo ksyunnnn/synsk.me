@@ -23,6 +23,7 @@ const GROUPS: { title: string; lead?: string; rules: Rule[] }[] = [
     rules: [
       { code: IMAGE, note: '本文の幅まで' },
       { code: '![説明|small](画像のURL)', note: '小さく。本文の半分の幅' },
+      { code: '![説明|medium](画像のURL)', note: '少し小さく。本文の 4 分の 3 の幅' },
       { code: '![説明|large](画像のURL)', note: '大きく。広い画面で本文の幅からはみ出す' },
       { code: `${IMAGE}\n*キャプション*`, note: '画像のすぐ下の行に書くと、画像の下に出る' },
     ],

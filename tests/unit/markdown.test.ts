@@ -191,6 +191,7 @@ describe('readImageAlt', () => {
   it.each([
     ['写真', '写真', null],
     ['写真|small', '写真', 'small'],
+    ['写真|medium', '写真', 'medium'],
     ['写真 | large ', '写真', 'large'],
     ['|small', '', 'small'],
     ['A|B', 'A|B', null],
