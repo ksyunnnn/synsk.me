@@ -121,7 +121,7 @@ const leaveMediaResult = async (page: Page, list: List) => {
 
 /**
  * 実績の画像の一覧の最後のマスでファイルを選び、プレビューを出す。「代表画像にする」に印を付け、
- * 送らずに残す（src/features/project/components/project-media-section.tsx の AddMediaTile）
+ * 送らずに残す（src/shared/components/media-section.tsx の AddMediaTile）
  */
 const leaveProjectMediaSelection = async (page: Page) => {
   const detail = page.getByRole('region', { name: PROJECTS.region });

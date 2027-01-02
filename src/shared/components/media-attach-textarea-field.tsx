@@ -1,28 +1,13 @@
 'use client';
 
 import { Tabs } from '@base-ui/react/tabs';
-import { useRouter } from 'next/navigation';
-import {
-  useId,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type DragEvent,
-  type ReactNode,
-} from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { CONTROL, FOCUS_VISIBLE } from '@/shared/components/field';
-import { FORBIDDEN_MESSAGE } from '@/shared/components/form-alert';
 import { MarkdownBody } from '@/shared/components/markdown-body';
-import { MEDIA_ERROR_MESSAGES } from '@/shared/components/media-upload-form';
+import { useMediaAttach, type MediaAttach } from '@/shared/components/use-media-attach';
 import { TypedTextarea } from '@/shared/components/typed-textarea';
-import { mediaMarkOf } from '@/shared/domain/markdown';
-import {
-  MEDIA_FILE_FIELD,
-  MEDIA_TYPES,
-  type MediaFormResult,
-  type MediaStorageKey,
-} from '@/shared/domain/media';
+import { MEDIA_TYPES, type MediaStorageKey } from '@/shared/domain/media';
 
 /**
  * 本文の入力。「書く」と「プレビュー」のタブを持つ（GitHub のコメントの入力の書き方、
@@ -39,54 +24,17 @@ import {
  * 「書く」の入力はプレビューの間も残し、フォームの送信に入れる。使い手は実績の本文
  */
 
-type Attach = (
-  formData: FormData,
-) => Promise<{ status: 'added'; storageKey: string } | MediaFormResult>;
-
 type Props = {
   name: string;
   label: string;
   rows?: number;
   defaultValue: string;
   error?: string;
-  attach: {
-    action: Attach;
-    /** 持ち主を指す、送る値（例: `projectUid` とその uid） */
-    owner: { field: string; uid: string };
-  };
+  attach: MediaAttach;
   /** プレビューの画像の `src`。出さない画像は null */
   mediaSrc: (storageKey: MediaStorageKey) => string | null;
   /** プレビューの中身を描く。渡さなければ `MarkdownBody` だけで描く */
   renderPreview?: (body: string) => ReactNode;
-};
-
-const isImage = (file: File) => (MEDIA_TYPES as readonly string[]).includes(file.type);
-
-/** 画像の印を、前後を空行で区切った 1 つの段落として、選んだ範囲に入れる */
-const insertParagraph = (element: HTMLTextAreaElement, text: string) => {
-  const { selectionStart: start, selectionEnd: end, value } = element;
-  const before = value.slice(0, start);
-  const after = value.slice(end);
-  const lead =
-    before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-  const trail =
-    after === '' || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
-  element.setRangeText(`${lead}${text}${trail}`, start, end, 'end');
-  element.dispatchEvent(new Event('input', { bubbles: true }));
-};
-
-/** 仮の印を置き換える。消されていたら何もしない */
-const replaceText = (element: HTMLTextAreaElement, from: string, to: string) => {
-  const index = element.value.indexOf(from);
-  if (index === -1) return;
-  element.setRangeText(to, index, index + from.length, 'preserve');
-  element.dispatchEvent(new Event('input', { bubbles: true }));
-};
-
-const messageOf = (result: Exclude<Awaited<ReturnType<Attach>>, { status: 'added' }>) => {
-  if (result.status === 'forbidden') return FORBIDDEN_MESSAGE;
-  const reason = result.status === 'invalid' ? result.errors[MEDIA_FILE_FIELD] : undefined;
-  return reason ? MEDIA_ERROR_MESSAGES[reason] : MEDIA_ERROR_MESSAGES.empty;
 };
 
 const TAB = cn(
@@ -104,49 +52,15 @@ export const MediaAttachTextareaField = ({
   mediaSrc,
   renderPreview,
 }: Props) => {
-  const router = useRouter();
   const id = `${useId()}-${name}`;
   const textareaRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<'write' | 'preview'>('write');
   const [previewBody, setPreviewBody] = useState('');
-  const [dragging, setDragging] = useState(false);
-  const [uploading, setUploading] = useState(0);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const textarea = () => textareaRef.current?.querySelector('textarea') ?? null;
+  const { upload, dragging, uploading, uploadError, handlers } = useMediaAttach(attach, textarea);
 
-  const upload = async (files: File[]) => {
-    const element = textarea();
-    if (!element || files.length === 0) return;
-    setUploadError(null);
-    for (const file of files) {
-      const placeholder = `![アップロード中: ${file.name}…]()`;
-      insertParagraph(element, placeholder);
-      setUploading((n) => n + 1);
-      const formData = new FormData();
-      formData.set(attach.owner.field, attach.owner.uid);
-      formData.set(MEDIA_FILE_FIELD, file);
-      try {
-        const result = await attach.action(formData);
-        if (result.status === 'added') {
-          replaceText(element, placeholder, mediaMarkOf(result.storageKey));
-        } else {
-          replaceText(element, placeholder, '');
-          setUploadError(messageOf(result));
-        }
-      } catch {
-        replaceText(element, placeholder, '');
-        setUploadError('画像を足せませんでした。もう一度試してください');
-      } finally {
-        setUploading((n) => n - 1);
-      }
-    }
-    // 画像の一覧とプレビューに、足した画像を出す。本文の直しかけは残る
-    router.refresh();
-  };
-
-  const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');
   const errorId = `${id}-error`;
 
   return (
@@ -185,25 +99,7 @@ export const MediaAttachTextareaField = ({
               FOCUS_VISIBLE,
               dragging && 'border-dash-accent bg-dash-accent/5',
             )}
-            onDragOver={(event) => {
-              if (!hasFiles(event)) return;
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event: DragEvent<HTMLTextAreaElement>) => {
-              if (!hasFiles(event)) return;
-              event.preventDefault();
-              setDragging(false);
-              void upload(Array.from(event.dataTransfer.files));
-            }}
-            onPaste={(event: ClipboardEvent<HTMLTextAreaElement>) => {
-              const files = Array.from(event.clipboardData.files).filter(isImage);
-              // 文字を含む貼り付け（表計算の表など）は、文字として貼る
-              if (files.length === 0 || event.clipboardData.types.includes('text/plain')) return;
-              event.preventDefault();
-              void upload(files);
-            }}
+            {...handlers}
           />
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-dash-caption text-dash-text-secondary">

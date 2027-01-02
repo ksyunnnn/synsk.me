@@ -18,13 +18,15 @@ export type AddNoteMediaOutcome =
  * 共有担当の `MediaStorage` が持つ。オーナーでなければ何も書かない（FR-033）。
  *
  * 読む（note があるか）→ 置き場に置く → 記録する、の順。記録の前に note が削除されていたら、
- * 置いた画像を消して not-found を返す。記録が例外で失敗したときも、置いた画像を消してから投げ直す
+ * 置いた画像を消して not-found を返す。記録が例外で失敗したときも、置いた画像を消してから投げ直す。
+ * `asCardImage` なら、記録した後に代表画像にもする（FR-025）
  */
 export const addNoteMedia = async (
   { notes, media }: Pick<NoteDeps, 'notes' | 'media'>,
   author: Author | null,
   id: NoteId,
   file: Blob | null,
+  { asCardImage }: { asCardImage: boolean } = { asCardImage: false },
 ): Promise<AddNoteMediaOutcome> => {
   if (!author) return { status: 'forbidden' };
 
@@ -32,9 +34,12 @@ export const addNoteMedia = async (
   if (!current || current.deletedAt !== null) return { status: 'not-found' };
   if (file === null) return { status: 'invalid', error: 'empty' };
 
-  return saveAndRecordMedia(
+  const outcome = await saveAndRecordMedia(
     media,
     file,
     async ({ storageKey, size }) => (await notes.addMedia(id, storageKey, size)).ok,
   );
+  if (outcome.status === 'added' && asCardImage)
+    await notes.changeCardImage(id, { kind: 'media', storageKey: outcome.storageKey });
+  return outcome;
 };
