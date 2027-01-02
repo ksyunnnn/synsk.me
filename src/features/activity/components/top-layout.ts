@@ -4,34 +4,21 @@ import {
   stackedCardHeightOf,
   stackedCardImageHeightOf,
 } from '@/features/activity/components/top-card-stacked';
-import type { TopSlot } from '@/features/activity/components/top-page';
 
 /**
- * トップの配置の計算（#410）。骨組みは刷り込み v9（https://claude.ai/artifact/DRjLaPyqtPGK1J8P5YrLQd#artboard-Redo9 ）
- * の寸法を写したもの。カードはオーナーが選んだ行（ADR-0057）で、カードの形（top-card.tsx の `TopCardShape`）で出す。
+ * トップの配置の計算（#410・#570）。オーナーが選んだ行（ADR-0057）を、渡された順（新しい順）のまま、見る順に並べた枠へ
+ * 1 枚ずつ入れる。枠が決めるのは場所と幅だけで、カードの形（top-card.tsx の `TopCardShape`）は、画像の有無と題の
+ * 長さで選ぶ。形に合わないことを理由に、行を飛ばしたり、出さなかったりしない。
  * 読み書きをしない計算だけを置き、ページは読んだ行を渡して結果を描く
  */
 
-/**
- * 枠ごとのカード。枠の位置と幅は刷り込み v9、形は `TopCardShape`。`accepts` はその形で文字が読める行か。
- * `height` は v9 の枠の高さで、高さが中身で決まる形の上限とエリアの高さに使う
- */
-type CardSlot = TopSlot & {
-  height: number;
-  shape: TopCardShape;
-  accepts: (view: TopCardView) => boolean;
-};
+/** 枠 1 つ。幅（px）と、先に試す形。どれにも合わなければ、同じ幅のほかの形（`SPARE`）で出す */
+type Slot = { width: 225 | 474; shapes: readonly TopCardShape[] };
 
 const lengthOf = (view: TopCardView) => [...view.title].length;
 const hasImage = (view: TopCardView) => view.image !== null;
-const isProjectWithImage = (view: TopCardView) => view.type === 'project' && hasImage(view);
-const textOnly = (view: TopCardView) => !hasImage(view);
 /** 縦組み・横組みの題が、その形の題の欄に収まる字数か。404 のカードも同じ判定を使う（src/app/not-found.tsx） */
 export const fits = (max: number) => (view: TopCardView) => lengthOf(view) <= max;
-/** Text の Plain の高さの見積もり：添え書き 1 行・題 24px（行の高さ 1.45）・間 10px・上の余白 13px（余白は 12px。消した罫の 1px が残っている） */
-const fitsTextPlain = (width: number, height: number) => (view: TopCardView) =>
-  textOnly(view) &&
-  13 + 18 + 10 + Math.ceil(lengthOf(view) / Math.floor(width / 24)) * 35 <= height;
 /**
  * Stacked の題の欄：画像の下 16px から、添え書き 2 行の上まで。横 225px に 18px の字で 12 字。
  * 404 のカードも同じ判定を使う（src/app/not-found.tsx）
@@ -41,157 +28,89 @@ export const fitsStacked = (view: TopCardView) => {
   const room = stackedCardHeightOf(view) - stackedCardImageHeightOf(view) - 16 - 36;
   return Math.ceil(lengthOf(view) / 12) * 32.4 <= room;
 };
-const all =
-  (...tests: ((view: TopCardView) => boolean)[]) =>
-  (view: TopCardView) =>
-    tests.every((test) => test(view));
+/** 画像があり、題がその字数までの行 */
+const image = (max: number) => (view: TopCardView) => hasImage(view) && fits(max)(view);
+/** 画像が無く、題がその字数までの行 */
+const text = (max: number) => (view: TopCardView) => !hasImage(view) && fits(max)(view);
 
-/** A エリア（一覧の前）。v9 の A-02〜A-06 */
-const AREA_A: readonly CardSlot[] = [
-  {
-    left: 249,
-    top: 0,
-    width: 474,
-    height: 198,
-    shape: 'textPlain',
-    accepts: fitsTextPlain(474, 198),
-  },
-  {
-    left: 249,
-    top: 222,
-    width: 225,
-    height: 640,
-    shape: 'tallStrip',
-    accepts: all(isProjectWithImage, fits(35)),
-  },
-  {
-    left: 498,
-    top: 222,
-    width: 225,
-    height: 340,
-    shape: 'dark',
-    accepts: all(isProjectWithImage, fits(60)),
-  },
-  { left: 0, top: 498, width: 225, height: 364, shape: 'stacked', accepts: fitsStacked },
-  { left: 498, top: 586, width: 225, height: 276, shape: 'stacked', accepts: fitsStacked },
-];
-
-/** B エリア（一覧の後ろ）。v9 の B-01〜B-14 */
-const AREA_B: readonly CardSlot[] = [
-  { left: 0, top: 0, width: 225, height: 380, shape: 'year', accepts: all(textOnly, fits(30)) },
-  {
-    left: 249,
-    top: 0,
-    width: 474,
-    height: 300,
-    shape: 'wideSpread',
-    accepts: all(isProjectWithImage, fits(50)),
-  },
-  {
-    left: 249,
-    top: 324,
-    width: 225,
-    height: 240,
-    shape: 'textPlain',
-    accepts: fitsTextPlain(225, 240),
-  },
-  {
-    left: 498,
-    top: 324,
-    width: 225,
-    height: 200,
-    shape: 'textPlain',
-    accepts: fitsTextPlain(225, 200),
-  },
-  { left: 0, top: 404, width: 225, height: 420, shape: 'stacked', accepts: fitsStacked },
-  {
-    left: 249,
-    top: 588,
-    width: 474,
-    height: 360,
-    shape: 'wideSpread',
-    accepts: all(isProjectWithImage, fits(50)),
-  },
-  {
-    left: 0,
-    top: 848,
-    width: 225,
-    height: 300,
-    shape: 'columnPortrait',
-    accepts: all(isProjectWithImage, fits(16)),
-  },
-  {
-    left: 249,
-    top: 972,
-    width: 474,
-    height: 260,
-    shape: 'wideBand',
-    accepts: all(isProjectWithImage, fits(36)),
-  },
-  {
-    left: 0,
-    top: 1172,
-    width: 225,
-    height: 260,
-    shape: 'textPlain',
-    accepts: fitsTextPlain(225, 260),
-  },
-  { left: 249, top: 1256, width: 225, height: 280, shape: 'stacked', accepts: fitsStacked },
-  {
-    left: 498,
-    top: 1256,
-    width: 225,
-    height: 160,
-    shape: 'textPlain',
-    accepts: fitsTextPlain(225, 160),
-  },
-  {
-    left: 498,
-    top: 1440,
-    width: 225,
-    height: 320,
-    shape: 'dark',
-    accepts: all(isProjectWithImage, fits(60)),
-  },
-  {
-    left: 0,
-    top: 1456,
-    width: 225,
-    height: 180,
-    shape: 'textPlain',
-    accepts: fitsTextPlain(225, 180),
-  },
-  {
-    left: 0,
-    top: 1660,
-    width: 474,
-    height: 160,
-    shape: 'textPlain',
-    accepts: fitsTextPlain(474, 160),
-  },
-];
-
-/**
- * 選ばれた行を並びの順に見て、受け入れる枠のうち空いている最初の枠に入れる（A エリアが先）。
- * どの枠にも入らない行は出さない
- */
-const assign = (views: readonly TopCardView[], slots: readonly CardSlot[]) => {
-  const placed: (TopCardView | undefined)[] = slots.map(() => undefined);
-  for (const view of views) {
-    const index = slots.findIndex(
-      (slot, slotIndex) => placed[slotIndex] === undefined && slot.accepts(view),
-    );
-    if (index !== -1) placed[index] = view;
-  }
-  return placed;
+/** その形で、画像と題が読める行か。ここに無い形は、枠に使わない */
+const ACCEPTS: Partial<Record<TopCardShape, (view: TopCardView) => boolean>> = {
+  lead: hasImage,
+  tallStrip: image(35),
+  tallDark: (view) => view.type === 'project' && image(60)(view),
+  dark: image(60),
+  stacked: fitsStacked,
+  columnPortrait: image(16),
+  wideSpread: image(50),
+  wideBand: image(36),
+  tallYear: text(42),
+  year: text(30),
+  textPlain: (view) => !hasImage(view),
 };
 
-/** 枠に入ったカード 1 枚 */
-type PlacedCard = { slot: TopSlot; shape: TopCardShape; view: TopCardView };
+/** 枠の形に合わない行を出す形。上から試す */
+const SPARE: Record<Slot['width'], readonly TopCardShape[]> = {
+  225: ['stacked', 'dark', 'year'],
+  474: ['wideBand', 'wideSpread'],
+};
+
+/** 行の形を選ぶ。どの形にも題が収まらない行は、高さが中身で決まる Text の Plain で出す */
+const shapeFor = ({ width, shapes }: Slot, view: TopCardView): TopCardShape =>
+  [...shapes, ...SPARE[width]].find((shape) => ACCEPTS[shape]?.(view)) ?? 'textPlain';
+
+const one = (...shapes: TopCardShape[]): Slot => ({ width: 225, shapes });
+const two = (...shapes: TopCardShape[]): Slot => ({ width: 474, shapes });
 
 /**
- * 積み方（試し）。列ごとの縦の積み（`stack`）と横の並び（`row`）の入れ子で、v9 の枠の並びを表す。
- * 間はどれも 24px で、カードの位置は描画のときに中身の高さで決まる。葉は枠の番号か名前
+ * A エリア（一覧の前）の枠。見る順に並べる。最後の枠は、2 番目が縦の帯（`tallStrip`）でないときに、その下の空きに置く。
+ * 5 番目の丈を長くして、3 つの列の下端が揃うのを避ける
+ */
+const AREA_A: readonly Slot[] = [
+  two('lead'),
+  one('tallStrip', 'tallYear'),
+  one('stacked'),
+  one('stacked'),
+  one('tallDark'),
+  one('stacked'),
+];
+
+/** B エリア（一覧の後ろ）の枠。見る順に並べる。行が多ければ、この一組を下に繰り返す */
+const AREA_B: readonly Slot[] = [
+  one('year'),
+  two('wideSpread'),
+  one('textPlain'),
+  one('textPlain'),
+  one('stacked'),
+  two('wideSpread'),
+  one('columnPortrait'),
+  two('wideBand'),
+  one('textPlain'),
+  one('stacked'),
+  one('textPlain'),
+  one('dark'),
+  one('textPlain'),
+  two('textPlain'),
+  one('stacked'),
+  one('year'),
+  one('textPlain'),
+  one('stacked'),
+  one('columnPortrait'),
+];
+
+/** 枠に入ったカード 1 枚 */
+type PlacedCard = { width: Slot['width']; shape: TopCardShape; view: TopCardView };
+
+/** 枠の順に、行を 1 枚ずつ入れる。行が足りなければ、残りの枠は空ける */
+const place = (slots: readonly Slot[], views: readonly TopCardView[]): PlacedCard[] =>
+  views.slice(0, slots.length).map((view, index) => ({
+    width: slots[index].width,
+    shape: shapeFor(slots[index], view),
+    view,
+  }));
+
+/**
+ * 積み方。列ごとの縦の積み（`stack`）と横の並び（`row`）の入れ子で表す。間はどれも 24px で、カードの位置は描画の
+ * ときに中身の高さで決まる。葉は枠の番号（0 から）か名前
  */
 type Tree<Leaf> = { leaf: Leaf } | { stack: Tree<Leaf>[]; width: number } | { row: Tree<Leaf>[] };
 type Spec = Tree<number | 'name'>;
@@ -201,13 +120,13 @@ const slot = (index: number): Spec => ({ leaf: index });
 const column = (width: number, ...children: Spec[]): Spec => ({ stack: children, width });
 const row = (...children: Spec[]): Spec => ({ row: children });
 
-/** A エリア：左の列（名前・A-05）と、右の 2 列（A-02 の下に A-03 と、A-04・A-06 の列） */
+/** A エリア：左の列（名前・4 番目）と、右の 2 列（1 番目の下に、2・6 番目の列と、3・5 番目の列） */
 const TREE_A: Spec = row(
   column(225, { leaf: 'name' }, slot(3)),
-  column(474, slot(0), row(column(225, slot(1)), column(225, slot(2), slot(4)))),
+  column(474, slot(0), row(column(225, slot(1), slot(5)), column(225, slot(2), slot(4)))),
 );
 
-/** B エリア：左の列（B-01・05・07・09・13）と右の 2 列を並べ、最後に B-14 を左の 2 列にまたがせる */
+/** B エリア：左の列と右の 2 列を並べ、その下に、左の 2 列にまたがる枠から始まる組を置く */
 const TREE_B: Spec = column(
   723,
   row(
@@ -221,34 +140,42 @@ const TREE_B: Spec = column(
       row(column(225, slot(9)), column(225, slot(10), slot(11))),
     ),
   ),
-  column(474, slot(13)),
+  row(
+    column(474, slot(13), row(column(225, slot(15)), column(225, slot(16), slot(18)))),
+    column(225, slot(14), slot(17)),
+  ),
 );
 
-/** 枠の番号をカードに置き換える。行が入らなかった枠は落とす（列の幅は残る） */
-const resolve = (
-  spec: Spec,
-  slots: readonly CardSlot[],
-  placed: (TopCardView | undefined)[],
-): TopArrangement | null => {
+/** カードが 1 枚も無いか */
+const isEmpty = (tree: TopArrangement): boolean =>
+  !('leaf' in tree) && ('stack' in tree ? tree.stack : tree.row).every(isEmpty);
+
+/** 枠の番号をカードに置き換える。空いた枠は落とす。横に並ぶ列は、片方が空でも幅を残す */
+const resolve = (spec: Spec, placed: readonly PlacedCard[]): TopArrangement | null => {
   if ('leaf' in spec) {
     if (spec.leaf === 'name') return { leaf: 'name' };
-    const view = placed[spec.leaf];
-    const { left, top, width, shape } = slots[spec.leaf];
-    return view === undefined ? null : { leaf: { slot: { left, top, width }, shape, view } };
+    const card = placed.at(spec.leaf);
+    return card === undefined ? null : { leaf: card };
   }
   const children = ('stack' in spec ? spec.stack : spec.row)
-    .map((child) => resolve(child, slots, placed))
+    .map((child) => resolve(child, placed))
     .filter((child) => child !== null);
-  return 'stack' in spec ? { stack: children, width: spec.width } : { row: children };
+  if ('stack' in spec) return { stack: children, width: spec.width };
+  const tree = { row: children };
+  return isEmpty(tree) ? null : tree;
 };
 
 /** カードの高さの見積もり。2 列の左右どちらに積むかを決めるためだけに使い、位置は中身の高さで決まる */
-const heightOf = ({ shape, view, slot: { width } }: PlacedCard) => {
+const heightOf = ({ shape, view, width }: PlacedCard) => {
   switch (shape) {
     case 'tallStrip':
       return 640;
+    case 'tallYear':
+      return 520;
     case 'year':
       return 380;
+    case 'tallDark':
+      return 420;
     case 'dark':
       return 340;
     case 'wideBand':
@@ -272,9 +199,27 @@ const heightOf = ({ shape, view, slot: { width } }: PlacedCard) => {
 const NAME_HEIGHT = 474;
 
 /**
- * 狭い画面の 2 列の積み方。枠の順に、短いほうの列へ積む。2 列の幅のカードは、その手前までで組を締めて全幅に置く。
- * 組に 1 枚しか無いうちは、片側が空かないよう、2 列の幅のカードを先に置く
+ * 狭い画面で見る順に、枠を並べ替える。PC と積み方が違うので、見る順も違う。1 列の枠が 1 つだけ溜まった所に
+ * 2 列幅の枠が来ると、隣が空かないよう 2 列幅を上に置くので、そちらを先に見る
  */
+const inNarrowViewingOrder = (slots: readonly Slot[]): Slot[] => {
+  const ordered: Slot[] = [];
+  let singles = 0;
+  for (const slot of slots) {
+    if (slot.width === 225) {
+      ordered.push(slot);
+      singles += 1;
+    } else if (singles === 1) {
+      ordered.splice(-1, 0, slot);
+    } else {
+      ordered.push(slot);
+      singles = 0;
+    }
+  }
+  return ordered;
+};
+
+/** 狭い画面の 2 列の積み方。渡された順に、短いほうの列へ積む。2 列幅のカードは、その手前までで組を締めて全幅に置く */
 const narrow = (leaves: (PlacedCard | 'name')[]): TopArrangement | null => {
   const rows: TopArrangement[] = [];
   let columns: TopArrangement[][] = [[], []];
@@ -285,8 +230,8 @@ const narrow = (leaves: (PlacedCard | 'name')[]): TopArrangement | null => {
     heights = [0, 0];
   };
   for (const leaf of leaves) {
-    if (leaf !== 'name' && leaf.slot.width > 225) {
-      if (columns[1].length > 0) flush();
+    if (leaf !== 'name' && leaf.width > 225) {
+      flush();
       rows.push({ leaf });
       continue;
     }
@@ -298,22 +243,26 @@ const narrow = (leaves: (PlacedCard | 'name')[]): TopArrangement | null => {
   return rows.length === 0 ? null : { stack: rows, width: 474 };
 };
 
-/** 枠に入ったカードを、枠の順（上から、左から）に並べる */
-const leavesOf = (slots: readonly CardSlot[], placed: (TopCardView | undefined)[]) =>
-  slots.flatMap(({ left, top, width, shape }, index): PlacedCard[] => {
-    const view = placed[index];
-    return view === undefined ? [] : [{ slot: { left, top, width }, shape, view }];
-  });
-
-/** 選ばれた行を A・B のエリアの枠に割り当て、エリアごとの積み方（3 列の area と、狭い画面の 2 列の narrow）を返す */
+/** 選ばれた行を、渡された順に A・B のエリアの枠へ入れ、エリアごとの積み方（3 列の area と、狭い画面の 2 列の narrow）を返す */
 export const layoutTop = (views: readonly TopCardView[]) => {
-  const placed = assign(views, [...AREA_A, ...AREA_B]);
-  const placedA = placed.slice(0, AREA_A.length);
-  const placedB = placed.slice(AREA_A.length);
+  const inA = place(AREA_A, views);
+  // 2 番目が縦の帯なら、その下に 6 番目を置く空きが無い
+  const placedA = inA.at(1)?.shape === 'tallStrip' ? inA.slice(0, AREA_A.length - 1) : inA;
+  const rest = views.slice(placedA.length);
+  const blocks = Array.from({ length: Math.ceil(rest.length / AREA_B.length) }, (_, index) =>
+    place(AREA_B, rest.slice(index * AREA_B.length)),
+  );
+  const narrowSlotsB = inNarrowViewingOrder(rest.map((_, index) => AREA_B[index % AREA_B.length]));
   return {
-    areaA: resolve(TREE_A, AREA_A, placedA),
-    areaB: resolve(TREE_B, AREA_B, placedB),
-    narrowA: narrow(['name', ...leavesOf(AREA_A, placedA)]),
-    narrowB: narrow(leavesOf(AREA_B, placedB)),
+    areaA: resolve(TREE_A, placedA),
+    areaB:
+      blocks.length === 0
+        ? null
+        : {
+            stack: blocks.map((placed) => resolve(TREE_B, placed)).filter((tree) => tree !== null),
+            width: 723,
+          },
+    narrowA: narrow([...placedA.slice(0, 1), 'name', ...placedA.slice(1)]),
+    narrowB: narrow(place(narrowSlotsB, rest)),
   };
 };
