@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { CodeBlock } from '@/features/note/components/code-block';
 import { NoteContents } from '@/features/note/components/note-contents';
 import type { VisitorNote } from '@/features/note/domain/note';
-import { LinkCard } from '@/features/note/components/link-card';
+import { UrlLine } from '@/features/note/components/url-line';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import { readHeadings } from '@/shared/domain/markdown';
 import { routes } from '@/shared/routes';
@@ -13,7 +13,7 @@ import { routes } from '@/shared/routes';
  * 描画する。本文は共有担当の Markdown の部品で描き、生の HTML を要素にしない（research.md の R11）。
  *
  * 画像の `src` は、DTO の `media`（その note の画像で、公開した版の本文が指すもの）にある置き場の
- * キーだけから作る。ほかのキーの画像は出さない。URL だけの段落は、DTO の `linkPreviews` が題を
+ * キーだけから作る。ほかのキーの画像は出さない。URL だけの段落は、X の投稿なら埋め込み、ほかは DTO の `linkPreviews` が題を
  * 持てば URL カードで、持たなければ URL の文字列のリンクで出す（plan.md の U9、`link-card.tsx`）
  */
 
@@ -108,7 +108,7 @@ export const VisitorNoteView = ({
       <div className="relative mt-[80px] grow">
         {headings.length > 1 && <NoteContents headings={headings} />}
         {/* 列の幅より小さい画像を、キャプションと同じ中央に揃える */}
-        <div className="note-body [&_figure_img]:mx-auto">
+        <div className="note-body note-body-page [&_figure_img]:mx-auto">
           <MarkdownBody
             body={note.body}
             hasHeadingIds
@@ -116,7 +116,7 @@ export const VisitorNoteView = ({
             mediaSrc={(storageKey) =>
               visibleMedia.has(storageKey) ? `${mediaBase}/${storageKey}` : null
             }
-            renderUrlLine={(url) => <LinkCard url={url} preview={previews.get(url)} />}
+            renderUrlLine={(url) => <UrlLine url={url} preview={previews.get(url)} />}
             renderEmbed={renderEmbed}
           />
         </div>

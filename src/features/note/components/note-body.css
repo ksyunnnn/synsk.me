@@ -126,6 +126,15 @@
 .note-body img {
   border-radius: var(--radius-paper);
 }
+/* 画像の大きさ（本文の `![説明|small](…)`）。large は、両脇が空く画面でだけ列からはみ出す */
+.note-body img[data-size='small'] {
+  max-width: min(100%, max(50%, 14rem));
+}
+@media (width >= 1280px) {
+  .note-body-page figure:has(> img[data-size='large']) {
+    margin-inline: -5rem;
+  }
+}
 .note-body figcaption {
   margin-top: 12px;
   color: var(--color-text-secondary);
@@ -440,5 +449,51 @@
   85.5%,
   100% {
     opacity: 0;
+  }
+}
+
+/* X の投稿の埋め込み（x-post.tsx）。届くまでは、画像を持つ投稿の高さに近い場所だけを空ける。
+   JavaScript が動かなければ空けず、リンクを出す */
+.note-body [data-x-post] {
+  position: relative;
+  display: grid;
+  align-content: start;
+  overflow: clip;
+}
+.note-body [data-x-post] > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.note-body [data-x-post] .twitter-tweet {
+  margin-block: 0 !important;
+}
+/* 幅を絞ると、X は画像だけでなく文字も小さくし、本文より目立たない */
+.note-body [data-x-post-body] {
+  justify-self: center;
+  width: 100%;
+  max-width: 21rem;
+  transition:
+    opacity 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.note-body [data-x-post]:not([data-x-post='shown']) [data-x-post-body] {
+  opacity: 0;
+  filter: blur(10px);
+}
+/* リンクを出している間は、遅れて届く投稿に場所を取らせない */
+.note-body [data-x-post='failed'] [data-x-post-body] {
+  position: absolute;
+}
+@media (scripting: enabled) {
+  .note-body [data-x-post='waiting'] {
+    height: 35rem;
+  }
+  .note-body [data-x-post='waiting'] > :not([data-x-post-body]) {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-body [data-x-post-body] {
+    transition: none;
   }
 }

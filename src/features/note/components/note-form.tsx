@@ -15,6 +15,7 @@ import {
 } from '@/features/note/domain/note';
 import { DraftRetainingForm, noteDraftKey } from '@/features/note/components/draft-retention';
 import { NoteBodyField, type NoteBodyMedia } from '@/features/note/components/note-body-field';
+import { NoteSyntaxHelp } from '@/features/note/components/note-syntax-help';
 import { InputField, TextareaField } from '@/shared/components/field';
 import { FormActions } from '@/shared/components/form-actions';
 import {
@@ -49,7 +50,7 @@ type Props = {
    * 識別子を読み取りだけで出す（FR-003）
    */
   note?: { uid: string; openedRevisionUid: string; hasBeenPublished: boolean };
-  /** 本文に書ける埋め込み（`::name`）の名前。本文の欄の補足に並べる。部品を選ぶ表は app の層が持つ */
+  /** 本文に書ける埋め込み（`::name`）の名前。書き方の一覧に並べる。部品を選ぶ表は app の層が持つ */
   embedNames?: readonly string[];
   /** 編集する note の画像と、本文に画像を入れる操作 */
   media?: NoteBodyMedia;
@@ -162,23 +163,8 @@ export const NoteForm = ({
         <NoteBodyField
           name="body"
           label="本文"
-          hint={
-            <>
-              Markdown で書きます。HTML は要素になりません
-              {embedNames.length > 0 && (
-                <>
-                  <br />
-                  埋め込み：
-                  {embedNames.map((name, i) => (
-                    <span key={name}>
-                      {i > 0 && '、'}
-                      <code>::{name}</code>
-                    </span>
-                  ))}
-                </>
-              )}
-            </>
-          }
+          hint="Markdown で書きます。HTML は要素になりません"
+          help={<NoteSyntaxHelp embedNames={embedNames} />}
           defaultValue={values.body}
           error={errorOf('body')}
           media={media}

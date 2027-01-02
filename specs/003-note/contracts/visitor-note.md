@@ -34,7 +34,7 @@ Repository の実装は `note.status = 'published' AND note.deleted_at IS NULL` 
 | `publishedAt` | `note.published_at`（初めて公開した日時、FR-013） |
 | `cardImage` | `note.card_image` と、`media` のときは `note.card_media_id` の画像。`site` は note 用のサイト共通の 400×400 の画像で、オーナーが用意するまで出さない |
 | `media` | 公開した版の本文が指す画像のうち、その note の `media` の行にある `storage_key` の並び。画像の `src` はこの並びにある値だけから作る（research.md の R11・R12） |
-| `linkPreviews` | 公開した版の本文の URL が指す `link_preview` の `url`・`title`・`image_url`。カードにするのは行に URL だけを書いた行（research.md の R11）。題を持つ URL は題・ホスト名・画像を添えたカードで、行が無いか題が NULL の URL は URL の文字列のリンクで出す（R13） |
+| `linkPreviews` | 公開した版の本文の URL が指す `link_preview` の `url`・`title`・`image_url`。カードにするのは行に URL だけを書いた行（research.md の R11）。題を持つ URL は題・ホスト名・画像を添えたカードで、行が無いか題が NULL の URL は URL の文字列のリンクで出す（R13）。X の投稿の URL はこの値を使わず、埋め込みで出す（FR-049） |
 
 DTO が持たないもの: `note_clap.count`（`GET /notes/{slug}/clap` が返す）・`note.uid`・`note.id`・最も新しい版と公開した後に保存した版・`deleted_at`・`syndication.url`（訪問者に見せるかは plan.md の U11）。
 

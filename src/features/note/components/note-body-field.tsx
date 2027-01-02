@@ -5,6 +5,7 @@ import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import {
   memo,
+  useCallback,
   useDeferredValue,
   useEffect,
   useId,
@@ -15,7 +16,7 @@ import {
 } from 'react';
 import { CodeBlock } from '@/features/note/components/code-block';
 import { DRAFT_APPLIED_EVENT } from '@/features/note/components/draft-retention';
-import { LinkCard } from '@/features/note/components/link-card';
+import { UrlLine } from '@/features/note/components/url-line';
 import type { VisitorLinkPreview } from '@/features/note/domain/note';
 import { notoSansJp } from '@/lib/fonts';
 import { KEEPS_SCROLL_ATTRIBUTE } from '@/features/note/components/note-keep-position';
@@ -38,7 +39,8 @@ import { MEDIA_TYPES } from '@/shared/domain/media';
  * - 簡易表示は、保存していない入力中の本文を、訪問者のページと同じ `MarkdownBody` で描く。書式と
  *   画像の位置を確かめる。背景・書体・文字の組みは訪問者のページ（src/app/notes/_note-page.tsx）に
  *   揃える。列の幅と、題・目次などの本文の外は、見た目の確認の画面が持つ。URL だけの段落は、取った
- *   ことのある参照先の情報だけを使い、取りに行かない。無ければリンクで出す（FR-028）
+ *   ことのある参照先の情報だけを使い、取りに行かない。無ければリンクで出す（FR-028）。X の投稿は
+ *   訪問者のページと同じに埋め込む
  * - 書く・並べる・表示を切り替える。欄の幅が狭ければ、書くと表示だけを切り替える。幅は画面でなく欄で決める（Sidebar を隠すと
  *   広がるため）。入力は切り替えても残し、フォームの送信に入れる
  * - 画像は、落とす・貼る・選ぶか、足した画像の一覧から選ぶと、カーソルの位置に印が入る
@@ -57,7 +59,9 @@ export type NoteBodyMedia = {
 type Props = {
   name: string;
   label: string;
-  hint: ReactNode;
+  hint: string;
+  /** 書き方の一覧を開くボタン。見出しの隣に置く */
+  help?: ReactNode;
   defaultValue: string;
   error?: string;
   /** 編集する note の画像。まだ作っていない note は持たない */
@@ -141,6 +145,8 @@ const ViewToggle = ({
 
 const PANE_HEIGHT = 'h-[60dvh] min-h-80 @3xl:h-[72dvh]';
 
+const renderCodeBlock = (code: ReactNode) => <CodeBlock>{code}</CodeBlock>;
+
 const LiveBody = memo(function LiveBody({
   body,
   storageKeys,
@@ -154,17 +160,26 @@ const LiveBody = memo(function LiveBody({
   linkPreviews: VisitorLinkPreview[];
   renderEmbed?: (name: string) => ReactNode;
 }) {
+  // 渡す関数を打つたびに作ると、本文の部品が作り直され、X の投稿を読み直す
+  const mediaSrc = useCallback(
+    (key: string) => (storageKeys.includes(key) ? `${base}/${key}` : null),
+    [storageKeys, base],
+  );
+  const renderUrlLine = useCallback(
+    (url: string) => (
+      <UrlLine url={url} preview={linkPreviews.find((preview) => preview.url === url)} />
+    ),
+    [linkPreviews],
+  );
   if (body.trim() === '')
     return <p className="text-text-secondary">書いた本文が、ここに表示されます</p>;
   return (
     <div className="note-body [&_figure_img]:mx-auto">
       <MarkdownBody
         body={body}
-        mediaSrc={(key) => (storageKeys.includes(key) ? `${base}/${key}` : null)}
-        renderCodeBlock={(code) => <CodeBlock>{code}</CodeBlock>}
-        renderUrlLine={(url) => (
-          <LinkCard url={url} preview={linkPreviews.find((preview) => preview.url === url)} />
-        )}
+        mediaSrc={mediaSrc}
+        renderCodeBlock={renderCodeBlock}
+        renderUrlLine={renderUrlLine}
         renderEmbed={renderEmbed}
       />
     </div>
@@ -178,6 +193,7 @@ export const NoteBodyField = ({
   name,
   label,
   hint,
+  help,
   defaultValue,
   error,
   media,
@@ -236,9 +252,12 @@ export const NoteBodyField = ({
   return (
     <div className="@container flex flex-col gap-2">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <label htmlFor={id} className="text-dash-small font-medium">
-          {label}
-        </label>
+        <div className="flex items-center gap-3">
+          <label htmlFor={id} className="text-dash-small font-medium">
+            {label}
+          </label>
+          {help}
+        </div>
         {/* 狭い欄では並べられないので、「並べる」を選んでいても入力だけを出す */}
         <ViewToggle
           label={label}

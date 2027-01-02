@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { mediaMarkOf } from '@/features/note/domain/note';
 import { MarkdownBody } from '@/shared/components/markdown-body';
-import { readMarkdown, splitMarkdownImages } from '@/shared/domain/markdown';
+import { readImageAlt, readMarkdown, splitMarkdownImages } from '@/shared/domain/markdown';
 
 /**
  * 本文の Markdown の読み方（src/shared/domain/markdown.ts）と描き方
@@ -184,6 +184,25 @@ describe('splitMarkdownImages', () => {
       { kind: 'images', images: [{ source, alt: '図', title: null, caption: null }] },
       { kind: 'text', body: `[文][b]\n\n[a]: media:${KEY}\n\n[b]: /x` },
     ]);
+  });
+});
+
+describe('readImageAlt', () => {
+  it.each([
+    ['写真', '写真', null],
+    ['写真|small', '写真', 'small'],
+    ['写真 | large ', '写真', 'large'],
+    ['|small', '', 'small'],
+    ['A|B', 'A|B', null],
+    ['写真|small の例', '写真|small の例', null],
+  ])('%s を、読み上げる文と大きさに分ける', (text, alt, size) => {
+    expect(readImageAlt(text)).toEqual({ alt, size });
+  });
+
+  it('大きさの指定を、描いた画像と画像の一覧の代替テキストに出さない', () => {
+    const body = `![写真|small](media:${KEY_A})`;
+    expect(render(body)).toContain('alt="写真" data-size="small"');
+    expect(splitMarkdownImages(body)).toMatchObject([{ images: [{ alt: '写真' }] }]);
   });
 });
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LinkPreviewRefetchForm } from '@/features/note/components/link-preview-refetch-form';
 import { refetchLinkPreview } from '@/features/note/server/actions';
+import { xPostIdOf } from '@/features/note/domain/x-post';
 import { getNotePreview, getPreviewAdjacentNotes } from '@/features/note/server/queries';
 import { SavedNotice } from '@/shared/components/saved-notice';
 import { TextLink } from '@/shared/components/text-link';
@@ -36,7 +37,7 @@ const Page = async ({ params, searchParams }: Props) => {
   const note = await getNotePreview(id);
   if (!note) notFound();
   const adjacent = await getPreviewAdjacentNotes(id);
-  const urls = [...new Set(readMarkdown(note.body).urlLines)];
+  const urls = readMarkdown(note.body).urlLines.filter((url) => xPostIdOf(url) === null);
   const titles = new Map(note.linkPreviews.map(({ url, title }) => [url, title]));
 
   return (

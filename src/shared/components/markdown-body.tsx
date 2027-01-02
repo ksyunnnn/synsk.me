@@ -1,5 +1,5 @@
 import type { ElementContent } from 'hast';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import Markdown, { defaultUrlTransform, type Components, type UrlTransform } from 'react-markdown';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import {
@@ -8,6 +8,7 @@ import {
   MARKED_URL_PROPERTY,
   MEDIA_URL_PREFIX,
   imageSourceOf,
+  readImageAlt,
   remarkHeadingIds,
   remarkLinkUrls,
   remarkMarkParagraphs,
@@ -79,74 +80,79 @@ export const MarkdownBody = ({
   renderCodeBlock,
   hasHeadingIds = false,
 }: Props) => {
-  /** 出さない置き場の画像か。外の URL の画像はいつも出す */
-  const isHidden = (url: string) => {
-    const source = imageSourceOf(url);
-    return source?.kind === 'media' && mediaSrc(source.key) === null;
-  };
+  // 部品の関数が変わると React は中身を作り直すため、渡された関数が同じなら同じ部品を使う
+  const components = useMemo((): Components => {
+    /** 出さない置き場の画像か。外の URL の画像はいつも出す */
+    const isHidden = (url: string) => {
+      const source = imageSourceOf(url);
+      return source?.kind === 'media' && mediaSrc(source.key) === null;
+    };
 
-  const components: Components = {
-    // 印を付けた段落。生の HTML は文字列で出るため、ほかに div の要素は出ない
-    div: ({ node, children }) => {
-      const imageUrl = markedImageUrlOf(node);
-      if (imageUrl !== null) {
-        if (isHidden(imageUrl)) return null;
-        // 中身は画像（下の img が描く）と、あればキャプションの figcaption だけ（remarkMarkParagraphs）
-        return <figure>{children}</figure>;
-      }
-      const url = asString(node?.properties[MARKED_URL_PROPERTY]);
-      if (url !== undefined)
-        return renderUrlLine ? (
-          renderUrlLine(url)
-        ) : (
-          <p>
-            <a href={url} {...linkTargetOf(url)}>
-              {url}
-            </a>
-          </p>
-        );
-      const embed = asString(node?.properties[MARKED_EMBED_PROPERTY]);
-      const embedded = embed === undefined ? null : (renderEmbed?.(embed) ?? null);
-      if (embedded !== null) return embedded;
-      return <p>{children}</p>;
-    },
-    a: ({ href, title, children }) => (
-      <a href={href} title={title} {...linkTargetOf(href ?? '')}>
-        {children}
-      </a>
-    ),
-    pre: ({ children }) => (renderCodeBlock ? renderCodeBlock(children) : <pre>{children}</pre>),
-    // 出さない画像だけの項目は、中身の無い項目を残さず、項目ごと描かない
-    li: ({ node, children }) => {
-      const content = node?.children.filter((child) => !isBlank(child)) ?? [];
-      const imageUrl = content.length === 1 ? markedImageUrlOf(content[0]) : null;
-      if (imageUrl !== null && isHidden(imageUrl)) return null;
-      return <li>{children}</li>;
-    },
-    // 画像。文の中に置いた画像はキャプションを持たない
-    img: ({ src, alt, title }) => {
-      const source = imageSourceOf(asString(src) ?? '');
-      if (source === null) return <>{alt}</>;
-      if (source.kind === 'external')
-        return (
-          // 外の URL の画像は、取りに行かずにそのまま出す（ADR-0054）。next/image の変換を通さない
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={source.url}
-            alt={alt ?? ''}
-            title={title}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-          />
-        );
-      const resolved = mediaSrc(source.key);
-      if (resolved === null) return null;
-      // 画像は R2 の原本を変換せずに返す（U5 の決定）。next/image の変換を通さない
-      // eslint-disable-next-line @next/next/no-img-element
-      return <img src={resolved} alt={alt ?? ''} title={title} />;
-    },
-  };
+    return {
+      // 印を付けた段落。生の HTML は文字列で出るため、ほかに div の要素は出ない
+      div: ({ node, children }) => {
+        const imageUrl = markedImageUrlOf(node);
+        if (imageUrl !== null) {
+          if (isHidden(imageUrl)) return null;
+          // 中身は画像（下の img が描く）と、あればキャプションの figcaption だけ（remarkMarkParagraphs）
+          return <figure>{children}</figure>;
+        }
+        const url = asString(node?.properties[MARKED_URL_PROPERTY]);
+        if (url !== undefined)
+          return renderUrlLine ? (
+            renderUrlLine(url)
+          ) : (
+            <p>
+              <a href={url} {...linkTargetOf(url)}>
+                {url}
+              </a>
+            </p>
+          );
+        const embed = asString(node?.properties[MARKED_EMBED_PROPERTY]);
+        const embedded = embed === undefined ? null : (renderEmbed?.(embed) ?? null);
+        if (embedded !== null) return embedded;
+        return <p>{children}</p>;
+      },
+      a: ({ href, title, children }) => (
+        <a href={href} title={title} {...linkTargetOf(href ?? '')}>
+          {children}
+        </a>
+      ),
+      pre: ({ children }) => (renderCodeBlock ? renderCodeBlock(children) : <pre>{children}</pre>),
+      // 出さない画像だけの項目は、中身の無い項目を残さず、項目ごと描かない
+      li: ({ node, children }) => {
+        const content = node?.children.filter((child) => !isBlank(child)) ?? [];
+        const imageUrl = content.length === 1 ? markedImageUrlOf(content[0]) : null;
+        if (imageUrl !== null && isHidden(imageUrl)) return null;
+        return <li>{children}</li>;
+      },
+      // 画像。文の中に置いた画像はキャプションを持たない
+      img: ({ src, alt: altField, title }) => {
+        const source = imageSourceOf(asString(src) ?? '');
+        const { alt, size } = readImageAlt(altField ?? '');
+        if (source === null) return <>{alt}</>;
+        if (source.kind === 'external')
+          return (
+            // 外の URL の画像は、取りに行かずにそのまま出す（ADR-0054）。next/image の変換を通さない
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={source.url}
+              alt={alt}
+              title={title}
+              data-size={size ?? undefined}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
+          );
+        const resolved = mediaSrc(source.key);
+        if (resolved === null) return null;
+        // 画像は R2 の原本を変換せずに返す（U5 の決定）。next/image の変換を通さない
+        // eslint-disable-next-line @next/next/no-img-element
+        return <img src={resolved} alt={alt} title={title} data-size={size ?? undefined} />;
+      },
+    };
+  }, [mediaSrc, renderUrlLine, renderEmbed, renderCodeBlock]);
 
   return (
     <Markdown

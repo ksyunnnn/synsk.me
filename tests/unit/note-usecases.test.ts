@@ -709,6 +709,15 @@ describe('getNotePreview（U9、research.md の R13）', () => {
     ]);
   });
 
+  it('X の投稿の URL は埋め込みで見せるため取りに行かない（FR-049）', async () => {
+    const notes = fakeNotes(note(), {
+      findPreview: vi.fn(async () => preview('https://x.com/sample/status/20')),
+    });
+    const fetchLinkPreviews = vi.fn(async () => []);
+    await getNotePreview({ notes, fetchLinkPreviews }, 1, NOW);
+    expect(fetchLinkPreviews).not.toHaveBeenCalled();
+  });
+
   it('すべての URL の情報を持っていれば取りに行かない', async () => {
     const notes = fakeNotes(note(), {
       findPreview: vi.fn(async () => preview(A, [{ url: A, title: '題', imageUrl: null }])),
