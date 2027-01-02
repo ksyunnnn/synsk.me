@@ -14,7 +14,10 @@ import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 export const TopCardColumnPortrait = ({ view }: { view: TopCardView }) => (
   <CardFrame view={view}>
     <span className="relative block h-[300px] w-[225px] overflow-hidden">
-      <span className={`absolute top-0 left-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}>
+      <span
+        data-top-card-title
+        className={`absolute top-0 left-0 h-[300px] text-[18px] leading-[1.8] ${VERTICAL}`}
+      >
         {withMonoEmoji(view.title)}
       </span>
       <span

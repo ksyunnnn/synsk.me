@@ -9,7 +9,9 @@ export const TopCardTextFilled = ({ view }: { view: TopCardView }) => (
       <span className={META_LATIN}>
         <CardKind view={view} />
       </span>
-      <span className="text-[24px] leading-[1.45]">{withMonoEmoji(view.title)}</span>
+      <span data-top-card-title className="text-[24px] leading-[1.45]">
+        {withMonoEmoji(view.title)}
+      </span>
       {view.description !== null && (
         <span className="text-card-description text-text-secondary">{view.description}</span>
       )}

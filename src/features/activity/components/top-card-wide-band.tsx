@@ -20,7 +20,10 @@ export const TopCardWideBand = ({ view }: { view: TopCardView }) => (
           />
         )}
       </span>
-      <span className="absolute top-[12px] left-[240px] w-[218px] text-[18px] leading-[1.6]">
+      <span
+        data-top-card-title
+        className="absolute top-[12px] left-[240px] w-[218px] text-[18px] leading-[1.6]"
+      >
         {withMonoEmoji(view.title)}
       </span>
       <span

@@ -10,9 +10,10 @@ export const Dark: Story = {
   render: () => (
     <StateList
       states={{
-        画像あり: <TopCardDark view={SAMPLE.project} />,
-        題が長い: <TopCardDark view={SAMPLE.projectLongTitle} />,
-        画像なし: <TopCardDark view={SAMPLE.maskedProject} />,
+        画像あり: <TopCardDark size="short" view={SAMPLE.project} />,
+        題が長い: <TopCardDark size="short" view={SAMPLE.projectLongTitle} />,
+        画像なし: <TopCardDark size="short" view={SAMPLE.maskedProject} />,
+        丈が長い: <TopCardDark size="tall" view={SAMPLE.project} />,
       }}
     />
   ),
