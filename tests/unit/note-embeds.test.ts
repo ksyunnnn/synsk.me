@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { WORKS } from '@/app/about/_content';
 import {
   NOTE_EMBED_RULES,
+  noteEmbedProblemOf,
   renderNoteEmbed,
   renderNoteEmbedForEdit,
 } from '@/app/notes/embeds/render-embed';
@@ -51,9 +52,12 @@ describe('note の埋め込み', () => {
 
   it('引用元が無ければ、訪問者には何も出さず、編集の画面では知らせる', () => {
     for (const path of ['/about#gone', '/about', 'about#works', 'あ い', null]) {
-      expect(renderNoteEmbed('quote', path)).not.toBeNull();
+      expect(renderNoteEmbed('quote', path)).toBe(false);
+      expect(noteEmbedProblemOf('quote', path)).toContain('引用元が見つかりません');
       expect(htmlOf(renderNoteEmbed, 'quote', path)).toBe('');
       expect(htmlOf(renderNoteEmbedForEdit, 'quote', path)).toContain('引用元が見つかりません');
     }
+    expect(noteEmbedProblemOf('quote', '/about#works')).toBeNull();
+    expect(noteEmbedProblemOf('hello-world', null)).toBeNull();
   });
 });

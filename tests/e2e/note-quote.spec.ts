@@ -17,6 +17,14 @@ test(
     await expect(
       page.getByRole('region', { name: '本文の表示' }).getByText('引用元が見つかりません'),
     ).toHaveCount(2);
+    // 簡易表示を隠していても、欄の下で知らせる
+    await page
+      .getByRole('group', { name: '本文の見せ方' })
+      .getByRole('button', { name: '書く' })
+      .click();
+    await expect(
+      page.getByText('引用元が見つかりません：/about#gone').filter({ visible: true }),
+    ).toHaveCount(1);
     await publishFirstTime(page);
 
     await page.goto(`/notes/${slug}`);

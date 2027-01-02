@@ -14,7 +14,11 @@ import {
   type NoteFormValues,
 } from '@/features/note/domain/note';
 import { DraftRetainingForm, noteDraftKey } from '@/features/note/components/draft-retention';
-import { NoteBodyField, type NoteBodyMedia } from '@/features/note/components/note-body-field';
+import {
+  NoteBodyField,
+  type EmbedProblemOf,
+  type NoteBodyMedia,
+} from '@/features/note/components/note-body-field';
 import { NoteSyntaxHelp, type SyntaxRule } from '@/features/note/components/note-syntax-help';
 import { InputField, TextareaField } from '@/shared/components/field';
 import { FormActions } from '@/shared/components/form-actions';
@@ -57,6 +61,8 @@ type Props = {
   media?: NoteBodyMedia;
   /** 本文の簡易表示で、`::name` の段落に差し込む部品 */
   renderEmbed?: RenderEmbed;
+  /** 本文の `::name` の問題を知らせる文。問題が無ければ null */
+  embedProblemOf?: EmbedProblemOf;
   /** 本文の簡易表示の地に敷く、訪問者のページと同じ紙のざらつき */
   paper?: ReactNode;
 };
@@ -93,6 +99,7 @@ export const NoteForm = ({
   embedRules,
   media,
   renderEmbed,
+  embedProblemOf,
   paper,
 }: Props) => {
   const [result, formAction, isPending] = useActionState(action, null);
@@ -170,6 +177,7 @@ export const NoteForm = ({
           error={errorOf('body')}
           media={media}
           renderEmbed={renderEmbed}
+          embedProblemOf={embedProblemOf}
           paper={paper}
         />
         <InputField

@@ -20,17 +20,17 @@ const embedOf = (name: string, path: string | null, missingQuote: ReactNode): Re
 };
 
 /** 訪問者のページと、本番の見た目の確認で使う。引用元が無い引用は、何も出さない */
-export const renderNoteEmbed: RenderEmbed = (name, path) => embedOf(name, path, <></>);
+export const renderNoteEmbed: RenderEmbed = (name, path) => embedOf(name, path, false);
 
-/** 編集の画面の簡易表示で使う。引用元が無い引用は、そのことを知らせる */
+/** 引用元が無い引用の知らせ。ほかの記法と、引用元のある引用なら null */
+export const noteEmbedProblemOf = (name: string, path: string | null): string | null => {
+  if (name !== 'quote' || (path !== null && QUOTE_SOURCES.has(path))) return null;
+  return `引用元が見つかりません${path === null ? '。引用する場所を書いてください' : `：${path}`}`;
+};
+
+/** 編集の画面の簡易表示で使う。引用元が無い引用は、その場所で知らせる */
 export const renderNoteEmbedForEdit: RenderEmbed = (name, path) =>
-  embedOf(
-    name,
-    path,
-    <p className="text-body-sm text-danger">
-      引用元が見つかりません{path === null ? '。引用する場所を書いてください' : `：${path}`}
-    </p>,
-  );
+  embedOf(name, path, <p className="text-body-sm text-danger">{noteEmbedProblemOf(name, path)}</p>);
 
 /** 使える埋め込みの書き方。編集の画面の、書き方の一覧に並べる */
 export const NOTE_EMBED_RULES: readonly SyntaxRule[] = [
