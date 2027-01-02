@@ -41,7 +41,8 @@ export const registerSkill = async (
     await getCurrentAuthor(),
     readValues(formData, SKILL_FIELDS),
   );
-  if (outcome.status === 'registered') redirect(routes.dash.skills.selected(outcome.uid, 'saved'));
+  if (outcome.status === 'registered')
+    redirect(routes.dash.skills.selected(outcome.uid, { notice: 'saved' }));
   return outcome;
 };
 
@@ -64,12 +65,11 @@ export const editSkill = async (
   // 時刻を入れ、画面が保存のたびに知らせとフォームを置き直せるようにする
   if (outcome.status === 'saved')
     redirect(
-      routes.dash.skills.selected(
-        readString(formData, SKILL_UID_FIELD),
-        'saved',
-        String(Date.now()),
-        readString(formData, RETURN_QUERY_FIELD),
-      ),
+      routes.dash.skills.selected(readString(formData, SKILL_UID_FIELD), {
+        notice: 'saved',
+        noticeValue: String(Date.now()),
+        returnQuery: readString(formData, RETURN_QUERY_FIELD),
+      }),
     );
   if (outcome.status === 'not-found') redirect(routes.dash.skills.list);
   return outcome;
