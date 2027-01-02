@@ -17,7 +17,6 @@ import { FOCUS_VISIBLE } from '@/shared/components/field';
 import { FormAlert } from '@/shared/components/form-alert';
 import { MEDIA_BUTTON, MediaPicker, mediaLabelOf } from '@/shared/components/media-picker';
 import { MEDIA_ERROR_MESSAGES } from '@/shared/components/media-upload-form';
-import { SavedNotice } from '@/shared/components/saved-notice';
 import { mediaMarkOf } from '@/shared/domain/markdown';
 import {
   MEDIA_MAX_BYTES,
@@ -390,8 +389,6 @@ const AddMediaTile = ({ addMedia }: { addMedia: Props['addMedia'] }) => {
   const [file, setFile] = useState<File | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
-  /** 画面を移らずに足せた知らせを出しているか */
-  const [added, setAdded] = useState(false);
   const hintId = useId();
 
   // 選んだファイルのプレビューの URL。選び直すか、マスが消えたら手放す
@@ -412,10 +409,7 @@ const AddMediaTile = ({ addMedia }: { addMedia: Props['addMedia'] }) => {
   const [serverError, dispatch, pending] = useActionState(
     async (_state: string | null, picked: File) => {
       const error = await addMedia(picked, asCard);
-      if (error === null) {
-        clear();
-        setAdded(true);
-      }
+      if (error === null) clear();
       return error;
     },
     null,
@@ -423,7 +417,6 @@ const AddMediaTile = ({ addMedia }: { addMedia: Props['addMedia'] }) => {
 
   const choose = (picked: File | undefined) => {
     setLocalError(null);
-    setAdded(false);
     if (!picked) return clear();
     if (!isMediaType(picked.type)) {
       clear();
@@ -526,11 +519,6 @@ const AddMediaTile = ({ addMedia }: { addMedia: Props['addMedia'] }) => {
           </label>
         )}
         {message && <FormAlert>{message}</FormAlert>}
-        {added && (
-          <SavedNotice floating onHide={() => setAdded(false)}>
-            画像を足しました
-          </SavedNotice>
-        )}
       </div>
     </li>
   );

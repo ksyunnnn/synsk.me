@@ -5,6 +5,7 @@ import {
   checkPublishable,
   parseCardImageChoice,
   checkSlugChange,
+  hasUnpublishedRevision,
   isVisibleToVisitors,
   parseFirstParagraphAsDescription,
   parseNoteInput,
@@ -216,6 +217,32 @@ describe('isVisibleToVisitors（FR-014〜FR-016）', () => {
       expect(isVisibleToVisitors({ status, deletedAt: '2026-11-10T00:00:00.000Z' })).toBe(false);
     },
   );
+});
+
+describe('hasUnpublishedRevision（FR-012）', () => {
+  const revision = (uid: string) => ({
+    uid,
+    title: '',
+    description: null,
+    body: '',
+    createdAt: '2026-11-01T00:00:00.000Z',
+  });
+  it.each([
+    ['公開した版が最も新しい', 'published', null, 'r1', 'r1', false],
+    ['公開した後に保存した', 'published', null, 'r1', 'r2', true],
+    ['下書き', 'draft', null, null, 'r1', false],
+    ['下書きに戻した', 'draft', null, 'r1', 'r2', false],
+    ['削除した', 'published', '2026-11-02T00:00:00.000Z', 'r1', 'r2', false],
+  ] as const)('%s', (_label, status, deletedAt, publishedRevisionUid, latest, expected) => {
+    expect(
+      hasUnpublishedRevision({
+        status,
+        deletedAt,
+        publishedRevisionUid,
+        latestRevision: revision(latest),
+      }),
+    ).toBe(expected);
+  });
 });
 
 describe('説明文が空のときの説明（FR-034）', () => {

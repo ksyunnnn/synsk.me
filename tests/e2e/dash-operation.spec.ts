@@ -7,12 +7,11 @@ import {
   registerEducation,
   registerProject,
   setResumeVisible,
-  submitAndWait,
   textbox,
   visit,
 } from './support/dash';
 import { typeBeforeHydration } from './support/hydration';
-import { createNote, uniqueNoteSlug, waitForHydration } from './support/note';
+import { createNote, publishFirstTime, uniqueNoteSlug, waitForHydration } from './support/note';
 import { routes } from '../../src/shared/routes';
 
 /**
@@ -297,7 +296,7 @@ test.describe('戻る道', () => {
       });
       const noteSlug = uniqueNoteSlug('back-to-top');
       await createNote(page, { slug: noteSlug, title: 'E2E 戻る道の note' });
-      await submitAndWait(page, '最も新しい版を公開する');
+      await publishFirstTime(page);
       const lifeEventSlug = `e2e-back-to-top-${crypto.randomUUID().slice(0, 8)}`;
       await page.goto('/dash/life-events/new');
       await textbox(page, '題').fill('E2E 戻る道の出来事');

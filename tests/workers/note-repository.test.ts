@@ -457,6 +457,17 @@ describe('findAdjacentVisitors（FR-040）', () => {
     await insertNote(env.DB, { slug: 'only-draft' });
     expect(await notes.findAdjacentVisitors('only-draft')).toEqual({ previous: null, next: null });
   });
+
+  it('見た目の確認では、下書きの note にも、訪問者に見せる前と後を返す', async () => {
+    await publish('before-draft', '前');
+    await insertNote(env.DB, { slug: 'another-draft' });
+    const draft = await insertNote(env.DB, { slug: 'previewed-draft' });
+    await publish('after-draft', '後');
+    expect(await notes.findAdjacentForPreview(draft.id)).toEqual({
+      previous: { slug: 'before-draft', title: '前' },
+      next: { slug: 'after-draft', title: '後' },
+    });
+  });
 });
 
 describe('listFeedVisitors（FR-043）', () => {

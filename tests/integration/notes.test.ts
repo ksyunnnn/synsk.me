@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer, type TestServer } from './support/d1';
 import { encodeActionCall, encodeForm, readActionFields } from './support/form';
-import { readRows } from './support/send';
+import { callAction, readRows } from './support/send';
 import {
   deleteNoteRow,
   insertLinkPreview,
@@ -152,6 +152,30 @@ const PNG = Uint8Array.from(
   ),
   (char) => char.charCodeAt(0),
 );
+
+/** オーナーとして画像を足し、足した画像の置き場のキーを返す */
+const uploadNoteMedia = async (noteUid: string, { asCardImage = false } = {}) => {
+  const res = await callAction(ctx, {
+    name: 'addNoteMedia',
+    pagePath: `/dash/notes/${noteUid}`,
+    values: {
+      noteUid,
+      mediaFile: new Blob([PNG], { type: 'image/png' }),
+      ...(asCardImage && { asCardImage: '1' }),
+    },
+    asAuthor: true,
+  });
+  expect(res.status).toBe(200);
+  await res.arrayBuffer();
+  const row = await ctx.db
+    .prepare(
+      'SELECT m.storage_key FROM media m JOIN note n ON n.id = m.note_id WHERE n.uid = ? ORDER BY m.id DESC',
+    )
+    .bind(noteUid)
+    .first<{ storage_key: string }>();
+  if (!row) throw new Error('画像が記録されていない');
+  return row.storage_key;
+};
 
 const readNoteTables = async () => ({
   note: await readRows(ctx, 'note'),
@@ -538,7 +562,8 @@ describe('下書きに戻す・削除する・元に戻す（FR-014・FR-016・S
   const PATH = '/notes/integration-lifecycle';
   const BODY = '下書きに戻す・削除する本文';
 
-  const send = async (formPath: string, formIndex: number) => {
+  /** 同じ画面に留まる操作は 200、別の画面へ移る操作は 303 で返る */
+  const send = async (formPath: string, formIndex: number, status: 200 | 303) => {
     const res = await sendNoteForm({
       how: 'submit',
       formPath,
@@ -546,7 +571,7 @@ describe('下書きに戻す・削除する・元に戻す（FR-014・FR-016・S
       values: { noteUid: lifecycleUid },
       asAuthor: true,
     });
-    expect(res.status).toBe(303);
+    expect(res.status).toBe(status);
   };
 
   const visitorStatus = async () => {
@@ -555,24 +580,24 @@ describe('下書きに戻す・削除する・元に戻す（FR-014・FR-016・S
   };
 
   it('下書きに戻すと 404 で中身が無く、公開し直すと同じ版が出る', async () => {
-    await send(`/dash/notes/${lifecycleUid}`, 1);
+    await send(`/dash/notes/${lifecycleUid}`, 1, 200);
     const hidden = await visitorStatus();
     expect(hidden.status).toBe(404);
     expect(hidden.text).not.toContain(BODY);
 
-    await send(`/dash/notes/${lifecycleUid}`, 0);
+    await send(`/dash/notes/${lifecycleUid}`, 0, 200);
     const republished = await visitorStatus();
     expect(republished.status).toBe(200);
     expect(republished.text).toContain(BODY);
   });
 
   it('公開した note を削除すると 404 で中身が無く、元に戻すと同じ版が 200 で出る', async () => {
-    await send(`/dash/notes/${lifecycleUid}/delete`, 0);
+    await send(`/dash/notes/${lifecycleUid}/delete`, 0, 303);
     const hidden = await visitorStatus();
     expect(hidden.status).toBe(404);
     expect(hidden.text).not.toContain(BODY);
 
-    await send(`/dash/notes/${lifecycleUid}`, 0);
+    await send(`/dash/notes/${lifecycleUid}`, 0, 303);
     const restored = await visitorStatus();
     expect(restored.status).toBe(200);
     expect(restored.text).toContain(BODY);
@@ -613,39 +638,19 @@ describe('過去の版（FR-008・FR-009、User Story 3 の 3）', () => {
 });
 
 describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 5 の 1・4・5）', () => {
-  /** オーナーとして画像を足し、足した画像の置き場のキーを返す */
-  const upload = async (noteUid: string) => {
-    const res = await submitFormWith({
-      formPath: `/dash/notes/${noteUid}`,
-      marker: 'name="mediaFile"',
-      values: {
-        noteUid,
-        mediaFile: new Blob([PNG], { type: 'image/png' }),
-      },
-      asAuthor: true,
-    });
-    expect(res.status).toBe(303);
-    const row = await ctx.db
-      .prepare(
-        'SELECT m.storage_key FROM media m JOIN note n ON n.id = m.note_id WHERE n.uid = ? ORDER BY m.id DESC',
-      )
-      .bind(noteUid)
-      .first<{ storage_key: string }>();
-    if (!row) throw new Error('画像が記録されていない');
-    return row.storage_key;
-  };
-
   const fetchMedia = (slug: string, key: string) => ctx.server.fetch(`/notes/${slug}/media/${key}`);
 
   /** 代表画像の出どころを変える */
   const sendCardImage = async (noteUid: string, cardImage: string) => {
-    const res = await submitFormWith({
-      formPath: `/dash/notes/${noteUid}`,
-      marker: 'name="cardImage"',
+    const res = await callAction(ctx, {
+      name: 'changeNoteCardImage',
+      pagePath: `/dash/notes/${noteUid}`,
       values: { noteUid, cardImage },
+      hasState: true,
       asAuthor: true,
     });
-    expect(res.status).toBe(303);
+    expect(res.status).toBe(200);
+    await res.arrayBuffer();
   };
 
   /**
@@ -677,7 +682,7 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
 
   it('下書きの note の画像は 404 で no-store。公開した版の本文が指せば 200 で原本を返す', async () => {
     const note = await insertNote(ctx.db, { slug: 'integration-image' });
-    const key = await upload(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await expectHidden(await fetchMedia('integration-image', key));
 
     await insertNoteRevision(ctx.db, note.id, {
@@ -693,7 +698,7 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
 
   it('公開した note の画像は、検索エンジンに載せない（noindex）', async () => {
     const note = await insertNote(ctx.db, { slug: 'integration-image-noindex' });
-    const key = await upload(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await insertNoteRevision(ctx.db, note.id, { title: '画像の題', body: `![図](media:${key})` });
     await publishNoteRow(ctx.db, note.id);
     const res = await fetchMedia('integration-image-noindex', key);
@@ -704,20 +709,20 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
   it('公開した後に保存した版にだけ置いた画像は、公開し直すまで返らない（User Story 5 の 5）', async () => {
     const note = await insertNote(ctx.db, { slug: 'integration-later-image' });
     await publishNoteRow(ctx.db, note.id);
-    const key = await upload(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await insertNoteRevision(ctx.db, note.id, { body: `![後の画像](media:${key})` });
     await expectHidden(await fetchMedia('integration-later-image', key));
   });
 
   it('別の note の画像は、その note の経路で返らない', async () => {
     const other = await insertNote(ctx.db, { slug: 'integration-other-image' });
-    const key = await upload(other.uid);
+    const key = await uploadNoteMedia(other.uid);
     await expectHidden(await fetchMedia('integration-published', key));
   });
 
   it('削除した note の画像は返らない', async () => {
     const note = await insertNote(ctx.db, { slug: 'integration-deleted-image' });
-    const key = await upload(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await insertNoteRevision(ctx.db, note.id, { title: '題', body: `![画像](media:${key})` });
     await publishNoteRow(ctx.db, note.id);
     await deleteNoteRow(ctx.db, note.id);
@@ -729,7 +734,7 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
       slug: 'integration-card-media',
       title: '代表画像の題',
     });
-    const key = await upload(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await sendCardImage(note.uid, `media:${key}`);
     await publishNoteRow(ctx.db, note.id);
     const original = await fetchMedia('integration-card-media', key);
@@ -739,12 +744,20 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
     expectShareCard(html, `/notes/integration-card-media/media/${key}`);
   });
 
+  it('画像を足すときに代表画像にもすると、その画像が代表画像になる（FR-025）', async () => {
+    const note = await insertNote(ctx.db, { slug: 'integration-card-on-add' });
+    const key = await uploadNoteMedia(note.uid, { asCardImage: true });
+    await publishNoteRow(ctx.db, note.id);
+    const html = await (await ctx.server.fetch('/notes/integration-card-on-add')).text();
+    expectShareCard(html, `/notes/integration-card-on-add/media/${key}`);
+  });
+
   it('代表画像を site にすると、画像の無い小さいカードになる（FR-024、plan.md の U8）', async () => {
     const note = await insertNote(ctx.db, {
       slug: 'integration-card-site',
       title: 'サイトの画像の題',
     });
-    const key = await upload(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await sendCardImage(note.uid, `media:${key}`);
     await sendCardImage(note.uid, 'site');
     await publishNoteRow(ctx.db, note.id);
@@ -761,17 +774,23 @@ describe('note の画像と代表画像（FR-023〜FR-026、SC-001、User Story 
 
   it('JWT のない changeNoteCardImage・addNoteMedia は D1 を変えない（FR-033）', async () => {
     const before = { ...(await readNoteTables()), media: await readRows(ctx, 'media') };
-    for (const [marker, values] of [
-      ['name="cardImage"', { noteUid: draft.uid, cardImage: 'site' }],
-      [
-        'name="mediaFile"',
-        { noteUid: draft.uid, mediaFile: new Blob([PNG], { type: 'image/png' }) },
-      ],
-    ] as const) {
-      const res = await submitFormWith({
-        formPath: `/dash/notes/${draft.uid}`,
-        marker,
+    for (const { name, values, hasState } of [
+      {
+        name: 'changeNoteCardImage',
+        values: { noteUid: draft.uid, cardImage: 'site' },
+        hasState: true,
+      },
+      {
+        name: 'addNoteMedia',
+        values: { noteUid: draft.uid, mediaFile: new Blob([PNG], { type: 'image/png' }) },
+        hasState: false,
+      },
+    ]) {
+      const res = await callAction(ctx, {
+        name,
+        pagePath: `/dash/notes/${draft.uid}`,
         values,
+        hasState,
         asAuthor: false,
         to: '/',
       });
@@ -797,7 +816,7 @@ describe('説明文が空のときの説明（FR-034・FR-033）', () => {
       values: { noteUid: note.uid, [FIELD]: '0' },
       asAuthor: true,
     });
-    expect(res.status).toBe(303);
+    expect(res.status).toBe(200);
     const html = await (await ctx.server.fetch('/notes/integration-no-first-paragraph')).text();
     expect(html).toContain('説明に出さない最初の段落');
     expect(html).not.toMatch(/<meta name="description"/);
@@ -836,7 +855,8 @@ describe('見た目の確認（REQUIREMENTS.md の FR-13、T049）', () => {
     const html = await res.text();
     expect(html).toMatch(/<h1(?: [^>]*)?>見た目の確認の新しい題<\/h1>/);
     expect(html).toContain('<strong>新しい</strong>');
-    expect(html).toContain('公開していません');
+    // 公開したときに出る日付を、開いた時点の日時で出す
+    expect(html).toMatch(/<time dateTime="\d{4}-\d{2}-\d{2}T[^"]+">\d{4}-\d{2}-\d{2}<\/time>/);
     expect(html).not.toContain('見た目の確認の古い題');
   });
 
@@ -938,25 +958,6 @@ describe('URL カードを取り直す（User Story 6 の 3、FR-029・FR-033）
 });
 
 describe('見た目の確認の画像（REQUIREMENTS.md の FR-13、NFR-09）', () => {
-  /** オーナーとして画像を足し、足した画像の置き場のキーを返す */
-  const uploadAsOwner = async (noteUid: string) => {
-    const res = await submitFormWith({
-      formPath: `/dash/notes/${noteUid}`,
-      marker: 'name="mediaFile"',
-      values: { noteUid, mediaFile: new Blob([PNG], { type: 'image/png' }) },
-      asAuthor: true,
-    });
-    expect(res.status).toBe(303);
-    const row = await ctx.db
-      .prepare(
-        'SELECT m.storage_key FROM media m JOIN note n ON n.id = m.note_id WHERE n.uid = ? ORDER BY m.id DESC',
-      )
-      .bind(noteUid)
-      .first<{ storage_key: string }>();
-    if (!row) throw new Error('画像が記録されていない');
-    return row.storage_key;
-  };
-
   const fetchPreviewMedia = async (noteUid: string, key: string, asAuthor = true) =>
     ctx.server.fetch(`/dash/notes/${noteUid}/preview/media/${key}`, {
       headers: asAuthor ? await authorHeaders() : {},
@@ -964,7 +965,7 @@ describe('見た目の確認の画像（REQUIREMENTS.md の FR-13、NFR-09）', 
 
   it('下書きの最も新しい版の本文が指す画像を、オーナーに no-store で返し、画面の src もこの経路', async () => {
     const note = await insertNote(ctx.db, { slug: 'integration-preview-media' });
-    const key = await uploadAsOwner(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await insertNoteRevision(ctx.db, note.id, {
       title: '見た目の確認の画像の題',
       body: `![確認する画像](media:${key})`,
@@ -989,7 +990,7 @@ describe('見た目の確認の画像（REQUIREMENTS.md の FR-13、NFR-09）', 
 
   it('オーナーの JWT がなければ 403 で、中身を返さない', async () => {
     const note = await insertNote(ctx.db);
-    const key = await uploadAsOwner(note.uid);
+    const key = await uploadNoteMedia(note.uid);
     await insertNoteRevision(ctx.db, note.id, { body: `![画像](media:${key})` });
     const res = await fetchPreviewMedia(note.uid, key, false);
     expect(res.status).toBe(403);
@@ -997,17 +998,20 @@ describe('見た目の確認の画像（REQUIREMENTS.md の FR-13、NFR-09）', 
     expect(new Uint8Array(await res.arrayBuffer())).not.toEqual(PNG);
   });
 
-  it('確認している版の本文に無い画像と、別の note の画像は 404 で no-store', async () => {
+  it('足しただけで本文に無い画像は返し、別の note の画像は 404 で no-store', async () => {
     const note = await insertNote(ctx.db);
-    const unused = await uploadAsOwner(note.uid);
+    const unused = await uploadNoteMedia(note.uid);
     const other = await insertNote(ctx.db);
-    const foreign = await uploadAsOwner(other.uid);
+    const foreign = await uploadNoteMedia(other.uid);
     await insertNoteRevision(ctx.db, note.id, { body: `![別の画像](media:${foreign})` });
-    for (const key of [unused, foreign]) {
-      const res = await fetchPreviewMedia(note.uid, key);
-      expect(res.status).toBe(404);
-      expect(res.headers.get('cache-control')).toContain('no-store');
-      await res.arrayBuffer();
-    }
+    // 本文に入れる前に、編集の画面でどの画像かを見分けるため
+    const added = await fetchPreviewMedia(note.uid, unused);
+    expect(added.status).toBe(200);
+    expect(added.headers.get('cache-control')).toContain('no-store');
+    await added.arrayBuffer();
+    const res = await fetchPreviewMedia(note.uid, foreign);
+    expect(res.status).toBe(404);
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    await res.arrayBuffer();
   });
 });

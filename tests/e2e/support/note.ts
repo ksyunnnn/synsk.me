@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { textbox } from './dash';
+import { submitAndWait, textbox } from './dash';
 
 /**
  * E2E でオーナーが note の管理画面で行う操作。テストは同じ手元の D1 を並行して使うため、識別子は
@@ -25,6 +25,31 @@ export const waitForHydration = (target: Locator) =>
     )
     .toBe(true);
 
+/** 画面を移らない操作と保存の知らせ（src/shared/components/dash-toast.tsx） */
+export const toastOf = (page: Page) => page.getByRole('region', { name: '知らせ' });
+
+/**
+ * 編集の画面で保存し、保存した版で描き直されるまで待つ。「保存しました」は前の保存の分が残っている
+ * ことがあり、それだけでは待つ目印にならない
+ */
+export const saveNote = async (page: Page) => {
+  const openedRevision = page.locator('input[name="openedRevisionUid"]');
+  const before = await openedRevision.inputValue();
+  await submitAndWait(page, '保存する');
+  await expect(openedRevision).not.toHaveValue(before);
+  await expect(toastOf(page)).toContainText('保存しました');
+};
+
+/** 初めて公開する。公開の前に出る確認で「公開する」を押し、応答を待つ */
+export const publishFirstTime = async (page: Page) => {
+  await page.getByRole('button', { name: '最も新しい版を公開する' }).click();
+  const dialog = page.getByRole('alertdialog', { name: 'この note を公開しますか？' });
+  await Promise.all([
+    page.waitForResponse((res) => res.request().method() === 'POST'),
+    dialog.getByRole('button', { name: '公開する' }).click(),
+  ]);
+};
+
 /** 編集の画面を開き、本文の入力が hydration し終えるまで待つ */
 export const openNoteEditor = async (page: Page, editUrl: string) => {
   await page.goto(editUrl);
@@ -45,7 +70,7 @@ export const createNote = async (
   await textbox(page, '題').fill(title);
   await textbox(page, '本文').fill(body);
   await page.getByRole('button', { name: '作る' }).click();
-  await expect(page.getByRole('status')).toHaveText('保存しました');
+  await expect(toastOf(page)).toContainText('保存しました');
   await waitForHydration(textbox(page, '本文'));
   return page.url().replace(/\?.*$/, '');
 };

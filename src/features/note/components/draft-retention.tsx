@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type MouseEvent } from 'react';
-import { SavedNotice } from '@/shared/components/saved-notice';
+import { useNotify } from '@/shared/components/dash-toast';
 
 /**
  * 保存操作をしていない入力を、ブラウザの `localStorage` に持つフォーム（specs/003-note/spec.md の
@@ -684,12 +684,22 @@ export const DraftSavedNotice = ({
     if (isSentFrom(sent, keys.split('\n'))) remove(sent);
     remove(SENT_KEY);
   }, [keys, version]);
-  // `?saved=1` は書きかけを消す合図を兼ねる。`SavedNotice` は、上の effect とフォームの effect が
-  // 読み終えてから URL から外す
+  const notify = useNotify();
+  useEffect(() => {
+    notify('保存しました');
+    // `?saved=1` は書きかけを消す合図を兼ねる。上の effect と、同じ描画のフォームの effect が読み
+    // 終えてから URL から外し、再読み込みで同じ知らせを出さない
+    const timer = setTimeout(() => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('saved');
+      window.history.replaceState(window.history.state, '', url);
+    });
+    return () => clearTimeout(timer);
+  }, [notify, version]);
   return (
-    <SavedNotice flags={['saved']} floating>
-      保存しました
-    </SavedNotice>
+    <noscript>
+      <p role="status">保存しました</p>
+    </noscript>
   );
 };
 
