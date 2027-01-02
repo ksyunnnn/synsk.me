@@ -457,7 +457,7 @@ describe('直近のアクティビティ', () => {
   it('開いた後に読む経路は、同じ送り手の要求が上限を超えると断る', async () => {
     const headers = { 'cf-connecting-ip': '192.0.2.2' };
     // 数える 1 分の区切りをまたいでも超えるよう、上限（wrangler.jsonc）の 2 倍より多く送る
-    const statuses = [];
+    const statuses: number[] = [];
     for (let count = 0; count <= 120 && !statuses.includes(429); count++) {
       const res = await ctx.server.fetch('/activities/recent', { headers });
       await res.arrayBuffer();
