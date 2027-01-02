@@ -10,10 +10,11 @@ export const Year: Story = {
   render: () => (
     <StateList
       states={{
-        note: <TopCardYear view={SAMPLE.note} />,
-        秘匿化した実績: <TopCardYear view={SAMPLE.maskedProject} />,
-        'life event': <TopCardYear view={SAMPLE.lifeEvent} />,
-        '外部（取得元のアイコン）': <TopCardYear view={SAMPLE.github} />,
+        note: <TopCardYear size="short" view={SAMPLE.note} />,
+        秘匿化した実績: <TopCardYear size="short" view={SAMPLE.maskedProject} />,
+        'life event': <TopCardYear size="short" view={SAMPLE.lifeEvent} />,
+        '外部（取得元のアイコン）': <TopCardYear size="short" view={SAMPLE.github} />,
+        丈が長い: <TopCardYear size="tall" view={SAMPLE.noteWithEmoji} />,
       }}
     />
   ),

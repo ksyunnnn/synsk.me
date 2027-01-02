@@ -2,10 +2,16 @@ import type { TopCardView } from '@/features/activity/domain/top-card-view';
 import { CardFrame, CardImage, CardKind } from '@/features/activity/components/top-card-parts';
 import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
-/** Dark のカード。墨の地に画像を明るく重ね、左上に添え書き、左下に題 */
-export const TopCardDark = ({ view }: { view: TopCardView }) => (
+/** 丈ごとの高さ */
+const HEIGHTS = { short: 340, tall: 420 } as const;
+
+/** Dark のカード。丈は `short` と `tall` の 2 つ。墨の地に画像を明るく重ね、左上に添え書き、左下に題 */
+export const TopCardDark = ({ view, size }: { view: TopCardView; size: keyof typeof HEIGHTS }) => (
   <CardFrame view={view} tone="dark">
-    <span className="relative block h-[340px] w-[225px] overflow-hidden bg-text">
+    <span
+      className="relative block w-[225px] overflow-hidden bg-text"
+      style={{ height: HEIGHTS[size] }}
+    >
       {view.image !== null && (
         <CardImage
           src={view.image}
@@ -17,7 +23,10 @@ export const TopCardDark = ({ view }: { view: TopCardView }) => (
         <br />
         {view.date}
       </span>
-      <span className="absolute bottom-inset left-inset w-[193px] text-[18px] leading-[1.6] text-surface">
+      <span
+        data-top-card-title
+        className="absolute bottom-inset left-inset w-[193px] text-[18px] leading-[1.6] text-surface"
+      >
         {withMonoEmoji(view.title)}
       </span>
     </span>

@@ -2,9 +2,6 @@ import type { ReactNode } from 'react';
 import { TopCard } from '@/features/activity/components/top-card';
 import type { TopArrangement } from '@/features/activity/components/top-layout';
 
-/** 枠 1 つ。位置と幅は px で、刷り込み v9 のボードの値。高さは中のカードの型が決める */
-export type TopSlot = { left: number; top: number; width: number };
-
 /**
  * 積み方のとおりに、カードを縦の積みと横の並びの入れ子で置く（試し）。間はどれも 24px。
  * 位置は描画のときに中身の高さで決まるので、ブラウザで測り直さない。名前の枠には `name` を置く。
@@ -23,7 +20,7 @@ export const TopPage = ({
     return leaf === 'name' ? (
       name
     ) : (
-      <TopCard shape={leaf.shape} view={leaf.view} width={leaf.slot.width} />
+      <TopCard shape={leaf.shape} view={leaf.view} width={leaf.width} />
     );
   }
   if ('stack' in arrangement) {
