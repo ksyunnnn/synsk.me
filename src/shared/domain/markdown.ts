@@ -22,6 +22,8 @@ import { isWebUrl } from '@/shared/domain/web-url';
  * 画像の URL の欄には、`media:<storageKey>` のほかに http か https の外の URL も書ける（ADR-0054）。
  * 外の URL の画像も同じ書き方でキャプションを付けられる。ほかの URL（`javascript:`・`data:`・相対の
  * URL）の画像は画像にしない
+ *
+ * 画像の大きさは、代替テキストの終わりに `|small` か `|large` と書いて選ぶ（`readImageAlt`）
  */
 
 /** 画像の印の URL の欄の始まり */
@@ -50,6 +52,19 @@ export const imageSourceOf = (url: string): ImageSource | null => {
   const key = mediaKeyOf(url);
   if (key !== null) return { kind: 'media', key };
   return isWebUrl(url) ? { kind: 'external', url } : null;
+};
+
+/** 本文の画像の大きさ。書かなければ、列の幅までの原寸 */
+export type ImageSize = 'small' | 'large';
+
+const IMAGE_SIZE_SUFFIX = /\s*\|\s*(small|large)\s*$/;
+
+/** 画像の代替テキストの欄を、読み上げる文と、終わりに書いた大きさ（`写真|small`）に分ける */
+export const readImageAlt = (text: string): { alt: string; size: ImageSize | null } => {
+  const match = IMAGE_SIZE_SUFFIX.exec(text);
+  return match === null
+    ? { alt: text, size: null }
+    : { alt: text.slice(0, match.index), size: match[1] as ImageSize };
 };
 
 /**
@@ -325,7 +340,7 @@ export const splitMarkdownImages = (body: string): MarkdownSegment[] => {
     if (kind?.kind === 'image' && source !== null) {
       const image = {
         source,
-        alt: toString(kind.image),
+        alt: readImageAlt(toString(kind.image)).alt,
         title: titleOf(kind.image, tree),
         caption: kind.caption && {
           text: toString(kind.caption),

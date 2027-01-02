@@ -126,6 +126,15 @@
 .note-body img {
   border-radius: var(--radius-paper);
 }
+/* 画像の大きさ（本文の `![説明|small](…)`）。large は、両脇が空く画面でだけ列からはみ出す */
+.note-body img[data-size='small'] {
+  max-width: min(100%, max(50%, 14rem));
+}
+@media (width >= 1280px) {
+  .note-body-page figure:has(> img[data-size='large']) {
+    margin-inline: -5rem;
+  }
+}
 .note-body figcaption {
   margin-top: 12px;
   color: var(--color-text-secondary);

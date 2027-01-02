@@ -108,7 +108,7 @@ export const VisitorNoteView = ({
       <div className="relative mt-[80px] grow">
         {headings.length > 1 && <NoteContents headings={headings} />}
         {/* 列の幅より小さい画像を、キャプションと同じ中央に揃える */}
-        <div className="note-body [&_figure_img]:mx-auto">
+        <div className="note-body note-body-page [&_figure_img]:mx-auto">
           <MarkdownBody
             body={note.body}
             hasHeadingIds

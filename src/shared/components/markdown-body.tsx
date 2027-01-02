@@ -8,6 +8,7 @@ import {
   MARKED_URL_PROPERTY,
   MEDIA_URL_PREFIX,
   imageSourceOf,
+  readImageAlt,
   remarkHeadingIds,
   remarkLinkUrls,
   remarkMarkParagraphs,
@@ -126,8 +127,9 @@ export const MarkdownBody = ({
         return <li>{children}</li>;
       },
       // 画像。文の中に置いた画像はキャプションを持たない
-      img: ({ src, alt, title }) => {
+      img: ({ src, alt: altField, title }) => {
         const source = imageSourceOf(asString(src) ?? '');
+        const { alt, size } = readImageAlt(altField ?? '');
         if (source === null) return <>{alt}</>;
         if (source.kind === 'external')
           return (
@@ -135,8 +137,9 @@ export const MarkdownBody = ({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={source.url}
-              alt={alt ?? ''}
+              alt={alt}
               title={title}
+              data-size={size ?? undefined}
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
@@ -146,7 +149,7 @@ export const MarkdownBody = ({
         if (resolved === null) return null;
         // 画像は R2 の原本を変換せずに返す（U5 の決定）。next/image の変換を通さない
         // eslint-disable-next-line @next/next/no-img-element
-        return <img src={resolved} alt={alt ?? ''} title={title} />;
+        return <img src={resolved} alt={alt} title={title} data-size={size ?? undefined} />;
       },
     };
   }, [mediaSrc, renderUrlLine, renderEmbed, renderCodeBlock]);
