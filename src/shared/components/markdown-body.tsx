@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import Markdown, { defaultUrlTransform, type Components, type UrlTransform } from 'react-markdown';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import {
-  MARKED_EMBED_PATH_PROPERTY,
+  MARKED_EMBED_ARGUMENT_PROPERTY,
   MARKED_EMBED_PROPERTY,
   MARKED_IMAGE_PROPERTY,
   MARKED_URL_PROPERTY,
@@ -37,8 +37,8 @@ import { linkTargetOf } from '@/shared/domain/site';
  * Component から Client Component へは渡せない
  */
 
-/** 記法の名前と、書いたサイト内の場所（無ければ null）から、差し込む部品を描く */
-export type RenderEmbed = (name: string, path: string | null) => ReactNode;
+/** 記法の名前と、後ろに書いた値（無ければ null）から、差し込む部品を描く */
+export type RenderEmbed = (name: string, argument: string | null) => ReactNode;
 
 type Props = {
   body: string;
@@ -46,7 +46,7 @@ type Props = {
   mediaSrc: (storageKey: MediaStorageKey) => string | null;
   /** URL だけの段落を描く（例: note の URL カード） */
   renderUrlLine?: (url: string) => ReactNode;
-  /** 部品を差し込む段落（`::name` か `::name /path`）を描く。null を返すか渡さなければ、記法を文字列の段落で出す */
+  /** 部品を差し込む段落（`::name` か `::name 値`）を描く。null を返すか渡さなければ、記法を文字列の段落で出す */
   renderEmbed?: RenderEmbed;
   /** コードの囲みを描く。渡さなければ `<pre>` で出す */
   renderCodeBlock?: (code: ReactNode) => ReactNode;
@@ -113,8 +113,8 @@ export const MarkdownBody = ({
             </p>
           );
         const embed = asString(node?.properties[MARKED_EMBED_PROPERTY]);
-        const path = asString(node?.properties[MARKED_EMBED_PATH_PROPERTY]) ?? null;
-        const embedded = embed === undefined ? null : (renderEmbed?.(embed, path) ?? null);
+        const argument = asString(node?.properties[MARKED_EMBED_ARGUMENT_PROPERTY]) ?? null;
+        const embedded = embed === undefined ? null : (renderEmbed?.(embed, argument) ?? null);
         if (embedded !== null) return embedded;
         return <p>{children}</p>;
       },

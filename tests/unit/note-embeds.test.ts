@@ -50,7 +50,7 @@ describe('note の埋め込み', () => {
   });
 
   it('引用元が無ければ、訪問者には何も出さず、編集の画面では知らせる', () => {
-    for (const path of ['/about#gone', null]) {
+    for (const path of ['/about#gone', '/about', 'about#works', 'あ い', null]) {
       expect(renderNoteEmbed('quote', path)).not.toBeNull();
       expect(htmlOf(renderNoteEmbed, 'quote', path)).toBe('');
       expect(htmlOf(renderNoteEmbedForEdit, 'quote', path)).toContain('引用元が見つかりません');

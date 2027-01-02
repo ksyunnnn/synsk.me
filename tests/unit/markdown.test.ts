@@ -399,15 +399,17 @@ describe('MarkdownBody', () => {
     );
   });
 
-  it('記法に書いたサイト内の場所を renderEmbed に渡す。書かなければ null を渡す', () => {
+  it('記法の後ろに書いた値を renderEmbed に渡す。書かなければ null を渡す', () => {
     const embed = (name: string, path: string | null) =>
       createElement('aside', null, `${name} ${path ?? 'なし'}`);
     expect(render('::quote /about#works', undefined, embed)).toBe(
       '<aside>quote /about#works</aside>',
     );
     expect(render('::quote', undefined, embed)).toBe('<aside>quote なし</aside>');
-    expect(render('::quote /a /b', undefined, embed)).toBe('<p>::quote /a /b</p>');
-    expect(render('::quote about', undefined, embed)).toBe('<p>::quote about</p>');
+    expect(render('::quote あ い', undefined, embed)).toBe('<aside>quote あ い</aside>');
+    expect(render('::quote https://example.com/', undefined, embed)).toBe(
+      '<aside>quote https://example.com/</aside>',
+    );
   });
 
   it('名前に合う部品が無い記法と、renderEmbed を渡さないときの記法は、文字列の段落で出す', () => {
@@ -420,7 +422,6 @@ describe('MarkdownBody', () => {
     expect(render('文と ::hello-world', undefined, embed)).toBe('<p>文と ::hello-world</p>');
     expect(render('::Hello', undefined, embed)).toBe('<p>::Hello</p>');
     expect(render('::1a', undefined, embed)).toBe('<p>::1a</p>');
-    expect(render('::a b', undefined, embed)).toBe('<p>::a b</p>');
     expect(render('::a\n::b', undefined, embed)).toBe('<p>::a\n::b</p>');
     expect(render('**::a**', undefined, embed)).toBe('<p><strong>::a</strong></p>');
   });

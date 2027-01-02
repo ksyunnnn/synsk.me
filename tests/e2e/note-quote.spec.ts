@@ -12,16 +12,16 @@ test(
     await createNote(page, {
       slug,
       title: slug,
-      body: '引用の前\n\n::quote /about#works\n\n::quote /about#gone\n\n引用の後',
+      body: '引用の前\n\n::quote /about#works\n\n::quote /about#gone\n\n::quote あ\n\n引用の後',
     });
     await expect(
       page.getByRole('region', { name: '本文の表示' }).getByText('引用元が見つかりません'),
-    ).toBeVisible();
+    ).toHaveCount(2);
     await publishFirstTime(page);
 
     await page.goto(`/notes/${slug}`);
     await expect(page.getByText('引用の後')).toBeVisible();
-    await expect(page.getByText('/about#gone')).toHaveCount(0);
+    await expect(page.getByText('::quote')).toHaveCount(0);
     await expect(page.getByText('引用元が見つかりません')).toHaveCount(0);
 
     const name = 'フロントエンド開発・リード';

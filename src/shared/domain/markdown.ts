@@ -121,15 +121,15 @@ const isLineBreak = (child: PhrasingContent) =>
 export type ParagraphKind =
   | { kind: 'image'; url: string; image: PhrasingContent; caption: Emphasis | null }
   | { kind: 'url'; url: string }
-  | { kind: 'embed'; name: string; path: string | null };
+  | { kind: 'embed'; name: string; argument: string | null };
 
 /**
  * 部品を差し込む記法（`::hello-world`）。名前は英小文字で始まり、英小文字・数字・ハイフンが続く。
- * 名前の後に空白を挟み、`/` で始まるサイト内の場所を 1 つ書ける（`::quote /about#works`）。
+ * 名前の後に空白を挟み、部品に渡す値を書ける（`::quote /about#works`）。値の正しさは部品を選ぶ側が確かめる。
  * 構文木の文字列で見分けるため、`\::name` の打ち消しは効かない。記法を文字列で書くときは、コード
  * （`` `::name` ``）として書く
  */
-const EMBED_LINE = /^::([a-z][a-z0-9-]*)(?:[ \t]+(\/\S*))?$/;
+const EMBED_LINE = /^::([a-z][a-z0-9-]*)(?:[ \t]+(\S.*))?$/;
 
 /** 段落を見分ける。どれでもなければ null。リストと引用の中の段落も同じに見分ける（R11） */
 const paragraphKindOf = (
@@ -147,7 +147,7 @@ const paragraphKindOf = (
     return { kind: 'image', url, image: child, caption };
   if (content.length !== 1) return null;
   const embed = child.type === 'text' ? EMBED_LINE.exec(child.value.trim()) : null;
-  if (embed !== null) return { kind: 'embed', name: embed[1], path: embed[2] ?? null };
+  if (embed !== null) return { kind: 'embed', name: embed[1], argument: embed[2] ?? null };
   // autolink（`<https://…>`）は link の子になるため、ここで文字列 1 つにならない（R11）
   const line =
     paragraph.children.length === 1 && child.type === 'text' ? urlLineOf(child.value) : null;
@@ -161,8 +161,8 @@ export const MARKED_IMAGE_PROPERTY = 'dataMarkdownImage';
 export const MARKED_URL_PROPERTY = 'dataMarkdownUrl';
 /** 部品を差し込む段落の印。値は記法の名前 */
 export const MARKED_EMBED_PROPERTY = 'dataMarkdownEmbed';
-/** 部品を差し込む段落に書いた、サイト内の場所。書かなければ付けない */
-export const MARKED_EMBED_PATH_PROPERTY = 'dataMarkdownEmbedPath';
+/** 部品を差し込む段落に書いた、部品に渡す値。書かなければ付けない */
+export const MARKED_EMBED_ARGUMENT_PROPERTY = 'dataMarkdownEmbedArgument';
 
 /** 描く側がキャプションの強調に付ける要素の名前 */
 const CAPTION_TAG = 'figcaption';
@@ -193,7 +193,7 @@ export const remarkMarkParagraphs = () => (tree: Root) => {
             ? { [MARKED_URL_PROPERTY]: kind.url }
             : {
                 [MARKED_EMBED_PROPERTY]: kind.name,
-                ...(kind.path !== null && { [MARKED_EMBED_PATH_PROPERTY]: kind.path }),
+                ...(kind.argument !== null && { [MARKED_EMBED_ARGUMENT_PROPERTY]: kind.argument }),
               },
     };
   });
