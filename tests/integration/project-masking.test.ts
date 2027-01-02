@@ -53,6 +53,9 @@ const UNMASKED = {
  */
 const TOGGLE_ORGANIZATION = '切り替える作り物の組織';
 
+/** 送り手ごとの上限を数えるために、Cloudflare が付ける接続元 */
+const SENDER = { 'cf-connecting-ip': '192.0.2.1' };
+
 const AS_HTML = { headers: {}, query: '' };
 const AS_RSC = { headers: { rsc: '1' }, query: '?_rsc' };
 
@@ -183,9 +186,10 @@ describe.each([
       const path = template.replace('{uid}', await uidOf(ctx.db, 'project', maskedId));
       const query = path.includes('?') ? as.query.replace('?', '&') : as.query;
       const res = await ctx.server.fetch(`${path}${query}`, {
-        headers: as.headers,
+        headers: { ...as.headers, ...SENDER },
         redirect: 'manual',
       });
+      expect(res.status).not.toBe(429);
       expectNoHiddenValues(await res.text());
     },
   );
@@ -441,13 +445,26 @@ describe('直近のアクティビティ', () => {
   });
 
   it('開いた後に読む経路は、秘匿化した題で返し、どのキャッシュにも残さない', async () => {
-    const res = await ctx.server.fetch('/activities/recent');
+    const res = await ctx.server.fetch('/activities/recent', { headers: SENDER });
     expect(res.status).toBe(200);
     expect(isNoStore(res.headers)).toBe(true);
     const text = await res.text();
     expect(text).toContain(UNMASKED.title);
     expect(text).toContain(SHOWN.title);
     expectNoHiddenValues(text);
+  });
+
+  it('開いた後に読む経路は、同じ送り手の要求が上限を超えると断る', async () => {
+    const headers = { 'cf-connecting-ip': '192.0.2.2' };
+    // 数える 1 分の区切りをまたいでも超えるよう、上限（wrangler.jsonc）の 2 倍より多く送る
+    const statuses = [];
+    for (let count = 0; count <= 120 && !statuses.includes(429); count++) {
+      const res = await ctx.server.fetch('/activities/recent', { headers });
+      await res.arrayBuffer();
+      statuses.push(res.status);
+    }
+    expect(statuses[0]).toBe(200);
+    expect(statuses.at(-1)).toBe(429);
   });
 });
 
@@ -496,7 +513,7 @@ describe('秘匿化を切り替えた直後の要求（FR-043）', () => {
     expect(text).not.toContain('切り替える作り物のアプリ');
     expect(text).not.toContain(TOGGLE_ORGANIZATION);
 
-    const recent = await (await ctx.server.fetch('/activities/recent')).text();
+    const recent = await (await ctx.server.fetch('/activities/recent', { headers: SENDER })).text();
     expect(recent).toContain('切り替える秘匿化した題');
     expect(recent).not.toContain('切り替える作り物のアプリ');
   });

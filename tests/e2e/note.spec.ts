@@ -76,6 +76,12 @@ test(
     await visitor.reload();
     await expect(recent.getByRole('link')).toHaveText(['アクティビティの一覧']);
     await visitor.unroute('**/activities/recent');
+    // JavaScript のファイルが届かなくても、一覧へのリンクは出る（ADR-0022）
+    await visitor.route('**/*.js', (route) => route.abort());
+    await visitor.reload();
+    await expect(recent.getByRole('link', { name: 'アクティビティの一覧' })).toBeVisible();
+    await visitor.unroute('**/*.js');
+    await visitor.reload();
 
     // 拍手の数は、ページを開いた後に読む。送った分は開き直しても残る
     const clap = visitor.getByRole('button', { name: /^拍手/ });

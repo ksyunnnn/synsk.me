@@ -74,13 +74,14 @@ export const DeferredRecent = ({
   /** 開いている詳細ページの経路。一覧から除く */
   selfHref: string;
 }) => {
-  const [sentences, setSentences] = useState<ActivitySentenceView[] | 'loading' | 'failed'>(
-    'loading',
-  );
+  const [sentences, setSentences] = useState<
+    ActivitySentenceView[] | 'not-hydrated' | 'loading' | 'failed'
+  >('not-hydrated');
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const section = ref.current;
     if (!section) return;
+    setSentences('loading');
     const controller = new AbortController();
     const load = () =>
       fetch(routes.recentActivities, { signal: controller.signal })
@@ -114,11 +115,11 @@ export const DeferredRecent = ({
       className={`${RECENT_SECTION.className} deferred-recent`}
       aria-busy={sentences === 'loading'}
     >
-      {sentences === 'loading' ? (
-        <noscript>
+      {sentences === 'not-hydrated' ? (
+        <div className="deferred-recent-fallback">
           <Unavailable />
-        </noscript>
-      ) : sentences === 'failed' ? (
+        </div>
+      ) : sentences === 'loading' ? null : sentences === 'failed' ? (
         <Unavailable />
       ) : (
         <Sentences sentences={sentences} />

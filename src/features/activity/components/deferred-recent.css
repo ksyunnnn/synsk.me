@@ -14,6 +14,17 @@
   }
 }
 
+/* JavaScript のファイルが届かないと、文も失敗の知らせも出せない（ADR-0022）。動き出せば消えるので、3 秒待ってから
+   見せる */
+@keyframes deferred-recent-fallback {
+  from {
+    visibility: hidden;
+  }
+}
+.deferred-recent-fallback {
+  animation: deferred-recent-fallback 3s step-end backwards;
+}
+
 /* 文は、/activities の絞り込みを外したときと同じ動きで、ピントが合うように現れる。場所は動かさない。
    長さと緩急は DESIGN.md の motion.focus-return */
 @keyframes deferred-recent-focus {

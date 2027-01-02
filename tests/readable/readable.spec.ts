@@ -56,6 +56,14 @@ test('トップを読んで、実績へ移って読める', async ({ page }) => 
   await expectReadable(page);
 });
 
+test('note の下まで進むと、直近のアクティビティを読める', async ({ page }) => {
+  await page.goto('/notes/lighthouse-note');
+  const recent = page.locator('section[aria-label="直近のアクティビティ"]');
+  await recent.scrollIntoViewIfNeeded();
+  await expect(recent.locator('a[href]:not([href="/activities"])').first()).toBeVisible();
+  await expectReadable(page);
+});
+
 test('問い合わせを読んで、書ける', async ({ page }) => {
   await page.goto('/contact');
   await expectReadable(page);

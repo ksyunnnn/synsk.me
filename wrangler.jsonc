@@ -48,6 +48,12 @@
     // 問い合わせの、送り手ごとの上限（src/features/contact/server/contact.ts）。1 日の上限は
     // src/features/contact/server/d1-delivery-repository.ts が持つ
     { "name": "CONTACT_LIMITER", "namespace_id": "4671", "simple": { "limit": 5, "period": 60 } },
+    // 直近のアクティビティを読む要求の、送り手ごとの上限（src/features/activity/server/recent.ts）
+    {
+      "name": "RECENT_ACTIVITIES_LIMITER",
+      "namespace_id": "5691",
+      "simple": { "limit": 60, "period": 60 },
+    },
   ],
   // 問い合わせをオーナーへ送る（src/features/contact/server/send-mail.ts）。宛先は secret の
   // CONTACT_TO_EMAIL が持つ
@@ -84,6 +90,11 @@
     "ratelimits": [
       { "name": "CLAP_LIMITER", "namespace_id": "4582", "simple": { "limit": 180, "period": 60 } },
       { "name": "CONTACT_LIMITER", "namespace_id": "4672", "simple": { "limit": 5, "period": 60 } },
+      {
+        "name": "RECENT_ACTIVITIES_LIMITER",
+        "namespace_id": "5692",
+        "simple": { "limit": 60, "period": 60 },
+      },
     ],
     "send_email": [{ "name": "EMAIL" }],
   },
