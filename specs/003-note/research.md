@@ -182,6 +182,10 @@ plan.md の Technical Context の不明点と、使う道具の決め方を置�
   - カードの画像: 参照先の画像の URL のまま `<img>` で出し、画像を保管しない（FR-030）。`loading="lazy"` と `referrerpolicy="no-referrer"` を付け、参照元のページの URL を画像のサーバへ送らない
   - 取得の部品: `src/shared/server/link-preview-fetch.ts`。004 の「URL から題を取ってフォームの初期値に入れる」（issue #281）も使うため `src/shared/` に置く（ADR-0026 の依存の向き 1）。取った HTML はこの部品の中で題と画像の URL に詰め替える。失敗を投げず、URL ごとに取れたか、取れなかった理由を返す（SOFTWARE_DESIGN の「失敗の表し方」）。上限の値と要求を出さない URL は plan.md の「参照先への取得の上限」
   - ユースケースは取得の部品を直接 import せず、関数（`LinkPreviewSource`）で受け取る（ADR-0026 の依存の向き 5、Dependency Injection）。組み立て用の関数（`src/features/note/server/queries.ts`）が取得の部品の結果を `VisitorLinkPreview` に詰めて渡す
+- 決定（2027-01-02、オーナー）: URL だけの段落が X の投稿の URL なら、カードにせず投稿を埋め込む（FR-049）
+  - 描き方: X の公式の `widgets.js` の [`createTweet`](https://docs.x.com/x-for-websites/embedded-posts/guides/embedded-post-javascript-factory-function) を使う（`src/features/note/components/x-post.tsx`）。投稿が画面に近づくまで X へ通信せず、`dnt` を付ける。出るまでと出せないときは URL のリンクを出す
+  - 参照先の情報は取らない。X の投稿のページが返す HTML は題が「X」だけで、投稿の文と画像を持たない（2027-01-02 実測）
+  - 退けた案: X の oEmbed で取った投稿の文をカードにする（画像と動画を返さない）
 - 退けた案: 版の本文に参照先の題を書き込む（FR-029 が版の外に持つとする）。保存した後に取る・定期実行で取り直す（2026-11-10、オーナー）。表示のたびに取る（FR-028）
 
 ## R14 転載先
