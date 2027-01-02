@@ -12,6 +12,7 @@ import type {
   NoteRevision,
   NoteRevisionSummary,
   NoteSummary,
+  VisitorLinkPreview,
   VisitorNote,
 } from '@/features/note/domain/note';
 import { createD1NoteRepository } from '@/features/note/server/d1-note-repository';
@@ -101,6 +102,17 @@ export const getVisitorNote = cache(async (slug: string): Promise<VisitorNote | 
 /** 前後の記事（FR-040）。訪問者に見せる note でなければ、前も後も null */
 export const getAdjacentVisitorNotes = async (slug: string): Promise<AdjacentNotes> =>
   (await createNoteDeps()).notes.findAdjacentVisitors(slug);
+
+/**
+ * 最も新しい版の URL だけの段落のうち、取ったことのある参照先の情報。編集の画面の簡易表示が使う。
+ * 参照先へは取りに行かない（FR-028）。オーナーでなければ 403
+ */
+export const getKnownLinkPreviews = async (uid: string): Promise<VisitorLinkPreview[]> => {
+  await requireAuthor();
+  const { notes } = await createNoteDeps();
+  const id = await findIdByUid(notes, uid);
+  return id === null ? [] : ((await notes.findPreview(id))?.linkPreviews ?? []);
+};
 
 /** 見た目の確認で出す前後の記事。オーナーでなければ 403 */
 export const getPreviewAdjacentNotes = async (uid: string): Promise<AdjacentNotes> => {

@@ -55,6 +55,8 @@ type Props = {
   media?: NoteBodyMedia;
   /** 本文の簡易表示で、`::name` の段落に差し込む部品 */
   renderEmbed?: (name: string) => ReactNode;
+  /** 本文の簡易表示の地に敷く、訪問者のページと同じ紙のざらつき */
+  paper?: ReactNode;
 };
 
 const ERROR_MESSAGES: Record<NoteField, Partial<Record<NoteFieldError, string>>> = {
@@ -89,6 +91,7 @@ export const NoteForm = ({
   embedNames = [],
   media,
   renderEmbed,
+  paper,
 }: Props) => {
   const [result, formAction] = useActionState(action, null);
   const { values, errors } = formStateOf(result, initialValues);
@@ -178,6 +181,7 @@ export const NoteForm = ({
         error={errorOf('body')}
         media={media}
         renderEmbed={renderEmbed}
+        paper={paper}
       />
       <InputField
         name="tags"

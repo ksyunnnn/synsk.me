@@ -1,6 +1,6 @@
 import { NoteAfterword } from '@/features/note/components/note-afterword';
 import { VisitorNoteView } from '@/features/note/components/visitor-note';
-import type { AdjacentNotes, NotePreview, VisitorNote } from '@/features/note/domain/note';
+import type { AdjacentNotes, VisitorNote } from '@/features/note/domain/note';
 import { noteFeedUrl } from '@/features/note/server/queries';
 import { routes } from '@/shared/routes';
 import { renderNoteEmbed } from '@/app/notes/embeds/render-embed';
@@ -23,7 +23,7 @@ export const NotePage = ({
   adjacent,
   previewMediaBase,
 }: {
-  note: VisitorNote | NotePreview;
+  note: VisitorNote;
   adjacent: AdjacentNotes;
   /** 見た目の確認だけが渡す、オーナーだけが通る画像の経路。渡すと、拍手と共有を押せなくする */
   previewMediaBase?: string;

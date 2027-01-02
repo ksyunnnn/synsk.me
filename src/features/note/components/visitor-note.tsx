@@ -2,7 +2,7 @@ import '@/features/note/components/note-body.css';
 import type { ReactNode } from 'react';
 import { CodeBlock } from '@/features/note/components/code-block';
 import { NoteContents } from '@/features/note/components/note-contents';
-import type { NotePreview, VisitorNote } from '@/features/note/domain/note';
+import type { VisitorNote } from '@/features/note/domain/note';
 import { LinkCard } from '@/features/note/components/link-card';
 import { MarkdownBody } from '@/shared/components/markdown-body';
 import { readHeadings } from '@/shared/domain/markdown';
@@ -59,16 +59,15 @@ const syndicationNameOf = (url: string) => {
 };
 
 /**
- * 見た目の確認（`/dash/notes/{uid}/preview`）も同じ部品で描く（research.md の R15）。一度も公開して
- * いない note は初めて公開した日時を持たない。見た目の確認は `mediaBase` にオーナーだけが通る画像の
- * 経路を渡す。訪問者の経路は公開した版の画像だけを返すため（spec の FR-026）
+ * 見た目の確認（`/dash/notes/{uid}/preview`）も同じ部品で描く（research.md の R15）。見た目の確認は
+ * `mediaBase` にオーナーだけが通る画像の経路を渡す。訪問者の経路は公開した版の画像だけを返すため（spec の FR-026）
  */
 export const VisitorNoteView = ({
   note,
   mediaBase = routes.noteMediaBase(encodeURIComponent(note.slug)),
   renderEmbed,
 }: {
-  note: VisitorNote | NotePreview;
+  note: VisitorNote;
   /** 画像の `src` の前に付ける経路。置き場のキーを `/` でつなぐ */
   mediaBase?: string;
   /** 本文の `::name` の段落に差し込む部品。ほかの機能の部品は app の層が渡す */
@@ -88,11 +87,7 @@ export const VisitorNoteView = ({
             {note.title}
           </h1>
           <p className="text-label-sm text-text-secondary">
-            {note.publishedAt === null ? (
-              '公開していません'
-            ) : (
-              <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
-            )}
+            <time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time>
           </p>
           {note.description && (
             <p className="mt-[12px] text-body-sm text-text-secondary [text-wrap:balance] [word-break:auto-phrase]">
@@ -129,14 +124,10 @@ export const VisitorNoteView = ({
       {/* 奥付：誰が、いつ、どこに書いたかのうち、日付とまわりの事を、本文の後にまとめる */}
       <footer className="mt-stack-lg text-label-sm text-text-secondary">
         <dl className="grid grid-cols-[auto_1fr] gap-x-stack-md gap-y-[6px]">
-          {note.publishedAt !== null && (
-            <>
-              <dt>公開</dt>
-              <dd>
-                <time dateTime={note.publishedAt}>{formatDateTime(note.publishedAt)}</time>
-              </dd>
-            </>
-          )}
+          <dt>公開</dt>
+          <dd>
+            <time dateTime={note.publishedAt}>{formatDateTime(note.publishedAt)}</time>
+          </dd>
           {note.editedAt !== null && (
             <>
               <dt>更新</dt>

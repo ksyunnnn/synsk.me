@@ -7,6 +7,8 @@ import { memo, useDeferredValue, useEffect, useId, useRef, useState, type ReactN
 import { CodeBlock } from '@/features/note/components/code-block';
 import { DRAFT_APPLIED_EVENT } from '@/features/note/components/draft-retention';
 import { LinkCard } from '@/features/note/components/link-card';
+import type { VisitorLinkPreview } from '@/features/note/domain/note';
+import { notoSansJp } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import { CONTROL, FOCUS_VISIBLE } from '@/shared/components/field';
 import { MarkdownBody } from '@/shared/components/markdown-body';
@@ -24,8 +26,9 @@ import { MEDIA_TYPES } from '@/shared/domain/media';
  * note の本文の入力と、書いている途中の本文の簡易表示（#575）。
  *
  * - 簡易表示は、保存していない入力中の本文を、訪問者のページと同じ `MarkdownBody` で描く。書式と
- *   画像の位置を確かめるためのもので、背景や書体は揃えない。本番と同じ姿は見た目の確認の画面が持つ。
- *   URL だけの段落は、参照先の情報を取りに行かず、リンクで出す（FR-028）
+ *   画像の位置を確かめる。背景・書体・文字の組みは訪問者のページ（src/app/notes/_note-page.tsx）に
+ *   揃える。列の幅と、題・目次などの本文の外は、見た目の確認の画面が持つ。URL だけの段落は、取った
+ *   ことのある参照先の情報だけを使い、取りに行かない。無ければリンクで出す（FR-028）
  * - 欄の幅が広ければ入力の横に並べ、狭ければ切り替える。幅は画面でなく欄で決める（Sidebar を隠すと
  *   広がるため）。入力は切り替えても残し、フォームの送信に入れる
  * - 画像は、落とす・貼る・選ぶか、足した画像の一覧から選ぶと、カーソルの位置に印が入る
@@ -37,6 +40,8 @@ export type NoteBodyMedia = {
   storageKeys: string[];
   /** 画像の `src` の前に付ける、オーナーだけが通る経路 */
   base: string;
+  /** 取ったことのある参照先の情報 */
+  linkPreviews: VisitorLinkPreview[];
 };
 
 type Props = {
@@ -49,6 +54,8 @@ type Props = {
   media?: NoteBodyMedia;
   /** 本文の `::name` の段落に差し込む部品 */
   renderEmbed?: (name: string) => ReactNode;
+  /** 簡易表示の地に敷く、訪問者のページと同じ紙のざらつき。app の層が渡す */
+  paper?: ReactNode;
 };
 
 type View = 'write' | 'preview';
@@ -63,22 +70,26 @@ const LiveBody = memo(function LiveBody({
   body,
   storageKeys,
   base,
+  linkPreviews,
   renderEmbed,
 }: {
   body: string;
   storageKeys: string[];
   base: string;
+  linkPreviews: VisitorLinkPreview[];
   renderEmbed?: (name: string) => ReactNode;
 }) {
   if (body.trim() === '')
-    return <p className="text-dash-text-secondary">書いた本文が、ここに表示されます</p>;
+    return <p className="text-text-secondary">書いた本文が、ここに表示されます</p>;
   return (
     <div className="note-body [&_figure_img]:mx-auto">
       <MarkdownBody
         body={body}
         mediaSrc={(key) => (storageKeys.includes(key) ? `${base}/${key}` : null)}
         renderCodeBlock={(code) => <CodeBlock>{code}</CodeBlock>}
-        renderUrlLine={(url) => <LinkCard url={url} />}
+        renderUrlLine={(url) => (
+          <LinkCard url={url} preview={linkPreviews.find((preview) => preview.url === url)} />
+        )}
         renderEmbed={renderEmbed}
       />
     </div>
@@ -86,6 +97,7 @@ const LiveBody = memo(function LiveBody({
 });
 
 const NO_KEYS: string[] = [];
+const NO_LINK_PREVIEWS: VisitorLinkPreview[] = [];
 
 export const NoteBodyField = ({
   name,
@@ -95,6 +107,7 @@ export const NoteBodyField = ({
   error,
   media,
   renderEmbed,
+  paper,
 }: Props) => {
   const id = `${useId()}-${name}`;
   const writeRef = useRef<HTMLDivElement>(null);
@@ -200,18 +213,28 @@ export const NoteBodyField = ({
           aria-label={`${label}の表示`}
           tabIndex={0}
           className={cn(
-            'min-w-0 overflow-y-auto rounded-xl border border-dash-separator px-4 py-3',
+            'min-w-0 overflow-y-auto rounded-xl border border-dash-separator',
             FOCUS_VISIBLE,
             PANE_HEIGHT,
             view === 'write' && 'hidden @3xl:block',
           )}
         >
-          <LiveBody
-            body={shownBody}
-            storageKeys={storageKeys}
-            base={media?.base ?? ''}
-            renderEmbed={renderEmbed}
-          />
+          {/* ざらつきは中身の終わりまで敷くので、送る枠でなく中身の箱に置く */}
+          <div
+            lang="ja"
+            className={`${notoSansJp.className} relative min-h-full bg-surface px-6 py-6 font-light text-text`}
+          >
+            {paper}
+            <div className="relative">
+              <LiveBody
+                body={shownBody}
+                storageKeys={storageKeys}
+                base={media?.base ?? ''}
+                linkPreviews={media?.linkPreviews ?? NO_LINK_PREVIEWS}
+                renderEmbed={renderEmbed}
+              />
+            </div>
+          </div>
         </div>
       </div>
       {error && (

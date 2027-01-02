@@ -26,7 +26,7 @@ import {
   saveNote,
   unpublishNote,
 } from '@/features/note/server/actions';
-import { getNoteForEdit } from '@/features/note/server/queries';
+import { getKnownLinkPreviews, getNoteForEdit } from '@/features/note/server/queries';
 import { DashPage } from '@/shared/components/dash-page';
 import { FormSection } from '@/shared/components/form-section';
 import { SavedNotice } from '@/shared/components/saved-notice';
@@ -152,6 +152,7 @@ const Page = async ({ params, searchParams }: Props) => {
             attach: { action: addNoteMedia, owner: { field: NOTE_UID_FIELD, uid: note.uid } },
             storageKeys: note.mediaStorageKeys,
             base: mediaBase,
+            linkPreviews: await getKnownLinkPreviews(note.uid),
           }}
         />
       </FormSection>

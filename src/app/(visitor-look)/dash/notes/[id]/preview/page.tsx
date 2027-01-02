@@ -42,7 +42,8 @@ const Page = async ({ params, searchParams }: Props) => {
   return (
     <>
       <NotePage
-        note={note}
+        // 一度も公開していない note には、開いた時点で公開したときの日時を出す
+        note={{ ...note, publishedAt: note.publishedAt ?? new Date().toISOString() }}
         adjacent={adjacent}
         previewMediaBase={routes.dash.notes.previewMediaBase(id)}
       />
