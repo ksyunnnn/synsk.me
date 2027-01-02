@@ -13,9 +13,9 @@
    暗い色で見せる。Chromium・Firefox は html の背景、Safari 26 は html と body の背景を
    使うので、両方に塗る。Safari 15〜18 は theme-color を使う（viewport.ts の PUBLIC_VIEWPORT） */
 html:has(.top-view),
-html:has(.vt-page),
+html:has(.detail-page),
 html:has(.top-view) body,
-html:has(.vt-page) body {
+html:has(.detail-page) body {
   background-color: var(--color-text);
 }
 
@@ -29,10 +29,12 @@ html:has(.vt-page) body {
   view-transition-name: vt-window;
 }
 /* 名前は 1 つの要素にだけ付ける。本文の見出し（note の本文の `# 見出し` も h1 になる）と重なると、切り替えが止まる */
-.vt-page article > header img {
+.vt-page article > header img,
+.vt-page .pj-cover {
   view-transition-name: vt-image;
 }
-.vt-page article > header h1 {
+.vt-page article > header h1,
+.vt-page .pj-title h1 {
   view-transition-name: vt-title;
 }
 
