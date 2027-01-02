@@ -20,6 +20,7 @@ export const NoteAfterword = ({
   glasses,
   adjacent,
   others,
+  areReactionsInert = false,
 }: {
   slug: string;
   title: string;
@@ -30,12 +31,17 @@ export const NoteAfterword = ({
   adjacent: AdjacentNotes;
   /** サイトのほかの中身の一覧。ほかの機能の部品なので、app の層が渡す */
   others: ReactNode;
+  /** 拍手と共有を押せなくするか。見た目の確認で、訪問者の拍手の数を変えないため */
+  areReactionsInert?: boolean;
 }) => {
   const linkOf = (item: { slug: string; title: string } | null) =>
     item && { href: routes.note(item.slug), title: item.title };
   return (
     <>
-      <div className="mt-[48px] flex items-start justify-between gap-x-stack-md">
+      <div
+        inert={areReactionsInert}
+        className="mt-[48px] flex items-start justify-between gap-x-stack-md"
+      >
         <NoteClap slug={slug} glasses={glasses} />
         <NoteShare title={title} url={url} />
       </div>

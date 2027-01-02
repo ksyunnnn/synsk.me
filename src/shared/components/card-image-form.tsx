@@ -30,7 +30,8 @@ export const CardImageForm = <Field extends string>({
   field: Field;
   /** 持ち主を指す、フォームが送る値（例: `noteUid` とその uid） */
   owner: { field: string; uid: string };
-  options: { value: string; label: string }[];
+  /** `imageUrl` を渡すと、名前の前に縮小した画像を出す */
+  options: { value: string; label: string; imageUrl?: string }[];
   /** 初めに選ぶ値 */
   currentValue: string;
   /** 持ち主の画像でない値を送ったときの文言 */
@@ -63,6 +64,14 @@ export const CardImageForm = <Field extends string>({
               defaultChecked={option.value === currentValue}
               className={RADIO}
             />
+            {option.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- オーナーにだけ返す経路で、最適化の経路を通さない
+              <img
+                src={option.imageUrl}
+                alt=""
+                className="size-16 shrink-0 rounded-lg bg-dash-surface-secondary object-cover"
+              />
+            )}
             {option.label}
           </label>
         ))}

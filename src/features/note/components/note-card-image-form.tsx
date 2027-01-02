@@ -24,18 +24,28 @@ type Props = {
   noteUid: string;
   current: VisitorNoteCardImage;
   mediaStorageKeys: string[];
+  /** 画像の `src` の前に付ける、オーナーだけが通る経路 */
+  mediaBase: string;
 };
 
-export const NoteCardImageForm = ({ action, noteUid, current, mediaStorageKeys }: Props) => (
+export const NoteCardImageForm = ({
+  action,
+  noteUid,
+  current,
+  mediaStorageKeys,
+  mediaBase,
+}: Props) => (
   <CardImageForm
     action={action}
     field={CARD_IMAGE_FIELD}
     owner={{ field: NOTE_UID_FIELD, uid: noteUid }}
     options={[
       { value: 'site', label: 'note 用のサイト共通の画像' },
-      ...mediaStorageKeys.map((storageKey) => ({
+      ...mediaStorageKeys.map((storageKey, index) => ({
         value: toCardImageValue({ kind: 'media', storageKey }),
-        label: `画像 ${storageKey}`,
+        // 本文の画像の一覧と同じ番号で呼ぶ
+        label: `画像 ${index + 1}`,
+        imageUrl: `${mediaBase}/${storageKey}`,
       })),
     ]}
     currentValue={toCardImageValue(current)}

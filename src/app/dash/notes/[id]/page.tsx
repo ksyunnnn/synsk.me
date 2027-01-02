@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { NoteCardImageForm } from '@/features/note/components/note-card-image-form';
 import { NoteFirstParagraphAsDescriptionForm } from '@/features/note/components/note-first-paragraph-as-description-form';
-import { NoteForm } from '@/features/note/components/note-form';
 import { NoteMediaForm } from '@/features/note/components/note-media-form';
 import { NoteRestoreForm } from '@/features/note/components/note-restore-form';
 import { NoteSavedNotice } from '@/features/note/components/note-saved-notice';
@@ -10,7 +9,9 @@ import { NoteStatusForm } from '@/features/note/components/note-status-form';
 import { NoteSyndicationForm } from '@/features/note/components/note-syndication-form';
 import {
   NOTE_STATUS_LABELS,
+  NOTE_UID_FIELD,
   hasBeenPublished,
+  hasUnpublishedRevision,
   isVisibleToVisitors,
   toNoteFormValues,
 } from '@/features/note/domain/note';
@@ -31,7 +32,7 @@ import { FormSection } from '@/shared/components/form-section';
 import { SavedNotice } from '@/shared/components/saved-notice';
 import { TextLink } from '@/shared/components/text-link';
 import { routes } from '@/shared/routes';
-import { NOTE_EMBED_NAMES } from '@/app/notes/embeds/render-embed';
+import { DashNoteForm } from '@/app/dash/notes/_note-form';
 
 // 要求時のデータ（オーナーの確認と D1）を `<Suspense>` の外で読み、描画を終えてから
 // 応答を返す（https://nextjs.org/docs/messages/blocking-prerender-dynamic）
@@ -54,7 +55,6 @@ const NOTICES = {
   reverted: '過去の版の中身を、新しい版として保存しました',
   syndicated: '転載先を記録しました',
   unsyndicated: '転載先を外しました',
-  mediaAdded: '画像を足しました',
   cardImageChanged: '代表画像を変えました',
   firstParagraphChanged: '説明文が空のときの説明を変えました',
 } as const;
@@ -67,13 +67,13 @@ const Page = async ({ params, searchParams }: Props) => {
   const notice = (Object.keys(NOTICES) as (keyof typeof NOTICES)[]).find(
     (key) => flags[key] === '1',
   );
+  const mediaBase = routes.dash.notes.previewMediaBase(note.uid);
   // 知らせを置き直す値。知らせを出す操作は、どれもこのどれかを変える
   const noticeVersion = JSON.stringify([
     note.status,
     note.deletedAt,
     note.latestRevision.uid,
     note.syndicationUrls,
-    note.mediaStorageKeys,
     note.cardImage,
     note.cardMediaStorageKey,
     note.isFirstParagraphAsDescription,
@@ -115,22 +115,31 @@ const Page = async ({ params, searchParams }: Props) => {
         <NoteSavedNotice noteUid={note.uid} revisionUid={note.latestRevision.uid} />
       )}
       {notice && <SavedNotice key={noticeVersion}>{NOTICES[notice]}</SavedNotice>}
-      {isVisibleToVisitors(note) && (
-        <p>
-          <TextLink href={routes.note(note.slug)}>訪問者に見せるページを開く</TextLink>
-        </p>
-      )}
+      <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        <li>
+          <TextLink href={routes.dash.notes.preview(note.uid)}>
+            保存した内容を、本番の見た目で確かめる
+          </TextLink>
+        </li>
+        {isVisibleToVisitors(note) && (
+          <li>
+            <TextLink href={routes.note(note.slug)}>訪問者に見せるページを開く</TextLink>
+          </li>
+        )}
+      </ul>
       <FormSection>
         <NoteStatusForm
           noteUid={note.uid}
           status={note.status}
+          openedRevisionUid={note.latestRevision.uid}
+          hasUnpublishedRevision={hasUnpublishedRevision(note)}
           publishAction={publishNote}
           unpublishAction={unpublishNote}
         />
       </FormSection>
       <FormSection title="内容" id="note-content">
         {/* 保存のたびに最も新しい版が変わる。入力の初めの値と比べる版を、保存した版で描き直す（FR-021） */}
-        <NoteForm
+        <DashNoteForm
           key={note.latestRevision.uid}
           action={saveNote}
           initialValues={toNoteFormValues(note)}
@@ -139,7 +148,11 @@ const Page = async ({ params, searchParams }: Props) => {
             openedRevisionUid: note.latestRevision.uid,
             hasBeenPublished: hasBeenPublished(note),
           }}
-          embedNames={NOTE_EMBED_NAMES}
+          media={{
+            attach: { action: addNoteMedia, owner: { field: NOTE_UID_FIELD, uid: note.uid } },
+            storageKeys: note.mediaStorageKeys,
+            base: mediaBase,
+          }}
         />
       </FormSection>
       <FormSection>
@@ -158,13 +171,6 @@ const Page = async ({ params, searchParams }: Props) => {
         />
       </FormSection>
       <FormSection>
-        <NoteMediaForm
-          action={addNoteMedia}
-          noteUid={note.uid}
-          mediaStorageKeys={note.mediaStorageKeys}
-        />
-      </FormSection>
-      <FormSection>
         <NoteCardImageForm
           action={changeNoteCardImage}
           noteUid={note.uid}
@@ -174,17 +180,14 @@ const Page = async ({ params, searchParams }: Props) => {
               : { kind: 'site' }
           }
           mediaStorageKeys={note.mediaStorageKeys}
+          mediaBase={mediaBase}
         />
+        <NoteMediaForm action={addNoteMedia} noteUid={note.uid} />
       </FormSection>
       <FormSection>
         <ul className="flex flex-col gap-2">
           <li>
             <TextLink href={routes.dash.notes.revisions(note.uid)}>版の一覧</TextLink>
-          </li>
-          <li>
-            <TextLink href={routes.dash.notes.preview(note.uid)}>
-              最も新しい版を、訪問者に見せたときの見た目で確かめる
-            </TextLink>
           </li>
           <li>
             <TextLink href={routes.dash.notes.delete(note.uid)}>この note を削除する</TextLink>

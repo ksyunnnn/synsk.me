@@ -101,6 +101,7 @@ const fakeNotes = (current: Note | null = note(), overrides: Partial<NoteReposit
     findClapCount: vi.fn(async () => 0),
     listFeedVisitors: vi.fn(async () => []),
     findAdjacentVisitors: vi.fn(async () => ({ previous: null, next: null })),
+    findAdjacentForPreview: vi.fn(async () => ({ previous: null, next: null })),
     findLinkPreviews: vi.fn(async () => []),
     saveLinkPreview: vi.fn(async () => {}),
     ...overrides,

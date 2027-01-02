@@ -8,6 +8,7 @@ import {
   type NotePreview,
   type NoteRevisionSummary,
   type NoteStatus,
+  type AdjacentNotes,
   type NoteSummary,
   type VisitorLinkPreview,
   type VisitorNote,
@@ -199,6 +200,31 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
     };
   };
 
+  /** 前後の記事（FR-040）。`where` は元の note を選ぶ条件で、値を 1 つバインドする */
+  const findAdjacent = async (where: string, value: string | number): Promise<AdjacentNotes> => {
+    // トップの直近の一覧と同じく、作った日時の順に並べる。同じ日時は id の順にする（FR-040）
+    const [previousResult, nextResult] = await db.batch<{ slug: string; title: string }>(
+      (['<', '>'] as const).map((op) =>
+        db
+          .prepare(
+            `SELECT o.slug, r.title
+             FROM note n
+             JOIN note o ON o.status = 'published' AND o.deleted_at IS NULL
+               AND (o.created_at, o.id) ${op} (n.created_at, n.id)
+             JOIN note_revision r ON r.id = o.published_revision_id AND r.note_id = o.id
+             WHERE ${where}
+             ORDER BY o.created_at ${op === '<' ? 'DESC' : 'ASC'}, o.id ${op === '<' ? 'DESC' : 'ASC'}
+             LIMIT 1`,
+          )
+          .bind(value),
+      ),
+    );
+    return {
+      previous: previousResult.results[0] ?? null,
+      next: nextResult.results[0] ?? null,
+    };
+  };
+
   return {
     findVisitorBySlug: async (slug) => {
       const row = await db
@@ -271,29 +297,10 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       }));
     },
 
-    findAdjacentVisitors: async (slug) => {
-      // トップの直近の一覧と同じく、作った日時の順に並べる。同じ日時は id の順にする（FR-040）
-      const [previousResult, nextResult] = await db.batch<{ slug: string; title: string }>(
-        (['<', '>'] as const).map((op) =>
-          db
-            .prepare(
-              `SELECT o.slug, r.title
-               FROM note n
-               JOIN note o ON o.status = 'published' AND o.deleted_at IS NULL
-                 AND (o.created_at, o.id) ${op} (n.created_at, n.id)
-               JOIN note_revision r ON r.id = o.published_revision_id AND r.note_id = o.id
-               WHERE n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL
-               ORDER BY o.created_at ${op === '<' ? 'DESC' : 'ASC'}, o.id ${op === '<' ? 'DESC' : 'ASC'}
-               LIMIT 1`,
-            )
-            .bind(slug),
-        ),
-      );
-      return {
-        previous: previousResult.results[0] ?? null,
-        next: nextResult.results[0] ?? null,
-      };
-    },
+    findAdjacentVisitors: (slug) =>
+      findAdjacent("n.slug = ? AND n.status = 'published' AND n.deleted_at IS NULL", slug),
+
+    findAdjacentForPreview: (id) => findAdjacent('n.id = ?', id),
 
     findForEdit: async (id) => {
       const [noteResult, latestResult, mediaResult, syndicationResult, tagResult] = await db.batch<
@@ -357,6 +364,8 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
       const { results } = await db
         .prepare(
           `SELECT n.uid, n.slug, n.status, n.deleted_at, n.created_at,
+             n.status = 'published' AND n.deleted_at IS NULL AND n.published_revision_id IS NOT
+               (SELECT max(id) FROM note_revision WHERE note_id = n.id) AS has_unpublished_revision,
              (SELECT title FROM note_revision WHERE note_id = n.id ORDER BY id DESC LIMIT 1) AS title
            FROM note n ORDER BY n.created_at DESC, n.id DESC`,
         )
@@ -366,6 +375,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
           status: NoteStatus;
           deleted_at: string | null;
           created_at: string;
+          has_unpublished_revision: 0 | 1;
           title: string | null;
         }>();
       return results.map((row): NoteSummary => ({
@@ -374,6 +384,7 @@ export const createD1NoteRepository = (db: D1Database): NoteRepository => {
         title: row.title ?? '',
         status: row.status,
         isDeleted: row.deleted_at !== null,
+        hasUnpublishedRevision: row.has_unpublished_revision === 1,
         createdAt: row.created_at,
       }));
     },

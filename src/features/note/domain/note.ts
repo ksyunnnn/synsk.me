@@ -91,6 +91,8 @@ export type NoteSummary = {
   title: string;
   status: NoteStatus;
   isDeleted: boolean;
+  /** 訪問者に見える note で、公開した版より新しい版があるか */
+  hasUnpublishedRevision: boolean;
   createdAt: string;
 };
 
@@ -114,6 +116,11 @@ export const hasBeenPublished = (note: Pick<Note, 'publishedAt'>): boolean =>
  */
 export const isVisibleToVisitors = (note: Pick<Note, 'status' | 'deletedAt'>): boolean =>
   note.status === 'published' && note.deletedAt === null;
+
+/** 訪問者に見える note で、公開した版より新しい版があるか。あれば、公開し直すまで訪問者に出ない（FR-012） */
+export const hasUnpublishedRevision = (
+  note: Pick<Note, 'status' | 'deletedAt' | 'publishedRevisionUid' | 'latestRevision'>,
+): boolean => isVisibleToVisitors(note) && note.publishedRevisionUid !== note.latestRevision.uid;
 
 /** 入力の項目の名前。フォームの値の名前と同じ */
 export const NOTE_FIELDS = ['slug', 'title', 'description', 'body', 'tags'] as const;

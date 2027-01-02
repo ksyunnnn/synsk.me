@@ -51,6 +51,9 @@ type Props = Omit<ComponentPropsWithoutRef<'form'>, 'action'> & {
 
 const STORAGE_PREFIX = 'synsk:draft:';
 
+/** note の入力の `storageKey`。まだ作っていない note は uid を渡さない */
+export const noteDraftKey = (uid?: string) => `note:${uid ?? 'new'}`;
+
 /** 送信して、保存の成功をまだ確かめていない書きかけの名前を持つ場所 */
 const SENT_KEY = 'synsk:draft-sent';
 
@@ -376,6 +379,33 @@ if (typeof document !== 'undefined') {
   document.addEventListener('change', onInput, true);
 }
 
+/** 書きかけを入力に戻した後に、フォームへ出すイベント。値を直に書き換えるので input は起きない */
+export const DRAFT_APPLIED_EVENT = 'synsk:draft-applied';
+
+const applyDraft = (form: HTMLFormElement, values: DraftValues) => {
+  applyValues(form, values);
+  form.dispatchEvent(new Event(DRAFT_APPLIED_EVENT));
+};
+
+/** フォームごとの、画面が開いたときの入力の値。フォームの外から、保存していない入力があるかを確かめる */
+const openedValues = new WeakMap<HTMLFormElement, DraftValues>();
+
+/** 開いている画面のフォームに、保存していない入力があるか。隠れて残っている前の画面は見ない */
+export const hasUnsavedInput = (storageKey: string, version?: string): boolean => {
+  const key = toStorageKey(storageKey, version);
+  return Array.from(
+    document.querySelectorAll<HTMLFormElement>(`form[${DRAFT_KEY_ATTRIBUTE}]`),
+  ).some((form) => {
+    const opened = openedValues.get(form);
+    return (
+      form.getAttribute(DRAFT_KEY_ATTRIBUTE) === key &&
+      form.offsetParent !== null &&
+      opened !== undefined &&
+      changedNames(toValues(form), opened).length > 0
+    );
+  });
+};
+
 export const DraftRetainingForm = ({
   action,
   storageKey,
@@ -405,6 +435,7 @@ export const DraftRetainingForm = ({
     const form = formRef.current;
     if (!form) return;
     baseRef.current = toDefaultValues(form);
+    openedValues.set(form, baseRef.current);
     // 版を持つ画面だけが、前の版の書きかけを持ちうる
     setStale(version === undefined ? null : (findStaleDrafts(storageKey, key)[0] ?? null));
     outcomeRef.current = null;
@@ -431,14 +462,14 @@ export const DraftRetainingForm = ({
     // 動く前に打った値を戻し、書きかけにも書く。hydration が `<textarea>` を初めの値に戻した
     // 後なので、`isTouched` だけでは打ったことが分からない
     if (typed) {
-      applyValues(form, typed);
+      applyDraft(form, typed);
       save();
       // 動き始める前にふつうのフォームとして送られ、保存に成功したかもしれない。送った書きかけと
       // 同じく扱い、移った先の `DraftSavedNotice` が消す。送られていなければ、開き直した
       // ときに上の行が印を外し、書きかけを戻す
       write(SENT_KEY, key);
       write(SENT_BEFORE_HYDRATION_KEY, String(Date.now()));
-    } else if (draft && !isTouched(form)) applyValues(form, draft);
+    } else if (draft && !isTouched(form)) applyDraft(form, draft);
 
     const send = () => {
       submittedRef.current = toValues(form);
@@ -473,7 +504,7 @@ export const DraftRetainingForm = ({
     const form = formRef.current;
     if (!form || !stale) return;
     const previous = { stored: read(key), values: toValues(form) };
-    applyValues(form, mergeStale(previous.values, stale, toMultipleNames(form)));
+    applyDraft(form, mergeStale(previous.values, stale, toMultipleNames(form)));
     write(key, { values: toValues(form), base: baseRef.current });
     remove(stale.key);
     settle({ kind: stale.base === undefined ? 'restored' : 'restoredChanges', previous });
@@ -491,7 +522,7 @@ export const DraftRetainingForm = ({
     const form = formRef.current;
     if (!form || !stale || !outcome) return;
     if (outcome.kind !== 'discarded') {
-      applyValues(form, outcome.previous.values);
+      applyDraft(form, outcome.previous.values);
       if (outcome.previous.stored === null) remove(key);
       else write(key, outcome.previous.stored);
     }

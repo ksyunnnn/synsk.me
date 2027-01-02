@@ -102,6 +102,14 @@ export const getVisitorNote = cache(async (slug: string): Promise<VisitorNote | 
 export const getAdjacentVisitorNotes = async (slug: string): Promise<AdjacentNotes> =>
   (await createNoteDeps()).notes.findAdjacentVisitors(slug);
 
+/** 見た目の確認で出す前後の記事。オーナーでなければ 403 */
+export const getPreviewAdjacentNotes = async (uid: string): Promise<AdjacentNotes> => {
+  await requireAuthor();
+  const { notes } = await createNoteDeps();
+  const id = await findIdByUid(notes, uid);
+  return id === null ? { previous: null, next: null } : notes.findAdjacentForPreview(id);
+};
+
 /**
  * note の RSS（`/feed.xml`、FR-043）。公開で削除していない note を載せる。URL はサイトの origin
  * （`SITE_ORIGIN`、`next.config.js`）から作る。公開を変えたらすぐ届くよう、キャッシュしない

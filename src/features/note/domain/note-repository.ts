@@ -51,6 +51,11 @@ export type NoteRepository = {
    */
   findAdjacentVisitors: (slug: string) => Promise<AdjacentNotes>;
   /**
+   * 見た目の確認で出す前後の記事。並べる note は `findAdjacentVisitors` と同じで、元の note は
+   * 下書きでもよい。オーナーだけが使う
+   */
+  findAdjacentForPreview: (id: NoteId) => Promise<AdjacentNotes>;
+  /**
    * 見た目の確認で描く形（research.md の R15）。最も新しい版を、状態と削除に関わらず詰める。
    * オーナーだけが使う。無い id なら null
    */

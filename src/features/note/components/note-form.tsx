@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, type ReactNode } from 'react';
 import {
   NOTE_BODY_MAX_LENGTH,
   NOTE_DESCRIPTION_MAX_LENGTH,
@@ -13,7 +13,8 @@ import {
   type NoteFormResult,
   type NoteFormValues,
 } from '@/features/note/domain/note';
-import { DraftRetainingForm } from '@/features/note/components/draft-retention';
+import { DraftRetainingForm, noteDraftKey } from '@/features/note/components/draft-retention';
+import { NoteBodyField, type NoteBodyMedia } from '@/features/note/components/note-body-field';
 import { InputField, TextareaField } from '@/shared/components/field';
 import { FormActions } from '@/shared/components/form-actions';
 import {
@@ -50,6 +51,10 @@ type Props = {
   note?: { uid: string; openedRevisionUid: string; hasBeenPublished: boolean };
   /** 本文に書ける埋め込み（`::name`）の名前。本文の欄の補足に並べる。部品を選ぶ表は app の層が持つ */
   embedNames?: readonly string[];
+  /** 編集する note の画像と、本文に画像を入れる操作 */
+  media?: NoteBodyMedia;
+  /** 本文の簡易表示で、`::name` の段落に差し込む部品 */
+  renderEmbed?: (name: string) => ReactNode;
 };
 
 const ERROR_MESSAGES: Record<NoteField, Partial<Record<NoteFieldError, string>>> = {
@@ -77,7 +82,14 @@ const RESULT_MESSAGES = {
     'この note は、開いた後に別の画面で保存されていました。保存していません。入力した内容は残っています。別の画面で保存した内容を確かめてから入力し直してください',
 } as const;
 
-export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props) => {
+export const NoteForm = ({
+  action,
+  initialValues,
+  note,
+  embedNames = [],
+  media,
+  renderEmbed,
+}: Props) => {
   const [result, formAction] = useActionState(action, null);
   const { values, errors } = formStateOf(result, initialValues);
   const errorOf = (field: NoteField) => {
@@ -88,7 +100,7 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
   return (
     <DraftRetainingForm
       action={formAction}
-      storageKey={`note:${note?.uid ?? 'new'}`}
+      storageKey={noteDraftKey(note?.uid)}
       version={note?.openedRevisionUid}
       result={result}
       className="flex flex-col gap-6"
@@ -142,7 +154,7 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
         defaultValue={values.description}
         error={errorOf('description')}
       />
-      <TextareaField
+      <NoteBodyField
         name="body"
         label="本文"
         hint={
@@ -162,9 +174,10 @@ export const NoteForm = ({ action, initialValues, note, embedNames = [] }: Props
             )}
           </>
         }
-        rows={16}
         defaultValue={values.body}
         error={errorOf('body')}
+        media={media}
+        renderEmbed={renderEmbed}
       />
       <InputField
         name="tags"

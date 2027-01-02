@@ -274,14 +274,16 @@ export const changeNoteFirstParagraphAsDescription = async (
   };
 };
 
-/** 画像を 1 枚足し、同じ画面へ移る（FR-023、research.md の R12） */
+/**
+ * 画像を 1 枚足し、置き場のキーを返す（FR-023、research.md の R12）。書いている位置を失わないよう、
+ * 画面を移らない。本文に印を入れるのは入力の側で、本文は保存するまで書き換えない
+ */
 export const addNoteMedia = async (
-  _state: MediaFormResult | null,
   formData: FormData,
-): Promise<MediaFormResult> => {
+): Promise<{ status: 'added'; storageKey: string } | MediaFormResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const file = formData.get(MEDIA_FILE_FIELD);
@@ -291,9 +293,8 @@ export const addNoteMedia = async (
     id,
     file instanceof Blob && file.size > 0 ? file : null,
   );
-  if (outcome.status === 'added') redirect(`${editPath(uid)}?mediaAdded=1`);
   if (outcome.status === 'not-found') redirect(LIST);
-  if (outcome.status === 'forbidden') return outcome;
+  if (outcome.status === 'added' || outcome.status === 'forbidden') return outcome;
   return { status: 'invalid', errors: { [MEDIA_FILE_FIELD]: outcome.error }, values: {} };
 };
 
