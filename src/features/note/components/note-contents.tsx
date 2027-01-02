@@ -40,7 +40,7 @@ const LINK =
 
 /**
  * 目次。広い画面では本文の左の余白に留まり、狭い画面では題の下から上の端に留まる 1 行に畳む。
- * 置いた箱（本文の列）は `relative` にする。左の余白は訪問者のページ（`.vt-page`）にだけあるので、管理画面の
+ * 置いた箱（本文の列）は `relative` にする。左の余白は訪問者のページ（`.detail-page`）にだけあるので、管理画面の
  * 見た目の確認では、広い画面でも 1 行に畳む
  */
 export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
@@ -85,7 +85,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
   // 目次の始まる高さを、サイト名（src/app/_site-nav.tsx）に伝える。画面の大きさか上の中身が変わったら測り直す
   useEffect(() => {
     const element = rail.current;
-    const page = element?.closest<HTMLElement>('.vt-page');
+    const page = element?.closest<HTMLElement>('.detail-page');
     if (!element || !page) return;
     const observer = new ResizeObserver(() => {
       const top = element.getBoundingClientRect().top - page.getBoundingClientRect().top;
@@ -149,7 +149,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
           1096px より狭いと、176px の幅が本文の列にぶつかるので、項目を折り返さずに切る（note-body.css の note-rail） */}
       <div
         ref={rail}
-        className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] lg:[.vt-page_&]:block"
+        className="pointer-events-none absolute inset-y-0 right-full hidden w-[calc((100vw-100%)/2-var(--top-edge))] lg:[.detail-page_&]:block"
       >
         <nav
           ref={railNav}
@@ -161,7 +161,7 @@ export const NoteContents = ({ headings }: { headings: MarkdownHeading[] }) => {
       </div>
       <details
         ref={details}
-        className="sticky top-0 z-10 mb-stack-md bg-surface text-body-sm [.vt-page_&]:-mx-margin [.vt-page_&]:px-margin lg:[.vt-page_&]:hidden"
+        className="sticky top-0 z-10 mb-stack-md bg-surface text-body-sm [.detail-page_&]:-mx-margin [.detail-page_&]:px-margin lg:[.detail-page_&]:hidden"
       >
         <summary className="flex min-h-11 cursor-pointer items-center gap-[1em] text-text-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
           <span className="shrink-0">目次</span>

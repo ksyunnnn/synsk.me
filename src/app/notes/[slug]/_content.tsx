@@ -35,7 +35,7 @@ export const NoteContent = async ({ slug }: { slug: string }) => {
     // 背景はトップと同じ地の色とざらつき
     <div
       lang="ja"
-      className={`${notoSansJp.className} vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
+      className={`${notoSansJp.className} detail-page vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
     >
       <DetailTransition />
       <TopGrain />

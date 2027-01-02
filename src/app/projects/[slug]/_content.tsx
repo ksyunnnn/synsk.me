@@ -35,7 +35,7 @@ export const ProjectContent = async ({ slug }: { slug: string }) => {
     return (
       <div
         lang="ja"
-        className={`${notoSansJp.className} vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
+        className={`${notoSansJp.className} detail-page vt-page relative min-h-svh overflow-x-clip bg-surface font-light text-text`}
       >
         <DetailTransition />
         <TopGrain />
@@ -77,7 +77,7 @@ export const ProjectContent = async ({ slug }: { slug: string }) => {
   ]);
   return (
     // 背景はトップと同じ地の色とざらつき
-    <div lang="ja" className="vt-page relative min-h-svh bg-surface">
+    <div lang="ja" className="detail-page vt-page relative min-h-svh bg-surface">
       <DetailTransition />
       <TopGrain />
       <SiteNav section="project" contactPage={routes.project(project.slug)} narrowNav="end" />

@@ -1,11 +1,11 @@
 @reference '../../../app/globals.css';
 
 /* 公開の実績の詳細（issue #519）。値は DESIGN.md を参照する */
-.vt-page {
+.detail-page {
   --pj-room: calc(100vw - 2 * var(--spacing-margin));
 }
 @media (width >= --theme(--breakpoint-lg)) {
-  .vt-page {
+  .detail-page {
     /* 両脇のサイト名とナビの分を空ける */
     --pj-room: calc(100vw - 340px);
   }
