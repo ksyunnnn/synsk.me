@@ -130,6 +130,9 @@
 .note-body img[data-size='small'] {
   max-width: min(100%, max(50%, 14rem));
 }
+.note-body img[data-size='medium'] {
+  max-width: min(100%, max(75%, 18rem));
+}
 @media (width >= 1280px) {
   .note-body-page figure:has(> img[data-size='large']) {
     margin-inline: -5rem;
