@@ -48,7 +48,7 @@ export const NoteContent = async ({ slug }: { slug: string }) => {
           url={new URL(routes.note(note.slug), noteFeedUrl()).href}
           glasses={<PrintedGlasses className="" />}
           adjacent={adjacent}
-          others={<DeferredRecent selfHref={routes.note(note.slug)} />}
+          others={<DeferredRecent excludedHref={routes.note(note.slug)} />}
         />
       </main>
       <SiteFooter section="note" contactPage={routes.note(note.slug)} />

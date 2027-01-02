@@ -60,7 +60,7 @@ export const ProjectContent = async ({ slug }: { slug: string }) => {
                 </p>
               </div>
             }
-            others={<DeferredRecent selfHref={routes.project(project.slug)} />}
+            others={<DeferredRecent excludedHref={routes.project(project.slug)} />}
           />
         </main>
         <SiteFooter section="project" contactPage={routes.project(project.slug)} />
