@@ -4,38 +4,41 @@
  * （`.top-view`）の上に重ねる膜で出す。左右の文字は膜の上にあり、ぼけない
  */
 
-/* lens breathing：指したとき、画像がわずかに膨らんで戻る。カードの外枠は CardFrame の data-top-card。
-   長さと緩急は DESIGN.md の motion.breathe */
-@keyframes top-lens {
-  0% {
-    transform: scale(1);
-  }
-  38% {
-    transform: scale(1.022);
-  }
-  100% {
-    transform: scale(1.009);
-  }
-}
-
-[data-top-card]:hover img {
-  animation: top-lens 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-/* 画像の無いカードは、画像と逆に、指している間だけ文字が紙の奥へ沈む。長さと緩急は DESIGN.md の
-   motion.focus-shift と motion.focus-return */
+/*
+ * 指している間だけ、画像は手前へわずかに膨らみ、文字は紙の奥へ沈む。画像と文字は同時に動き始めて同時に止まり、
+ * 離すと一緒に戻る。指している間に画像だけを戻すと、文字とばらばらに動いて見える。カードの外枠は CardFrame の
+ * data-top-card。長さと緩急は DESIGN.md の motion.focus-shift（指す）と motion.focus-return（離す）
+ */
+[data-top-card] img,
+[data-top-card]:has(img) > :first-child > :not(img, :has(img)),
 a[data-top-card]:not(:has(img)) > :first-child {
   transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+[data-top-card]:hover img,
+[data-top-card]:has(img):hover > :first-child > :not(img, :has(img)),
+a[data-top-card]:not(:has(img)):hover > :first-child {
+  transition-duration: 0.6s;
+}
+/* Strip の画像は transform で回しているので、scale だけを変える */
+[data-top-card]:hover img {
+  scale: 1.01;
+}
+[data-top-card]:has(img):hover > :first-child > :not(img, :has(img)),
 a[data-top-card]:not(:has(img)):hover > :first-child {
   scale: 0.978;
-  transition-duration: 0.6s;
+}
+/* 題と添え書きは別の要素で幅が違う。1 列のカードの中心（225px の半分）を共通の起点にして、左端を揃えたまま沈める */
+[data-top-card]:has(img) > :first-child > :not(img, :has(img)) {
+  transform-origin: 112.5px center;
+}
+/* 縦組みの文字は幅が狭いので、自分の中心へ沈める */
+[data-top-card]:has(img) > :first-child > [class*='vertical-rl'] {
+  transform-origin: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-top-card]:hover img {
-    animation: none;
-  }
+  [data-top-card]:hover img,
+  [data-top-card]:has(img):hover > :first-child > :not(img, :has(img)),
   a[data-top-card]:not(:has(img)):hover > :first-child {
     scale: none;
   }
