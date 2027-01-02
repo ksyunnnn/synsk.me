@@ -88,8 +88,7 @@
   background-color: var(--color-surface-secondary);
 }
 
-/* 指したとき、画像がわずかに膨らんで戻る。トップのカードの画像（src/app/_top/motion.css）と同じ動き。
-   長さと緩急は DESIGN.md の motion.breathe */
+/* 指したとき、画像がわずかに膨らんで戻る。長さと緩急は DESIGN.md の motion.breathe */
 @keyframes pj-breathe {
   0% {
     transform: scale(1);
