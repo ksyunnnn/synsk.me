@@ -22,7 +22,7 @@ import { notoSansJp } from '@/lib/fonts';
 import { KEEPS_SCROLL_ATTRIBUTE } from '@/features/note/components/note-keep-position';
 import { cn } from '@/lib/utils';
 import { CONTROL, FOCUS_VISIBLE } from '@/shared/components/field';
-import { MarkdownBody } from '@/shared/components/markdown-body';
+import { MarkdownBody, type RenderEmbed } from '@/shared/components/markdown-body';
 import { VIEW_SWITCH, viewSwitchItem } from '@/shared/components/split-view';
 import { TypedTextarea } from '@/shared/components/typed-textarea';
 import {
@@ -67,7 +67,7 @@ type Props = {
   /** 編集する note の画像。まだ作っていない note は持たない */
   media?: NoteBodyMedia;
   /** 本文の `::name` の段落に差し込む部品 */
-  renderEmbed?: (name: string) => ReactNode;
+  renderEmbed?: RenderEmbed;
   /** 簡易表示の地に敷く、訪問者のページと同じ紙のざらつき。app の層が渡す */
   paper?: ReactNode;
 };
@@ -158,7 +158,7 @@ const LiveBody = memo(function LiveBody({
   storageKeys: string[];
   base: string;
   linkPreviews: VisitorLinkPreview[];
-  renderEmbed?: (name: string) => ReactNode;
+  renderEmbed?: RenderEmbed;
 }) {
   // 渡す関数を打つたびに作ると、本文の部品が作り直され、X の投稿を読み直す
   const mediaSrc = useCallback(

@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import Markdown, { defaultUrlTransform, type Components, type UrlTransform } from 'react-markdown';
 import type { MediaStorageKey } from '@/shared/domain/media';
 import {
+  MARKED_EMBED_PATH_PROPERTY,
   MARKED_EMBED_PROPERTY,
   MARKED_IMAGE_PROPERTY,
   MARKED_URL_PROPERTY,
@@ -36,14 +37,17 @@ import { linkTargetOf } from '@/shared/domain/site';
  * Component から Client Component へは渡せない
  */
 
+/** 記法の名前と、書いたサイト内の場所（無ければ null）から、差し込む部品を描く */
+export type RenderEmbed = (name: string, path: string | null) => ReactNode;
+
 type Props = {
   body: string;
   /** 置き場のキーから画像の `src` を作る（例: note は `/notes/{slug}/media/{storageKey}`）。出さない画像は null */
   mediaSrc: (storageKey: MediaStorageKey) => string | null;
   /** URL だけの段落を描く（例: note の URL カード） */
   renderUrlLine?: (url: string) => ReactNode;
-  /** 部品を差し込む段落（`::name`）を描く。null を返すか渡さなければ、記法を文字列の段落で出す */
-  renderEmbed?: (name: string) => ReactNode;
+  /** 部品を差し込む段落（`::name` か `::name /path`）を描く。null を返すか渡さなければ、記法を文字列の段落で出す */
+  renderEmbed?: RenderEmbed;
   /** コードの囲みを描く。渡さなければ `<pre>` で出す */
   renderCodeBlock?: (code: ReactNode) => ReactNode;
   /** 見出しに `readHeadings` と同じ `id` を付けるか。1 ページに本文を 1 つだけ置く画面で使う */
@@ -109,7 +113,8 @@ export const MarkdownBody = ({
             </p>
           );
         const embed = asString(node?.properties[MARKED_EMBED_PROPERTY]);
-        const embedded = embed === undefined ? null : (renderEmbed?.(embed) ?? null);
+        const path = asString(node?.properties[MARKED_EMBED_PATH_PROPERTY]) ?? null;
+        const embedded = embed === undefined ? null : (renderEmbed?.(embed, path) ?? null);
         if (embedded !== null) return embedded;
         return <p>{children}</p>;
       },

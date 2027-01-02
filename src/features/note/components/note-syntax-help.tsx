@@ -12,11 +12,11 @@ import { FOCUS_VISIBLE } from '@/shared/components/field';
  *
  * 書き方の決まりは src/shared/domain/markdown.ts が持つ。標準の Markdown の書式は、よく使うものだけを載せる
  */
-type Rule = { code: string; note: string };
+export type SyntaxRule = { code: string; note: string };
 
 const IMAGE = '![説明](画像のURL)';
 
-const GROUPS: { title: string; lead?: string; rules: Rule[] }[] = [
+const GROUPS: { title: string; lead?: string; rules: readonly SyntaxRule[] }[] = [
   {
     title: '画像',
     lead: '「画像を入れる」で入った行も、説明の終わりに書き足せば大きさが変わります',
@@ -50,7 +50,7 @@ const GROUPS: { title: string; lead?: string; rules: Rule[] }[] = [
   },
 ];
 
-export const NoteSyntaxHelp = ({ embedNames = [] }: { embedNames?: readonly string[] }) => {
+export const NoteSyntaxHelp = ({ embedRules = [] }: { embedRules?: readonly SyntaxRule[] }) => {
   const [copied, setCopied] = useState<{ code: string; isDone: boolean } | null>(null);
   const copy = async (code: string) => {
     try {
@@ -61,14 +61,14 @@ export const NoteSyntaxHelp = ({ embedNames = [] }: { embedNames?: readonly stri
     }
   };
   const groups =
-    embedNames.length === 0
+    embedRules.length === 0
       ? GROUPS
       : [
           ...GROUPS,
           {
             title: '部品',
             lead: '前後に空行を入れ、この記法だけを書きます',
-            rules: embedNames.map((name) => ({ code: `::${name}`, note: '部品を差し込む' })),
+            rules: embedRules,
           },
         ];
 

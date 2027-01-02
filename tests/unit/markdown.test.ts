@@ -97,6 +97,9 @@ describe('readMarkdown', () => {
 
   it('記法の段落を、最初の段落として読まない', () => {
     expect(readMarkdown('::hello-world\n\n本文の一行目').firstParagraph).toBe('本文の一行目');
+    expect(readMarkdown('::quote /about#works\n\n本文の一行目').firstParagraph).toBe(
+      '本文の一行目',
+    );
   });
 });
 
@@ -106,7 +109,7 @@ describe('readMarkdown', () => {
 const render = (
   body: string,
   renderUrlLine?: (url: string) => ReactNode,
-  renderEmbed?: (name: string) => ReactNode,
+  renderEmbed?: (name: string, path: string | null) => ReactNode,
 ) =>
   renderToStaticMarkup(
     createElement(MarkdownBody, {
@@ -394,6 +397,17 @@ describe('MarkdownBody', () => {
     expect(render('> ::a-1', undefined, embed)).toBe(
       '<blockquote>\n<aside>部品 a-1</aside>\n</blockquote>',
     );
+  });
+
+  it('記法に書いたサイト内の場所を renderEmbed に渡す。書かなければ null を渡す', () => {
+    const embed = (name: string, path: string | null) =>
+      createElement('aside', null, `${name} ${path ?? 'なし'}`);
+    expect(render('::quote /about#works', undefined, embed)).toBe(
+      '<aside>quote /about#works</aside>',
+    );
+    expect(render('::quote', undefined, embed)).toBe('<aside>quote なし</aside>');
+    expect(render('::quote /a /b', undefined, embed)).toBe('<p>::quote /a /b</p>');
+    expect(render('::quote about', undefined, embed)).toBe('<p>::quote about</p>');
   });
 
   it('名前に合う部品が無い記法と、renderEmbed を渡さないときの記法は、文字列の段落で出す', () => {

@@ -1,10 +1,9 @@
 import '@/features/note/components/note-body.css';
-import type { ReactNode } from 'react';
 import { CodeBlock } from '@/features/note/components/code-block';
 import { NoteContents } from '@/features/note/components/note-contents';
 import type { VisitorNote } from '@/features/note/domain/note';
 import { UrlLine } from '@/features/note/components/url-line';
-import { MarkdownBody } from '@/shared/components/markdown-body';
+import { MarkdownBody, type RenderEmbed } from '@/shared/components/markdown-body';
 import { readHeadings } from '@/shared/domain/markdown';
 import { routes } from '@/shared/routes';
 
@@ -71,7 +70,7 @@ export const VisitorNoteView = ({
   /** 画像の `src` の前に付ける経路。置き場のキーを `/` でつなぐ */
   mediaBase?: string;
   /** 本文の `::name` の段落に差し込む部品。ほかの機能の部品は app の層が渡す */
-  renderEmbed?: (name: string) => ReactNode;
+  renderEmbed?: RenderEmbed;
 }) => {
   const visibleMedia = new Set(note.media);
   const previews = new Map(note.linkPreviews.map((preview) => [preview.url, preview]));

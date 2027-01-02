@@ -15,7 +15,7 @@ import {
 } from '@/features/note/domain/note';
 import { DraftRetainingForm, noteDraftKey } from '@/features/note/components/draft-retention';
 import { NoteBodyField, type NoteBodyMedia } from '@/features/note/components/note-body-field';
-import { NoteSyntaxHelp } from '@/features/note/components/note-syntax-help';
+import { NoteSyntaxHelp, type SyntaxRule } from '@/features/note/components/note-syntax-help';
 import { InputField, TextareaField } from '@/shared/components/field';
 import { FormActions } from '@/shared/components/form-actions';
 import {
@@ -23,6 +23,7 @@ import {
   FormAlert,
   INVALID_INPUT_MESSAGE,
 } from '@/shared/components/form-alert';
+import type { RenderEmbed } from '@/shared/components/markdown-body';
 import { SubmitButton } from '@/shared/components/submit-button';
 import { formStateOf } from '@/shared/domain/action-result';
 
@@ -50,12 +51,12 @@ type Props = {
    * 識別子を読み取りだけで出す（FR-003）
    */
   note?: { uid: string; openedRevisionUid: string; hasBeenPublished: boolean };
-  /** 本文に書ける埋め込み（`::name`）の名前。書き方の一覧に並べる。部品を選ぶ表は app の層が持つ */
-  embedNames?: readonly string[];
+  /** 本文に書ける埋め込み（`::name`）の書き方。書き方の一覧に並べる。部品を選ぶ表は app の層が持つ */
+  embedRules?: readonly SyntaxRule[];
   /** 編集する note の画像と、本文に画像を入れる操作 */
   media?: NoteBodyMedia;
   /** 本文の簡易表示で、`::name` の段落に差し込む部品 */
-  renderEmbed?: (name: string) => ReactNode;
+  renderEmbed?: RenderEmbed;
   /** 本文の簡易表示の地に敷く、訪問者のページと同じ紙のざらつき */
   paper?: ReactNode;
 };
@@ -89,7 +90,7 @@ export const NoteForm = ({
   action,
   initialValues,
   note,
-  embedNames = [],
+  embedRules,
   media,
   renderEmbed,
   paper,
@@ -164,7 +165,7 @@ export const NoteForm = ({
           name="body"
           label="本文"
           hint="Markdown で書きます。HTML は要素になりません"
-          help={<NoteSyntaxHelp embedNames={embedNames} />}
+          help={<NoteSyntaxHelp embedRules={embedRules} />}
           defaultValue={values.body}
           error={errorOf('body')}
           media={media}

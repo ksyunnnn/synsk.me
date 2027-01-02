@@ -6,6 +6,9 @@ export const INTRODUCTION = {
   imageSrc: '/profile-photo.jpg',
 } as const;
 
+/** 仕事の一覧の区画の `id`。note から `/about#works` で引用するので、変えると引用が消える */
+export const WORKS_ID = 'works';
+
 /** 仕事の一覧の見出し */
 export const WORKS_HEADING = '以下のような仕事ができます。';
 
