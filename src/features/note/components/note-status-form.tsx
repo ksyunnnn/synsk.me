@@ -13,7 +13,7 @@ import {
   type NoteFormResult,
   type NoteStatus,
 } from '@/features/note/domain/note';
-import { useNotifySaved } from '@/shared/components/dash-toast';
+import { useLatestResult, useNotifySaved } from '@/shared/components/dash-toast';
 import { FORBIDDEN_MESSAGE, FormAlert } from '@/shared/components/form-alert';
 import { SubmitButton } from '@/shared/components/submit-button';
 
@@ -69,6 +69,7 @@ export const NoteStatusForm = ({
   publishAction,
   unpublishAction,
 }: Props) => {
+  const sectionRef = useRef<HTMLElement>(null);
   const publishFormRef = useRef<HTMLFormElement>(null);
   /** 保存した版を公開すると決めたか。次の送信だけ、確かめずに通す */
   const confirmedRef = useRef(false);
@@ -77,12 +78,12 @@ export const NoteStatusForm = ({
   const [isUnsaved, setIsUnsaved] = useState(false);
   const [publishResult, publish] = useActionState(publishAction, null);
   const [unpublishResult, unpublish] = useActionState(unpublishAction, null);
-  useNotifySaved(publishResult, '公開しました');
-  useNotifySaved(unpublishResult, '下書きに戻しました');
-  const message = messageOf(publishResult) ?? messageOf(unpublishResult);
+  useNotifySaved(publishResult, '公開しました', sectionRef);
+  useNotifySaved(unpublishResult, '下書きに戻しました', sectionRef);
+  const message = messageOf(useLatestResult(publishResult, unpublishResult));
 
   return (
-    <section aria-labelledby="note-status-heading" className="flex flex-col gap-3">
+    <section ref={sectionRef} aria-labelledby="note-status-heading" className="flex flex-col gap-3">
       <h2 id="note-status-heading" className="text-dash-heading-2">
         状態: {NOTE_STATUS_LABELS[status]}
       </h2>

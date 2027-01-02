@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { actAsAuthor } from './support/author';
 import { textbox } from './support/dash';
 import { PNG_1X1 } from './support/media';
-import { createNote, saveNote, toastOf, uniqueNoteSlug } from './support/note';
+import { createNote, saveNote, toastOf, uniqueNoteSlug, waitForHydration } from './support/note';
 
 /**
  * note の編集の画面で、表示を見ながら書き、画像を入れ、公開の前に確かめる（#575）
@@ -98,6 +98,8 @@ test(
     await page.reload();
     await expect(media.getByRole('img', { name: '代表画像' })).toBeVisible();
     await expect(textbox(page, '本文')).toHaveValue('E2E 画像の前に書いた本文');
+    // 知らせは画面の JavaScript が動いた後に出るので、動くのを待ってから確かめる
+    await waitForHydration(textbox(page, '本文'));
     await expect(toastOf(page)).toBeEmpty();
   },
 );

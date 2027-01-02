@@ -192,6 +192,20 @@ test(
     ).toBeVisible();
     await expect(textbox(page, '転載先の URL')).toHaveValue(sameAsFirst);
 
+    // 拒まれた後に別の URL を外すと、前の誤りが残らず、フォーカスは区画の見出しへ移る
+    const other = `https://example.com/e2e-syndication-${suffix}-4`;
+    await textbox(page, '転載先の URL').fill(other);
+    await submitAndWait(page, '転載先を記録する');
+    await expect(page.getByText(other, { exact: true })).toBeVisible();
+    await textbox(page, '転載先の URL').fill(sameAsFirst);
+    await submitAndWait(page, '転載先を記録する');
+    const taken = page.getByText('この URL は、この note かほかの note に記録済みです');
+    await expect(taken).toBeVisible();
+    await submitAndWait(page, `${other} を外す`);
+    await expect(toastOf(page)).toContainText('転載先を外しました');
+    await expect(taken).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: '転載先', exact: true })).toBeFocused();
+
     // 拒まれた後に別の URL を記録すると、前の知らせと入力が残らない
     const third = `https://example.com/e2e-syndication-${suffix}-3`;
     await textbox(page, '転載先の URL').fill(third);
@@ -202,6 +216,15 @@ test(
       0,
     );
     await expect(textbox(page, '転載先の URL')).toHaveValue('');
+
+    // 画面を離れて戻っても、済んだ操作の知らせは出ない
+    await expect(toastOf(page)).toBeEmpty({ timeout: 10_000 });
+    await page.getByRole('link', { name: '版の一覧' }).click();
+    await expect(page).toHaveURL(/\/revisions$/);
+    await page.goBack();
+    await expect(page.getByText(third, { exact: true })).toBeVisible();
+    await waitForHydration(textbox(page, '本文'));
+    await expect(toastOf(page)).toBeEmpty();
   },
 );
 

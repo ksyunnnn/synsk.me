@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useRef } from 'react';
 import {
   FIRST_PARAGRAPH_AS_DESCRIPTION_FIELD,
   NOTE_UID_FIELD,
@@ -36,8 +36,9 @@ const RADIO =
   'size-4 accent-dash-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus';
 
 export const NoteFirstParagraphAsDescriptionForm = ({ action, noteUid, current }: Props) => {
+  const formRef = useRef<HTMLFormElement>(null);
   const [result, formAction] = useActionState(action, null);
-  useNotifySaved(result, '説明文が空のときの説明を変えました');
+  useNotifySaved(result, '説明文が空のときの説明を変えました', formRef);
   const message =
     result?.status === 'forbidden'
       ? MESSAGES.forbidden
@@ -46,7 +47,7 @@ export const NoteFirstParagraphAsDescriptionForm = ({ action, noteUid, current }
         : null;
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form ref={formRef} action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name={NOTE_UID_FIELD} value={noteUid} />
       <fieldset className="flex flex-col gap-2">
         <legend className="text-lg font-bold">説明文が空のとき</legend>
