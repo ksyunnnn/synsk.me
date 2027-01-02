@@ -36,6 +36,7 @@ const Page = async ({ searchParams }: Props) => {
               </TextLink>
               <span className="text-sm text-dash-text-secondary">
                 {note.slug}・{NOTE_STATUS_LABELS[note.status]}
+                {note.hasUnpublishedRevision && '・未公開の変更あり'}
                 {note.isDeleted && '・削除済み'}
               </span>
             </li>

@@ -17,6 +17,7 @@ import { revertNote as revertNoteUseCase } from '@/features/note/application/rev
 import { saveNote as saveNoteUseCase } from '@/features/note/application/save-note';
 import { unpublishNote as unpublishNoteUseCase } from '@/features/note/application/unpublish-note';
 import {
+  AS_CARD_IMAGE_FIELD,
   CARD_IMAGE_FIELD,
   FIRST_PARAGRAPH_AS_DESCRIPTION_FIELD,
   LINK_PREVIEW_URL_FIELD,
@@ -274,14 +275,16 @@ export const changeNoteFirstParagraphAsDescription = async (
   };
 };
 
-/** 画像を 1 枚足し、同じ画面へ移る（FR-023、research.md の R12） */
+/**
+ * 画像を 1 枚足し、置き場のキーを返す（FR-023、research.md の R12）。書いている位置を失わないよう、
+ * 画面を移らない。代表画像にもする指定があれば、代表画像にする（FR-025）。本文に印を入れるのは入力の側で、本文は保存するまで書き換えない
+ */
 export const addNoteMedia = async (
-  _state: MediaFormResult | null,
   formData: FormData,
-): Promise<MediaFormResult> => {
+): Promise<{ status: 'added'; storageKey: string } | MediaFormResult> => {
   const author = await getCurrentAuthor();
   if (!author) return { status: 'forbidden' };
-  const { deps, uid, id } = await resolveNote(formData);
+  const { deps, id } = await resolveNote(formData);
   if (id === null) redirect(LIST);
 
   const file = formData.get(MEDIA_FILE_FIELD);
@@ -290,10 +293,10 @@ export const addNoteMedia = async (
     author,
     id,
     file instanceof Blob && file.size > 0 ? file : null,
+    { asCardImage: readString(formData, AS_CARD_IMAGE_FIELD) === '1' },
   );
-  if (outcome.status === 'added') redirect(`${editPath(uid)}?mediaAdded=1`);
   if (outcome.status === 'not-found') redirect(LIST);
-  if (outcome.status === 'forbidden') return outcome;
+  if (outcome.status === 'added' || outcome.status === 'forbidden') return outcome;
   return { status: 'invalid', errors: { [MEDIA_FILE_FIELD]: outcome.error }, values: {} };
 };
 

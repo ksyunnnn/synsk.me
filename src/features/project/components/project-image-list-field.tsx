@@ -6,11 +6,7 @@ import {
   serializeProjectImages,
   type ProjectImage,
 } from '@/features/project/domain/project';
-import {
-  MEDIA_BUTTON,
-  MediaPicker,
-  mediaLabelOf,
-} from '@/features/project/components/media-picker';
+import { MEDIA_BUTTON, MediaPicker, mediaLabelOf } from '@/shared/components/media-picker';
 import { cn } from '@/lib/utils';
 import { CONTROL, FOCUS_VISIBLE } from '@/shared/components/field';
 import type { MediaStorageKey } from '@/shared/domain/media';

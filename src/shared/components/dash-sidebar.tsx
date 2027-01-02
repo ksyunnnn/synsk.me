@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { PaneToggle } from '@/shared/components/dash-panes';
 import { useDraftKeys } from '@/shared/components/drafts';
 import { cn } from '@/lib/utils';
@@ -54,6 +55,16 @@ const DRAFT_OWNERS: Record<string, string> = {
 
 export const DashSidebar = () => {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  // 狭い画面では項目が横に並び、収まらない。開いている項目が見える位置まで送る
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !current) return;
+    const navRect = nav.getBoundingClientRect();
+    const rect = current.getBoundingClientRect();
+    nav.scrollLeft += rect.left + rect.width / 2 - (navRect.left + navRect.width / 2);
+  }, [pathname]);
   // どの項目に直しかけがあるか。保存は 1 件ずつなので、残っている場所を見失わないようにする
   const drafted = new Set(
     useDraftKeys()
@@ -62,6 +73,7 @@ export const DashSidebar = () => {
   );
   return (
     <nav
+      ref={navRef}
       aria-label="管理する項目"
       className="glass flex gap-1 overflow-x-auto rounded-3xl p-2 text-dash-small dash-md:sticky dash-md:top-4 dash-md:max-h-[calc(100dvh-2rem)] dash-md:flex-col dash-md:gap-6 dash-md:overflow-y-auto dash-md:p-3"
     >

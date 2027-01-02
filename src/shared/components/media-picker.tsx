@@ -7,17 +7,17 @@ import { FOCUS_VISIBLE } from '@/shared/components/field';
 import type { MediaStorageKey } from '@/shared/domain/media';
 
 /**
- * その実績の画像から 1 枚を選ぶ Popover。使い手は代表画像の枠と、並べる画像の欄。
+ * 持ち主の画像から 1 枚を選ぶ Popover。使い手は代表画像の枠と、実績の並べる画像の欄。
  * 開閉とフォーカスの移動は Base UI の Popover に任せる
  */
 
-/** 実績の画像の区画のボタンの見た目 */
+/** 画像の区画のボタンの見た目 */
 export const MEDIA_BUTTON = cn(
   'rounded-full px-4 py-1.5 text-dash-small font-medium ring-1 ring-dash-separator hover:bg-dash-text/5 disabled:opacity-50',
   FOCUS_VISIBLE,
 );
 
-/** 画像の呼び名。その実績の画像の、足した順の番号で呼ぶ。区画の中のどこでも同じ番号にする */
+/** 画像の呼び名。持ち主の画像の、足した順の番号で呼ぶ。画面の中のどこでも同じ番号にする */
 export const mediaLabelOf = (mediaStorageKeys: MediaStorageKey[], storageKey: MediaStorageKey) =>
   `画像 ${mediaStorageKeys.indexOf(storageKey) + 1}`;
 
