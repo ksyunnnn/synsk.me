@@ -151,9 +151,12 @@ export type RevertNoteResult = { status: 'forbidden' } | { status: 'conflict' };
 
 /**
  * 代表画像の入力の名前（FR-024・FR-025）。値は `site`、その note の画像なら
- * `media:<storageKey>`。1 つのラジオボタンの並びで送る
+ * `media:<storageKey>`
  */
 export const CARD_IMAGE_FIELD = 'cardImage';
+
+/** 画像を足すときに、足した画像を代表画像にもすることを示す値の名前（FR-025） */
+export const AS_CARD_IMAGE_FIELD = 'asCardImage';
 
 const CARD_MEDIA_PREFIX = 'media:';
 

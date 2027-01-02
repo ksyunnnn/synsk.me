@@ -31,6 +31,12 @@ const SETTLE_MS = 400;
 
 let snapshot: Snapshot | null = null;
 
+const KEEP_EVENT = 'note:keep-position';
+
+/** フォームを送らずに画面を移る操作の前に呼び、`element` の区画の位置を保つ */
+export const keepPositionFrom = (element: HTMLElement) =>
+  element.dispatchEvent(new Event(KEEP_EVENT, { bubbles: true }));
+
 const keptElements = (main: HTMLElement) =>
   Array.from(main.querySelectorAll<HTMLElement>(`[${KEEPS_SCROLL_ATTRIBUTE}]`), (element) => ({
     name: element.getAttribute(KEEPS_SCROLL_ATTRIBUTE) ?? '',
@@ -42,7 +48,7 @@ export const NoteKeepPosition = ({ renderId }: { renderId: string }) => {
   const ref = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    const take = (event: SubmitEvent) => {
+    const take = (event: Event) => {
       const main = ref.current?.closest('main');
       if (!main || !(event.target instanceof Element)) return;
       const sections = Array.from(main.children);
@@ -68,7 +74,11 @@ export const NoteKeepPosition = ({ renderId }: { renderId: string }) => {
       };
     };
     document.addEventListener('submit', take, true);
-    return () => document.removeEventListener('submit', take, true);
+    document.addEventListener(KEEP_EVENT, take);
+    return () => {
+      document.removeEventListener('submit', take, true);
+      document.removeEventListener(KEEP_EVENT, take);
+    };
   }, []);
 
   useLayoutEffect(() => {

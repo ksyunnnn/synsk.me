@@ -377,9 +377,6 @@ export const NoteBodyField = ({
                         className="size-24 rounded-lg bg-dash-surface-secondary object-cover"
                       />
                       <span>画像 {index + 1}</span>
-                      <span className="text-dash-text-secondary">
-                        {shownBody.includes(key) ? '本文にあり' : '本文になし'}
-                      </span>
                     </button>
                   </li>
                 ))}

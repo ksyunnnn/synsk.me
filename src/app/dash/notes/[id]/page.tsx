@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { NoteCardImageForm } from '@/features/note/components/note-card-image-form';
 import { NoteFirstParagraphAsDescriptionForm } from '@/features/note/components/note-first-paragraph-as-description-form';
 import { NoteKeepPosition } from '@/features/note/components/note-keep-position';
-import { NoteMediaForm } from '@/features/note/components/note-media-form';
+import { NoteMediaSection } from '@/features/note/components/note-media-section';
 import { NoteRestoreForm } from '@/features/note/components/note-restore-form';
 import { NoteSavedNotice } from '@/features/note/components/note-saved-notice';
 import { NoteStatusForm } from '@/features/note/components/note-status-form';
@@ -32,6 +31,7 @@ import { DashPage } from '@/shared/components/dash-page';
 import { FormSection } from '@/shared/components/form-section';
 import { SavedNotice } from '@/shared/components/saved-notice';
 import { TextLink } from '@/shared/components/text-link';
+import { readMarkdown } from '@/shared/domain/markdown';
 import { routes } from '@/shared/routes';
 import { DashNoteForm } from '@/app/dash/notes/_note-form';
 
@@ -73,16 +73,19 @@ const Page = async ({ params, searchParams }: Props) => {
     (key) => flags[key] === '1',
   );
   const mediaBase = routes.dash.notes.previewMediaBase(note.uid);
-  // 知らせを置き直す値。知らせを出す操作は、どれもこのどれかを変える
-  const noticeVersion = JSON.stringify([
-    note.status,
-    note.deletedAt,
-    note.latestRevision.uid,
-    note.syndicationUrls,
-    note.cardImage,
-    note.cardMediaStorageKey,
-    note.isFirstParagraphAsDescription,
-  ]);
+  // 知らせを置き直す値。知らせを出す操作は、どれもこのどれかを変える。代表画像は、画面を移らずに
+  // 画像を足す操作でも変わるので、代表画像の知らせだけが見る。ほかの知らせを出し直さないため
+  const noticeVersion = JSON.stringify(
+    notice === 'cardImageChanged'
+      ? [note.cardImage, note.cardMediaStorageKey]
+      : [
+          note.status,
+          note.deletedAt,
+          note.latestRevision.uid,
+          note.syndicationUrls,
+          note.isFirstParagraphAsDescription,
+        ],
+  );
 
   if (note.deletedAt !== null) {
     // 削除した note は、中身を読み取りだけで出し、「元に戻す」だけを置く（contracts/dash.md）
@@ -171,6 +174,18 @@ const Page = async ({ params, searchParams }: Props) => {
           }}
         />
       </FormSection>
+      {/* 画像の主な使い道は本文なので、本文の次に置く */}
+      <FormSection title="画像" id="note-media">
+        <NoteMediaSection
+          noteUid={note.uid}
+          mediaStorageKeys={note.mediaStorageKeys}
+          cardMediaKey={note.cardImage === 'media' ? note.cardMediaStorageKey : null}
+          bodyMediaKeys={readMarkdown(note.latestRevision.body).mediaKeys}
+          mediaBase={mediaBase}
+          changeCardImage={changeNoteCardImage}
+          addMedia={addNoteMedia}
+        />
+      </FormSection>
       <FormSection>
         <NoteFirstParagraphAsDescriptionForm
           action={changeNoteFirstParagraphAsDescription}
@@ -185,20 +200,6 @@ const Page = async ({ params, searchParams }: Props) => {
           addAction={addNoteSyndication}
           removeAction={removeNoteSyndication}
         />
-      </FormSection>
-      <FormSection>
-        <NoteCardImageForm
-          action={changeNoteCardImage}
-          noteUid={note.uid}
-          current={
-            note.cardImage === 'media' && note.cardMediaStorageKey !== null
-              ? { kind: 'media', storageKey: note.cardMediaStorageKey }
-              : { kind: 'site' }
-          }
-          mediaStorageKeys={note.mediaStorageKeys}
-          mediaBase={mediaBase}
-        />
-        <NoteMediaForm action={addNoteMedia} noteUid={note.uid} />
       </FormSection>
       <FormSection>
         <ul className="flex flex-col gap-2">
