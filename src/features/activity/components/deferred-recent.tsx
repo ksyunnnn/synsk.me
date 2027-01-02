@@ -84,7 +84,7 @@ export const DeferredRecent = ({
     setSentences('loading');
     const controller = new AbortController();
     const load = () =>
-      fetch(routes.recentActivities, { signal: controller.signal })
+      fetch(routes.recentActivitiesJson, { signal: controller.signal })
         .then((response) => {
           if (!response.ok) throw new Error(String(response.status));
           return response.json() as Promise<{ sentences: ActivitySentenceView[] }>;

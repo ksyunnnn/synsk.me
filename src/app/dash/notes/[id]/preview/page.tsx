@@ -44,7 +44,7 @@ const Page = async ({ params, searchParams }: Props) => {
       )}
       <VisitorNoteView
         note={note}
-        mediaBase={routes.dash.notes.previewMedia(id)}
+        mediaBase={routes.dash.notes.previewMediaBase(id)}
         renderUrlLineAction={(url) => (
           <LinkPreviewRefetchForm action={refetchLinkPreview} noteUid={id} url={url} />
         )}

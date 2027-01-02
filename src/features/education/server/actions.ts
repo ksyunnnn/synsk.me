@@ -43,7 +43,7 @@ export const registerEducation = async (
     readValues(formData, EDUCATION_FIELDS),
   );
   if (outcome.status === 'registered')
-    redirect(routes.dash.educations.selected(outcome.uid, 'saved'));
+    redirect(routes.dash.educations.selected(outcome.uid, { notice: 'saved' }));
   return outcome;
 };
 
@@ -65,12 +65,11 @@ export const editEducation = async (
   // 時刻を入れ、画面が保存のたびに知らせとフォームを置き直せるようにする
   if (outcome.status === 'saved')
     redirect(
-      routes.dash.educations.selected(
-        readString(formData, EDUCATION_UID_FIELD),
-        'saved',
-        String(Date.now()),
-        readString(formData, RETURN_QUERY_FIELD),
-      ),
+      routes.dash.educations.selected(readString(formData, EDUCATION_UID_FIELD), {
+        notice: 'saved',
+        noticeValue: String(Date.now()),
+        returnQuery: readString(formData, RETURN_QUERY_FIELD),
+      }),
     );
   if (outcome.status === 'not-found') redirect(routes.dash.educations.list);
   return outcome;

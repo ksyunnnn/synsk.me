@@ -66,7 +66,7 @@ const syndicationNameOf = (url: string) => {
  */
 export const VisitorNoteView = ({
   note,
-  mediaBase = routes.noteMedia(encodeURIComponent(note.slug)),
+  mediaBase = routes.noteMediaBase(encodeURIComponent(note.slug)),
   renderUrlLineAction,
   renderEmbed,
 }: {
