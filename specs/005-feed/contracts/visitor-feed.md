@@ -10,8 +10,10 @@
 | `GET {一覧}?page={n}` | 200。n ページ目。最後のページの先は項目を並べず、1 ページ目へのリンクを出す（research.md の R8）。ページ送りは tasks.md の Phase 5 で足す |
 | `GET {一覧}`、並ぶ activity が 0 件 | 200。0 件の表示（NFR-02） |
 | `GET {一覧}`、D1 から読めない | 500 の画面 |
+| `GET /activities/recent` | 200。`{ "sentences": RecentSentence[] }`。一覧の 1 ページ目と同じ項目と並び。`no-store` |
+| `GET /activities/recent`、送り手ごとの上限（1 分に 60 回）を超えた・送り手が分からない | 429。本文は空で、D1 を読まない。送り手は `CF-Connecting-IP` で分け、保存しない。`no-store` |
 
-`'use cache'` を持ち、エッジのキャッシュに載る。`revalidate` と `dynamic` は書かない。データを読んでから決まる 404 は無い（research.md の R9）。
+`GET {一覧}` は `'use cache'` を持ち、エッジのキャッシュに載る。`revalidate` と `dynamic` は書かない。データを読んでから決まる 404 は無い（research.md の R9）。
 
 ## DTO `FeedItem`
 
@@ -82,8 +84,20 @@ Repository の実装はビュー `activity_feed`（data-model.md）から読み�
 | `slug` | `activity.slug`。個別のページ `/life-events/{slug}` へのリンクに使う（plan.md の U4） |
 | `imageUrl` | 代表画像を配る経路 `/life-events/{slug}/media/{card_storage_key}`（`routes.lifeEventMedia`）。無ければ `null`（plan.md の U5） |
 
+## DTO `RecentSentence`
+
+`GET /activities/recent` が返す 1 件。note と秘匿化しない実績の詳細ページが、開いた後に読む。`FeedItem` から、文に出す次の値だけを詰める。秘匿化した職歴と実績は、`FeedItem` と同じく秘匿化した値で返す。秘匿化の切り替えが次の要求から効くよう、どのキャッシュにも残さない（issue #569）。
+
+| 項目 | 中身 |
+|---|---|
+| `before`・`after` | 題の前と後ろに置く言葉。種類と取得元で決まる |
+| `title` | 項目の題。職歴は `organizationName`、題の無い外部の activity は `url` |
+| `link` | `{ href, isExternal }`。職歴は `null` |
+| `isProject` | 実績なら `true` |
+
 ## 検査
 
+- 結合: `GET /activities/recent` が、秘匿化した職歴・実績の実際の値を含まず、`no-store` を持ち、上限を超えた送り手に 429 を返す
 - 結合: 秘匿化した職歴・実績が並ぶ一覧の HTML と RSC の応答に、実際の題・実際の組織名・本文の中身・関連 URL・画像（代表画像と本文の画像）の URL が含まれない（SC-001）
 - 結合: 代表画像を持つ実績・note・life event・外部の activity の画像が、上の `imageUrl` の URL で出る（plan.md の U5）
 - 結合: サイトに載せない職歴・実績と学歴の値が、一覧の応答に含まれない（SC-005・SC-006）
