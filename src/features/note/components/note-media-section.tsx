@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
-import { keepPositionFrom } from '@/features/note/components/note-keep-position';
 import {
   AS_CARD_IMAGE_FIELD,
   CARD_IMAGE_FIELD,
@@ -10,6 +9,7 @@ import {
   toCardImageValue,
   type CardImageFormResult,
 } from '@/features/note/domain/note';
+import { useNotify } from '@/shared/components/dash-toast';
 import { FORBIDDEN_MESSAGE } from '@/shared/components/form-alert';
 import { MediaSection } from '@/shared/components/media-section';
 import { MEDIA_ERROR_MESSAGES } from '@/shared/components/media-upload-form';
@@ -50,6 +50,7 @@ export const NoteMediaSection = ({
 }: Props) => {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
+  const notify = useNotify();
 
   return (
     <div ref={ref}>
@@ -62,8 +63,6 @@ export const NoteMediaSection = ({
         bodyMediaKeys={bodyMediaKeys}
         mediaUrls={Object.fromEntries(mediaStorageKeys.map((key) => [key, `${mediaBase}/${key}`]))}
         changeCardImage={async (storageKey) => {
-          // フォームの送信にならないため、位置を保つことを自分で頼む
-          if (ref.current) keepPositionFrom(ref.current);
           const formData = new FormData();
           formData.append(NOTE_UID_FIELD, noteUid);
           formData.append(
@@ -74,6 +73,7 @@ export const NoteMediaSection = ({
           );
           const result = await changeCardImage(null, formData);
           if (result?.status === 'forbidden') return FORBIDDEN_MESSAGE;
+          if (result?.status === 'saved') notify('代表画像を変えました', ref.current);
           if (result?.status !== 'invalid') return null;
           return result.errors[CARD_IMAGE_FIELD] === 'media-not-owned'
             ? 'この note の画像だけを代表画像に選べます'
@@ -90,6 +90,7 @@ export const NoteMediaSection = ({
             return MEDIA_ERROR_MESSAGES[result.errors[MEDIA_FILE_FIELD] ?? 'empty'];
           // 画面を移らないので、足した画像を一覧と本文の入力に出す
           router.refresh();
+          notify('画像を足しました', ref.current);
           return null;
         }}
       />

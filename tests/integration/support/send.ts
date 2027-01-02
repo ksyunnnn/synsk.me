@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import type { TestServer } from './d1';
-import { encodeActionCall, encodeForm, readActionFields } from './form';
+import { encodeActionCall, encodeForm, encodeNamedActionCall, readActionFields } from './form';
 
 /**
  * オーナーとして画面を開いてフォームの操作を取り出し、ブラウザと同じ形で送る。
@@ -47,6 +47,50 @@ export const sendForm = async (
     method: 'POST',
     body: request.body,
     headers: { ...headers, ...request.headers },
+    redirect: 'manual',
+  });
+};
+
+/**
+ * オーナーとして画面を開き、フォームを使わない Server Action を名前で呼ぶ。`values` は `FormData` に
+ * して最後の引数で渡す。`useActionState` と同じ形の操作は、`hasState` で直前の状態（null）を先に渡す
+ */
+export const callAction = async (
+  ctx: TestServer,
+  {
+    name,
+    pagePath,
+    to = pagePath,
+    values,
+    hasState = false,
+    asAuthor,
+  }: {
+    name: string;
+    pagePath: string;
+    to?: string;
+    values: Record<string, string | Blob>;
+    hasState?: boolean;
+    asAuthor: boolean;
+  },
+) => {
+  const page = await ctx.server.fetch(pagePath, {
+    headers: { 'cf-access-jwt-assertion': await ctx.signAuthorJwt() },
+  });
+  expect(page.status).toBe(200);
+  const form = new FormData();
+  for (const [field, value] of Object.entries(values)) form.append(field, value);
+  const request = await encodeNamedActionCall(
+    await page.text(),
+    name,
+    hasState ? [null, form] : [form],
+  );
+  return ctx.server.fetch(to, {
+    method: 'POST',
+    body: request.body,
+    headers: {
+      ...(asAuthor ? { 'cf-access-jwt-assertion': await ctx.signAuthorJwt() } : {}),
+      ...request.headers,
+    },
     redirect: 'manual',
   });
 };
