@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { NoteCardImageForm } from '@/features/note/components/note-card-image-form';
 import { NoteFirstParagraphAsDescriptionForm } from '@/features/note/components/note-first-paragraph-as-description-form';
+import { NoteKeepPosition } from '@/features/note/components/note-keep-position';
 import { NoteMediaForm } from '@/features/note/components/note-media-form';
 import { NoteRestoreForm } from '@/features/note/components/note-restore-form';
 import { NoteSavedNotice } from '@/features/note/components/note-saved-notice';
@@ -59,6 +60,10 @@ const NOTICES = {
   firstParagraphChanged: '説明文が空のときの説明を変えました',
 } as const;
 
+/** 操作した位置を保ったまま見えるよう、知らせを画面の上の端に重ねる */
+const FLOATING_NOTICE =
+  'fixed top-4 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-dash-text px-5 py-2 text-dash-small text-dash-surface shadow-lg outline-none';
+
 const Page = async ({ params, searchParams }: Props) => {
   // オーナーでなければ、note を読む前に 403 になる
   const note = await getNoteForEdit((await params).id);
@@ -112,9 +117,17 @@ const Page = async ({ params, searchParams }: Props) => {
       title="note を編集する"
     >
       {flags.saved === '1' && (
-        <NoteSavedNotice noteUid={note.uid} revisionUid={note.latestRevision.uid} />
+        <NoteSavedNotice
+          noteUid={note.uid}
+          revisionUid={note.latestRevision.uid}
+          className={FLOATING_NOTICE}
+        />
       )}
-      {notice && <SavedNotice key={noticeVersion}>{NOTICES[notice]}</SavedNotice>}
+      {notice && (
+        <SavedNotice key={noticeVersion} className={FLOATING_NOTICE} keepScroll hideOnInput>
+          {NOTICES[notice]}
+        </SavedNotice>
+      )}
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         <li>
           <TextLink href={routes.dash.notes.preview(note.uid)}>
@@ -131,6 +144,8 @@ const Page = async ({ params, searchParams }: Props) => {
         <NoteStatusForm
           noteUid={note.uid}
           status={note.status}
+          slug={note.slug}
+          hasBeenPublished={hasBeenPublished(note)}
           openedRevisionUid={note.latestRevision.uid}
           hasUnpublishedRevision={hasUnpublishedRevision(note)}
           publishAction={publishNote}
@@ -195,6 +210,7 @@ const Page = async ({ params, searchParams }: Props) => {
           </li>
         </ul>
       </FormSection>
+      <NoteKeepPosition renderId={crypto.randomUUID()} />
     </DashPage>
   );
 };

@@ -93,7 +93,7 @@ export const NoteForm = ({
   renderEmbed,
   paper,
 }: Props) => {
-  const [result, formAction] = useActionState(action, null);
+  const [result, formAction, isPending] = useActionState(action, null);
   const { values, errors } = formStateOf(result, initialValues);
   const errorOf = (field: NoteField) => {
     const reason = errors[field];
@@ -115,82 +115,85 @@ export const NoteForm = ({
         </>
       )}
 
-      {result && result.status !== 'saved' && (
-        <FormAlert>{RESULT_MESSAGES[result.status]}</FormAlert>
-      )}
+      {/* 送っている間に打った文字は、保存した版に置き直すときに消える。返事が来るまで打てなくする */}
+      <div inert={isPending} className="flex flex-col gap-6">
+        {result && result.status !== 'saved' && (
+          <FormAlert>{RESULT_MESSAGES[result.status]}</FormAlert>
+        )}
 
-      {note?.hasBeenPublished ? (
-        // 入力の欄にしない。欄にすると、公開する前に書きかけた識別子が欄と書きかけに残り、
-        // 読み取りだけの欄から直せないまま送られる。送る値は隠しフィールドで、書きかけに持たない
-        <div className="flex flex-col gap-1">
-          <p className="font-bold">識別子</p>
-          <p className="text-sm text-dash-text-secondary">
-            一度でも公開した note の識別子は変えられません
-          </p>
-          <p>{initialValues.slug}</p>
-          <input type="hidden" name="slug" value={initialValues.slug} />
-          {errorOf('slug') && <p className="text-sm text-dash-danger">{errorOf('slug')}</p>}
-        </div>
-      ) : (
+        {note?.hasBeenPublished ? (
+          // 入力の欄にしない。欄にすると、公開する前に書きかけた識別子が欄と書きかけに残り、
+          // 読み取りだけの欄から直せないまま送られる。送る値は隠しフィールドで、書きかけに持たない
+          <div className="flex flex-col gap-1">
+            <p className="font-bold">識別子</p>
+            <p className="text-sm text-dash-text-secondary">
+              一度でも公開した note の識別子は変えられません
+            </p>
+            <p>{initialValues.slug}</p>
+            <input type="hidden" name="slug" value={initialValues.slug} />
+            {errorOf('slug') && <p className="text-sm text-dash-danger">{errorOf('slug')}</p>}
+          </div>
+        ) : (
+          <InputField
+            name="slug"
+            label="識別子"
+            hint="URL に出ます。英小文字・数字・ハイフンで、100 文字まで。公開した後は変えられません"
+            defaultValue={values.slug}
+            autoComplete="off"
+            error={errorOf('slug')}
+          />
+        )}
         <InputField
-          name="slug"
-          label="識別子"
-          hint="URL に出ます。英小文字・数字・ハイフンで、100 文字まで。公開した後は変えられません"
-          defaultValue={values.slug}
+          name="title"
+          label="題"
+          hint="下書きは題が空でも保存できます。公開するには題が要ります"
+          defaultValue={values.title}
           autoComplete="off"
-          error={errorOf('slug')}
+          error={errorOf('title')}
         />
-      )}
-      <InputField
-        name="title"
-        label="題"
-        hint="下書きは題が空でも保存できます。公開するには題が要ります"
-        defaultValue={values.title}
-        autoComplete="off"
-        error={errorOf('title')}
-      />
-      <TextareaField
-        name="description"
-        label="説明文"
-        hint={`題に添える一言です。${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字。公開するときに確かめます。空にすると入口には出さず、検索や共有には「説明文が空のとき」で選んだ説明を使います`}
-        rows={3}
-        defaultValue={values.description}
-        error={errorOf('description')}
-      />
-      <NoteBodyField
-        name="body"
-        label="本文"
-        hint={
-          <>
-            Markdown で書きます。HTML は要素になりません
-            {embedNames.length > 0 && (
-              <>
-                <br />
-                埋め込み：
-                {embedNames.map((name, i) => (
-                  <span key={name}>
-                    {i > 0 && '、'}
-                    <code>::{name}</code>
-                  </span>
-                ))}
-              </>
-            )}
-          </>
-        }
-        defaultValue={values.body}
-        error={errorOf('body')}
-        media={media}
-        renderEmbed={renderEmbed}
-        paper={paper}
-      />
-      <InputField
-        name="tags"
-        label="タグ"
-        hint="何についての note かを示す札です。「、」か「,」で区切ります。版には残らず、過去の版に戻しても変わりません"
-        defaultValue={values.tags}
-        autoComplete="off"
-        error={errorOf('tags')}
-      />
+        <TextareaField
+          name="description"
+          label="説明文"
+          hint={`題に添える一言です。${NOTE_DESCRIPTION_MIN_LENGTH}〜${NOTE_DESCRIPTION_MAX_LENGTH} 文字。公開するときに確かめます。空にすると入口には出さず、検索や共有には「説明文が空のとき」で選んだ説明を使います`}
+          rows={3}
+          defaultValue={values.description}
+          error={errorOf('description')}
+        />
+        <NoteBodyField
+          name="body"
+          label="本文"
+          hint={
+            <>
+              Markdown で書きます。HTML は要素になりません
+              {embedNames.length > 0 && (
+                <>
+                  <br />
+                  埋め込み：
+                  {embedNames.map((name, i) => (
+                    <span key={name}>
+                      {i > 0 && '、'}
+                      <code>::{name}</code>
+                    </span>
+                  ))}
+                </>
+              )}
+            </>
+          }
+          defaultValue={values.body}
+          error={errorOf('body')}
+          media={media}
+          renderEmbed={renderEmbed}
+          paper={paper}
+        />
+        <InputField
+          name="tags"
+          label="タグ"
+          hint="何についての note かを示す札です。「、」か「,」で区切ります。版には残らず、過去の版に戻しても変わりません"
+          defaultValue={values.tags}
+          autoComplete="off"
+          error={errorOf('tags')}
+        />
+      </div>
 
       <FormActions>
         <SubmitButton className="rounded-md bg-dash-accent-secondary px-4 py-2 text-dash-on-accent-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-focus">

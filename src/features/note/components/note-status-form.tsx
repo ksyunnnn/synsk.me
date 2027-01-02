@@ -20,7 +20,8 @@ import { SubmitButton } from '@/shared/components/submit-button';
  * note の公開と下書きに戻すの操作（specs/003-note/contracts/dash.md）。開いたときの版は送らず、
  * その時点の最も新しい版を公開する（FR-011、plan.md の U6）。Server Action は props で受け取る。
  *
- * 保存していない入力は公開されないので、あれば公開の前に知らせる。JavaScript が動く前は知らせない
+ * 押すとすぐ訪問者に見えるので、初めて公開するときは確かめる。保存していない入力は公開されないので、
+ * あれば公開の前に知らせる。JavaScript が動く前は、どちらも確かめない
  */
 
 type StatusAction = (state: NoteFormResult | null, formData: FormData) => Promise<NoteFormResult>;
@@ -28,6 +29,9 @@ type StatusAction = (state: NoteFormResult | null, formData: FormData) => Promis
 type Props = {
   noteUid: string;
   status: NoteStatus;
+  slug: string;
+  /** 一度でも公開したか。初めて公開するときだけ確かめる */
+  hasBeenPublished: boolean;
   /** 開いたときの最も新しい版。保存していない入力があるかを、その版の入力で確かめる */
   openedRevisionUid: string;
   /** 公開した版より新しい版があるか */
@@ -57,6 +61,8 @@ const messageOf = (result: NoteFormResult | null) => {
 export const NoteStatusForm = ({
   noteUid,
   status,
+  slug,
+  hasBeenPublished,
   openedRevisionUid,
   hasUnpublishedRevision,
   publishAction,
@@ -66,6 +72,8 @@ export const NoteStatusForm = ({
   /** 保存した版を公開すると決めたか。次の送信だけ、確かめずに通す */
   const confirmedRef = useRef(false);
   const [asking, setAsking] = useState(false);
+  /** 確かめる画面を開いた時点で、保存していない入力があったか。閉じる動きの間も文言を変えない */
+  const [isUnsaved, setIsUnsaved] = useState(false);
   const [publishResult, publish] = useActionState(publishAction, null);
   const [unpublishResult, unpublish] = useActionState(unpublishAction, null);
   const message = messageOf(publishResult) ?? messageOf(unpublishResult);
@@ -91,8 +99,10 @@ export const NoteStatusForm = ({
           onSubmit={(event) => {
             const confirmed = confirmedRef.current;
             confirmedRef.current = false;
-            if (confirmed || !hasUnsavedInput(noteDraftKey(noteUid), openedRevisionUid)) return;
+            const unsaved = hasUnsavedInput(noteDraftKey(noteUid), openedRevisionUid);
+            if (confirmed || (hasBeenPublished && !unsaved)) return;
             event.preventDefault();
+            setIsUnsaved(unsaved);
             setAsking(true);
           }}
         >
@@ -113,10 +123,19 @@ export const NoteStatusForm = ({
           <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-dash-text/30" />
           <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 flex w-[min(28rem,calc(100vw-2rem))] -translate-1/2 flex-col gap-4 rounded-2xl bg-dash-surface p-6 shadow-lg outline-none">
             <AlertDialog.Title className="font-bold">
-              保存していない変更があります
+              {isUnsaved ? '保存していない変更があります' : 'この note を公開しますか？'}
             </AlertDialog.Title>
             <AlertDialog.Description className="text-sm text-dash-text-secondary">
-              公開されるのは、最後に保存した内容です。今の変更も公開するには、戻って保存してから公開してください
+              {isUnsaved && (
+                <span className="block">
+                  公開されるのは、最後に保存した内容です。今の変更も公開するには、戻って保存してから公開してください
+                </span>
+              )}
+              {!hasBeenPublished && (
+                <span className="block">
+                  すぐに訪問者に見えるようになります。公開すると、識別子「{slug}」は変えられません
+                </span>
+              )}
             </AlertDialog.Description>
             <div className="flex flex-wrap justify-end gap-3">
               <button
@@ -128,7 +147,7 @@ export const NoteStatusForm = ({
                   publishFormRef.current?.requestSubmit();
                 }}
               >
-                保存済みの内容を公開する
+                {isUnsaved ? '保存済みの内容を公開する' : '公開する'}
               </button>
               <AlertDialog.Close className={`${BUTTON} font-medium`}>編集に戻る</AlertDialog.Close>
             </div>

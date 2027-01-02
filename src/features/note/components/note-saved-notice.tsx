@@ -1,6 +1,6 @@
 'use client';
 
-import { DraftSavedNotice } from '@/features/note/components/draft-retention';
+import { DraftSavedNotice, noteDraftKey } from '@/features/note/components/draft-retention';
 
 /**
  * 保存できたことの知らせ。続けて保存すると同じ `?saved=1` の画面へ移り、`DraftSavedNotice` が
@@ -9,7 +9,15 @@ import { DraftSavedNotice } from '@/features/note/components/draft-retention';
 export const NoteSavedNotice = ({
   noteUid,
   revisionUid,
+  className,
 }: {
   noteUid: string;
   revisionUid: string;
-}) => <DraftSavedNotice key={revisionUid} storageKeys={['note:new', `note:${noteUid}`]} />;
+  className?: string;
+}) => (
+  <DraftSavedNotice
+    key={revisionUid}
+    storageKeys={[noteDraftKey(), noteDraftKey(noteUid)]}
+    className={className}
+  />
+);

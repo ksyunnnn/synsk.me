@@ -656,9 +656,11 @@ const StaleDraftNotice = ({
 export const DraftSavedNotice = ({
   storageKeys,
   version,
+  className,
 }: {
   storageKeys: string[];
   version?: string;
+  className?: string;
 }) => {
   const keys = storageKeys.join('\n');
   useEffect(() => {
@@ -685,7 +687,11 @@ export const DraftSavedNotice = ({
     remove(SENT_KEY);
   }, [keys, version]);
   // `?saved=1` は書きかけを消す合図を兼ね、戻る・再読み込みで読み直すので、URL から外さない
-  return <SavedNotice>保存しました</SavedNotice>;
+  return (
+    <SavedNotice className={className} keepScroll hideOnInput>
+      保存しました
+    </SavedNotice>
+  );
 };
 
 /** 送った書きかけの名前が、挙げた `storageKey` のどれかの書きかけか。名前は更新日時を含みうる */

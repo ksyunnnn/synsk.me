@@ -21,6 +21,7 @@ export const SavedNotice = ({
   flags = [],
   className,
   keepScroll = false,
+  hideOnInput = false,
 }: {
   children: ReactNode;
   flags?: string[];
@@ -30,6 +31,8 @@ export const SavedNotice = ({
    * （画面の下に固定したバーなど）で使い、作業していた位置を保つ
    */
   keepScroll?: boolean;
+  /** 次に入力したときも消す。入力の上に重ねて出す画面で使う */
+  hideOnInput?: boolean;
 }) => {
   const ref = useRef<HTMLParagraphElement>(null);
   const [hidden, setHidden] = useState(false);
@@ -44,8 +47,12 @@ export const SavedNotice = ({
     }
     const hide = () => setHidden(true);
     document.addEventListener('submit', hide, true);
-    return () => document.removeEventListener('submit', hide, true);
-  }, [flagList, keepScroll]);
+    if (hideOnInput) document.addEventListener('input', hide, true);
+    return () => {
+      document.removeEventListener('submit', hide, true);
+      document.removeEventListener('input', hide, true);
+    };
+  }, [flagList, keepScroll, hideOnInput]);
 
   if (hidden) return null;
   return (

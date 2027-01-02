@@ -3,12 +3,22 @@
 import '@/features/note/components/note-body.css';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
-import { memo, useDeferredValue, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  memo,
+  useDeferredValue,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { CodeBlock } from '@/features/note/components/code-block';
 import { DRAFT_APPLIED_EVENT } from '@/features/note/components/draft-retention';
 import { LinkCard } from '@/features/note/components/link-card';
 import type { VisitorLinkPreview } from '@/features/note/domain/note';
 import { notoSansJp } from '@/lib/fonts';
+import { KEEPS_SCROLL_ATTRIBUTE } from '@/features/note/components/note-keep-position';
 import { cn } from '@/lib/utils';
 import { CONTROL, FOCUS_VISIBLE } from '@/shared/components/field';
 import { MarkdownBody } from '@/shared/components/markdown-body';
@@ -29,7 +39,7 @@ import { MEDIA_TYPES } from '@/shared/domain/media';
  *   画像の位置を確かめる。背景・書体・文字の組みは訪問者のページ（src/app/notes/_note-page.tsx）に
  *   揃える。列の幅と、題・目次などの本文の外は、見た目の確認の画面が持つ。URL だけの段落は、取った
  *   ことのある参照先の情報だけを使い、取りに行かない。無ければリンクで出す（FR-028）
- * - 欄の幅が広ければ入力の横に並べ、狭ければ切り替える。幅は画面でなく欄で決める（Sidebar を隠すと
+ * - 書く・並べる・表示を切り替える。欄の幅が狭ければ、書くと表示だけを切り替える。幅は画面でなく欄で決める（Sidebar を隠すと
  *   広がるため）。入力は切り替えても残し、フォームの送信に入れる
  * - 画像は、落とす・貼る・選ぶか、足した画像の一覧から選ぶと、カーソルの位置に印が入る
  */
@@ -58,11 +68,76 @@ type Props = {
   paper?: ReactNode;
 };
 
-type View = 'write' | 'preview';
-const VIEWS: { value: View; label: string }[] = [
-  { value: 'write', label: '書く' },
-  { value: 'preview', label: '表示' },
-];
+type View = 'write' | 'split' | 'preview';
+const VIEW_LABELS: Record<View, string> = { write: '書く', split: '並べる', preview: '表示' };
+const WIDE_VIEWS: View[] = ['write', 'split', 'preview'];
+const NARROW_VIEWS: View[] = ['write', 'preview'];
+
+/**
+ * 選んだ見せ方。保存すると入力が置き直されるので、部品の外に持つ。簡易表示を出すかは端末にも残し、
+ * 次に開いたときも同じにする。表示だけの見せ方は残さず、開いたときはいつも書けるようにする
+ */
+const VIEW_KEY = 'synsk:note-body-view';
+let chosenView: View | null = null;
+const viewListeners = new Set<() => void>();
+const subscribeView = (listener: () => void) => {
+  viewListeners.add(listener);
+  return () => {
+    viewListeners.delete(listener);
+  };
+};
+const readView = (): View => {
+  if (chosenView === null) {
+    try {
+      chosenView = window.localStorage.getItem(VIEW_KEY) === 'write' ? 'write' : 'split';
+    } catch {
+      chosenView = 'split';
+    }
+  }
+  return chosenView;
+};
+const chooseView = (view: View) => {
+  chosenView = view;
+  if (view !== 'preview') {
+    try {
+      window.localStorage.setItem(VIEW_KEY, view);
+    } catch {
+      // 保存先が使えなければ、この画面を開いている間だけ持つ
+    }
+  }
+  viewListeners.forEach((listener) => listener());
+};
+
+const ViewToggle = ({
+  label,
+  views,
+  current,
+  onChoose,
+  className,
+}: {
+  label: string;
+  views: View[];
+  current: View;
+  onChoose: (view: View) => void;
+  className: string;
+}) => (
+  <ToggleGroup
+    aria-label={`${label}の見せ方`}
+    value={[current]}
+    onValueChange={(values) => {
+      const next = values[0] as View | undefined;
+      // 選んでいる方をもう一度押しても、選んだままにする
+      if (next) onChoose(next);
+    }}
+    className={cn(VIEW_SWITCH, className)}
+  >
+    {views.map((view) => (
+      <Toggle key={view} value={view} className={viewSwitchItem(view === current)}>
+        {VIEW_LABELS[view]}
+      </Toggle>
+    ))}
+  </ToggleGroup>
+);
 
 const PANE_HEIGHT = 'h-[60dvh] min-h-80 @3xl:h-[72dvh]';
 
@@ -113,7 +188,7 @@ export const NoteBodyField = ({
   const writeRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
-  const [view, setView] = useState<View>('write');
+  const view = useSyncExternalStore(subscribeView, readView, () => 'split' as const);
   const [body, setBody] = useState(defaultValue);
   const shownBody = useDeferredValue(body);
   const textarea = () => writeRef.current?.querySelector('textarea') ?? null;
@@ -164,32 +239,27 @@ export const NoteBodyField = ({
         <label htmlFor={id} className="text-dash-small font-medium">
           {label}
         </label>
-        <ToggleGroup
-          aria-label={`${label}の見せ方`}
-          value={[view]}
-          onValueChange={(values) => {
-            const next = values[0] as View | undefined;
-            // 選んでいる方をもう一度押しても、選んだままにする
-            if (next) setView(next);
-          }}
-          className={cn(VIEW_SWITCH, '@3xl:hidden')}
-        >
-          {VIEWS.map((option) => (
-            <Toggle
-              key={option.value}
-              value={option.value}
-              className={viewSwitchItem(view === option.value)}
-            >
-              {option.label}
-            </Toggle>
-          ))}
-        </ToggleGroup>
+        {/* 狭い欄では並べられないので、「並べる」を選んでいても入力だけを出す */}
+        <ViewToggle
+          label={label}
+          views={NARROW_VIEWS}
+          current={view === 'split' ? 'write' : view}
+          onChoose={chooseView}
+          className="@3xl:hidden"
+        />
+        <ViewToggle
+          label={label}
+          views={WIDE_VIEWS}
+          current={view}
+          onChoose={chooseView}
+          className="hidden @3xl:flex"
+        />
       </div>
       <p id={`${id}-hint`} className="text-sm text-dash-text-secondary">
         {hint}
       </p>
-      <div className="grid gap-4 @3xl:grid-cols-2">
-        <div ref={writeRef} className={cn('min-w-0', view === 'preview' && 'hidden @3xl:block')}>
+      <div className={cn('grid gap-4', view === 'split' && '@3xl:grid-cols-2')}>
+        <div ref={writeRef} className={cn('min-w-0', view === 'preview' && 'hidden')}>
           <TypedTextarea
             id={id}
             name={name}
@@ -197,6 +267,7 @@ export const NoteBodyField = ({
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
             onScroll={followScroll}
+            {...{ [KEEPS_SCROLL_ATTRIBUTE]: 'body' }}
             className={cn(
               CONTROL,
               FOCUS_VISIBLE,
@@ -211,12 +282,16 @@ export const NoteBodyField = ({
           ref={previewRef}
           role="region"
           aria-label={`${label}の表示`}
+          // 中を送れる枠なので、キーボードでも届くようにする（WCAG 2.2 SC 2.1.1）
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
+          {...{ [KEEPS_SCROLL_ATTRIBUTE]: 'body-preview' }}
           className={cn(
             'min-w-0 overflow-y-auto rounded-xl border border-dash-separator',
             FOCUS_VISIBLE,
             PANE_HEIGHT,
-            view === 'write' && 'hidden @3xl:block',
+            view === 'write' && 'hidden',
+            view === 'split' && 'hidden @3xl:block',
           )}
         >
           {/* ざらつきは中身の終わりまで敷くので、送る枠でなく中身の箱に置く */}
@@ -244,7 +319,7 @@ export const NoteBodyField = ({
       )}
 
       {media ? (
-        <div className={cn('flex flex-col gap-3', view === 'preview' && 'hidden @3xl:flex')}>
+        <div className={cn('flex flex-col gap-3', view === 'preview' && 'hidden')}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-dash-caption text-dash-text-secondary">
             <button
               type="button"
