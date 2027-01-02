@@ -9,7 +9,9 @@ const SITE_HOST = 'synsk.me';
  * `2024.synsk.me` のような別のホストは、別のサイトとして扱う
  */
 export const linkTargetOf = (href: string): { target?: '_blank'; rel?: string } => {
-  const url = URL.parse(href, `https://${SITE_HOST}`);
+  // `URL.parse` は Safari 18 からで、最低限の Safari 17.6 に無い（docs/BROWSER_SUPPORT.md）
+  const base = `https://${SITE_HOST}`;
+  const url = URL.canParse(href, base) ? new URL(href, base) : null;
   const isExternal = url !== null && /^https?:$/.test(url.protocol) && url.host !== SITE_HOST;
   return isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 };

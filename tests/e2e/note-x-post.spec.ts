@@ -22,6 +22,7 @@ const FAKE_WIDGETS = `
       if (this !== window.twttr.widgets) throw new TypeError('this');
       window.created.push(id);
       if (id === '404') return undefined;
+      if (window.isHeld) return new Promise(() => {});
       const post = document.createElement('p');
       post.textContent = '投稿 ' + id;
       target.append(post);
@@ -71,8 +72,36 @@ test(
     await textbox(page, '識別子').fill(slug);
     await textbox(page, '本文').fill(POST_URL);
     await failed;
-    await expect(
-      page.getByRole('region', { name: '本文の表示' }).getByRole('link', { name: POST_URL }),
-    ).toBeVisible();
+    const link = page
+      .getByRole('region', { name: '本文の表示' })
+      .getByRole('link', { name: POST_URL });
+    await expect(link).toBeVisible();
+    // 投稿を入れる箱がリンクに重なると、見えていても押せない
+    await link.click({ trial: true, timeout: 3000 });
+  },
+);
+
+test(
+  '編集の画面から一覧へ移って戻ると、投稿が再び届くまで場所を空けておく',
+  { tag: '@level3' },
+  async ({ page, context }) => {
+    await actAsAuthor(context);
+    await page.route(SCRIPT, (route) =>
+      route.fulfill({ contentType: 'text/javascript', body: FAKE_WIDGETS }),
+    );
+    const slug = uniqueNoteSlug('x-post-back');
+    await createNote(page, { slug, title: slug, body: POST_URL });
+    const preview = page.getByRole('region', { name: '本文の表示' });
+    await expect(preview.getByText('投稿 2138940527391522935')).toBeVisible();
+
+    await page.evaluate(() => Object.assign(window, { isHeld: true }));
+    await page.getByRole('link', { name: 'note の一覧へ戻る' }).click();
+    await expect(page).toHaveURL(/\/dash\/notes(\?.*)?$/);
+    await page.goBack();
+    // 読み直さずに戻ったことを、残した値で確かめる
+    expect(await page.evaluate(() => 'isHeld' in window)).toBe(true);
+    await expect
+      .poll(async () => (await preview.locator('[data-x-post]').boundingBox())?.height)
+      .toBeGreaterThan(500);
   },
 );

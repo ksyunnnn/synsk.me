@@ -50,7 +50,7 @@ type Props = {
    * 識別子を読み取りだけで出す（FR-003）
    */
   note?: { uid: string; openedRevisionUid: string; hasBeenPublished: boolean };
-  /** 本文に書ける埋め込み（`::name`）の名前。本文の欄の補足に並べる。部品を選ぶ表は app の層が持つ */
+  /** 本文に書ける埋め込み（`::name`）の名前。書き方の一覧に並べる。部品を選ぶ表は app の層が持つ */
   embedNames?: readonly string[];
   /** 編集する note の画像と、本文に画像を入れる操作 */
   media?: NoteBodyMedia;

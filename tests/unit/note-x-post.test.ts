@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { UrlLine } from '@/features/note/components/url-line';
 import { xPostIdOf } from '@/features/note/domain/x-post';
 
@@ -36,5 +36,14 @@ describe('UrlLine', () => {
     );
     expect(html).toContain(`<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
     expect(html).not.toContain('data-link-card');
+  });
+
+  it('URL.parse の無い Safari 17.6 でも描ける', () => {
+    const parse = vi.spyOn(URL, 'parse').mockImplementation(() => {
+      throw new TypeError('URL.parse is not a function');
+    });
+    const url = 'https://x.com/sample/status/20';
+    expect(renderToStaticMarkup(createElement(UrlLine, { url }))).toContain(`href="${url}"`);
+    parse.mockRestore();
   });
 });

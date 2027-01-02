@@ -72,7 +72,8 @@ const loadWidgets = (): Promise<Widgets> => {
 
 export const XPost = ({ id, url }: { id: string; url: string }) => {
   const frame = useRef<HTMLDivElement>(null);
-  const waitingHeight = useRef(0);
+  /** 見せ方を変える直前の高さ */
+  const heightBefore = useRef(0);
   const [status, setStatus] = useState<'waiting' | 'shown' | 'failed'>('waiting');
 
   useEffect(() => {
@@ -81,12 +82,19 @@ export const XPost = ({ id, url }: { id: string; url: string }) => {
     // X の部品が書き込む箱は、React が描かない要素にする
     const target = document.createElement('div');
     target.dataset.xPostBody = '';
+    // 見せるまでは、重なるリンクの操作を妨げない
+    target.inert = true;
     parent.appendChild(target);
     let isActive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const settle = (next: 'shown' | 'failed') => {
+      heightBefore.current = parent.offsetHeight;
+      target.inert = next !== 'shown';
+      setStatus(next);
+    };
 
     const show = async () => {
-      timer = setTimeout(() => setStatus('failed'), WAIT_LIMIT_MS);
+      timer = setTimeout(() => settle('failed'), WAIT_LIMIT_MS);
       let isShown = false;
       try {
         const loaded = await loadWidgets();
@@ -103,7 +111,7 @@ export const XPost = ({ id, url }: { id: string; url: string }) => {
         // 出せなければ、リンクを出す
       }
       clearTimeout(timer);
-      if (isActive) setStatus(isShown ? 'shown' : 'failed');
+      if (isActive) settle(isShown ? 'shown' : 'failed');
     };
     const observer = new IntersectionObserver(
       (entries) => {
@@ -119,20 +127,18 @@ export const XPost = ({ id, url }: { id: string; url: string }) => {
       clearTimeout(timer);
       observer.disconnect();
       target.remove();
+      // 画面を移っても Next.js は部品を残し、戻ると effect だけを動かし直す。場所を空けた所から始める
+      setStatus('waiting');
     };
   }, [id]);
 
-  // 空けておいた高さから、出したものの高さへ滑らかに移す。下の文を跳ばさない
+  // 変える前の高さから、出したものの高さへ滑らかに移す。下の文を跳ばさない
   useLayoutEffect(() => {
     const parent = frame.current;
-    if (!parent) return;
-    if (status === 'waiting') {
-      waitingHeight.current = parent.offsetHeight;
-      return;
-    }
+    if (!parent || status === 'waiting') return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     parent.animate(
-      [{ height: `${waitingHeight.current}px` }, { height: `${parent.offsetHeight}px` }],
+      [{ height: `${heightBefore.current}px` }, { height: `${parent.offsetHeight}px` }],
       { duration: 300, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
     );
   }, [status]);

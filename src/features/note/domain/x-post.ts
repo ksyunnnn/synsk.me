@@ -15,7 +15,9 @@ const HOSTS: ReadonlySet<string> = new Set([
 const POST_PATH = /^\/(?:\w+|i\/web)\/status\/(\d+)(?:\/|$)/;
 
 export const xPostIdOf = (url: string): string | null => {
-  const parsed = URL.parse(url);
-  if (parsed === null || !HOSTS.has(parsed.hostname)) return null;
+  // `URL.parse` は Safari 18 からで、最低限の Safari 17.6 に無い（docs/BROWSER_SUPPORT.md）
+  if (!URL.canParse(url)) return null;
+  const parsed = new URL(url);
+  if (!HOSTS.has(parsed.hostname)) return null;
   return POST_PATH.exec(parsed.pathname)?.[1] ?? null;
 };

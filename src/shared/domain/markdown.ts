@@ -23,7 +23,8 @@ import { isWebUrl } from '@/shared/domain/web-url';
  * 外の URL の画像も同じ書き方でキャプションを付けられる。ほかの URL（`javascript:`・`data:`・相対の
  * URL）の画像は画像にしない
  *
- * 画像の大きさは、代替テキストの終わりに `|small` か `|large` と書いて選ぶ（`readImageAlt`）
+ * 画像の大きさは、代替テキストの終わりに `|small` か `|large` と書いて選ぶ（`readImageAlt`）。大きさを
+ * 変えて描くのは note の本文だけで、ほかの本文では指定を外して読む
  */
 
 /** 画像の印の URL の欄の始まり */
