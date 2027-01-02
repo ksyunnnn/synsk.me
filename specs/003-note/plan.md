@@ -204,10 +204,11 @@ src/
 │   ├── notes/[slug]/page.tsx        note のページ（訪問者）
 │   ├── notes/[slug]/missing/page.tsx
 │   ├── notes/[slug]/media/[key]/route.ts   note の画像（訪問者）
+│   ├── (visitor-look)/dash/notes/[id]/preview/page.tsx   見た目の確認（管理画面の枠の外）
 │   └── dash/
 │       ├── page.tsx                 note の一覧へのリンクを足す
 │       └── notes/
-│           page.tsx・new/page.tsx・[id]/page.tsx・[id]/missing/page.tsx・[id]/preview/page.tsx・
+│           page.tsx・new/page.tsx・[id]/page.tsx・[id]/missing/page.tsx・
 │           [id]/delete/page.tsx・[id]/revisions/page.tsx・
 │           [id]/revisions/[revisionId]/page.tsx・[id]/revisions/[revisionId]/missing/page.tsx
 └── features/
@@ -217,7 +218,7 @@ src/
         │                 unpublish-note.ts・delete-note.ts・restore-note.ts・change-note-card-image.ts・
         │                 add-note-syndication.ts・remove-note-syndication.ts・add-note-media.ts・get-visitor-note-media.ts・
         │                 get-visitor-note.ts・get-note-for-edit.ts・list-notes.ts・list-note-revisions.ts
-        ├── components/   note-form.tsx・note-status-form.tsx・note-card-image-form.tsx・
+        ├── components/   note-form.tsx・note-body-field.tsx・note-status-form.tsx・note-media-section.tsx・
         │                 note-syndication-form.tsx・note-revision-list.tsx・visitor-note.tsx・link-card.tsx
         └── server/       d1-note-repository.ts・queries.ts・actions.ts
 
