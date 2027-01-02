@@ -15,6 +15,7 @@ import {
 } from '@/features/note/domain/note';
 import { DraftRetainingForm, noteDraftKey } from '@/features/note/components/draft-retention';
 import { NoteBodyField, type NoteBodyMedia } from '@/features/note/components/note-body-field';
+import { NoteSyntaxHelp } from '@/features/note/components/note-syntax-help';
 import { InputField, TextareaField } from '@/shared/components/field';
 import { FormActions } from '@/shared/components/form-actions';
 import {
@@ -162,23 +163,8 @@ export const NoteForm = ({
         <NoteBodyField
           name="body"
           label="本文"
-          hint={
-            <>
-              Markdown で書きます。HTML は要素になりません
-              {embedNames.length > 0 && (
-                <>
-                  <br />
-                  埋め込み：
-                  {embedNames.map((name, i) => (
-                    <span key={name}>
-                      {i > 0 && '、'}
-                      <code>::{name}</code>
-                    </span>
-                  ))}
-                </>
-              )}
-            </>
-          }
+          hint="Markdown で書きます。HTML は要素になりません"
+          help={<NoteSyntaxHelp embedNames={embedNames} />}
           defaultValue={values.body}
           error={errorOf('body')}
           media={media}

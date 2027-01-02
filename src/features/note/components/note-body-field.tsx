@@ -59,7 +59,9 @@ export type NoteBodyMedia = {
 type Props = {
   name: string;
   label: string;
-  hint: ReactNode;
+  hint: string;
+  /** 書き方の一覧を開くボタン。見出しの隣に置く */
+  help?: ReactNode;
   defaultValue: string;
   error?: string;
   /** 編集する note の画像。まだ作っていない note は持たない */
@@ -191,6 +193,7 @@ export const NoteBodyField = ({
   name,
   label,
   hint,
+  help,
   defaultValue,
   error,
   media,
@@ -249,9 +252,12 @@ export const NoteBodyField = ({
   return (
     <div className="@container flex flex-col gap-2">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <label htmlFor={id} className="text-dash-small font-medium">
-          {label}
-        </label>
+        <div className="flex items-center gap-3">
+          <label htmlFor={id} className="text-dash-small font-medium">
+            {label}
+          </label>
+          {help}
+        </div>
         {/* 狭い欄では並べられないので、「並べる」を選んでいても入力だけを出す */}
         <ViewToggle
           label={label}
