@@ -165,10 +165,10 @@
   padding-block: 120px;
   text-align: center;
 }
-.vt-page .note-entrance {
+.detail-page .note-entrance {
   min-height: min(56svh, 600px);
 }
-.vt-page .note-entrance[data-has-cover] {
+.detail-page .note-entrance[data-has-cover] {
   min-height: min(84svh, 900px);
 }
 
@@ -179,7 +179,7 @@
   border-radius: var(--radius-paper);
   object-fit: cover;
 }
-.vt-page .note-cover {
+.detail-page .note-cover {
   position: relative;
   left: 50%;
   width: 100vw;
@@ -190,7 +190,7 @@
 /* 広い画面では、左の余白の「現在地の列」（サイト名・パンくず・目次、src/app/_site-nav.tsx・note-contents.tsx）に
    重ならないよう、両脇を空ける */
 @media (width >= --theme(--breakpoint-lg)) {
-  .vt-page .note-cover {
+  .detail-page .note-cover {
     width: min(var(--spacing-md-sheet), 100vw - 320px);
     border-radius: var(--radius-paper);
   }

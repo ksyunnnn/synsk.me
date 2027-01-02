@@ -44,10 +44,7 @@ const Text = ({
 
 const Title = ({ project }: { project: UnmaskedVisitorProject }) => (
   <>
-    <h1
-      style={{ viewTransitionName: 'vt-title' }}
-      className="text-sm-headline-lg leading-sm-headline-lg tracking-sm-headline-lg [text-wrap:balance] [word-break:auto-phrase] md:text-headline-lg md:leading-headline-lg md:tracking-headline-lg"
-    >
+    <h1 className="text-sm-headline-lg leading-sm-headline-lg tracking-sm-headline-lg [text-wrap:balance] [word-break:auto-phrase] md:text-headline-lg md:leading-headline-lg md:tracking-headline-lg">
       {project.title}
     </h1>
     <p className="mt-stack-sm text-label-sm text-text-secondary">
@@ -58,14 +55,7 @@ const Title = ({ project }: { project: UnmaskedVisitorProject }) => (
 
 const Cover = ({ src, size }: { src: string; size?: MediaDimensions }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img
-    src={src}
-    alt=""
-    width={size?.width}
-    height={size?.height}
-    style={{ viewTransitionName: 'vt-image' }}
-    className="pj-cover"
-  />
+  <img src={src} alt="" width={size?.width} height={size?.height} className="pj-cover" />
 );
 
 /** 実物とコードへの行き先。読んだ直後に置く */
