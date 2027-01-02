@@ -5,8 +5,8 @@ import {
   CardKind,
   META,
   PRINT,
-  withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /** カードの高さ。正方形の画像（ジャケット）は画像が高いぶん、カードを低くする */
 export const stackedCardHeightOf = (view: TopCardView) => (view.isSquareImage ? 330 : 390);

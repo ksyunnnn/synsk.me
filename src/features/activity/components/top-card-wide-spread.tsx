@@ -7,8 +7,8 @@ import {
   PRINT,
   VERTICAL,
   verticalMetaSize,
-  withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /** Wide の Spread のカード。左に正方形の画像、右に縦組みの添え書きと題 */
 export const TopCardWideSpread = ({ view }: { view: TopCardView }) => (

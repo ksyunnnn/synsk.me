@@ -102,7 +102,7 @@ export const ProjectDetail = async ({
               mediaUrls={Object.fromEntries(
                 project.mediaStorageKeys.map((key) => [
                   key,
-                  routes.dash.projects.media(project.uid, key),
+                  routes.dash.projects.ownerOnlyMedia(project.uid, key),
                 ]),
               )}
               resumesUsingMedia={resumesUsingMedia}

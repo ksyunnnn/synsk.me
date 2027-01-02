@@ -6,8 +6,8 @@ import {
   META,
   PRINT,
   VERTICAL,
-  withMonoEmoji,
 } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /** 丈ごとの高さ・帯の幅・添え書きの左の位置（null は右から 40px） */
 const SIZES = {

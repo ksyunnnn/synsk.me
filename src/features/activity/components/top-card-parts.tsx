@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
 import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
 import { SourceIcon } from '@/features/activity/components/source-icon';
@@ -30,18 +30,6 @@ export const verticalMetaSize = (view: TopCardView, height: number) => {
   const length = [...`${view.kind}　${view.date}`].reduce((sum, char) => sum + advanceOf(char), 0);
   return `max(12px, min(var(--top-text-min, 0px), ${(height / length).toFixed(2)}px))`;
 };
-
-/** 絵文字だけを白黒にする（刷り込み v15 の `.emo`） */
-export const withMonoEmoji = (text: string): ReactNode =>
-  text.split(/(\p{Extended_Pictographic}️?)/u).map((part, index) =>
-    /\p{Extended_Pictographic}/u.test(part) ? (
-      <span key={index} className="grayscale-100 contrast-[1.2]">
-        {part}
-      </span>
-    ) : (
-      <Fragment key={index}>{part}</Fragment>
-    ),
-  );
 
 export const CardImage = ({
   src,

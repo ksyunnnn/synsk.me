@@ -124,7 +124,7 @@ export const toFeedItem = (row: FeedRow): FeedItem | null => {
         imageUrl:
           row.card_storage_key === null
             ? null
-            : `${routes.noteMedia(encodeURIComponent(row.slug))}/${row.card_storage_key}`,
+            : `${routes.noteMediaBase(encodeURIComponent(row.slug))}/${row.card_storage_key}`,
       };
     case 'external_activity':
       // 画面は URL を `<a href>` にする。取得元の応答の URL を http か https に限る

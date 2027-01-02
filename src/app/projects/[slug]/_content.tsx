@@ -15,13 +15,10 @@ import { DetailTransition } from '@/app/_top/detail-transition';
 import { TopGrain } from '@/app/_top/grain';
 import { PrintedGlasses } from '@/app/_top/name';
 import '@/features/note/components/note-body.css';
-import { TopRecent } from '@/features/activity/components/top-recent';
+import { DeferredRecent } from '@/features/activity/components/deferred-recent';
 import { ContactEntry } from '@/features/contact/components/contact-entry';
 import { ProjectShowcase } from '@/features/project/components/project-showcase';
 import { notoSansJp } from '@/lib/fonts';
-
-/** 読み終えた後に並べる、ほかの中身の数。note の詳細ページと同じ */
-const OTHER_ITEM_COUNT = 8;
 
 // `'use cache'` は、識別子だけを受け取る部品に付ける。ページに付けると、vinext は検索の値も
 // キャッシュの鍵に含め、応答を載せない
@@ -32,15 +29,9 @@ export const ProjectContent = async ({ slug }: { slug: string }) => {
   const project = await getVisitorProject(slug);
   if (!project) notFound();
   cacheLife(project.isMasked ? NO_PAGE_CACHE_LIFE : PAGE_CACHE_LIFE);
-  // トップに表示するアクティビティと直近の一覧から、この実績を除く（FR-050）
-  const self = { type: 'project', slug: project.slug } as const;
-  const [featured, { items: recent }, adjacent] = await Promise.all([
-    listFeaturedFeedItems(),
-    listFeedItems(1),
-    getAdjacentVisitorProjects(project.slug),
-  ]);
 
   if (!project.isMasked) {
+    const adjacent = await getAdjacentVisitorProjects(project.slug);
     return (
       <div
         lang="ja"
@@ -69,12 +60,7 @@ export const ProjectContent = async ({ slug }: { slug: string }) => {
                 </p>
               </div>
             }
-            others={
-              <TopRecent
-                items={otherFeedItems(recent, self).slice(0, OTHER_ITEM_COUNT)}
-                hasMore={false}
-              />
-            }
+            others={<DeferredRecent selfHref={routes.project(project.slug)} />}
           />
         </main>
         <SiteFooter section="project" contactPage={routes.project(project.slug)} />
@@ -82,6 +68,13 @@ export const ProjectContent = async ({ slug }: { slug: string }) => {
     );
   }
 
+  // トップに表示するアクティビティと直近の一覧から、この実績を除く（FR-050）
+  const self = { type: 'project', slug: project.slug } as const;
+  const [featured, { items: recent }, adjacent] = await Promise.all([
+    listFeaturedFeedItems(),
+    listFeedItems(1),
+    getAdjacentVisitorProjects(project.slug),
+  ]);
   return (
     // 背景はトップと同じ地の色とざらつき
     <div lang="ja" className="vt-page relative min-h-svh bg-surface">

@@ -1,10 +1,6 @@
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
-import {
-  CardFrame,
-  CardKind,
-  META_LATIN,
-  withMonoEmoji,
-} from '@/features/activity/components/top-card-parts';
+import { CardFrame, CardKind, META_LATIN } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /** Text の Filled のカード。地色の箱に、種類・題・説明文・日付を縦に積む */
 export const TopCardTextFilled = ({ view }: { view: TopCardView }) => (

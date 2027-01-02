@@ -1,7 +1,5 @@
-import { withMonoEmoji } from '@/features/activity/components/top-card-parts';
-import { activityPhraseOf } from '@/features/activity/domain/activity-phrase';
-import type { FeedItem } from '@/features/activity/domain/feed';
-import { linkOf, titleOf } from '@/features/activity/domain/top-card-view';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
+import type { ActivitySentenceView } from '@/features/activity/domain/activity-sentence';
 
 const TITLE =
   'text-recent-title tracking-normal text-text underline decoration-separator decoration-1 underline-offset-4';
@@ -11,11 +9,10 @@ const BOX =
 const PHRASE = 'mx-[2px] text-recent-phrase text-text-secondary';
 
 /** 1 件の activity を「note に 〜 を書きました」の文にする。段落の中に続けて流し込める */
-export const ActivitySentence = ({ item }: { item: FeedItem }) => {
-  const link = linkOf(item);
-  const [before, after] = activityPhraseOf(item);
-  const title = withMonoEmoji(titleOf(item));
-  const titleClass = `${TITLE} ${item.type === 'project' ? BOX : ''}`;
+export const ActivitySentence = ({ sentence }: { sentence: ActivitySentenceView }) => {
+  const { before, after, link, isProject } = sentence;
+  const title = withMonoEmoji(sentence.title);
+  const titleClass = `${TITLE} ${isProject ? BOX : ''}`;
   return (
     <span>
       {before !== '' && <span className={PHRASE}>{before}</span>}

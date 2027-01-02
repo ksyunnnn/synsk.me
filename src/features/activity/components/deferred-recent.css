@@ -1,0 +1,41 @@
+@reference '../../../app/globals.css';
+
+/*
+ * 詳細ページの直近のアクティビティ。読み込みの前と後で高さを変えず、後ろのフッターを動かさない。行数は、本文の幅で
+ * 読み切れる量に留める
+ */
+.deferred-recent {
+  --recent-lines: 9;
+  height: calc(var(--recent-lines) * var(--text-body-sm-mincho) * var(--leading-body-sm-mincho));
+}
+@media (width >= --theme(--breakpoint-md)) {
+  .deferred-recent {
+    --recent-lines: 5;
+  }
+}
+
+/* JavaScript のファイルが届かないと、文も失敗の知らせも出せない（ADR-0022）。動き出せば消えるので、3 秒待ってから
+   見せる */
+@keyframes deferred-recent-fallback {
+  from {
+    visibility: hidden;
+  }
+}
+.deferred-recent-fallback {
+  animation: deferred-recent-fallback 3s step-end backwards;
+}
+
+/* 文は、/activities の絞り込みを外したときと同じ動きで、ピントが合うように現れる。場所は動かさない。
+   長さと緩急は DESIGN.md の motion.focus-return */
+@keyframes deferred-recent-focus {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deferred-recent-sentence {
+    animation: deferred-recent-focus 500ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--fade-delay, 0ms)
+      backwards;
+  }
+}

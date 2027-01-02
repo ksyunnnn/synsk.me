@@ -75,7 +75,7 @@ export const registerProject = async (
     readValues(formData),
   );
   if (outcome.status === 'registered')
-    redirect(routes.dash.projects.selected(outcome.uid, 'saved'));
+    redirect(routes.dash.projects.selected(outcome.uid, { notice: 'saved' }));
   return outcome;
 };
 
@@ -95,7 +95,10 @@ export const editProject = async (
   });
   if (outcome.status === 'saved')
     redirect(
-      routes.dash.projects.selected(uid, 'saved', '1', readString(formData, RETURN_QUERY_FIELD)),
+      routes.dash.projects.selected(uid, {
+        notice: 'saved',
+        returnQuery: readString(formData, RETURN_QUERY_FIELD),
+      }),
     );
   if (outcome.status === 'not-found') redirect(routes.dash.projects.list);
   return outcome;
@@ -143,7 +146,8 @@ export const addProjectMedia = async (
   const { uid, outcome } = await runAddProjectMedia(formData, {
     asCardImage: readString(formData, AS_CARD_IMAGE_FIELD) === '1',
   });
-  if (outcome.status === 'added') redirect(routes.dash.projects.selected(uid, 'mediaAdded'));
+  if (outcome.status === 'added')
+    redirect(routes.dash.projects.selected(uid, { notice: 'mediaAdded' }));
   if (outcome.status === 'forbidden') return outcome;
   return { status: 'invalid', errors: { [MEDIA_FILE_FIELD]: outcome.error }, values: {} };
 };
@@ -177,7 +181,7 @@ export const changeProjectCardImage = async (
     return { status: 'invalid', errors: { [CARD_IMAGE_FIELD]: 'invalid' }, values: {} };
   const outcome = await changeProjectCardImageUseCase(deps.projects, author, id, storageKey);
   if (outcome.status === 'changed')
-    redirect(routes.dash.projects.selected(uid, 'cardImageChanged'));
+    redirect(routes.dash.projects.selected(uid, { notice: 'cardImageChanged' }));
   if (outcome.status === 'not-found') redirect(routes.dash.projects.list);
   if (outcome.status === 'forbidden') return outcome;
   return { status: 'invalid', errors: { [CARD_IMAGE_FIELD]: outcome.error }, values: {} };
@@ -197,7 +201,8 @@ export const deleteProjectMedia = async (
   if (storageKey === null)
     return { status: 'invalid', errors: { [DELETE_MEDIA_FIELD]: 'invalid' }, values: {} };
   const outcome = await deleteProjectMediaUseCase(deps, author, id, storageKey);
-  if (outcome.status === 'deleted') redirect(routes.dash.projects.selected(uid, 'mediaDeleted'));
+  if (outcome.status === 'deleted')
+    redirect(routes.dash.projects.selected(uid, { notice: 'mediaDeleted' }));
   if (outcome.status === 'not-found') redirect(routes.dash.projects.list);
   if (outcome.status === 'forbidden') return outcome;
   return { status: 'invalid', errors: { [DELETE_MEDIA_FIELD]: outcome.error }, values: {} };

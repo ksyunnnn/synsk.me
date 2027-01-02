@@ -1,10 +1,6 @@
 import type { TopCardView } from '@/features/activity/domain/top-card-view';
-import {
-  CardFrame,
-  CardImage,
-  CardKind,
-  withMonoEmoji,
-} from '@/features/activity/components/top-card-parts';
+import { CardFrame, CardImage, CardKind } from '@/features/activity/components/top-card-parts';
+import { withMonoEmoji } from '@/features/activity/components/mono-emoji';
 
 /** Dark のカード。墨の地に画像を明るく重ね、左上に添え書き、左下に題 */
 export const TopCardDark = ({ view }: { view: TopCardView }) => (

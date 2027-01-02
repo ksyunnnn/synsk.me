@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
-import type { CSSProperties } from 'react';
 import '@/app/_top/layout.css';
 import '@/app/activities/activities.css';
 import { SiteFooter } from '@/app/_site-footer';
@@ -13,6 +12,8 @@ import {
   ActivitySentence,
   SentenceSeparator,
 } from '@/features/activity/components/activity-sentence';
+import { fadeDelay } from '@/features/activity/components/fade-delay';
+import { toActivitySentence } from '@/features/activity/domain/activity-sentence';
 import { groupByYear } from '@/features/activity/domain/feed';
 import { PAGE_CACHE_LIFE } from '@/shared/domain/page-cache';
 import { listAllFeedItems } from '@/features/activity/server/queries';
@@ -29,10 +30,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport = PUBLIC_VIEWPORT;
-
-/** 絞り込みで透ける順をばらす遅れ。0〜216ms を、隣どうしが揃わないように割り振る */
-const fadeDelay = (index: number) =>
-  ({ '--fade-delay': `${((index * 7) % 10) * 24}ms` }) as CSSProperties;
 
 /** すべての activity の一覧（#503）。トップの段落と同じ文を、年を挟みながら 1 つの段落に流し込む */
 const Page = async () => {
@@ -65,7 +62,7 @@ const Page = async () => {
                   </span>
                 )}
                 <span className="activities-fade" data-source={filterSourceOf(item)}>
-                  <ActivitySentence item={item} />
+                  <ActivitySentence sentence={toActivitySentence(item)} />
                 </span>
               </span>
             ))}

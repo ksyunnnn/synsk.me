@@ -53,6 +53,36 @@ test(
     await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(visitor.getByText('E2E の直した本文')).toBeVisible();
 
+    // 直近のアクティビティは、ページを開いた後に読み、開いている note を除く。読めなければ一覧へのリンクを置く
+    const recent = visitor.getByRole('region', { name: '直近のアクティビティ' });
+    const sentenceOf = (href: string, name: string) => ({
+      before: 'note に',
+      title: name,
+      after: 'を書きました',
+      link: { href, isExternal: false },
+      isProject: false,
+    });
+    await visitor.route('**/activities/recent', (route) =>
+      route.fulfill({
+        json: {
+          sentences: [sentenceOf(`/notes/${slug}`, title), sentenceOf('/notes/x', '別の題')],
+        },
+      }),
+    );
+    await visitor.reload();
+    await expect(recent.getByRole('link')).toHaveText(['別の題']);
+    await visitor.unroute('**/activities/recent');
+    await visitor.route('**/activities/recent', (route) => route.fulfill({ status: 500 }));
+    await visitor.reload();
+    await expect(recent.getByRole('link')).toHaveText(['アクティビティの一覧']);
+    await visitor.unroute('**/activities/recent');
+    // JavaScript のファイルが届かなくても、一覧へのリンクは出る（ADR-0022）
+    await visitor.route('**/*.js', (route) => route.abort());
+    await visitor.reload();
+    await expect(recent.getByRole('link', { name: 'アクティビティの一覧' })).toBeVisible();
+    await visitor.unroute('**/*.js');
+    await visitor.reload();
+
     // 拍手の数は、ページを開いた後に読む。送った分は開き直しても残る
     const clap = visitor.getByRole('button', { name: /^拍手/ });
     await expect(clap).toHaveText(/拍手0$/);
