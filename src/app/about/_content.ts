@@ -10,7 +10,10 @@ export const INTRODUCTION = {
 export const WORKS_ID = 'works';
 
 /** 仕事の一覧の見出し */
-export const WORKS_HEADING = '以下のような仕事ができます。';
+export const WORKS_HEADING = 'works';
+
+/** 見出しに続く前置き */
+export const WORKS_LEAD = '以下のような仕事ができます。';
 
 /** 仕事としてできること。`scope` は受け持つ範囲 */
 export const WORKS = [

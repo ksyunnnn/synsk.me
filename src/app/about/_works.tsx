@@ -1,4 +1,4 @@
-import { AI_NOTE, WORKS, WORKS_HEADING } from '@/app/about/_content';
+import { AI_NOTE, WORKS, WORKS_HEADING, WORKS_LEAD } from '@/app/about/_content';
 
 /**
  * 仕事の一覧の中身。About ページと、note の引用（`::quote /about#works`）が同じものを描く。引用の中でも
@@ -6,7 +6,8 @@ import { AI_NOTE, WORKS, WORKS_HEADING } from '@/app/about/_content';
  */
 export const AboutWorks = () => (
   <>
-    <h2 className="text-body-sm leading-body-sm text-text-secondary">{WORKS_HEADING}</h2>
+    <h2 className="text-headline-sm leading-headline-sm">{WORKS_HEADING}</h2>
+    <p className="mt-stack-sm text-body-sm leading-body-sm text-text-secondary">{WORKS_LEAD}</p>
     <ul className="mt-stack-md grid gap-stack-md">
       {WORKS.map(({ name, scope }) => (
         <li key={name}>
